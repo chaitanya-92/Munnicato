@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
-import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
+import { PanelLeftClose, PanelLeftOpen, X, Mic2 } from 'lucide-react';
 import { NAV_ITEMS } from '../config/navigation.js';
+import Logo from './Logo.jsx';
 
 const NAV_GROUPS = [
   { label: 'Practice', items: ['studio', 'voice', 'coach'] },
@@ -59,13 +60,21 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   );
 }
 
-function SidebarHeader({ collapsed, toggleCollapsed }) {
+function SidebarHeader({ collapsed, toggleCollapsed, navigate }) {
   return (
     <div className="sidebar-header">
-      {!collapsed && <span className="sidebar-heading">Workspace</span>}
       <button
         type="button"
-        className="sidebar-toggle"
+        className="sidebar-brand logo-link"
+        onClick={() => navigate('studio')}
+        aria-label="Munnicato home"
+        title="Munnicato home"
+      >
+        {collapsed ? <span className="brand-mark sidebar-brand-icon"><Mic2 size={17} aria-hidden="true" /></span> : <Logo />}
+      </button>
+      <button
+        type="button"
+        className="sidebar-toggle sidebar-edge-toggle"
         onClick={toggleCollapsed}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
@@ -118,7 +127,8 @@ export default function Sidebar({
         aria-label="Workspace navigation"
         className={'sidebar-desktop' + (collapsed ? ' is-collapsed' : '')}
       >
-        <SidebarHeader collapsed={collapsed} toggleCollapsed={toggleCollapsed} />
+        <SidebarHeader collapsed={collapsed} toggleCollapsed={toggleCollapsed} navigate={navigate} />
+        {!collapsed && <span className="sidebar-workspace-label">Workspace</span>}
         <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
       </aside>
 
@@ -132,7 +142,7 @@ export default function Sidebar({
           />
           <aside aria-label="Mobile navigation" className="sidebar-mobile-panel">
             <div className="sidebar-mobile-header">
-              <span className="font-semibold text-sm">Munnicato</span>
+              <button type="button" className="logo-link" onClick={() => { navigate('studio'); setMobileOpen(false); }} aria-label="Munnicato home"><Logo /></button>
               <button
                 type="button"
                 ref={closeRef}
