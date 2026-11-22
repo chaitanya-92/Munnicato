@@ -340,7 +340,9 @@ test('workspace renders a consistent dark theme without shell border seams', asy
   }
 });
 
-test('video editor fits within viewport with dark playback, filters and persistent save actions', async ({ page }) => {
+test('video editor fits within viewport with dark playback, filters and persistent save actions', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#studio');
   const studio = page.locator('#studio');
@@ -367,7 +369,10 @@ test('video editor fits within viewport with dark playback, filters and persiste
     };
   });
   for (const property of ['modal', 'playback', 'filter', 'footer']) {
-    const channels = colors[property].match(/[0-9]+/g).slice(0, 3).map(Number);
+    const channels = colors[property]
+      .match(/[0-9]+/g)
+      .slice(0, 3)
+      .map(Number);
     expect(Math.max(...channels)).toBeLessThan(100);
   }
   expect(colors.footerBottom).toBeLessThanOrEqual(colors.viewport);
@@ -376,11 +381,14 @@ test('video editor fits within viewport with dark playback, filters and persiste
   await cropTrigger.click();
   const cropOptions = editor.getByRole('listbox', { name: 'Crop options' });
   await expect(cropOptions.getByRole('option')).toHaveCount(5);
-  const animation = await cropOptions.getByRole('option').nth(1).evaluate(node => ({
-    name: getComputedStyle(node).animationName,
-    delay: getComputedStyle(node).animationDelay,
-    cursor: getComputedStyle(node).cursor,
-  }));
+  const animation = await cropOptions
+    .getByRole('option')
+    .nth(1)
+    .evaluate((node) => ({
+      name: getComputedStyle(node).animationName,
+      delay: getComputedStyle(node).animationDelay,
+      cursor: getComputedStyle(node).cursor,
+    }));
   expect(animation.name).toContain('stack-row-arrive');
   expect(animation.delay).not.toBe('0s');
   expect(animation.cursor).toBe('pointer');
