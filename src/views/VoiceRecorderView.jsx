@@ -4,6 +4,7 @@ import { CloudUpload, Mic, RotateCcw, Square, AudioLines, ShieldCheck } from 'lu
 import useVoiceRecorder from '../hooks/useVoiceRecorder.js';
 import { request } from '../lib/api.js';
 import { clock } from '../lib/format.js';
+import { measureAudioBlob } from '../lib/audioAnalysis.js';
 
 export default function VoiceRecorderView({ connected, onSaved, onPendingChange }) {
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset } = useVoiceRecorder();
@@ -36,6 +37,8 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
     form.append('aiConsent', String(aiConsent));
 
     try {
+      const measurement = await measureAudioBlob(audioBlob);
+      if (measurement) form.append('audioAnalysis', JSON.stringify(measurement));
       const recording = await request('/api/recordings', { method: 'POST', body: form });
       reset();
       onSaved(recording);
