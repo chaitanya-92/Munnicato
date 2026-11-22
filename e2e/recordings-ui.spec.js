@@ -119,17 +119,19 @@ test('recording dialog header stays visible and page background has no abrupt bo
   expect(geometry.bodyTop).toBeGreaterThan(geometry.headTop);
 });
 
-test('all actionable areas display pointer cursor, including icons, modal tabs and dropdown options', async ({ page }) => {
+test('all actionable areas display pointer cursor, including icons, modal tabs and dropdown options', async ({
+  page,
+}) => {
   await mockLibrary(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#recordings');
   const checkHand = async (locator) => {
     await expect(locator).toBeVisible();
-    const actual = await locator.evaluate(node => getComputedStyle(node).cursor);
+    const actual = await locator.evaluate((node) => getComputedStyle(node).cursor);
     expect(actual).toBe('pointer');
     const svg = locator.locator('svg').first();
     if (await svg.count()) {
-      const iconCursor = await svg.evaluate(node => getComputedStyle(node).cursor);
+      const iconCursor = await svg.evaluate((node) => getComputedStyle(node).cursor);
       expect(iconCursor).toBe('pointer');
     }
   };
@@ -146,6 +148,14 @@ test('all actionable areas display pointer cursor, including icons, modal tabs a
   await checkHand(dialog.getByRole('tab', { name: 'Transcript' }));
   await checkHand(dialog.getByRole('button', { name: 'Delete recording' }));
   await dialog.getByRole('button', { name: 'Delete recording' }).click();
-  await checkHand(page.getByRole('dialog', { name: 'Delete recording confirmation' }).getByRole('button', { name: 'Cancel' }));
-  await checkHand(page.getByRole('dialog', { name: 'Delete recording confirmation' }).getByRole('button', { name: 'Delete permanently' }));
+  await checkHand(
+    page
+      .getByRole('dialog', { name: 'Delete recording confirmation' })
+      .getByRole('button', { name: 'Cancel' }),
+  );
+  await checkHand(
+    page
+      .getByRole('dialog', { name: 'Delete recording confirmation' })
+      .getByRole('button', { name: 'Delete permanently' }),
+  );
 });
