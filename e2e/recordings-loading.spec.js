@@ -58,19 +58,19 @@ test('Refresh shows skeleton again until the newest recordings arrive', async ({
       body: JSON.stringify(loggedIn),
     }),
   );
-  let calls = 0;
+  let holdRefresh = false;
   let releaseRefresh;
   const refreshGate = new Promise((resolve) => {
     releaseRefresh = resolve;
   });
   await page.route('**/api/recordings', async (route) => {
-    calls++;
-    if (calls > 1) await refreshGate;
+    const isRefresh = holdRefresh;
+    if (isRefresh) await refreshGate;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(
-        calls > 1
+        isRefresh
           ? [
               record,
               { ...record, id: 'b29f1e88-eefa-4c18-a706-74367eb8d118', title: 'Second practice' },
@@ -81,6 +81,7 @@ test('Refresh shows skeleton again until the newest recordings arrive', async ({
   });
   await page.goto('/#recordings');
   await expect(page.getByText('Baseline practice')).toBeVisible();
+  holdRefresh = true;
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.locator('.recording-skeleton-card')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Loading recordings' })).toBeDisabled();
