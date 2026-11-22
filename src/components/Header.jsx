@@ -3,16 +3,8 @@ import { ArrowRight, LogOut, Menu } from 'lucide-react';
 import Logo from './Logo.jsx';
 function Header({ status, logout, navigate, openSidebar }) {
   return (
-    <header className="sticky top-0 z-40 navbar min-h-16 h-16 bg-base-100/95 backdrop-blur border-b border-base-300 px-4 md:px-5">
-      <div className="w-full flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => navigate('studio')}
-          className="logo-link inline-flex items-center px-0 bg-transparent border-0 shadow-none"
-        >
-          <Logo />
-        </button>
-        <div className="flex-1" />
+    <header className="sticky top-0 z-40 navbar min-h-16 h-16 bg-base-100/95 backdrop-blur border-b border-base-300 px-3 sm:px-4 md:px-5">
+      <div className="w-full flex items-center justify-between gap-2 sm:gap-3">
         <button
           type="button"
           className="btn btn-ghost btn-sm btn-square md:hidden"
@@ -21,6 +13,14 @@ function Header({ status, logout, navigate, openSidebar }) {
         >
           <Menu size={19} />
         </button>
+        <button
+          type="button"
+          onClick={() => navigate('studio')}
+          className="logo-link inline-flex items-center px-0 bg-transparent border-0 shadow-none"
+        >
+          <Logo />
+        </button>
+        <div className="flex-1" />
         {status?.connected ? (
           <div className="flex items-center gap-2">
             <span className="badge badge-success badge-outline hidden md:inline-flex">
