@@ -26,7 +26,7 @@ export default function App() {
     [pendingDelete, setPendingDelete] = useState(null),
     [deleting, setDeleting] = useState(false),
     [voiceBusy, setVoiceBusy] = useState(false),
-    [sidebarCollapsed, setSidebarCollapsed] = useState(false),
+    [sidebarCollapsed, setSidebarCollapsed] = useState(() => sessionStorage.getItem('munnicato-sidebar') === 'collapsed'),
     [mobileNavOpen, setMobileNavOpen] = useState(false),
     [search, setSearch] = useState(''),
     [aiConsent, setAiConsent] = useState(false),
@@ -56,6 +56,19 @@ export default function App() {
   const recordingActive = useRef(false);
   pendingRef.current = { phase, voiceBusy, saving, editing };
   const prefersReduced = useReducedMotion();
+  useEffect(() => {
+    sessionStorage.setItem('munnicato-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded');
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing) return;
+    const preventAccidentalClose = (event) => {
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', preventAccidentalClose);
+    return () => window.removeEventListener('beforeunload', preventAccidentalClose);
+  }, [phase, voiceBusy, saving, editing]);
   const navigate = (next, force = false) => {
     if (next === view) return true;
     if (
