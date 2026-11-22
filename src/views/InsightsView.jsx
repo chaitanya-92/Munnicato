@@ -1,3 +1,4 @@
+import React from 'react';
 import { CheckCircle2, TrendingUp } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import { PRACTICE_MODES } from '../config/practice.js';
