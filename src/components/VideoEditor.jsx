@@ -353,7 +353,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               ref={cropStageRef}
               style={{
                 aspectRatio: videoSize.width + ' / ' + videoSize.height,
-                width: 'min(100%, ' + (360 * videoSize.width) / videoSize.height + 'px)',
+                width: 'min(100%, 520px, ' + (295 * videoSize.width) / videoSize.height + 'px)',
               }}
               onPointerDown={beginCrop}
               onPointerMove={moveCrop}
