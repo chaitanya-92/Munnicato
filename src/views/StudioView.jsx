@@ -14,6 +14,7 @@ import { clock } from '../lib/format.js';
 
 export default function StudioView({
   status,
+  cameraBusy,
   topic,
   phase,
   videoBlob,
@@ -80,16 +81,18 @@ export default function StudioView({
                     ? 'Camera ready'
                     : phase === 'recording'
                       ? '● Recording'
-                      : 'Review recording'}
+                      : phase === 'processing'
+                    ? 'Finalizing…'
+                    : 'Review recording'}
               </span>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
                 onClick={phase === 'ready' ? release : openCamera}
-                disabled={phase === 'recording' || phase === 'review' || saving}
+                disabled={cameraBusy || phase === 'recording' || phase === 'processing' || phase === 'review' || saving}
               >
-                {phase === 'ready' ? <VideoOff size={14} /> : <Video size={14} />}
-                {phase === 'ready' ? 'Disable camera' : 'Enable camera'}
+                {cameraBusy ? <span className="loading loading-spinner loading-xs" /> : phase === 'ready' ? <VideoOff size={14} /> : <Video size={14} />}
+                {cameraBusy ? 'Opening…' : phase === 'ready' ? 'Disable camera' : 'Enable camera'}
               </button>
             </div>
           </div>
@@ -108,6 +111,11 @@ export default function StudioView({
               </div>
             ) : phase === 'review' && videoBlob ? (
               <video src={videoUrl} controls playsInline className="h-full w-full" />
+            ) : phase === 'processing' ? (
+              <div className="flex flex-col items-center gap-3 text-white/80" role="status">
+                <span className="loading loading-spinner loading-md" />
+                <p className="text-xs">Finalizing your recording…</p>
+              </div>
             ) : stream ? (
               <video
                 ref={player}
@@ -135,7 +143,7 @@ export default function StudioView({
                 type="button"
                 className="btn btn-primary btn-sm"
                 onClick={start}
-                disabled={phase !== 'ready' || saving}
+                disabled={phase !== 'ready' || cameraBusy || saving}
               >
                 <span className="text-[10px]">●</span> Start recording
               </button>
@@ -190,7 +198,7 @@ export default function StudioView({
                 <DaisyDropdown
                   label="Camera device"
                   value={cameraId}
-                  disabled={phase === 'recording'}
+                  disabled={phase === 'recording' || phase === 'processing' || phase === 'review' || cameraBusy}
                   onChange={setCameraId}
                   options={[
                     { value: '', label: 'Default camera' },
@@ -205,7 +213,7 @@ export default function StudioView({
                 <DaisyDropdown
                   label="Microphone device"
                   value={micId}
-                  disabled={phase === 'recording'}
+                  disabled={phase === 'recording' || phase === 'processing' || phase === 'review' || cameraBusy}
                   onChange={setMicId}
                   options={[
                     { value: '', label: 'Default microphone' },
@@ -216,12 +224,13 @@ export default function StudioView({
                   ]}
                 />
               </div>
-              {stream && phase !== 'recording' && (
+              {stream && phase === 'ready' && (
                 <button
                   className="btn btn-ghost btn-sm btn-square"
                   title="Apply selected camera and microphone"
                   aria-label="Apply selected devices"
                   onClick={openCamera}
+                  disabled={cameraBusy}
                 >
                   <RefreshCw size={15} />
                 </button>
