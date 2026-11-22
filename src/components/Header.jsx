@@ -1,7 +1,7 @@
 import React from 'react';
-import { Video, Mic, TrendingUp, Library, ArrowRight, LogOut } from 'lucide-react';
+import { ArrowRight, LogOut, Menu } from 'lucide-react';
 import Logo from './Logo.jsx';
-function Header({ status, logout, view, navigate }) {
+function Header({ status, logout, navigate, openSidebar }) {
   return (
     <header className="sticky top-0 z-30 navbar bg-base-100/95 backdrop-blur border-b border-base-300 px-4 md:px-6">
       <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-3">
@@ -12,30 +12,15 @@ function Header({ status, logout, view, navigate }) {
         >
           <Logo />
         </button>
-        <div
-          role="tablist"
-          aria-label="Munnicato navigation"
-          className="tabs tabs-box hidden sm:flex bg-base-200"
+        <div className="flex-1" />
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm btn-square md:hidden"
+          onClick={openSidebar}
+          aria-label="Open navigation sidebar"
         >
-          {[
-            ['studio', 'Studio', Video],
-            ['voice', 'Voice Recorder', Mic],
-            ['insights', 'Insights', TrendingUp],
-            ['recordings', 'Recordings', Library],
-          ].map(([id, name, Icon]) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === id}
-              key={id}
-              className={'tab gap-2 ' + (view === id ? 'tab-active' : '')}
-              onClick={() => navigate(id)}
-            >
-              <Icon size={15} />
-              {name}
-            </button>
-          ))}
-        </div>
+          <Menu size={19} />
+        </button>
         {status?.connected ? (
           <div className="flex items-center gap-2">
             <span className="badge badge-success badge-outline hidden md:inline-flex">
