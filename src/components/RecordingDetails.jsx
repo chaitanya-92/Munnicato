@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, ExternalLink, Trash2 } from 'lucide-react';
 import Bar from './Bar.jsx';
 import { clock, totalScore } from '../lib/format.js';
