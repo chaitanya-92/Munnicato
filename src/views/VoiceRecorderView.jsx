@@ -1,0 +1,127 @@
+import { useEffect, useState } from 'react';
+import { CloudUpload, Mic, RotateCcw, Square, AudioLines, ShieldCheck } from 'lucide-react';
+import useVoiceRecorder from '../hooks/useVoiceRecorder.js';
+import { request } from '../lib/api.js';
+import { clock } from '../lib/format.js';
+
+export default function VoiceRecorderView({ connected, onSaved, onPendingChange }) {
+  const {
+    phase, elapsed, audioBlob, previewUrl, error,
+    start, stop, reset,
+  } = useVoiceRecorder();
+  const [saving, setSaving] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+
+  useEffect(() => {
+    onPendingChange(phase === 'recording' || phase === 'review' || saving);
+  }, [phase, saving, onPendingChange]);
+
+  useEffect(() => () => onPendingChange(false), [onPendingChange]);
+
+  const save = async () => {
+    if (!audioBlob || saving) return;
+    if (!connected) {
+      setUploadError('Sign in with an approved Google account to save voice recordings.');
+      return;
+    }
+
+    setSaving(true);
+    setUploadError('');
+    const isMp4 = audioBlob.type.includes('mp4');
+    const form = new FormData();
+    form.append('voice', audioBlob, isMp4 ? 'voice.m4a' : 'voice.webm');
+    form.append('title', 'Voice recording');
+    form.append('mode', 'free');
+    form.append('prompt', 'Audio-only speaking practice');
+    form.append('duration', String(Math.max(1, elapsed)));
+    form.append('aiConsent', String(aiConsent));
+
+    try {
+      const recording = await request('/api/recordings', { method: 'POST', body: form });
+      reset();
+      onSaved(recording);
+    } catch (cause) {
+      setUploadError(cause.message || 'Upload failed. Please retry.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <section className="max-w-3xl mx-auto pt-5 md:pt-8" aria-label="Voice Recorder">
+      <div className="card bg-base-100 border border-base-300 p-5 md:p-8 gap-5">
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-base font-semibold">Voice Recorder</h1>
+            <p className="text-xs text-base-content/55 mt-1">
+              Record audio without using your camera. Save privately to Google Drive.
+            </p>
+          </div>
+          <span className={'badge badge-sm ' + (phase === 'recording' ? 'badge-error' : 'badge-ghost')}>
+            {phase === 'recording' ? 'Recording' : phase === 'review' ? 'Review' : 'Ready'}
+          </span>
+        </div>
+
+        <div className="voice-stage rounded-xl flex flex-col items-center justify-center gap-4 py-12 px-4">
+          <div className={'voice-mic grid place-items-center ' + (phase === 'recording' ? 'is-recording' : '')}>
+            {phase === 'recording' ? <AudioLines size={34} /> : <Mic size={34} />}
+          </div>
+          <div className="font-mono text-3xl tracking-tight tabular-nums">{clock(elapsed)}</div>
+          <p className="text-xs text-base-content/60">
+            {phase === 'recording' ? 'Capturing your voice · maximum 5 minutes' :
+              phase === 'review' ? 'Listen to your recording before saving' :
+              'Microphone only · no camera permission required'}
+          </p>
+          {phase === 'review' && previewUrl && (
+            <audio className="w-full max-w-lg" src={previewUrl} controls preload="metadata" />
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {phase === 'idle' && (
+            <button type="button" onClick={start} className="btn btn-primary">
+              <Mic size={16} /> Start voice recording
+            </button>
+          )}
+          {phase === 'recording' && (
+            <button type="button" onClick={stop} className="btn btn-error">
+              <Square size={15} /> Stop recording
+            </button>
+          )}
+          {phase === 'review' && (
+            <>
+              <button type="button" onClick={reset} disabled={saving} className="btn btn-outline">
+                <RotateCcw size={15} /> Discard and retry
+              </button>
+              <button type="button" onClick={save} disabled={saving || !connected} className="btn btn-primary">
+                {saving ? <span className="loading loading-spinner loading-xs" /> : <CloudUpload size={16} />}
+                {saving ? 'Uploading…' : 'Save to Google Drive'}
+              </button>
+            </>
+          )}
+        </div>
+
+        <label className="flex items-center gap-2 text-xs text-base-content/60 border-t border-base-300 pt-4">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-primary checkbox-xs"
+            checked={aiConsent}
+            onChange={(event) => setAiConsent(event.target.checked)}
+          />
+          <span>Allow optional AI transcription and feedback on this recording.</span>
+        </label>
+        {(error || uploadError) && (
+          <div role="alert" className="alert alert-error text-sm">
+            {error || uploadError}
+          </div>
+        )}
+        {!connected && (
+          <div className="alert bg-base-200 border border-base-300 text-xs">
+            <ShieldCheck size={16} /> Sign in to upload recordings to your Google Drive.
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
