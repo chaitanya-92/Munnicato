@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { BookOpen, ArrowRight, Target, GraduationCap } from 'lucide-react';
 import { COACH_EXERCISES, MASTERY_STAGES, getCoachFocus } from '../config/coaching.js';
+import StoryBank from '../components/StoryBank.jsx';
 
-export default function CoachView({ records, onPractice, onReview }) {
+export default function CoachView({ records, connected, onPractice, onReview }) {
   const [skillFilter, setSkillFilter] = useState('All');
   const focus = useMemo(() => getCoachFocus(records), [records]);
   const skills = ['All', ...new Set(COACH_EXERCISES.map((exercise) => exercise.skill))];
@@ -95,6 +96,8 @@ export default function CoachView({ records, onPractice, onReview }) {
           ))}
         </div>
       </section>
+
+      <StoryBank connected={connected} onPractice={onPractice} />
 
       <section className="card bg-base-100 border border-base-300 p-4 md:p-5">
         <h2 className="text-sm font-semibold flex items-center gap-2">
