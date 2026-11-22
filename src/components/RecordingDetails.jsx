@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X, ExternalLink, Trash2 } from 'lucide-react';
 import Bar from './Bar.jsx';
+import RecordingReview from './RecordingReview.jsx';
 import { clock, totalScore } from '../lib/format.js';
 function RecordingDetails({ record, close, remove }) {
   const ref = useRef(null);
@@ -18,24 +19,7 @@ function RecordingDetails({ record, close, remove }) {
           </button>
         </div>
         <div className="p-5 space-y-5">
-          {record.kind === 'audio' || record.mime?.startsWith('audio/') ? (
-            <div className="p-6 bg-base-200 rounded-xl">
-              <p className="text-xs font-medium text-base-content/70 mb-3">Voice recording</p>
-              <audio
-                src={'/api/recordings/' + record.id + '/media'}
-                controls
-                preload="metadata"
-                className="w-full"
-              />
-            </div>
-          ) : (
-            <video
-              src={'/api/recordings/' + record.id + '/media'}
-              controls
-              playsInline
-              className="w-full aspect-video rounded-xl bg-[#30202d]"
-            />
-          )}
+          <RecordingReview record={record} />
           <div className="flex justify-between gap-3 flex-wrap">
             <div>
               <p className="text-sm font-semibold">{record.prompt}</p>
@@ -116,12 +100,6 @@ function RecordingDetails({ record, close, remove }) {
             <div className="alert bg-pink-50 border-pink-100 text-sm">
               {record.analysisError || 'AI analysis is not available.'}
             </div>
-          )}
-          {record.transcript && (
-            <details className="bg-pink-50 rounded-xl p-4">
-              <summary className="font-semibold cursor-pointer">View transcript</summary>
-              <p className="text-sm whitespace-pre-wrap mt-3">{record.transcript}</p>
-            </details>
           )}
           <p className="text-[11px] text-[#987d8a]">
             AI scores are subjective transcript-based feedback, not a standardised measure of
