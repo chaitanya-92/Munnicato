@@ -116,8 +116,16 @@ export default function App() {
     interval = useRef(),
     startAt = useRef(0);
   const videoUrl = useMemo(() => (videoBlob ? URL.createObjectURL(videoBlob) : null), [videoBlob]);
-  const audioUrl = useMemo(() => (exportKind === 'audio' && audioBlob ? URL.createObjectURL(audioBlob) : null), [audioBlob, exportKind]);
-  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
+  const audioUrl = useMemo(
+    () => (exportKind === 'audio' && audioBlob ? URL.createObjectURL(audioBlob) : null),
+    [audioBlob, exportKind],
+  );
+  useEffect(
+    () => () => {
+      if (audioUrl) URL.revokeObjectURL(audioUrl);
+    },
+    [audioUrl],
+  );
   useEffect(
     () => () => {
       if (videoUrl) URL.revokeObjectURL(videoUrl);
@@ -276,7 +284,12 @@ export default function App() {
       fd.append('voice', audioBlob, audioBlob.type.includes('mp4') ? 'voice.m4a' : 'voice.webm');
     } else {
       fd.append('video', videoBlob, videoBlob.type.includes('mp4') ? 'video.mp4' : 'video.webm');
-      if (audioBlob) fd.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+      if (audioBlob)
+        fd.append(
+          'audio',
+          audioBlob,
+          audioBlob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm',
+        );
     }
     fd.append('mode', mode);
     fd.append('title', isAudioOnly ? 'Extracted voice recording' : chosen.name);
@@ -310,7 +323,9 @@ export default function App() {
     }
     setSeconds(Math.max(1, Math.round(editedDuration)));
     setEditing(false);
-    setMessage(kind === 'audio' ? 'Extracted audio is ready to save.' : 'Edited video is ready to save.');
+    setMessage(
+      kind === 'audio' ? 'Extracted audio is ready to save.' : 'Edited video is ready to save.',
+    );
   };
 
   const remove = async (r) => {
