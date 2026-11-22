@@ -14,6 +14,7 @@ import { clock } from '../lib/format.js';
 
 export default function StudioView({
   status,
+  topic,
   phase,
   videoBlob,
   videoUrl,
@@ -92,6 +93,11 @@ export default function StudioView({
               </button>
             </div>
           </div>
+          {topic && (
+            <div className="alert bg-base-200 border border-base-300 text-xs py-2 mb-2">
+              <span><strong className="font-semibold">Practice focus:</strong> {topic}</span>
+            </div>
+          )}
           <div className="studio-preview rounded-lg overflow-hidden bg-[#29232b] flex items-center justify-center relative">
             {phase === 'review' && exportKind === 'audio' && audioUrl ? (
               <div className="text-center w-full max-w-md px-6">
