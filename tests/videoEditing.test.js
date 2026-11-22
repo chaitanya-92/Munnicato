@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CROP_RATIOS, FILTERS, cropRect, normalizedCropRect, sourceSelection } from '../src/lib/videoEditing.js';
+import {
+  CROP_RATIOS,
+  FILTERS,
+  cropRect,
+  normalizedCropRect,
+  sourceSelection,
+} from '../src/lib/videoEditing.js';
 
 describe('video editing geometry', () => {
   it('preserves original dimensions when crop is disabled', () => {
@@ -73,9 +79,20 @@ describe('free crop geometry', () => {
 
 describe('flipped crop coordinate mapping', () => {
   it('mirrors the displayed selection into source pixels on horizontal flip', () => {
-    const rect = normalizedCropRect(1000, 500, sourceSelection({
-      x: 0.1, y: 0.2, width: 0.3, height: 0.4,
-    }, true, false));
+    const rect = normalizedCropRect(
+      1000,
+      500,
+      sourceSelection(
+        {
+          x: 0.1,
+          y: 0.2,
+          width: 0.3,
+          height: 0.4,
+        },
+        true,
+        false,
+      ),
+    );
     for (const [key, target] of Object.entries({ x: 600, y: 100, width: 300, height: 200 }))
       assert.ok(Math.abs(rect[key] - target) < 1e-6);
   });
