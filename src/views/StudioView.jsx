@@ -65,7 +65,7 @@ export default function StudioView({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <RecorderStatus phase={phase} />
-              <button
+              {(phase === 'idle' || phase === 'ready') && <button
                 type="button"
                 className="btn btn-outline btn-sm border-base-300 hover:border-primary/30"
                 onClick={phase === 'ready' ? release : openCamera}
@@ -85,7 +85,7 @@ export default function StudioView({
                   <Video size={14} />
                 )}
                 {cameraBusy ? 'Opening…' : phase === 'ready' ? 'Disable camera' : 'Enable camera'}
-              </button>
+              </button>}
             </div>
           </div>
           {topic && (
@@ -131,35 +131,42 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span
-                className="tooltip tooltip-bottom"
-                data-tip={
-                  phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'
-                }
-              >
-                <button
-                  type="button"
-                  className="studio-record-button studio-record-start"
-                  aria-label="Start recording"
-                  title={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}
-                  onClick={start}
-                  disabled={phase !== 'ready' || cameraBusy || saving}
+              {(phase === 'idle' || phase === 'ready') && (
+                <span
+                  className="tooltip tooltip-bottom"
+                  data-tip={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}
                 >
-                  <span className="record-circle" aria-hidden="true" />
-                </button>
-              </span>
-              <span className="tooltip tooltip-bottom" data-tip="Stop recording">
-                <button
-                  type="button"
-                  className="studio-record-button studio-record-stop"
-                  aria-label="Stop recording"
-                  title="Stop recording"
-                  onClick={finish}
-                  disabled={phase !== 'recording'}
-                >
-                  <Square size={17} fill="currentColor" aria-hidden="true" />
-                </button>
-              </span>
+                  <button
+                    type="button"
+                    className="studio-record-button studio-record-start"
+                    aria-label="Start recording"
+                    title={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}
+                    onClick={start}
+                    disabled={phase !== 'ready' || cameraBusy || saving}
+                  >
+                    <span className="record-circle" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+              {phase === 'recording' && (
+                <span className="tooltip tooltip-bottom" data-tip="Stop recording">
+                  <button
+                    type="button"
+                    className="studio-record-button studio-record-stop"
+                    aria-label="Stop recording"
+                    title="Stop recording"
+                    onClick={finish}
+                  >
+                    <Square size={17} fill="currentColor" aria-hidden="true" />
+                  </button>
+                </span>
+              )}
+              {phase === 'processing' && (
+                <span role="status" className="inline-flex items-center gap-2 text-xs text-base-content/70">
+                  <span className="loading loading-spinner loading-sm" />
+                  Finalizing recording…
+                </span>
+              )}
               {phase === 'review' && (
                 <>
                   <button
@@ -198,7 +205,7 @@ export default function StudioView({
                 </>
               )}
             </div>
-            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {(phase === 'idle' || phase === 'ready') && <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
               <div className="w-40 max-w-full">
                 <DaisyDropdown
                   label="Camera device"
@@ -250,7 +257,7 @@ export default function StudioView({
                   <RefreshCw size={15} />
                 </button>
               )}
-            </div>
+            </div>}
           </div>
           {phase === 'review' && !status?.connected && (
             <div className="alert bg-base-200 border border-base-300 text-xs py-2 mt-2">
