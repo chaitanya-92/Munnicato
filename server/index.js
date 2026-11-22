@@ -277,7 +277,9 @@ app.post(
       if (video && voice) return res.status(400).json({ error: 'Choose one recording type' });
       const validatedMime = detectRecordingMime(media, kind);
       if (!validatedMime)
-        return res.status(400).json({ error: 'Invalid or unsupported recording file. Please record again.' });
+        return res
+          .status(400)
+          .json({ error: 'Invalid or unsupported recording file. Please record again.' });
       const mode = String(req.body.mode || 'free');
       if (!MODES.some((m) => m.id === mode)) return res.status(400).json({ error: 'Invalid mode' });
       const title = String(req.body.title || 'Practice').slice(0, 80),
