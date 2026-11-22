@@ -25,8 +25,8 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         </button>
       </div>
       <p className="py-3 text-sm text-base-content/70">
-        <strong>{record?.title || 'This recording'}</strong> and its stored
-        feedback will be removed from Google Drive and your library. This action cannot be undone.
+        <strong>{record?.title || 'This recording'}</strong> and its stored feedback will be removed
+        from Google Drive and your library. This action cannot be undone.
       </p>
       <div className="modal-action mt-2">
         <button
