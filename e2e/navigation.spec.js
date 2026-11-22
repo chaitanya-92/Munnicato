@@ -400,7 +400,7 @@ test('desktop chrome places a compact header toggle immediately outside sidebar,
     expect(dimensions.buttonInset).toBeGreaterThanOrEqual(8);
     expect(dimensions.buttonInset).toBeLessThanOrEqual(20);
     expect(dimensions.buttonHeight).toBe(32);
-    expect(dimensions.asideBg).not.toBe(dimensions.headerBg);
+    expect(dimensions.asideBg).toBe(dimensions.headerBg);
     await expect(page.locator('.workspace-topbar .topbar-breadcrumb-page')).toHaveText('Coach');
   }
 });
@@ -434,7 +434,7 @@ test('desktop studio preview and controls fit in one browser viewport', async ({
   expect(fit.rootBottom).toBeLessThanOrEqual(fit.viewport + 4);
 });
 
-test('header and sidebar are differentiated by surface tone without dividing borders', async ({
+test('header and sidebar share the same surface with no dividing borders', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -449,7 +449,7 @@ test('header and sidebar are differentiated by surface tone without dividing bor
       borderSide: side.borderRightWidth,
     };
   });
-  expect(layout.headColor).not.toBe(layout.sideColor);
+  expect(layout.headColor).toBe(layout.sideColor);
   expect(layout.borderTop).toBe('0px');
   expect(layout.borderSide).toBe('0px');
 });
@@ -482,4 +482,24 @@ test('connected account uses a discreet Drive status beside clickable profile', 
   expect(await profile.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
   await profile.click();
   await expect(page.getByRole('menu', { name: 'Profile' })).toBeVisible();
+});
+
+test('Insights daily sessions use readable dark surfaces in both empty and completed states', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#insights');
+  const rows = page.locator('.insights-session-row');
+  await expect(rows).toHaveCount(5);
+  for (const row of await rows.all()) {
+    const colors = await row.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return { background: style.backgroundColor, text: style.color };
+    });
+    const channels = (value) => value.match(/[0-9]+/g).slice(0, 3).map(Number);
+    expect(Math.max(...channels(colors.background))).toBeLessThan(80);
+    expect(Math.min(...channels(colors.text))).toBeGreaterThan(175);
+  }
+  const header = page.locator('.workspace-topbar');
+  const sidebar = page.locator('.sidebar-desktop');
+  expect(await header.evaluate(el => getComputedStyle(el).backgroundColor))
+    .toBe(await sidebar.evaluate(el => getComputedStyle(el).backgroundColor));
 });
