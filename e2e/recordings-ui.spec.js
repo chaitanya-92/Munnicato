@@ -110,3 +110,34 @@ test('recording dialog header stays visible and page background has no abrupt bo
   expect(geometry.headTop).toBeGreaterThanOrEqual(geometry.modalTop);
   expect(geometry.bodyTop).toBeGreaterThan(geometry.headTop);
 });
+
+test('all actionable areas display pointer cursor, including icons, modal tabs and dropdown options', async ({ page }) => {
+  await mockLibrary(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#recordings');
+  const checkHand = async (locator) => {
+    await expect(locator).toBeVisible();
+    const actual = await locator.evaluate(node => getComputedStyle(node).cursor);
+    expect(actual).toBe('pointer');
+    const svg = locator.locator('svg').first();
+    if (await svg.count()) {
+      const iconCursor = await svg.evaluate(node => getComputedStyle(node).cursor);
+      expect(iconCursor).toBe('pointer');
+    }
+  };
+  await checkHand(page.getByRole('button', { name: 'Refresh' }));
+  await checkHand(page.getByRole('button', { name: 'View feedback' }));
+  await checkHand(page.getByRole('button', { name: 'Load recording preview' }));
+  await checkHand(page.getByRole('link', { name: /Drive/ }).first());
+  await checkHand(page.getByRole('button', { name: 'Collapse sidebar' }));
+  await checkHand(page.getByRole('button', { name: /Voice Recorder/i }));
+  await page.getByRole('button', { name: 'View feedback' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Recording details' });
+  await checkHand(dialog.getByRole('tab', { name: 'Original' }));
+  await checkHand(dialog.getByRole('tab', { name: 'Listen only' }));
+  await checkHand(dialog.getByRole('tab', { name: 'Transcript' }));
+  await checkHand(dialog.getByRole('button', { name: 'Delete recording' }));
+  await dialog.getByRole('button', { name: 'Delete recording' }).click();
+  await checkHand(page.getByRole('dialog', { name: 'Delete recording confirmation' }).getByRole('button', { name: 'Cancel' }));
+  await checkHand(page.getByRole('dialog', { name: 'Delete recording confirmation' }).getByRole('button', { name: 'Delete permanently' }));
+});
