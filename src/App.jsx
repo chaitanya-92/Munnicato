@@ -477,7 +477,7 @@ export default function App() {
         navigate={navigate}
         openSidebar={() => setMobileNavOpen(true)}
       />
-      <div className="flex min-h-[calc(100vh-68px)]">
+      <div className="flex min-h-[calc(100dvh-4rem)]">
         <Sidebar
           view={view}
           navigate={navigate}
