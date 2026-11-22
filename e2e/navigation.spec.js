@@ -234,3 +234,55 @@ test('Sidebar navigation labels and compact icons remain aligned', async ({ page
     });
   expect(compact).toBeLessThanOrEqual(2);
 });
+
+test('all seven navigation destinations remain visible and centered in collapsed rail', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#voice');
+  const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+  const items = sidebar.locator('.sidebar-nav-item');
+  await expect(items).toHaveCount(7);
+  await expect(sidebar.getByRole('button', { name: /Voice Recorder/i })).toHaveAttribute('aria-current', 'page');
+
+  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect.poll(() => sidebar.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(64);
+  await expect(items).toHaveCount(7);
+  const geometry = await items.evaluateAll(nodes => nodes.map(node => {
+    const button = node.getBoundingClientRect();
+    const icon = node.querySelector('svg').getBoundingClientRect();
+    const aside = node.closest('aside').getBoundingClientRect();
+    return {
+      buttonCenter: button.left + button.width / 2,
+      iconCenter: icon.left + icon.width / 2,
+      asideCenter: aside.left + aside.width / 2,
+      visible: button.top >= aside.top && button.bottom <= aside.bottom,
+    };
+  }));
+  for (const position of geometry) {
+    expect(position.visible).toBe(true);
+    expect(Math.abs(position.buttonCenter - position.asideCenter)).toBeLessThanOrEqual(2);
+    expect(Math.abs(position.iconCenter - position.buttonCenter)).toBeLessThanOrEqual(2);
+  }
+  await sidebar.getByRole('button', { name: 'Coach' }).click();
+  await expect(page.getByRole('heading', { name: 'Personal Coach' })).toBeVisible();
+  await sidebar.getByRole('button', { name: 'Expand sidebar' }).click();
+  await expect(sidebar.getByRole('button', { name: /Coach/i })).toHaveAttribute('aria-current', 'page');
+});
+
+test('sidebar has no internal vertical scroll at regular desktop height', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#coach');
+  const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+  const expanded = await sidebar.evaluate(node => ({
+    scrollHeight: node.scrollHeight,
+    clientHeight: node.clientHeight,
+    navOverflow: getComputedStyle(node.querySelector('nav')).overflowY,
+  }));
+  expect(expanded.scrollHeight).toBeLessThanOrEqual(expanded.clientHeight);
+  expect(expanded.navOverflow).toBe('hidden');
+  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  const collapsed = await sidebar.evaluate(node => ({
+    scrollHeight: node.scrollHeight,
+    clientHeight: node.clientHeight,
+  }));
+  expect(collapsed.scrollHeight).toBeLessThanOrEqual(collapsed.clientHeight);
+});
