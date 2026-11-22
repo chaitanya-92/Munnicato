@@ -18,6 +18,7 @@ import {
 import { PRACTICE_MODES } from './config/practice.js';
 import { request } from './lib/api.js';
 import { clock, totalScore } from './lib/format.js';
+import { measureAudioBlob } from './lib/audioAnalysis.js';
 import Header from './components/Header.jsx';
 import Heading from './components/Heading.jsx';
 import Logo from './components/Logo.jsx';
@@ -304,6 +305,8 @@ export default function App() {
     fd.append('duration', String(seconds || duration));
     fd.append('aiConsent', aiConsent ? 'true' : 'false');
     try {
+      const measurement = await measureAudioBlob(audioBlob);
+      if (measurement) fd.append('audioAnalysis', JSON.stringify(measurement));
       const saved = await request('/api/recordings', { method: 'POST', body: fd });
       setRecords((r) => [saved, ...r]);
       setSelected(saved);
