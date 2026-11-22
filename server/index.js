@@ -17,6 +17,7 @@ import {
   firestoreStories,
   firebaseConfigured,
 } from './firestore.js';
+import { normalizeAudioAnalysis } from './audio.js';
 
 const app = express(),
   port = +(process.env.PORT || 3000),
@@ -97,6 +98,7 @@ const out = (r) => ({
   transcriptSegments: r.transcriptSegments || [],
   findings: r.findings || [],
   analysisVersion: r.analysisVersion || 1,
+  audioAnalysis: r.audioAnalysis || null,
 });
 app.get('/api/status', (req, res) => {
   const valid = !!(req.session.user && req.session.tokens && approved(req.session.user.email));
@@ -324,6 +326,7 @@ app.post(
         transcriptSegments: [],
         findings: [],
         analysisVersion: 2,
+        audioAnalysis: normalizeAudioAnalysis(req.body.audioAnalysis),
         analysis: null,
         metrics: null,
         analysisError: null,
