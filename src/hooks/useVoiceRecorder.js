@@ -103,7 +103,9 @@ export default function useVoiceRecorder() {
 
   useEffect(() => () => {
     clearInterval(intervalRef.current);
-    recorderRef.current?.stop();
+    if (recorderRef.current?.state === 'recording') {
+      recorderRef.current.stop();
+    }
     streamRef.current?.getTracks().forEach((track) => track.stop());
   }, []);
 
