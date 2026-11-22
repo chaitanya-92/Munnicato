@@ -12,13 +12,13 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   return (
     <nav aria-label="Main navigation" className="sidebar-navigation min-h-0 flex-1 px-3 py-3">
       {NAV_GROUPS.map((group, index) => (
-        <div key={group.label} className={index ? 'mt-4' : ''}>
+        <div key={group.label} className={index ? 'mt-3' : ''}>
           {!collapsed && (
             <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-base-content/45">
               {group.label}
             </p>
           )}
-          {collapsed && index > 0 && <div className="mx-3 my-2 border-t border-base-300" />}
+          {collapsed && index > 0 && <div className="mx-2 my-2 border-t border-base-300" />}
           <ul className="menu menu-sm w-full gap-0.5 p-0">
             {group.items.map((id) => {
               const item = NAV_ITEMS.find((entry) => entry.id === id);
@@ -33,9 +33,9 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? label : undefined}
                     className={
-                      'sidebar-nav-item group relative flex min-h-11 w-full items-center rounded-lg ' +
+                      'sidebar-nav-item group relative flex min-h-10 w-full items-center rounded-lg ' +
                       'border-0 shadow-none transition-colors duration-150 ' +
-                      (collapsed ? 'justify-center !px-0 !py-2' : 'gap-3 !px-3 !py-2.5') +
+                      (collapsed ? 'justify-center !px-0 !py-2' : 'gap-3 !px-3 !py-2') +
                       (active
                         ? ' !bg-primary/10 !text-primary font-semibold'
                         : ' !bg-transparent text-base-content/70 hover:!bg-base-200/80 hover:!text-base-content')
@@ -139,7 +139,7 @@ export default function Sidebar({
       </aside>
 
       {mobileOpen && (
-        <div className="drawer drawer-open fixed inset-0 z-[80] md:hidden">
+        <div className="drawer drawer-open fixed inset-0 z-[80] md:hidden" role="presentation">
           <input className="drawer-toggle" type="checkbox" checked readOnly aria-hidden="true" />
           <div className="drawer-side">
             <button
