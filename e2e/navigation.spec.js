@@ -299,7 +299,9 @@ test('sidebar has no internal vertical scroll at regular desktop height', async 
   expect(collapsed.scrollHeight).toBeLessThanOrEqual(collapsed.clientHeight);
 });
 
-test('desktop navbar joins the sidebar with no top gap and brand lives inside sidebar', async ({ page }) => {
+test('desktop navbar joins the sidebar with no top gap and brand lives inside sidebar', async ({
+  page,
+}) => {
   for (const collapsed of [false, true]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#vocabulary');
