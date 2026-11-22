@@ -82,6 +82,14 @@ await firestoreLibrary.add(req.session.user.id,r);res.status(201).json(out(r));
 app.get('/api/recordings/:id/video',guard,async(req,res,next)=>{try{const r=await firestoreLibrary.recording(req.session.user.id,req.params.id);if(!r)return res.sendStatus(404);const drive=google.drive({version:'v3',auth:client(req)});const response=await drive.files.get({fileId:r.driveFileId,alt:'media'},{responseType:'stream',headers:req.headers.range?{Range:req.headers.range}:{}});res.status(response.status===206?206:200);res.set('Content-Type',r.mime||'video/webm');res.set('Cache-Control','private,no-store');for(const key of ['content-length','content-range','accept-ranges'])if(response.headers[key])res.set(key,response.headers[key]);response.data.on('error',next).pipe(res)}catch(e){next(e)}});
 app.delete('/api/recordings/:id',guard,async(req,res,next)=>{try{const r=await firestoreLibrary.recording(req.session.user.id,req.params.id);if(!r)return res.sendStatus(404);const drive=google.drive({version:'v3',auth:client(req)});try{await drive.files.delete({fileId:r.driveFileId})}catch(e){if(e.code!==404)throw e}await firestoreLibrary.remove(req.session.user.id,r.id);res.json({ok:true})}catch(e){next(e)}});
 app.get('/api/health',(req,res)=>res.json({ok:true,persistent:firebaseConfigured(),storage:'firestore'}));
-const dist=resolve('dist');if(existsSync(dist)){app.use(express.static(dist));app.get('*',(req,res,next)=>req.path.startsWith('/api/')||req.path.startsWith('/auth/')?next():res.sendFile(resolve(dist,'index.html')))}
+const dist=resolve('dist');
+if(existsSync(dist)){
+  app.use(express.static(dist));
+  app.get('*',(req,res,next)=>req.path.startsWith('/api/')||req.path.startsWith('/auth/')?next():res.sendFile(resolve(dist,'index.html')));
+}else{
+  // In development Vite serves the single-page UI on 5173, not Express on 3000.
+  app.get('/',(req,res)=>res.redirect(frontend+'/'));
+}
+
 app.use((err,req,res,next)=>{console.error(err.message);if(res.headersSent)return next(err);res.status(err instanceof multer.MulterError?413:500).json({error:'Operation failed; retry or check server configuration.'})});
 app.listen(port,()=>console.log('Munnicato running on '+base));
