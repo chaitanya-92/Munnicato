@@ -41,6 +41,7 @@ export default function App() {
       return isView(v) ? v : 'studio';
     }),
     [pendingDelete, setPendingDelete] = useState(null),
+    [deleting, setDeleting] = useState(false),
     [voiceBusy, setVoiceBusy] = useState(false),
     [sidebarCollapsed, setSidebarCollapsed] = useState(false),
     [mobileNavOpen, setMobileNavOpen] = useState(false),
@@ -429,6 +430,8 @@ export default function App() {
   };
 
   const remove = async (r) => {
+    if (deleting) return;
+    setDeleting(true);
     try {
       await request('/api/recordings/' + r.id, { method: 'DELETE' });
       setRecords((a) => a.filter((x) => x.id !== r.id));
@@ -436,16 +439,27 @@ export default function App() {
       setPendingDelete(null);
       setMessage('Recording deleted from Drive and library.');
     } catch (e) {
-      setError(e.message);
-      setPendingDelete(null);
+      setError('Could not delete recording: ' + e.message);
+    } finally {
+      setDeleting(false);
     }
   };
   const confirmDelete = (r) => setPendingDelete(r);
   const logout = async () => {
-    await request('/api/logout', { method: 'POST' });
-    setStatus((s) => ({ ...s, connected: false, user: null }));
-    setRecords([]);
-    release();
+    if (['recording', 'processing', 'review'].includes(phase) || voiceBusy || saving || editing) {
+      setError('Save or discard your recording before signing out.');
+      return;
+    }
+    try {
+      await request('/api/logout', { method: 'POST' });
+      setStatus((current) => ({ ...current, connected: false, user: null }));
+      setRecords([]);
+      setSelected(null);
+      release();
+      navigate('studio', true);
+    } catch (cause) {
+      setError('Sign out failed: ' + cause.message);
+    }
   };
   const [visibleCount, setVisibleCount] = useState(12);
   const filteredRecords = records.filter((r) =>
@@ -630,6 +644,7 @@ export default function App() {
           record={pendingDelete}
           cancel={() => setPendingDelete(null)}
           confirm={() => remove(pendingDelete)}
+          deleting={deleting}
         />
       )}
     </div>
