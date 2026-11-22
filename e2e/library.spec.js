@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('authenticated library can search, review, seek transcript and delete a recording', async ({ page }) => {
+test('authenticated library can search, review, seek transcript and delete a recording', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
@@ -16,16 +18,20 @@ test('authenticated library can search, review, seek transcript and delete a rec
     createdAt: '2026-11-22T08:30:00.000Z',
     driveUrl: 'https://drive.google.com/file/d/example/view',
     transcript: 'Um, the first milestone was completed.',
-    transcriptSegments: [{ id: 0, start: 0, end: 2, text: 'Um, the first milestone was completed.' }],
-    findings: [{
-      id: 'filler-0',
-      skill: 'Filler reduction',
-      description: '1 filler expression in this transcript segment.',
-      timestamp: 0,
-      evidence: 'Um, the first milestone was completed.',
-      recommendation: 'Pause instead of using a filler.',
-      availability: 'estimated-transcription',
-    }],
+    transcriptSegments: [
+      { id: 0, start: 0, end: 2, text: 'Um, the first milestone was completed.' },
+    ],
+    findings: [
+      {
+        id: 'filler-0',
+        skill: 'Filler reduction',
+        description: '1 filler expression in this transcript segment.',
+        timestamp: 0,
+        evidence: 'Um, the first milestone was completed.',
+        recommendation: 'Pause instead of using a filler.',
+        availability: 'estimated-transcription',
+      },
+    ],
     metrics: { wordCount: 7, wordsPerMinute: 35, fillerCount: 1, fillerPer100Words: 14.3 },
     analysis: null,
   };
@@ -35,7 +41,8 @@ test('authenticated library can search, review, seek transcript and delete a rec
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        connected: true, oauthConfigured: true,
+        connected: true,
+        oauthConfigured: true,
         user: { name: 'Test User' },
       }),
     }),
@@ -46,7 +53,9 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await page.route('**/api/recordings/' + id, (route) => {
     if (route.request().method() === 'DELETE') {
       return route.fulfill({
-        status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }),
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true }),
       });
     }
     return route.continue();
