@@ -503,7 +503,7 @@ export default function App() {
           mobileOpen={mobileNavOpen}
           setMobileOpen={setMobileNavOpen}
         />
-        <main id="home" className="flex-1 min-w-0 w-full px-3 md:px-6 pb-4">
+        <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={view}
