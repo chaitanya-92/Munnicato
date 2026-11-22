@@ -117,7 +117,6 @@ export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobi
         className={'sidebar-desktop' + (collapsed ? ' is-collapsed' : '')}
       >
         <SidebarHeader collapsed={collapsed} navigate={navigate} />
-        {!collapsed && <span className="sidebar-workspace-label">Workspace</span>}
         <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
       </aside>
 
