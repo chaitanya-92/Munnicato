@@ -161,11 +161,12 @@ test('all actionable areas display pointer cursor, including icons, modal tabs a
   const checkHand = async (locator) => {
     await expect(locator).toBeVisible();
     const actual = await locator.evaluate((node) => getComputedStyle(node).cursor);
-    expect(actual).toBe('pointer');
+    // Once the visible hand is active, the underlying OS cursor is hidden.
+    expect(['pointer', 'none']).toContain(actual);
     const svg = locator.locator('svg').first();
     if (await svg.count()) {
       const iconCursor = await svg.evaluate((node) => getComputedStyle(node).cursor);
-      expect(iconCursor).toBe('pointer');
+      expect(['pointer', 'none']).toContain(iconCursor);
     }
   };
   await checkHand(page.getByRole('button', { name: 'Refresh' }));
@@ -237,8 +238,26 @@ test('hovered delete controls expose a hand cursor at the actual hit target', as
       },
       { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 },
     );
-    expect(hit.cursor, name + ': hit cursor').toBe('pointer');
+    expect(hit.cursor, name + ': underlying cursor hidden').toBe('none');
     expect(hit.button, name + ': hit target').toContain(name);
+    const hand = page.getByTestId('pointer-hand');
+    await expect(hand).toHaveClass(/is-visible/);
+    const visibleHand = await hand.evaluate(node => {
+      const svg = node.querySelector('svg');
+      const box = node.getBoundingClientRect();
+      return {
+        opacity: getComputedStyle(node).opacity,
+        pointerEvents: getComputedStyle(node).pointerEvents,
+        svgWidth: svg?.getBoundingClientRect().width,
+        x: box.x,
+        y: box.y,
+      };
+    });
+    expect(visibleHand.opacity).toBe('1');
+    expect(visibleHand.pointerEvents).toBe('none');
+    expect(visibleHand.svgWidth).toBeGreaterThan(25);
+    expect(Math.abs(visibleHand.x - (bounds.x + bounds.width / 2 - 15))).toBeLessThan(2);
+    expect(Math.abs(visibleHand.y - (bounds.y + bounds.height / 2 - 3))).toBeLessThan(2);
   }
 });
 
