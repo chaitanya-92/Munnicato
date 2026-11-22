@@ -80,6 +80,8 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await dialog.getByRole('button', { name: 'Delete recording' }).click();
   await expect(page.getByText('Delete this recording?')).toBeVisible();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(page.getByText('No matching recordings')).toBeVisible();
+  await page.getByRole('searchbox', { name: 'Search recordings' }).fill('');
   await expect(page.getByText('Your recording library is ready')).toBeVisible();
   expect(errors).toEqual([]);
 });
