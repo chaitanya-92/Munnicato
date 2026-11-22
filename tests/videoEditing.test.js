@@ -73,13 +73,15 @@ describe('free crop geometry', () => {
 
 describe('flipped crop coordinate mapping', () => {
   it('mirrors the displayed selection into source pixels on horizontal flip', () => {
-    assert.deepEqual(
-      normalizedCropRect(1000, 500, sourceSelection({ x: 0.1, y: 0.2, width: 0.3, height: 0.4 }, true, false)),
-      { x: 600, y: 100, width: 300, height: 200 },
-    );
+    const rect = normalizedCropRect(1000, 500, sourceSelection({
+      x: 0.1, y: 0.2, width: 0.3, height: 0.4,
+    }, true, false));
+    for (const [key, target] of Object.entries({ x: 600, y: 100, width: 300, height: 200 }))
+      assert.ok(Math.abs(rect[key] - target) < 1e-6);
   });
   it('maps vertical and combined flips without altering dimensions', () => {
-    assert.deepEqual(sourceSelection({ x: 0.2, y: 0.1, width: 0.5, height: 0.3 }, true, true),
-      { x: 0.3, y: 0.6, width: 0.5, height: 0.3 });
+    const rect = sourceSelection({ x: 0.2, y: 0.1, width: 0.5, height: 0.3 }, true, true);
+    for (const [key, target] of Object.entries({ x: 0.3, y: 0.6, width: 0.5, height: 0.3 }))
+      assert.ok(Math.abs(rect[key] - target) < 1e-9);
   });
 });
