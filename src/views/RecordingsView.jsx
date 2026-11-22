@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, RefreshCw, Video, Mic, ArrowRight, ExternalLink } from 'lucide-react';
+import { Search, RefreshCw, Video, Mic, ArrowRight, ExternalLink, X } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import { totalScore, clock } from '../lib/format.js';
 
@@ -24,20 +24,34 @@ export default function RecordingsView({
           detail="Replay audio and video sessions and review your speaking feedback."
         />
         <div className="flex flex-wrap gap-2 items-center">
-          <label className="input input-bordered flex items-center gap-2 w-full sm:w-52">
-            <Search size={16} className="opacity-55" />
+          <div className="input input-bordered flex items-center gap-2 w-full sm:w-60">
+            <Search size={15} className="opacity-55 shrink-0" />
             <input
               type="search"
               value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
+              onChange={(event) => {
+                setSearch(event.target.value);
                 setVisibleCount(12);
               }}
               placeholder="Search recordings"
-              className="grow min-w-0"
+              className="grow min-w-0 text-xs"
               aria-label="Search recordings"
             />
-          </label>
+            {search && (
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs btn-square shrink-0"
+                aria-label="Clear search"
+                title="Clear search"
+                onClick={() => {
+                  setSearch('');
+                  setVisibleCount(12);
+                }}
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
           {status?.connected && (
             <button type="button" onClick={load} className="btn btn-outline btn-sm">
               <RefreshCw size={15} /> Refresh
