@@ -54,12 +54,12 @@ export default function StudioView({
           </span>
         </div>
       )}
-      <section id="studio" className="studio-workspace max-w-5xl mx-auto pt-3 md:pt-4 pb-2">
-        <div className="card bg-base-100 border border-base-300 shadow-sm p-3 md:p-4">
-          <div className="flex justify-between gap-3 items-center mb-2">
+      <section id="studio" className="studio-workspace mx-auto max-w-6xl pt-4 pb-5">
+        <div className="card border border-base-300 bg-base-100 p-4 sm:p-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div>
-              <h3 className="font-semibold text-sm">Studio</h3>
-              <p className="text-[11px] text-base-content/50">
+              <h3 className="text-sm font-semibold tracking-tight">Studio</h3>
+              <p className="mt-0.5 text-[11px] text-base-content/55">
                 Record and save to Google Drive · 5 minute sessions
               </p>
             </div>
@@ -89,13 +89,13 @@ export default function StudioView({
             </div>
           </div>
           {topic && (
-            <div className="alert bg-base-200 border border-base-300 text-xs py-2 mb-2">
+            <div className="mb-3 rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs leading-5">
               <span>
                 <strong className="font-semibold">Practice focus:</strong> {topic}
               </span>
             </div>
           )}
-          <div className="studio-preview rounded-lg overflow-hidden bg-[#29232b] flex items-center justify-center relative">
+          <div className="studio-preview relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-[#29232b]">
             {phase === 'review' && exportKind === 'audio' && audioUrl ? (
               <div className="text-center w-full max-w-md px-6">
                 <p className="text-white text-sm mb-4">Extracted audio preview</p>
@@ -129,7 +129,7 @@ export default function StudioView({
               </div>
             )}
           </div>
-          <div className="studio-toolbar flex flex-wrap gap-3 items-center justify-between pt-3 pb-2">
+          <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -185,8 +185,8 @@ export default function StudioView({
                 </>
               )}
             </div>
-            <div className="flex flex-wrap items-center justify-end gap-2 min-w-0">
-              <div className="w-40 max-w-[calc(50vw-28px)]">
+            <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+              <div className="w-40 max-w-full">
                 <DaisyDropdown
                   label="Camera device"
                   value={cameraId}
@@ -206,7 +206,7 @@ export default function StudioView({
                   ]}
                 />
               </div>
-              <div className="w-44 max-w-[calc(50vw-28px)]">
+              <div className="w-44 max-w-full">
                 <DaisyDropdown
                   label="Microphone device"
                   value={micId}
@@ -245,7 +245,7 @@ export default function StudioView({
               <span>Sign in with an approved Google account to save your recording to Drive.</span>
             </div>
           )}
-          <label className="flex gap-2 text-[11px] leading-4 text-base-content/60 items-center border-t border-base-300 pt-2">
+          <label className="flex items-start gap-2 border-t border-base-300 pt-3 text-[11px] leading-5 text-base-content/60">
             <input
               type="checkbox"
               className="checkbox checkbox-primary checkbox-xs"
