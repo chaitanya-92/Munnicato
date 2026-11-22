@@ -7,13 +7,7 @@ import React, { useEffect, useRef } from 'react';
  */
 const modalStack = [];
 
-export default function AppModal({
-  children,
-  onClose,
-  locked = false,
-  label,
-  className = '',
-}) {
+export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
   const innerRef = useRef(null);
   const closeRef = useRef(onClose);
   const lockedRef = useRef(locked);
@@ -28,11 +22,12 @@ export default function AppModal({
     document.body.style.overflow = 'hidden';
     modalStack.push(token);
 
-    const focusable = () => Array.from(
-      innerRef.current?.querySelectorAll(
-        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-      ) || [],
-    ).filter((element) => element.getClientRects().length);
+    const focusable = () =>
+      Array.from(
+        innerRef.current?.querySelectorAll(
+          'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ) || [],
+      ).filter((element) => element.getClientRects().length);
     focusable()[0]?.focus();
 
     const onKeyDown = (event) => {
@@ -79,7 +74,9 @@ export default function AppModal({
         type="button"
         className="modal-backdrop"
         disabled={locked}
-        onClick={() => { if (!locked) onClose?.(); }}
+        onClick={() => {
+          if (!locked) onClose?.();
+        }}
         aria-label={'Close ' + label}
       >
         Close
