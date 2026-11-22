@@ -22,7 +22,11 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
             <h3 className="font-semibold text-sm mt-1">{focus.skill}</h3>
             <p className="text-xs text-base-content/65 mt-1">{focus.evidence}</p>
           </div>
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => onPractice(focus.exercise)}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => onPractice(focus.exercise)}
+          >
             Practice {focus.exercise.label}
           </button>
         </div>
@@ -90,7 +94,9 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
           )}
         </div>
       </div>
-      <div className="mt-4"><RecordingComparison records={records} /></div>
+      <div className="mt-4">
+        <RecordingComparison records={records} />
+      </div>
     </section>
   );
 }

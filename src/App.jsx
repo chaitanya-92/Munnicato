@@ -463,7 +463,8 @@ export default function App() {
                   }}
                 />
               )}
-              {view === 'insights' && <InsightsView
+              {view === 'insights' && (
+                <InsightsView
                   records={records}
                   todays={todays}
                   avg={avg}
@@ -472,7 +473,8 @@ export default function App() {
                     setTopic(exercise.prompt);
                     navigate('studio');
                   }}
-                />}
+                />
+              )}
               {view === 'recordings' && (
                 <RecordingsView
                   records={records}
