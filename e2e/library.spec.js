@@ -104,14 +104,19 @@ test('authenticated library can search, review, seek transcript and delete a rec
       ),
     ),
   );
-  console.log('DIALOG_ROLE_NODES', JSON.stringify(await page.locator('[role="dialog"]').evaluateAll((nodes) =>
-    nodes.map((node) => ({
-      text: node.innerText.slice(0, 120),
-      klass: node.className,
-      parent: node.parentElement?.className,
-      html: node.outerHTML.slice(0, 160),
-    })),
-  )));
+  console.log(
+    'DIALOG_ROLE_NODES',
+    JSON.stringify(
+      await page.locator('[role="dialog"]').evaluateAll((nodes) =>
+        nodes.map((node) => ({
+          text: node.innerText.slice(0, 120),
+          klass: node.className,
+          parent: node.parentElement?.className,
+          html: node.outerHTML.slice(0, 160),
+        })),
+      ),
+    ),
+  );
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
