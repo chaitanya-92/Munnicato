@@ -19,6 +19,7 @@ export const CROP_RATIOS = [
   { id: 'square', label: 'Square · 1:1', ratio: 1 },
   { id: 'portrait', label: 'Portrait · 9:16', ratio: 9 / 16 },
   { id: 'wide', label: 'Landscape · 16:9', ratio: 16 / 9 },
+  { id: 'free', label: 'Free crop · drag anywhere', ratio: null },
 ];
 
 export const chooseMime = (options) => options.find((mime) => MediaRecorder.isTypeSupported(mime));
@@ -32,6 +33,20 @@ export function cropRect(width, height, ratio) {
   }
   const cropHeight = width / ratio;
   return { x: 0, y: (height - cropHeight) / 2, width, height: cropHeight };
+}
+
+/**
+ * Convert a user-selected normalized crop to source pixels. Keep the selection
+ * inside the frame and ensure a nonempty result even for malformed UI input.
+ */
+export function normalizedCropRect(width, height, selection) {
+  if (!selection) return cropRect(width, height, null);
+  const finite = (v, fallback) => Number.isFinite(Number(v)) ? Number(v) : fallback;
+  const x = Math.max(0, Math.min(0.99, finite(selection.x, 0)));
+  const y = Math.max(0, Math.min(0.99, finite(selection.y, 0)));
+  const w = Math.max(0.01, Math.min(1 - x, finite(selection.width, 1)));
+  const h = Math.max(0.01, Math.min(1 - y, finite(selection.height, 1)));
+  return { x: x * width, y: y * height, width: w * width, height: h * height };
 }
 
 function waitFor(element, event, onError) {
@@ -133,7 +148,9 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
     } else {
       const originalRatio =
         options.crop === 'original' ? null : CROP_RATIOS.find((r) => r.id === options.crop)?.ratio;
-      const crop = cropRect(video.videoWidth, video.videoHeight, originalRatio);
+      const crop = options.crop === 'free'
+        ? normalizedCropRect(video.videoWidth, video.videoHeight, options.cropSelection)
+        : cropRect(video.videoWidth, video.videoHeight, originalRatio);
       if (!crop.width || !crop.height) throw new Error('The video dimensions are invalid.');
       const canvas = document.createElement('canvas');
       const shrink = Math.min(1, 1280 / crop.width, 720 / crop.height);
