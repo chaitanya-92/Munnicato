@@ -1,3 +1,4 @@
+import React from 'react';
 import { Search, RefreshCw, Video, Mic, ArrowRight, ExternalLink } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import { totalScore, clock } from '../lib/format.js';
