@@ -13,6 +13,8 @@ export default function RecordingMedia({
   muted = false,
   compact = false,
   autoLoad = false,
+  seekSeconds = null,
+  onMediaElement,
 }) {
   const url = '/api/recordings/' + encodeURIComponent(record.id) + '/media';
   const [source, setSource] = useState(url);
@@ -97,6 +99,10 @@ export default function RecordingMedia({
   };
 
   const MediaTag = audioOnly ? 'audio' : 'video';
+  useEffect(() => {
+    if (!mediaRef.current || seekSeconds == null || !Number.isFinite(Number(seekSeconds))) return;
+    try { mediaRef.current.currentTime = Number(seekSeconds); } catch { /* Metadata not ready yet. */ }
+  }, [seekSeconds, source]);
   return (
     <div className={'recording-media' + (compact ? ' is-compact' : '')}>
       <MediaTag
@@ -112,7 +118,11 @@ export default function RecordingMedia({
           (audioOnly ? 'Play voice recording: ' : 'Play video recording: ') + record.title
         }
         onError={onFailure}
-        onLoadedMetadata={() => {
+        onLoadedMetadata={(event) => {
+          if (seekSeconds != null && Number.isFinite(Number(seekSeconds))) {
+            try { event.currentTarget.currentTime = Number(seekSeconds); } catch { /* Seekable ranges not ready. */ }
+          }
+          onMediaElement?.(event.currentTarget);
           setPhase('ready');
           setMessage('');
         }}
