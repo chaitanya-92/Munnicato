@@ -447,7 +447,11 @@ export default function App() {
       setDeleting(false);
     }
   };
-  const confirmDelete = (r) => setPendingDelete(r);
+  const confirmDelete = (record) => {
+    // A delete confirmation replaces (rather than stacks over) the detail viewer.
+    setSelected(null);
+    setPendingDelete(record);
+  };
   const logout = async () => {
     if (['recording', 'processing', 'review'].includes(phase) || voiceBusy || saving || editing) {
       setError('Save or discard your recording before signing out.');
