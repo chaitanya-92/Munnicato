@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
@@ -11,11 +11,21 @@ let originalBodyOverflow = '';
 
 export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
   const innerRef = useRef(null);
+  const portalRoot = useRef(null);
+  if (!portalRoot.current) portalRoot.current = document.createElement('div');
   const closeRef = useRef(onClose);
   const lockedRef = useRef(locked);
   const tokenRef = useRef(Symbol('munnicato-modal'));
   closeRef.current = onClose;
   lockedRef.current = locked;
+
+  // An isolated portal root guarantees no stale overlays survive unmount,
+  // including React StrictMode mount/cleanup cycles.
+  useLayoutEffect(() => {
+    const node = portalRoot.current;
+    document.body.appendChild(node);
+    return () => node.remove();
+  }, []);
 
   useEffect(() => {
     const token = tokenRef.current;
@@ -92,6 +102,6 @@ export default function AppModal({ children, onClose, locked = false, label, cla
         Close
       </button>
     </div>,
-    document.body,
+    portalRoot.current,
   );
 }
