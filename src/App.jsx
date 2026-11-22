@@ -1,9 +1,23 @@
-import React,{useEffect,useMemo,useRef,useState} from 'react';
-import {AnimatePresence,motion,useReducedMotion} from 'motion/react';
-import {Video,ArrowRight,Square,RotateCcw,CloudUpload,CheckCircle2,TrendingUp,ShieldCheck,ExternalLink,VideoOff,X,RefreshCw,Search} from 'lucide-react';
-import {PRACTICE_MODES} from './config/practice.js';
-import {request} from './lib/api.js';
-import {clock,totalScore} from './lib/format.js';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import {
+  Video,
+  ArrowRight,
+  Square,
+  RotateCcw,
+  CloudUpload,
+  CheckCircle2,
+  TrendingUp,
+  ShieldCheck,
+  ExternalLink,
+  VideoOff,
+  X,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
+import { PRACTICE_MODES } from './config/practice.js';
+import { request } from './lib/api.js';
+import { clock, totalScore } from './lib/format.js';
 import Header from './components/Header.jsx';
 import Heading from './components/Heading.jsx';
 import Logo from './components/Logo.jsx';
@@ -13,42 +27,396 @@ import RecordingDetails from './components/RecordingDetails.jsx';
 import StudioView from './views/StudioView.jsx';
 import InsightsView from './views/InsightsView.jsx';
 import RecordingsView from './views/RecordingsView.jsx';
-export default function App(){
- const [view,setView]=useState(()=>{const v=window.location.hash.slice(1);return ['studio','insights','recordings'].includes(v)?v:'studio'}),[pendingDelete,setPendingDelete]=useState(null),[search,setSearch]=useState(''),[aiConsent,setAiConsent]=useState(false),[status,setStatus]=useState(null),[records,setRecords]=useState([]),[mode,setMode]=useState('free'),[topic,setTopic]=useState(''),[duration,setDuration]=useState(300),[phase,setPhase]=useState('idle'),[stream,setStream]=useState(null),[seconds,setSeconds]=useState(0),[videoBlob,setVideoBlob]=useState(null),[audioBlob,setAudioBlob]=useState(null),[selected,setSelected]=useState(null),[error,setError]=useState(''),[message,setMessage]=useState(''),[saving,setSaving]=useState(false),[cameras,setCameras]=useState([]),[mics,setMics]=useState([]),[cameraId,setCameraId]=useState(''),[micId,setMicId]=useState('');
- const prefersReduced=useReducedMotion();
- const navigate=(next,force=false)=>{if(next!=='studio'&&!force&&(phase==='recording'||phase==='review')){setError('Save or discard your current recording before switching views.');return}if(next!=='studio'){media.current?.getTracks().forEach(t=>t.stop());media.current=null;setStream(null);setPhase('idle')}setView(next);window.history.pushState(null,'','#'+next);window.scrollTo({top:0,behavior:'instant'})};
- useEffect(()=>{const change=()=>{const v=window.location.hash.slice(1);const next=['studio','insights','recordings'].includes(v)?v:'studio';setView(next)};window.addEventListener('hashchange',change);window.addEventListener('popstate',change);return()=>{window.removeEventListener('hashchange',change);window.removeEventListener('popstate',change)}},[]);
- const player=useRef(),media=useRef(),videoRec=useRef(),audioRec=useRef(),videoParts=useRef([]),audioParts=useRef([]),interval=useRef(),startAt=useRef(0);
- const videoUrl=useMemo(()=>videoBlob?URL.createObjectURL(videoBlob):null,[videoBlob]);
- useEffect(()=>()=>{if(videoUrl)URL.revokeObjectURL(videoUrl)},[videoUrl]);
- const load=async()=>{try{const data=await request('/api/status');setStatus(data);if(data.connected){try{setRecords(await request('/api/recordings'))}catch(e){setRecords([]);setError('Signed in, but recordings could not load: '+e.message)}}else setRecords([])}catch(e){setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.')}};
- useEffect(()=>{const url=new URL(window.location.href);const code=url.searchParams.get('auth_error');if(code){const errors={not_approved:'This account is not approved. Check ALLOWED_GOOGLE_EMAILS and restart the backend.',no_approved_emails:'Add at least one address to ALLOWED_GOOGLE_EMAILS in .env.',oauth_unconfigured:'Google OAuth credentials are missing.',google_denied:'Google login was cancelled or denied.',invalid_state:'Login session expired. Please retry.',session_error:'The session could not be saved.',login_failed:'Google login failed. Check OAuth client settings and test users.'};setError(errors[code]||'Sign-in failed. Please retry.');url.searchParams.delete('auth_error');window.history.replaceState({},'',url.pathname+url.search+url.hash)}load();return()=>{clearInterval(interval.current);media.current?.getTracks().forEach(t=>t.stop())}},[]);
- const modes=status?.modes||PRACTICE_MODES,chosen=modes.find(m=>m.id===mode)||modes[0];
- const release=()=>{media.current?.getTracks().forEach(t=>t.stop());media.current=null;setStream(null);setPhase('idle')};
- const openCamera=async()=>{setError('');if(!navigator.mediaDevices?.getUserMedia)return setError('Camera needs HTTPS or localhost');try{media.current?.getTracks().forEach(t=>t.stop());const s=await navigator.mediaDevices.getUserMedia({video:cameraId?{deviceId:{ideal:cameraId}}:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:micId?{deviceId:{ideal:micId}}:{echoCancellation:true,noiseSuppression:true}});media.current=s;setStream(s);setPhase('ready');const devices=await navigator.mediaDevices.enumerateDevices();setCameras(devices.filter(x=>x.kind==='videoinput'));setMics(devices.filter(x=>x.kind==='audioinput'))}catch(e){setError('Camera permission error: '+e.message)}};
- useEffect(()=>{if(player.current&&stream){player.current.srcObject=stream;player.current.play().catch(()=>{})}},[stream,phase,view]);
- const finish=()=>{clearInterval(interval.current);if(videoRec.current?.state!=='inactive')videoRec.current?.stop();if(audioRec.current?.state!=='inactive')audioRec.current?.stop();setPhase('review')};
- const start=()=>{try{videoParts.current=[];audioParts.current=[];setVideoBlob(null);setAudioBlob(null);const vm=['video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));const am=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));const vr=new MediaRecorder(media.current,vm?{mimeType:vm,videoBitsPerSecond:1400000}:{});const ar=new MediaRecorder(new MediaStream(media.current.getAudioTracks()),am?{mimeType:am}:{});vr.ondataavailable=e=>e.data.size&&videoParts.current.push(e.data);ar.ondataavailable=e=>e.data.size&&audioParts.current.push(e.data);vr.onstop=()=>setVideoBlob(new Blob(videoParts.current,{type:vr.mimeType||'video/webm'}));ar.onstop=()=>setAudioBlob(new Blob(audioParts.current,{type:ar.mimeType||'audio/webm'}));vr.start(1000);ar.start(1000);videoRec.current=vr;audioRec.current=ar;startAt.current=Date.now();setSeconds(0);setPhase('recording');interval.current=setInterval(()=>setSeconds(prev=>{const n=Math.floor((Date.now()-startAt.current)/1000);if(n>=duration){queueMicrotask(finish);return duration}return n}),250)}catch(e){setError('Unable to record: '+e.message)}};
- const retake=()=>{setVideoBlob(null);setAudioBlob(null);setSeconds(0);setPhase(stream?'ready':'idle')};
- const save=async()=>{if(!status?.connected)return setError('Connect your Google account first');if(!videoBlob)return;setSaving(true);setError('');setMessage('Uploading to your Google Drive…');const fd=new FormData();fd.append('video',videoBlob,videoBlob.type.includes('mp4')?'video.mp4':'video.webm');if(audioBlob)fd.append('audio',audioBlob,audioBlob.type.includes('mp4')?'speech.m4a':'speech.webm');fd.append('mode',mode);fd.append('title',chosen.name);fd.append('prompt',topic||chosen.prompt);fd.append('duration',String(seconds||duration));fd.append('aiConsent',aiConsent?'true':'false');try{const saved=await request('/api/recordings',{method:'POST',body:fd});setRecords(r=>[saved,...r]);setSelected(saved);setMessage('Saved to Google Drive.');retake();release();navigate('recordings',true)}catch(e){setError(e.message);setMessage('')}finally{setSaving(false)}};
- const remove=async(r)=>{try{await request('/api/recordings/'+r.id,{method:'DELETE'});setRecords(a=>a.filter(x=>x.id!==r.id));setSelected(null);setPendingDelete(null);setMessage('Recording deleted from Drive and library.')}catch(e){setError(e.message);setPendingDelete(null)}};
- const confirmDelete=(r)=>setPendingDelete(r);
- const logout=async()=>{await request('/api/logout',{method:'POST'});setStatus(s=>({...s,connected:false,user:null}));setRecords([]);release()};
- const [visibleCount,setVisibleCount]=useState(12);
- const filteredRecords=records.filter(r=>([r.title,r.prompt,r.mode].join(' ')).toLowerCase().includes(search.trim().toLowerCase()));
- const today=new Date().toDateString(),todays=records.filter(r=>new Date(r.createdAt).toDateString()===today),rated=records.map(r=>totalScore(r.analysis)).filter(x=>x!=null),avg=rated.length?Math.round(rated.reduce((a,b)=>a+b,0)/rated.length):null;
- return <div data-theme="munnicato" className="workspace-shell min-h-screen"><Header status={status} logout={logout} view={view} navigate={navigate}/><main id="home" className="max-w-7xl mx-auto px-3 md:px-5 pb-3">
- <div className="tabs tabs-box bg-base-200 sm:hidden mt-4 w-full grid grid-cols-3" role="tablist" aria-label="App sections">{[['studio','Studio'],['insights','Insights'],['recordings','Recordings']].map(([id,name])=><button type="button" role="tab" aria-selected={view===id} key={id} className={'tab '+(view===id?'tab-active':'')} onClick={()=>navigate(id)}>{name}</button>)}</div>
- <AnimatePresence mode="wait" initial={false}><motion.div key={view} initial={prefersReduced?false:{opacity:0,y:10}} animate={{opacity:1,y:0}} exit={prefersReduced?{opacity:1}:{opacity:0,y:-8}} transition={{duration:prefersReduced?0:0.2,ease:'easeOut'}}>
- 
-{view==='studio'&&<StudioView status={status} phase={phase} videoBlob={videoBlob} videoUrl={videoUrl} stream={stream} player={player} seconds={seconds} duration={duration} openCamera={openCamera} start={start} release={release} finish={finish} retake={retake} saving={saving} save={save} aiConsent={aiConsent} setAiConsent={setAiConsent} cameraId={cameraId} setCameraId={setCameraId} cameras={cameras} micId={micId} setMicId={setMicId} mics={mics}/>}
- {view==='insights'&&<InsightsView records={records} todays={todays} avg={avg}/>}
- {view==='recordings'&&<RecordingsView records={records} filteredRecords={filteredRecords} search={search} setSearch={setSearch} visibleCount={visibleCount} setVisibleCount={setVisibleCount} status={status} load={load} setSelected={setSelected} navigate={navigate}/>}
- </motion.div></AnimatePresence>
+export default function App() {
+  const [view, setView] = useState(() => {
+      const v = window.location.hash.slice(1);
+      return ['studio', 'insights', 'recordings'].includes(v) ? v : 'studio';
+    }),
+    [pendingDelete, setPendingDelete] = useState(null),
+    [search, setSearch] = useState(''),
+    [aiConsent, setAiConsent] = useState(false),
+    [status, setStatus] = useState(null),
+    [records, setRecords] = useState([]),
+    [mode, setMode] = useState('free'),
+    [topic, setTopic] = useState(''),
+    [duration, setDuration] = useState(300),
+    [phase, setPhase] = useState('idle'),
+    [stream, setStream] = useState(null),
+    [seconds, setSeconds] = useState(0),
+    [videoBlob, setVideoBlob] = useState(null),
+    [audioBlob, setAudioBlob] = useState(null),
+    [selected, setSelected] = useState(null),
+    [error, setError] = useState(''),
+    [message, setMessage] = useState(''),
+    [saving, setSaving] = useState(false),
+    [cameras, setCameras] = useState([]),
+    [mics, setMics] = useState([]),
+    [cameraId, setCameraId] = useState(''),
+    [micId, setMicId] = useState('');
+  const prefersReduced = useReducedMotion();
+  const navigate = (next, force = false) => {
+    if (next !== 'studio' && !force && (phase === 'recording' || phase === 'review')) {
+      setError('Save or discard your current recording before switching views.');
+      return;
+    }
+    if (next !== 'studio') {
+      media.current?.getTracks().forEach((t) => t.stop());
+      media.current = null;
+      setStream(null);
+      setPhase('idle');
+    }
+    setView(next);
+    window.history.pushState(null, '', '#' + next);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+  useEffect(() => {
+    const change = () => {
+      const v = window.location.hash.slice(1);
+      const next = ['studio', 'insights', 'recordings'].includes(v) ? v : 'studio';
+      setView(next);
+    };
+    window.addEventListener('hashchange', change);
+    window.addEventListener('popstate', change);
+    return () => {
+      window.removeEventListener('hashchange', change);
+      window.removeEventListener('popstate', change);
+    };
+  }, []);
+  const player = useRef(),
+    media = useRef(),
+    videoRec = useRef(),
+    audioRec = useRef(),
+    videoParts = useRef([]),
+    audioParts = useRef([]),
+    interval = useRef(),
+    startAt = useRef(0);
+  const videoUrl = useMemo(() => (videoBlob ? URL.createObjectURL(videoBlob) : null), [videoBlob]);
+  useEffect(
+    () => () => {
+      if (videoUrl) URL.revokeObjectURL(videoUrl);
+    },
+    [videoUrl],
+  );
+  const load = async () => {
+    try {
+      const data = await request('/api/status');
+      setStatus(data);
+      if (data.connected) {
+        try {
+          setRecords(await request('/api/recordings'));
+        } catch (e) {
+          setRecords([]);
+          setError('Signed in, but recordings could not load: ' + e.message);
+        }
+      } else setRecords([]);
+    } catch (e) {
+      setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+    }
+  };
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    const code = url.searchParams.get('auth_error');
+    if (code) {
+      const errors = {
+        not_approved:
+          'This account is not approved. Check ALLOWED_GOOGLE_EMAILS and restart the backend.',
+        no_approved_emails: 'Add at least one address to ALLOWED_GOOGLE_EMAILS in .env.',
+        oauth_unconfigured: 'Google OAuth credentials are missing.',
+        google_denied: 'Google login was cancelled or denied.',
+        invalid_state: 'Login session expired. Please retry.',
+        session_error: 'The session could not be saved.',
+        login_failed: 'Google login failed. Check OAuth client settings and test users.',
+      };
+      setError(errors[code] || 'Sign-in failed. Please retry.');
+      url.searchParams.delete('auth_error');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
+    load();
+    return () => {
+      clearInterval(interval.current);
+      media.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+  const modes = status?.modes || PRACTICE_MODES,
+    chosen = modes.find((m) => m.id === mode) || modes[0];
+  const release = () => {
+    media.current?.getTracks().forEach((t) => t.stop());
+    media.current = null;
+    setStream(null);
+    setPhase('idle');
+  };
+  const openCamera = async () => {
+    setError('');
+    if (!navigator.mediaDevices?.getUserMedia) return setError('Camera needs HTTPS or localhost');
+    try {
+      media.current?.getTracks().forEach((t) => t.stop());
+      const s = await navigator.mediaDevices.getUserMedia({
+        video: cameraId
+          ? { deviceId: { ideal: cameraId } }
+          : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
+        audio: micId
+          ? { deviceId: { ideal: micId } }
+          : { echoCancellation: true, noiseSuppression: true },
+      });
+      media.current = s;
+      setStream(s);
+      setPhase('ready');
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      setCameras(devices.filter((x) => x.kind === 'videoinput'));
+      setMics(devices.filter((x) => x.kind === 'audioinput'));
+    } catch (e) {
+      setError('Camera permission error: ' + e.message);
+    }
+  };
+  useEffect(() => {
+    if (player.current && stream) {
+      player.current.srcObject = stream;
+      player.current.play().catch(() => {});
+    }
+  }, [stream, phase, view]);
+  const finish = () => {
+    clearInterval(interval.current);
+    if (videoRec.current?.state !== 'inactive') videoRec.current?.stop();
+    if (audioRec.current?.state !== 'inactive') audioRec.current?.stop();
+    setPhase('review');
+  };
+  const start = () => {
+    try {
+      videoParts.current = [];
+      audioParts.current = [];
+      setVideoBlob(null);
+      setAudioBlob(null);
+      const vm = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) =>
+        MediaRecorder.isTypeSupported(t),
+      );
+      const am = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((t) =>
+        MediaRecorder.isTypeSupported(t),
+      );
+      const vr = new MediaRecorder(
+        media.current,
+        vm ? { mimeType: vm, videoBitsPerSecond: 1400000 } : {},
+      );
+      const ar = new MediaRecorder(
+        new MediaStream(media.current.getAudioTracks()),
+        am ? { mimeType: am } : {},
+      );
+      vr.ondataavailable = (e) => e.data.size && videoParts.current.push(e.data);
+      ar.ondataavailable = (e) => e.data.size && audioParts.current.push(e.data);
+      vr.onstop = () =>
+        setVideoBlob(new Blob(videoParts.current, { type: vr.mimeType || 'video/webm' }));
+      ar.onstop = () =>
+        setAudioBlob(new Blob(audioParts.current, { type: ar.mimeType || 'audio/webm' }));
+      vr.start(1000);
+      ar.start(1000);
+      videoRec.current = vr;
+      audioRec.current = ar;
+      startAt.current = Date.now();
+      setSeconds(0);
+      setPhase('recording');
+      interval.current = setInterval(
+        () =>
+          setSeconds((prev) => {
+            const n = Math.floor((Date.now() - startAt.current) / 1000);
+            if (n >= duration) {
+              queueMicrotask(finish);
+              return duration;
+            }
+            return n;
+          }),
+        250,
+      );
+    } catch (e) {
+      setError('Unable to record: ' + e.message);
+    }
+  };
+  const retake = () => {
+    setVideoBlob(null);
+    setAudioBlob(null);
+    setSeconds(0);
+    setPhase(stream ? 'ready' : 'idle');
+  };
+  const save = async () => {
+    if (!status?.connected) return setError('Connect your Google account first');
+    if (!videoBlob) return;
+    setSaving(true);
+    setError('');
+    setMessage('Uploading to your Google Drive…');
+    const fd = new FormData();
+    fd.append('video', videoBlob, videoBlob.type.includes('mp4') ? 'video.mp4' : 'video.webm');
+    if (audioBlob)
+      fd.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+    fd.append('mode', mode);
+    fd.append('title', chosen.name);
+    fd.append('prompt', topic || chosen.prompt);
+    fd.append('duration', String(seconds || duration));
+    fd.append('aiConsent', aiConsent ? 'true' : 'false');
+    try {
+      const saved = await request('/api/recordings', { method: 'POST', body: fd });
+      setRecords((r) => [saved, ...r]);
+      setSelected(saved);
+      setMessage('Saved to Google Drive.');
+      retake();
+      release();
+      navigate('recordings', true);
+    } catch (e) {
+      setError(e.message);
+      setMessage('');
+    } finally {
+      setSaving(false);
+    }
+  };
+  const remove = async (r) => {
+    try {
+      await request('/api/recordings/' + r.id, { method: 'DELETE' });
+      setRecords((a) => a.filter((x) => x.id !== r.id));
+      setSelected(null);
+      setPendingDelete(null);
+      setMessage('Recording deleted from Drive and library.');
+    } catch (e) {
+      setError(e.message);
+      setPendingDelete(null);
+    }
+  };
+  const confirmDelete = (r) => setPendingDelete(r);
+  const logout = async () => {
+    await request('/api/logout', { method: 'POST' });
+    setStatus((s) => ({ ...s, connected: false, user: null }));
+    setRecords([]);
+    release();
+  };
+  const [visibleCount, setVisibleCount] = useState(12);
+  const filteredRecords = records.filter((r) =>
+    [r.title, r.prompt, r.mode].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
+  );
+  const today = new Date().toDateString(),
+    todays = records.filter((r) => new Date(r.createdAt).toDateString() === today),
+    rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null),
+    avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
+  return (
+    <div data-theme="munnicato" className="workspace-shell min-h-screen">
+      <Header status={status} logout={logout} view={view} navigate={navigate} />
+      <main id="home" className="max-w-7xl mx-auto px-3 md:px-5 pb-3">
+        <div
+          className="tabs tabs-box bg-base-200 sm:hidden mt-4 w-full grid grid-cols-3"
+          role="tablist"
+          aria-label="App sections"
+        >
+          {[
+            ['studio', 'Studio'],
+            ['insights', 'Insights'],
+            ['recordings', 'Recordings'],
+          ].map(([id, name]) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={view === id}
+              key={id}
+              className={'tab ' + (view === id ? 'tab-active' : '')}
+              onClick={() => navigate(id)}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={view}
+            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+            transition={{ duration: prefersReduced ? 0 : 0.2, ease: 'easeOut' }}
+          >
+            {view === 'studio' && (
+              <StudioView
+                status={status}
+                phase={phase}
+                videoBlob={videoBlob}
+                videoUrl={videoUrl}
+                stream={stream}
+                player={player}
+                seconds={seconds}
+                duration={duration}
+                openCamera={openCamera}
+                start={start}
+                release={release}
+                finish={finish}
+                retake={retake}
+                saving={saving}
+                save={save}
+                aiConsent={aiConsent}
+                setAiConsent={setAiConsent}
+                cameraId={cameraId}
+                setCameraId={setCameraId}
+                cameras={cameras}
+                micId={micId}
+                setMicId={setMicId}
+                mics={mics}
+              />
+            )}
+            {view === 'insights' && <InsightsView records={records} todays={todays} avg={avg} />}
+            {view === 'recordings' && (
+              <RecordingsView
+                records={records}
+                filteredRecords={filteredRecords}
+                search={search}
+                setSearch={setSearch}
+                visibleCount={visibleCount}
+                setVisibleCount={setVisibleCount}
+                status={status}
+                load={load}
+                setSelected={setSelected}
+                navigate={navigate}
+              />
+            )}
+          </motion.div>
+        </AnimatePresence>
 
- {view!=='studio'&&<footer className="border-t border-pink-100 mt-8 pt-4 pb-3 flex flex-col sm:flex-row justify-between gap-4 items-center"><Logo/><p className="text-xs text-[#a18b9a]">Made for voices in progress. One day at a time.</p></footer>}</main>
- {(error||message)&&<div className="toast toast-end toast-top z-[120]"><div role="status" className={'alert shadow-lg max-w-md '+(error?'alert-error':'alert-success')}><span className="text-sm">{error||message}</span><button type="button" className="btn btn-ghost btn-sm btn-square" onClick={()=>{setError('');setMessage('')}} aria-label="Dismiss notification"><X size={15}/></button></div></div>}
- {selected&&<RecordingDetails key={selected.id} record={selected} close={()=>setSelected(null)} remove={confirmDelete}/>}
- {pendingDelete&&<DeleteConfirm key={pendingDelete.id} record={pendingDelete} cancel={()=>setPendingDelete(null)} confirm={()=>remove(pendingDelete)}/>}
- </div>
+        {view !== 'studio' && (
+          <footer className="border-t border-pink-100 mt-8 pt-4 pb-3 flex flex-col sm:flex-row justify-between gap-4 items-center">
+            <Logo />
+            <p className="text-xs text-[#a18b9a]">
+              Made for voices in progress. One day at a time.
+            </p>
+          </footer>
+        )}
+      </main>
+      {(error || message) && (
+        <div className="toast toast-end toast-top z-[120]">
+          <div
+            role="status"
+            className={'alert shadow-lg max-w-md ' + (error ? 'alert-error' : 'alert-success')}
+          >
+            <span className="text-sm">{error || message}</span>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm btn-square"
+              onClick={() => {
+                setError('');
+                setMessage('');
+              }}
+              aria-label="Dismiss notification"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+      {selected && (
+        <RecordingDetails
+          key={selected.id}
+          record={selected}
+          close={() => setSelected(null)}
+          remove={confirmDelete}
+        />
+      )}
+      {pendingDelete && (
+        <DeleteConfirm
+          key={pendingDelete.id}
+          record={pendingDelete}
+          cancel={() => setPendingDelete(null)}
+          confirm={() => remove(pendingDelete)}
+        />
+      )}
+    </div>
+  );
 }

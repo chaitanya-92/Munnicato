@@ -1,55 +1,231 @@
-@import "tailwindcss";
-@plugin "daisyui" { themes: false; }
-@plugin "daisyui/theme" {
- name:"munnicato";default:true;prefersdark:false;color-scheme:light;
- --color-base-100:#ffffff;--color-base-200:#f8f8f9;--color-base-300:#eceaec;--color-base-content:#29262d;
- --color-primary:#c43b78;--color-primary-content:#ffffff;
- --color-secondary:#f5e9ee;--color-secondary-content:#5c3549;
- --color-accent:#a83567;--color-accent-content:#ffffff;
- --color-neutral:#302b32;--color-neutral-content:#ffffff;
- --color-info:#40749d;--color-success:#287451;--color-warning:#a96b28;--color-error:#b93a52;
- --radius-selector:.55rem;--radius-field:.55rem;--radius-box:.75rem;
+@import 'tailwindcss';
+@plugin "daisyui" {
+  themes: false;
 }
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#ffffff;color:#29262d;-webkit-font-smoothing:antialiased}
-html{scroll-behavior:smooth}
-body{margin:0;min-height:100vh}
-button{cursor:pointer}
-.workspace-shell{background:#ffffff}
-.brand-mark{height:34px;width:34px;display:grid;place-items:center;background:#c43b78;color:white;border-radius:9px}
-.nav-link{display:inline-flex;align-items:center;padding:9px 14px;border-radius:8px;transition:background .15s,color .15s}
-.nav-link:hover{background:#f9f2f5;color:#9c2c5d}
-.eyebrow{color:#b83e73;font-size:10px;letter-spacing:.13em;font-weight:750}
-.btn{font-weight:600;letter-spacing:0;box-shadow:none;transition:background-color .15s,border-color .15s,transform .15s}
-.btn:active:not(:disabled){transform:translateY(1px)}
-.btn-primary{background:#c43b78;border-color:#c43b78;color:white}
-.btn-primary:hover{background:#a92d65;border-color:#a92d65}
-.card{border-radius:12px}
-.select,.textarea,.input{border-radius:8px}
-.soft-shadow{box-shadow:0 3px 16px rgba(49,24,39,.045)}
-.metric-track{height:7px;border-radius:4px;background:#f1e4eb;overflow:hidden}
-.metric-fill{height:100%;background:#c43b78;border-radius:4px}
-.rec-dot{animation:pulse 1.1s infinite}
-@keyframes pulse{50%{opacity:.35}}
-video{object-fit:contain}
-button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #c43b78;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rec-dot{animation:none}}
+@plugin "daisyui/theme" {
+  name: 'munnicato';
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f8f8f9;
+  --color-base-300: #eceaec;
+  --color-base-content: #29262d;
+  --color-primary: #c43b78;
+  --color-primary-content: #ffffff;
+  --color-secondary: #f5e9ee;
+  --color-secondary-content: #5c3549;
+  --color-accent: #a83567;
+  --color-accent-content: #ffffff;
+  --color-neutral: #302b32;
+  --color-neutral-content: #ffffff;
+  --color-info: #40749d;
+  --color-success: #287451;
+  --color-warning: #a96b28;
+  --color-error: #b93a52;
+  --radius-selector: 0.55rem;
+  --radius-field: 0.55rem;
+  --radius-box: 0.75rem;
+}
+:root {
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  background: #ffffff;
+  color: #29262d;
+  -webkit-font-smoothing: antialiased;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+button {
+  cursor: pointer;
+}
+.workspace-shell {
+  background: #ffffff;
+}
+.brand-mark {
+  height: 34px;
+  width: 34px;
+  display: grid;
+  place-items: center;
+  background: #c43b78;
+  color: white;
+  border-radius: 9px;
+}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 14px;
+  border-radius: 8px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.nav-link:hover {
+  background: #f9f2f5;
+  color: #9c2c5d;
+}
+.eyebrow {
+  color: #b83e73;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+  font-weight: 750;
+}
+.btn {
+  font-weight: 600;
+  letter-spacing: 0;
+  box-shadow: none;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    transform 0.15s;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-primary {
+  background: #c43b78;
+  border-color: #c43b78;
+  color: white;
+}
+.btn-primary:hover {
+  background: #a92d65;
+  border-color: #a92d65;
+}
+.card {
+  border-radius: 12px;
+}
+.select,
+.textarea,
+.input {
+  border-radius: 8px;
+}
+.soft-shadow {
+  box-shadow: 0 3px 16px rgba(49, 24, 39, 0.045);
+}
+.metric-track {
+  height: 7px;
+  border-radius: 4px;
+  background: #f1e4eb;
+  overflow: hidden;
+}
+.metric-fill {
+  height: 100%;
+  background: #c43b78;
+  border-radius: 4px;
+}
+.rec-dot {
+  animation: pulse 1.1s infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+video {
+  object-fit: contain;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #c43b78;
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rec-dot {
+    animation: none;
+  }
+}
 
 /* Keep all daisyUI dropdown menus above nearby cards and input rows. */
-.dropdown[open]{z-index:60;position:relative}
-.dropdown .dropdown-content{z-index:80;max-width:min(92vw,360px)}
+.dropdown[open] {
+  z-index: 60;
+  position: relative;
+}
+.dropdown .dropdown-content {
+  z-index: 80;
+  max-width: min(92vw, 360px);
+}
 /* Avoid clipping the camera/mic menus within studio cards. */
-#studio .card,#studio aside{overflow:visible}
+#studio .card,
+#studio aside {
+  overflow: visible;
+}
 /* Dashboard-style content transitions remain subtle. */
-@media(prefers-reduced-motion:reduce){.btn,.nav-link{transition:none}}
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .nav-link {
+    transition: none;
+  }
+}
 
 /* Studio is a focused, viewport-friendly workspace rather than a landing page. */
-#studio .studio-preview{height:min(61vh,530px);min-height:250px;max-height:530px;aspect-ratio:16/9}
-#studio .btn{font-size:.75rem}
-#studio .dropdown summary.btn{min-height:34px;height:34px;padding-inline:10px}
-#studio .textarea{min-height:52px}
-#studio .card{box-shadow:0 1px 5px rgb(41 38 45 / .025)}
-#studio .studio-toolbar .dropdown[open]{z-index:90}
-#studio .studio-toolbar .dropdown-content{top:auto;bottom:calc(100% + 6px);margin-top:0;transform-origin:bottom right}
-@media(max-width:1023px){#studio .studio-preview{height:auto;min-height:0;aspect-ratio:16/9;max-height:none}}
-@media(max-height:760px) and (min-width:1024px){#studio .studio-preview{height:51vh;min-height:220px}}
-@media(max-width:640px){#studio .studio-toolbar{align-items:stretch}#studio .studio-toolbar>div{width:100%;justify-content:center}#studio .studio-toolbar>div:last-child{justify-content:space-between}}
+#studio .studio-preview {
+  height: min(61vh, 530px);
+  min-height: 250px;
+  max-height: 530px;
+  aspect-ratio: 16/9;
+}
+#studio .btn {
+  font-size: 0.75rem;
+}
+#studio .dropdown summary.btn {
+  min-height: 34px;
+  height: 34px;
+  padding-inline: 10px;
+}
+#studio .textarea {
+  min-height: 52px;
+}
+#studio .card {
+  box-shadow: 0 1px 5px rgb(41 38 45 / 0.025);
+}
+#studio .studio-toolbar .dropdown[open] {
+  z-index: 90;
+}
+#studio .studio-toolbar .dropdown-content {
+  top: auto;
+  bottom: calc(100% + 6px);
+  margin-top: 0;
+  transform-origin: bottom right;
+}
+@media (max-width: 1023px) {
+  #studio .studio-preview {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 16/9;
+    max-height: none;
+  }
+}
+@media (max-height: 760px) and (min-width: 1024px) {
+  #studio .studio-preview {
+    height: 51vh;
+    min-height: 220px;
+  }
+}
+@media (max-width: 640px) {
+  #studio .studio-toolbar {
+    align-items: stretch;
+  }
+  #studio .studio-toolbar > div {
+    width: 100%;
+    justify-content: center;
+  }
+  #studio .studio-toolbar > div:last-child {
+    justify-content: space-between;
+  }
+}

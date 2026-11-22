@@ -3,93 +3,327 @@ import express from 'express';
 import session from 'express-session';
 import sessionFileStore from 'session-file-store';
 import multer from 'multer';
-import {google} from 'googleapis';
-import OpenAI,{toFile} from 'openai';
-import {Readable} from 'node:stream';
+import { google } from 'googleapis';
+import OpenAI, { toFile } from 'openai';
+import { Readable } from 'node:stream';
 import crypto from 'node:crypto';
-import {existsSync,mkdirSync} from 'node:fs';
-import {resolve} from 'node:path';
-import {MODES,metrics,safeReport} from './coach.js';
-import {findOrCreateFolder} from './drive-library.js';
-import {firestoreLibrary,firebaseConfigured} from './firestore.js';
+import { existsSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { MODES, metrics, safeReport } from './coach.js';
+import { findOrCreateFolder } from './drive-library.js';
+import { firestoreLibrary, firebaseConfigured } from './firestore.js';
 
-const app=express(),port=+(process.env.PORT||3000),base=(process.env.BASE_URL||'http://localhost:3000').replace(/\/$/,'');
-const prod=process.env.NODE_ENV==='production';
-const frontend=(process.env.FRONTEND_URL||(prod?base:'http://localhost:5173')).replace(/\/$/,'');
-const home=(code)=>frontend+'/?'+new URLSearchParams({auth_error:code}).toString();
-if(prod&&(!process.env.SESSION_SECRET||process.env.SESSION_SECRET.length<32))throw Error('Production needs a 32+ character SESSION_SECRET');
-app.disable('x-powered-by');app.set('trust proxy',1);app.use(express.json({limit:'128kb'}));
-const sessionSecret=process.env.SESSION_SECRET||'local-dev-secret-change-me-before-deployment';
-const sessionDir=resolve(process.env.SESSION_DIR||'.sessions');
-mkdirSync(sessionDir,{recursive:true,mode:0o700});
-const FileStore=sessionFileStore(session);
-app.use(session({name:'munnicato.sid',secret:sessionSecret,resave:false,saveUninitialized:false,store:new FileStore({path:sessionDir,secret:sessionSecret,ttl:604800,retries:1}),cookie:{httpOnly:true,sameSite:'lax',secure:prod,maxAge:604800000}}));
-const approvedEmails=new Set((process.env.ALLOWED_GOOGLE_EMAILS||'').split(',').map(x=>x.trim().toLowerCase()).filter(Boolean));
-const approved=email=>typeof email==='string'&&approvedEmails.has(email.trim().toLowerCase());
-const configured=()=>!!(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET);
-const oauth=()=>new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID,process.env.GOOGLE_CLIENT_SECRET,base+'/auth/google/callback');
-const client=req=>{const c=oauth();c.setCredentials(req.session.tokens);c.on('tokens',x=>{req.session.tokens={...req.session.tokens,...x};req.session.save(()=>{})});return c};
-const guard=(req,res,next)=>!req.session.user||!req.session.tokens?res.status(401).json({error:'Connect Google Drive first'}):!approved(req.session.user.email)?res.status(403).json({error:'This Google account is not approved for Munnicato'}):!firebaseConfigured()?res.status(503).json({error:'Set up Firebase Firestore credentials in the backend .env first'}):next();
-const out=r=>({id:r.id,title:r.title,mode:r.mode,prompt:r.prompt,duration:r.duration,createdAt:r.created_at||r.createdAt,mime:r.mime,driveUrl:'https://drive.google.com/file/d/'+(r.drive_file_id||r.driveFileId)+'/view',analysis:r.analysis,transcript:r.transcript,metrics:r.metrics,analysisError:r.analysis_error||r.analysisError});
-app.get('/api/status',(req,res)=>{const valid=!!(req.session.user&&req.session.tokens&&approved(req.session.user.email));res.set('Cache-Control','no-store');res.json({connected:valid,user:valid?req.session.user:null,oauthConfigured:configured(),aiConfigured:!!process.env.OPENAI_API_KEY,persistent:firebaseConfigured(),storage:'firestore',modes:MODES})});
-app.get('/auth/google',(req,res)=>{
-  if(!configured())return res.redirect(home('oauth_unconfigured'));
-  if(!approvedEmails.size)return res.redirect(home('no_approved_emails'));
-  req.session.oauthState=crypto.randomBytes(24).toString('hex');
-  req.session.save(err=>{
-    if(err)return res.redirect(home('session_error'));
-    res.redirect(oauth().generateAuthUrl({access_type:'offline',prompt:'consent',scope:['openid','email','profile','https://www.googleapis.com/auth/drive.file'],state:req.session.oauthState}));
+const app = express(),
+  port = +(process.env.PORT || 3000),
+  base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+const prod = process.env.NODE_ENV === 'production';
+const frontend = (process.env.FRONTEND_URL || (prod ? base : 'http://localhost:5173')).replace(
+  /\/$/,
+  '',
+);
+const home = (code) => frontend + '/?' + new URLSearchParams({ auth_error: code }).toString();
+if (prod && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32))
+  throw Error('Production needs a 32+ character SESSION_SECRET');
+app.disable('x-powered-by');
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '128kb' }));
+const sessionSecret = process.env.SESSION_SECRET || 'local-dev-secret-change-me-before-deployment';
+const sessionDir = resolve(process.env.SESSION_DIR || '.sessions');
+mkdirSync(sessionDir, { recursive: true, mode: 0o700 });
+const FileStore = sessionFileStore(session);
+app.use(
+  session({
+    name: 'munnicato.sid',
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    store: new FileStore({ path: sessionDir, secret: sessionSecret, ttl: 604800, retries: 1 }),
+    cookie: { httpOnly: true, sameSite: 'lax', secure: prod, maxAge: 604800000 },
+  }),
+);
+const approvedEmails = new Set(
+  (process.env.ALLOWED_GOOGLE_EMAILS || '')
+    .split(',')
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean),
+);
+const approved = (email) =>
+  typeof email === 'string' && approvedEmails.has(email.trim().toLowerCase());
+const configured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+const oauth = () =>
+  new google.auth.OAuth2(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET,
+    base + '/auth/google/callback',
+  );
+const client = (req) => {
+  const c = oauth();
+  c.setCredentials(req.session.tokens);
+  c.on('tokens', (x) => {
+    req.session.tokens = { ...req.session.tokens, ...x };
+    req.session.save(() => {});
+  });
+  return c;
+};
+const guard = (req, res, next) =>
+  !req.session.user || !req.session.tokens
+    ? res.status(401).json({ error: 'Connect Google Drive first' })
+    : !approved(req.session.user.email)
+      ? res.status(403).json({ error: 'This Google account is not approved for Munnicato' })
+      : !firebaseConfigured()
+        ? res
+            .status(503)
+            .json({ error: 'Set up Firebase Firestore credentials in the backend .env first' })
+        : next();
+const out = (r) => ({
+  id: r.id,
+  title: r.title,
+  mode: r.mode,
+  prompt: r.prompt,
+  duration: r.duration,
+  createdAt: r.created_at || r.createdAt,
+  mime: r.mime,
+  driveUrl: 'https://drive.google.com/file/d/' + (r.drive_file_id || r.driveFileId) + '/view',
+  analysis: r.analysis,
+  transcript: r.transcript,
+  metrics: r.metrics,
+  analysisError: r.analysis_error || r.analysisError,
+});
+app.get('/api/status', (req, res) => {
+  const valid = !!(req.session.user && req.session.tokens && approved(req.session.user.email));
+  res.set('Cache-Control', 'no-store');
+  res.json({
+    connected: valid,
+    user: valid ? req.session.user : null,
+    oauthConfigured: configured(),
+    aiConfigured: !!process.env.OPENAI_API_KEY,
+    persistent: firebaseConfigured(),
+    storage: 'firestore',
+    modes: MODES,
   });
 });
-app.get('/auth/google/callback',async(req,res)=>{
-  if(req.query.error)return res.redirect(home('google_denied'));
-  const expected=req.session.oauthState;
+app.get('/auth/google', (req, res) => {
+  if (!configured()) return res.redirect(home('oauth_unconfigured'));
+  if (!approvedEmails.size) return res.redirect(home('no_approved_emails'));
+  req.session.oauthState = crypto.randomBytes(24).toString('hex');
+  req.session.save((err) => {
+    if (err) return res.redirect(home('session_error'));
+    res.redirect(
+      oauth().generateAuthUrl({
+        access_type: 'offline',
+        prompt: 'consent',
+        scope: ['openid', 'email', 'profile', 'https://www.googleapis.com/auth/drive.file'],
+        state: req.session.oauthState,
+      }),
+    );
+  });
+});
+app.get('/auth/google/callback', async (req, res) => {
+  if (req.query.error) return res.redirect(home('google_denied'));
+  const expected = req.session.oauthState;
   delete req.session.oauthState;
-  if(!expected||typeof req.query.state!=='string'||req.query.state!==expected)return res.redirect(home('invalid_state'));
-  try{
-    const c=oauth();
-    const {tokens}=await c.getToken(String(req.query.code||''));
+  if (!expected || typeof req.query.state !== 'string' || req.query.state !== expected)
+    return res.redirect(home('invalid_state'));
+  try {
+    const c = oauth();
+    const { tokens } = await c.getToken(String(req.query.code || ''));
     c.setCredentials(tokens);
-    const info=(await google.oauth2({version:'v2',auth:c}).userinfo.get()).data;
-    if(info.verified_email!==true||!approved(info.email))return res.redirect(home('not_approved'));
-    req.session.regenerate(err=>{
-      if(err)return res.redirect(home('session_error'));
-      req.session.tokens=tokens;
-      req.session.user={id:String(info.id),name:info.given_name||info.name||'Speaker',email:info.email,picture:info.picture};
-      req.session.save(saveErr=>res.redirect(saveErr?home('session_error'):frontend+'/'));
+    const info = (await google.oauth2({ version: 'v2', auth: c }).userinfo.get()).data;
+    if (info.verified_email !== true || !approved(info.email))
+      return res.redirect(home('not_approved'));
+    req.session.regenerate((err) => {
+      if (err) return res.redirect(home('session_error'));
+      req.session.tokens = tokens;
+      req.session.user = {
+        id: String(info.id),
+        name: info.given_name || info.name || 'Speaker',
+        email: info.email,
+        picture: info.picture,
+      };
+      req.session.save((saveErr) => res.redirect(saveErr ? home('session_error') : frontend + '/'));
     });
-  }catch(e){
-    console.error('Google login failed:',e?.message||e);
+  } catch (e) {
+    console.error('Google login failed:', e?.message || e);
     res.redirect(home('login_failed'));
   }
 });
-app.post('/api/logout',(req,res)=>req.session.destroy(()=>{res.clearCookie('munnicato.sid');res.json({ok:true})}));
-app.get('/api/recordings',guard,async(req,res,next)=>{try{res.json((await firestoreLibrary.recordings(req.session.user.id)).map(out))}catch(e){next(e)}});
-const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:125*1024*1024,files:2}});
-app.post('/api/recordings',guard,upload.fields([{name:'video',maxCount:1},{name:'audio',maxCount:1}]),async(req,res,next)=>{let drive,fileId;try{
-const video=req.files?.video?.[0],audio=req.files?.audio?.[0];if(!video||!video.mimetype.startsWith('video/'))return res.status(400).json({error:'Missing video'});
-const mode=String(req.body.mode||'free');if(!MODES.some(m=>m.id===mode))return res.status(400).json({error:'Invalid mode'});
-const title=String(req.body.title||'Practice').slice(0,80),prompt=String(req.body.prompt||'').slice(0,1000),duration=Math.max(1,Math.min(1800,Number(req.body.duration)||300)),id=crypto.randomUUID();
-drive=google.drive({version:'v3',auth:client(req)});
-const root=await findOrCreateFolder(drive,'Munnicato');
-const sub=await findOrCreateFolder(drive,'Recordings',root);
-fileId=(await drive.files.create({requestBody:{name:new Date().toISOString().replace(/[:.]/g,'-')+'_'+id+'.'+(video.mimetype.includes('mp4')?'mp4':'webm'),parents:[sub]},media:{mimeType:video.mimetype,body:Readable.from(video.buffer)},fields:'id'},{timeout:180000})).data.id;
-const r={id,userId:req.session.user.id,title,mode,prompt,duration,mime:video.mimetype,driveFileId:fileId,createdAt:new Date().toISOString(),transcript:null,analysis:null,metrics:null,analysisError:null};
-if(process.env.OPENAI_API_KEY&&audio&&req.body.aiConsent==='true'){try{const ai=new OpenAI({apiKey:process.env.OPENAI_API_KEY,timeout:90000});const ext=audio.mimetype.includes('mp4')?'m4a':'webm';const text=(await ai.audio.transcriptions.create({model:process.env.OPENAI_TRANSCRIPTION_MODEL||'whisper-1',file:await toFile(audio.buffer,'audio.'+ext,{type:audio.mimetype})})).text||'';r.transcript=text;r.metrics=metrics(text,duration);if(text.trim()){const response=await ai.chat.completions.create({model:process.env.OPENAI_EVALUATION_MODEL||'gpt-4o-mini',response_format:{type:'json_object'},messages:[{role:'system',content:'You are a thoughtful communication coach. Evaluate TEXT only, never claim to assess voice, pronunciation, confidence, emotions, posture or face. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths (array), improvements (array), nextExercise, corrections (array {original,better,why}). Use only transcript evidence.'},{role:'user',content:'Prompt: '+prompt+'\nTranscript: '+text.slice(0,25000)}]});r.analysis=safeReport(JSON.parse(response.choices[0].message.content||'{}'))}}catch(e){console.error('AI:',e.message);r.analysisError='Video saved; AI feedback unavailable.'}}
-else r.analysisError=req.body.aiConsent==='true'?'Video saved; AI feedback not configured or audio unavailable.':'Video saved without AI analysis, as requested.';
-await firestoreLibrary.add(req.session.user.id,r);res.status(201).json(out(r));
-}catch(e){if(drive&&fileId)await drive.files.delete({fileId}).catch(()=>{});next(e)}});
-app.get('/api/recordings/:id/video',guard,async(req,res,next)=>{try{const r=await firestoreLibrary.recording(req.session.user.id,req.params.id);if(!r)return res.sendStatus(404);const drive=google.drive({version:'v3',auth:client(req)});const response=await drive.files.get({fileId:r.driveFileId,alt:'media'},{responseType:'stream',headers:req.headers.range?{Range:req.headers.range}:{}});res.status(response.status===206?206:200);res.set('Content-Type',r.mime||'video/webm');res.set('Cache-Control','private,no-store');for(const key of ['content-length','content-range','accept-ranges'])if(response.headers[key])res.set(key,response.headers[key]);response.data.on('error',next).pipe(res)}catch(e){next(e)}});
-app.delete('/api/recordings/:id',guard,async(req,res,next)=>{try{const r=await firestoreLibrary.recording(req.session.user.id,req.params.id);if(!r)return res.sendStatus(404);const drive=google.drive({version:'v3',auth:client(req)});try{await drive.files.delete({fileId:r.driveFileId})}catch(e){if(e.code!==404)throw e}await firestoreLibrary.remove(req.session.user.id,r.id);res.json({ok:true})}catch(e){next(e)}});
-app.get('/api/health',(req,res)=>res.json({ok:true,persistent:firebaseConfigured(),storage:'firestore'}));
-const dist=resolve('dist');
-if(existsSync(dist)){
+app.post('/api/logout', (req, res) =>
+  req.session.destroy(() => {
+    res.clearCookie('munnicato.sid');
+    res.json({ ok: true });
+  }),
+);
+app.get('/api/recordings', guard, async (req, res, next) => {
+  try {
+    res.json((await firestoreLibrary.recordings(req.session.user.id)).map(out));
+  } catch (e) {
+    next(e);
+  }
+});
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 125 * 1024 * 1024, files: 2 },
+});
+app.post(
+  '/api/recordings',
+  guard,
+  upload.fields([
+    { name: 'video', maxCount: 1 },
+    { name: 'audio', maxCount: 1 },
+  ]),
+  async (req, res, next) => {
+    let drive, fileId;
+    try {
+      const video = req.files?.video?.[0],
+        audio = req.files?.audio?.[0];
+      if (!video || !video.mimetype.startsWith('video/'))
+        return res.status(400).json({ error: 'Missing video' });
+      const mode = String(req.body.mode || 'free');
+      if (!MODES.some((m) => m.id === mode)) return res.status(400).json({ error: 'Invalid mode' });
+      const title = String(req.body.title || 'Practice').slice(0, 80),
+        prompt = String(req.body.prompt || '').slice(0, 1000),
+        duration = Math.max(1, Math.min(1800, Number(req.body.duration) || 300)),
+        id = crypto.randomUUID();
+      drive = google.drive({ version: 'v3', auth: client(req) });
+      const root = await findOrCreateFolder(drive, 'Munnicato');
+      const sub = await findOrCreateFolder(drive, 'Recordings', root);
+      fileId = (
+        await drive.files.create(
+          {
+            requestBody: {
+              name:
+                new Date().toISOString().replace(/[:.]/g, '-') +
+                '_' +
+                id +
+                '.' +
+                (video.mimetype.includes('mp4') ? 'mp4' : 'webm'),
+              parents: [sub],
+            },
+            media: { mimeType: video.mimetype, body: Readable.from(video.buffer) },
+            fields: 'id',
+          },
+          { timeout: 180000 },
+        )
+      ).data.id;
+      const r = {
+        id,
+        userId: req.session.user.id,
+        title,
+        mode,
+        prompt,
+        duration,
+        mime: video.mimetype,
+        driveFileId: fileId,
+        createdAt: new Date().toISOString(),
+        transcript: null,
+        analysis: null,
+        metrics: null,
+        analysisError: null,
+      };
+      if (process.env.OPENAI_API_KEY && audio && req.body.aiConsent === 'true') {
+        try {
+          const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
+          const ext = audio.mimetype.includes('mp4') ? 'm4a' : 'webm';
+          const text =
+            (
+              await ai.audio.transcriptions.create({
+                model: process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1',
+                file: await toFile(audio.buffer, 'audio.' + ext, { type: audio.mimetype }),
+              })
+            ).text || '';
+          r.transcript = text;
+          r.metrics = metrics(text, duration);
+          if (text.trim()) {
+            const response = await ai.chat.completions.create({
+              model: process.env.OPENAI_EVALUATION_MODEL || 'gpt-4o-mini',
+              response_format: { type: 'json_object' },
+              messages: [
+                {
+                  role: 'system',
+                  content:
+                    'You are a thoughtful communication coach. Evaluate TEXT only, never claim to assess voice, pronunciation, confidence, emotions, posture or face. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths (array), improvements (array), nextExercise, corrections (array {original,better,why}). Use only transcript evidence.',
+                },
+                {
+                  role: 'user',
+                  content: 'Prompt: ' + prompt + '\nTranscript: ' + text.slice(0, 25000),
+                },
+              ],
+            });
+            r.analysis = safeReport(JSON.parse(response.choices[0].message.content || '{}'));
+          }
+        } catch (e) {
+          console.error('AI:', e.message);
+          r.analysisError = 'Video saved; AI feedback unavailable.';
+        }
+      } else
+        r.analysisError =
+          req.body.aiConsent === 'true'
+            ? 'Video saved; AI feedback not configured or audio unavailable.'
+            : 'Video saved without AI analysis, as requested.';
+      await firestoreLibrary.add(req.session.user.id, r);
+      res.status(201).json(out(r));
+    } catch (e) {
+      if (drive && fileId) await drive.files.delete({ fileId }).catch(() => {});
+      next(e);
+    }
+  },
+);
+app.get('/api/recordings/:id/video', guard, async (req, res, next) => {
+  try {
+    const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
+    if (!r) return res.sendStatus(404);
+    const drive = google.drive({ version: 'v3', auth: client(req) });
+    const response = await drive.files.get(
+      { fileId: r.driveFileId, alt: 'media' },
+      { responseType: 'stream', headers: req.headers.range ? { Range: req.headers.range } : {} },
+    );
+    res.status(response.status === 206 ? 206 : 200);
+    res.set('Content-Type', r.mime || 'video/webm');
+    res.set('Cache-Control', 'private,no-store');
+    for (const key of ['content-length', 'content-range', 'accept-ranges'])
+      if (response.headers[key]) res.set(key, response.headers[key]);
+    response.data.on('error', next).pipe(res);
+  } catch (e) {
+    next(e);
+  }
+});
+app.delete('/api/recordings/:id', guard, async (req, res, next) => {
+  try {
+    const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
+    if (!r) return res.sendStatus(404);
+    const drive = google.drive({ version: 'v3', auth: client(req) });
+    try {
+      await drive.files.delete({ fileId: r.driveFileId });
+    } catch (e) {
+      if (e.code !== 404) throw e;
+    }
+    await firestoreLibrary.remove(req.session.user.id, r.id);
+    res.json({ ok: true });
+  } catch (e) {
+    next(e);
+  }
+});
+app.get('/api/health', (req, res) =>
+  res.json({ ok: true, persistent: firebaseConfigured(), storage: 'firestore' }),
+);
+const dist = resolve('dist');
+if (existsSync(dist)) {
   app.use(express.static(dist));
-  app.get('*',(req,res,next)=>req.path.startsWith('/api/')||req.path.startsWith('/auth/')?next():res.sendFile(resolve(dist,'index.html')));
-}else{
+  app.get('*', (req, res, next) =>
+    req.path.startsWith('/api/') || req.path.startsWith('/auth/')
+      ? next()
+      : res.sendFile(resolve(dist, 'index.html')),
+  );
+} else {
   // In development Vite serves the single-page UI on 5173, not Express on 3000.
-  app.get('/',(req,res)=>res.redirect(frontend+'/'));
+  app.get('/', (req, res) => res.redirect(frontend + '/'));
 }
 
-app.use((err,req,res,next)=>{console.error(err.message);if(res.headersSent)return next(err);res.status(err instanceof multer.MulterError?413:500).json({error:'Operation failed; retry or check server configuration.'})});
-app.listen(port,()=>console.log('Munnicato running on '+base));
+app.use((err, req, res, next) => {
+  console.error(err.message);
+  if (res.headersSent) return next(err);
+  res
+    .status(err instanceof multer.MulterError ? 413 : 500)
+    .json({ error: 'Operation failed; retry or check server configuration.' });
+});
+app.listen(port, () => console.log('Munnicato running on ' + base));
