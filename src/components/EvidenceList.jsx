@@ -17,19 +17,28 @@ export default function EvidenceList({ findings = [], onSeek }) {
           <div className="flex flex-wrap justify-between items-center gap-2">
             <p className="font-semibold text-xs">{finding.skill || 'Communication'}</p>
             {Number.isFinite(finding.timestamp) && (
-              <button type="button" className="btn btn-ghost btn-xs"
-                onClick={() => onSeek(finding.timestamp)} aria-label={'Play evidence from ' + clock(Math.floor(finding.timestamp))}>
-                <Clock3 size={13}/> {clock(Math.floor(finding.timestamp))}
+              <button
+                type="button"
+                className="btn btn-ghost btn-xs"
+                onClick={() => onSeek(finding.timestamp)}
+                aria-label={'Play evidence from ' + clock(Math.floor(finding.timestamp))}
+              >
+                <Clock3 size={13} /> {clock(Math.floor(finding.timestamp))}
               </button>
             )}
           </div>
           <p className="text-xs">{finding.description}</p>
-          {finding.evidence && <p className="text-xs italic text-base-content/65">“{finding.evidence}”</p>}
+          {finding.evidence && (
+            <p className="text-xs italic text-base-content/65">“{finding.evidence}”</p>
+          )}
           {finding.recommendation && (
             <p className="text-xs text-primary">{finding.recommendation}</p>
           )}
           <p className="text-[10px] text-base-content/45">
-            Source: {finding.availability === 'estimated-transcription' ? 'timestamped transcription estimate' : 'stored report'}
+            Source:{' '}
+            {finding.availability === 'estimated-transcription'
+              ? 'timestamped transcription estimate'
+              : 'stored report'}
           </p>
         </article>
       ))}

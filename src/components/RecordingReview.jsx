@@ -16,7 +16,9 @@ function HighlightFillers({ text }) {
   const pieces = String(text || '').split(/(\b(?:um+|uh+|erm|you know|i mean)\b)/gi);
   return pieces.map((piece, index) =>
     /^(?:um+|uh+|erm|you know|i mean)$/i.test(piece) ? (
-      <mark key={index} className="rounded-sm bg-primary/15 text-primary px-0.5">{piece}</mark>
+      <mark key={index} className="rounded-sm bg-primary/15 text-primary px-0.5">
+        {piece}
+      </mark>
     ) : (
       <React.Fragment key={index}>{piece}</React.Fragment>
     ),
@@ -46,12 +48,16 @@ function Transcript({ record, onSeek }) {
               <span className="font-mono text-xs text-primary shrink-0 pt-0.5">
                 {clock(Math.floor(segment.start))}
               </span>
-              <span className="leading-6"><HighlightFillers text={segment.text} /></span>
+              <span className="leading-6">
+                <HighlightFillers text={segment.text} />
+              </span>
             </button>
           ))}
         </div>
       ) : record.transcript ? (
-        <p className="whitespace-pre-wrap text-sm leading-6"><HighlightFillers text={record.transcript} /></p>
+        <p className="whitespace-pre-wrap text-sm leading-6">
+          <HighlightFillers text={record.transcript} />
+        </p>
       ) : (
         <p className="text-sm text-base-content/60">
           Transcript unavailable. Enable AI consent when saving a recording to request

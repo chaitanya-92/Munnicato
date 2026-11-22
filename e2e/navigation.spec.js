@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('Munnicato renders without React runtime errors and navigates between views', async ({ page }) => {
+test('Munnicato renders without React runtime errors and navigates between views', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#studio');
