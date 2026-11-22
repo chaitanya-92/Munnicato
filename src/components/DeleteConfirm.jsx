@@ -6,7 +6,9 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    return () => { if (dialog?.open) dialog.close(); };
+    return () => {
+      if (dialog?.open) dialog.close();
+    };
   }, []);
 
   return (
@@ -14,8 +16,12 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
       ref={ref}
       className="modal"
       aria-labelledby="delete-recording-title"
-      onCancel={(event) => { if (deleting) event.preventDefault(); }}
-      onClose={() => { if (!deleting) cancel(); }}
+      onCancel={(event) => {
+        if (deleting) event.preventDefault();
+      }}
+      onClose={() => {
+        if (!deleting) cancel();
+      }}
     >
       <div className="modal-box max-w-md p-5">
         <div className="flex justify-between items-start gap-3">
@@ -34,15 +40,29 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         </div>
         <p className="py-3 text-sm text-base-content/70">
           {record?.kind === 'audio' ? 'This audio recording' : 'This video recording'} and its
-          stored feedback will be removed from Google Drive and your library.
-          This action cannot be undone.
+          stored feedback will be removed from Google Drive and your library. This action cannot be
+          undone.
         </p>
         <div className="modal-action mt-2">
-          <button type="button" className="btn btn-outline btn-sm" onClick={cancel} disabled={deleting}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={cancel}
+            disabled={deleting}
+          >
             Cancel
           </button>
-          <button type="button" className="btn btn-error btn-sm" onClick={confirm} disabled={deleting}>
-            {deleting ? <span className="loading loading-spinner loading-xs" /> : <Trash2 size={15} />}
+          <button
+            type="button"
+            className="btn btn-error btn-sm"
+            onClick={confirm}
+            disabled={deleting}
+          >
+            {deleting ? (
+              <span className="loading loading-spinner loading-xs" />
+            ) : (
+              <Trash2 size={15} />
+            )}
             {deleting ? 'Deleting…' : 'Delete permanently'}
           </button>
         </div>
