@@ -256,6 +256,9 @@ test('editor flips only footage, shows filter previews and allows moving a free 
   });
   await page.mouse.up();
   expect(await crop.evaluate((el) => el.style.left)).not.toBe(before);
-  await editor.getByRole('button', { name: 'Close video editor' }).click();
-  await expect(editor).toHaveCount(0);
+  await editor.getByRole('button', { name: 'Save changes' }).click();
+  await expect(editor.getByText(/Saving changes/).first()).toBeVisible({ timeout: 10000 });
+  await expect(editor).toHaveCount(0, { timeout: 25000 });
+  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible();
+  await expect(studio.getByRole('button', { name: 'Save video to Drive' })).toBeDisabled();
 });
