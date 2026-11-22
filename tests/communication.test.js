@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { dailyLearning, localDateKey, WORDS, QUESTION_SKILLS } from '../src/config/dailyLearning.js';
+import {
+  dailyLearning,
+  localDateKey,
+  WORDS,
+  QUESTION_SKILLS,
+} from '../src/config/dailyLearning.js';
 import { transcriptSegments, transcriptFindings } from '../server/coach.js';
 import { normalizeAudioAnalysis } from '../server/audio.js';
 import { measurePcm } from '../src/lib/audioAnalysis.js';
@@ -31,7 +36,10 @@ test('timestamped transcript segments omit invalid timestamps', () => {
   ]);
   assert.equal(segments.length, 1);
   assert.deepEqual(segments[0], {
-    id: 0, start: 0.2, end: 2.3, text: 'Um, this is an example.',
+    id: 0,
+    start: 0.2,
+    end: 2.3,
+    text: 'Um, this is an example.',
   });
   const findings = transcriptFindings(segments);
   assert.equal(findings.length, 1);
@@ -41,14 +49,22 @@ test('timestamped transcript segments omit invalid timestamps', () => {
 
 test('audio analysis only accepts bounded, plausible numeric data', () => {
   assert.equal(normalizeAudioAnalysis('{oops'), null);
-  assert.equal(normalizeAudioAnalysis(JSON.stringify({ source: 'fake', durationSeconds: 10 })), null);
-  const normalized = normalizeAudioAnalysis(JSON.stringify({
-    source: 'browser-webaudio-heuristic',
-    durationSeconds: 10,
-    estimatedSpeechSeconds: 5,
-    relativeLoudnessVariation: 0.3,
-    pauses: [{ start: 3, end: 4, duration: 1 }, { start: 9, end: 8 }],
-  }));
+  assert.equal(
+    normalizeAudioAnalysis(JSON.stringify({ source: 'fake', durationSeconds: 10 })),
+    null,
+  );
+  const normalized = normalizeAudioAnalysis(
+    JSON.stringify({
+      source: 'browser-webaudio-heuristic',
+      durationSeconds: 10,
+      estimatedSpeechSeconds: 5,
+      relativeLoudnessVariation: 0.3,
+      pauses: [
+        { start: 3, end: 4, duration: 1 },
+        { start: 9, end: 8 },
+      ],
+    }),
+  );
   assert.equal(normalized.estimatedPauseCount, 1);
   assert.equal(normalized.estimatedPauseSeconds, 1);
   assert.equal(normalized.pitchVariation, null);
