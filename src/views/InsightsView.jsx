@@ -3,8 +3,11 @@ import { CheckCircle2, TrendingUp } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import { PRACTICE_MODES } from '../config/practice.js';
 import { totalScore } from '../lib/format.js';
+import RecordingComparison from '../components/RecordingComparison.jsx';
+import { getCoachFocus } from '../config/coaching.js';
 
-export default function InsightsView({ records, todays, avg }) {
+export default function InsightsView({ records, todays, avg, onPractice }) {
+  const focus = getCoachFocus(records);
   return (
     <section id="progress" className="scroll-mt-28 mt-9 mb-16">
       <Heading
@@ -12,6 +15,18 @@ export default function InsightsView({ records, todays, avg }) {
         title="Progress overview"
         detail="Measure consistency and celebrate small improvements."
       />
+      <div className="card bg-base-100 border border-base-300 p-4 mb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex-1">
+            <p className="text-xs font-semibold text-primary">CURRENT IMPROVEMENT FOCUS</p>
+            <h3 className="font-semibold text-sm mt-1">{focus.skill}</h3>
+            <p className="text-xs text-base-content/65 mt-1">{focus.evidence}</p>
+          </div>
+          <button type="button" className="btn btn-primary btn-sm" onClick={() => onPractice(focus.exercise)}>
+            Practice {focus.exercise.label}
+          </button>
+        </div>
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
           ['Total recordings', records.length],
@@ -75,6 +90,7 @@ export default function InsightsView({ records, todays, avg }) {
           )}
         </div>
       </div>
+      <div className="mt-4"><RecordingComparison records={records} /></div>
     </section>
   );
 }
