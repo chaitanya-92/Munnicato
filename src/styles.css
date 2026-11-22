@@ -426,33 +426,69 @@ textarea:focus-visible {
 
 /* Munnicato dashboard shell: consistent content gutter, fixed navigation,
    and matching insets for both navigation widths. */
-.workspace-shell { width: 100%; min-width: 0; }
-.workspace-shell #home { min-width: 0; }
-#studio.studio-workspace { max-width: none; margin-inline: 0; }
-#studio .studio-toolbar { min-width: 0; }
-#studio .studio-toolbar > div { min-width: 0; }
-.sidebar-desktop .sidebar-navigation { padding-inline: 12px; }
-.sidebar-desktop .sidebar-navigation .menu { margin: 0; padding: 0; }
-.sidebar-desktop .sidebar-navigation .menu > li { min-width: 0; padding: 0; }
+.workspace-shell {
+  width: 100%;
+  min-width: 0;
+}
+.workspace-shell #home {
+  min-width: 0;
+}
+#studio.studio-workspace {
+  max-width: none;
+  margin-inline: 0;
+}
+#studio .studio-toolbar {
+  min-width: 0;
+}
+#studio .studio-toolbar > div {
+  min-width: 0;
+}
+.sidebar-desktop .sidebar-navigation {
+  padding-inline: 12px;
+}
+.sidebar-desktop .sidebar-navigation .menu {
+  margin: 0;
+  padding: 0;
+}
+.sidebar-desktop .sidebar-navigation .menu > li {
+  min-width: 0;
+  padding: 0;
+}
 .sidebar-desktop .sidebar-navigation .sidebar-nav-item {
-  min-width: 0; min-height: 42px; margin: 0;
-  width: 100%; border-radius: 9px; gap: 12px;
+  min-width: 0;
+  min-height: 42px;
+  margin: 0;
+  width: 100%;
+  border-radius: 9px;
+  gap: 12px;
 }
 .sidebar-desktop .sidebar-navigation .sidebar-group-label {
   padding-left: 12px;
 }
-.sidebar-desktop.w-16 .sidebar-navigation { padding-inline: 8px; }
+.sidebar-desktop.w-16 .sidebar-navigation {
+  padding-inline: 8px;
+}
 .sidebar-desktop.w-16 .sidebar-navigation .sidebar-nav-item {
-  justify-content: center; padding: 0 !important;
+  justify-content: center;
+  padding: 0 !important;
 }
 .sidebar-desktop.w-16 .sidebar-navigation .sidebar-nav-item svg {
-  flex-shrink: 0; margin: 0 auto;
+  flex-shrink: 0;
+  margin: 0 auto;
 }
 @media (min-width: 768px) and (min-height: 700px) {
-  .sidebar-desktop .sidebar-navigation { overflow-y: hidden; }
+  .sidebar-desktop .sidebar-navigation {
+    overflow-y: hidden;
+  }
 }
 @media (max-width: 640px) {
-  #studio .studio-toolbar > div:first-child { justify-content: flex-start; }
-  #studio .studio-toolbar > div:last-child { justify-content: stretch; }
-  #studio .studio-preview { min-height: 220px; }
+  #studio .studio-toolbar > div:first-child {
+    justify-content: flex-start;
+  }
+  #studio .studio-toolbar > div:last-child {
+    justify-content: stretch;
+  }
+  #studio .studio-preview {
+    min-height: 220px;
+  }
 }
