@@ -229,3 +229,80 @@ textarea:focus-visible {
     justify-content: space-between;
   }
 }
+
+/* Quiet, one-pixel outlines instead of daisyUI's heavy silver default borders. */
+.btn.btn-outline,
+.btn.btn-ghost {
+  box-shadow: none;
+}
+.btn.btn-outline {
+  border: 1px solid #e6e1e5;
+  background-color: #ffffff;
+  color: #4b4149;
+}
+.btn.btn-outline:hover:not(:disabled) {
+  border-color: #dfafc4;
+  background-color: #fff8fb;
+  color: #9d2d5d;
+}
+.btn.btn-outline:focus-visible {
+  outline: 2px solid #cf7a9f;
+  outline-offset: 2px;
+}
+.tabs.tabs-box {
+  border: 1px solid #f1eef0;
+  box-shadow: none;
+}
+.tabs.tabs-box .tab {
+  border: 0;
+  outline: none;
+}
+.tabs.tabs-box .tab:hover {
+  background: #faf5f8;
+  color: #96315e;
+}
+.tabs.tabs-box .tab.tab-active {
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgb(35 18 30 / 5%);
+  color: #29262d;
+}
+.logo-link {
+  border: 0 !important;
+  border-radius: 6px;
+  box-shadow: none !important;
+  outline: none;
+  background: transparent !important;
+  cursor: pointer;
+}
+.logo-link:hover,
+.logo-link:active {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.logo-link:focus-visible {
+  outline: 2px solid #c43b78;
+  outline-offset: 4px;
+}
+.voice-stage {
+  min-height: 280px;
+  background: #fbf9fa;
+  border: 1px solid #f0ecef;
+}
+.voice-mic {
+  height: 84px;
+  width: 84px;
+  border-radius: 50%;
+  background: #fff0f6;
+  border: 1px solid #efd4df;
+  color: #bf3a77;
+}
+.voice-mic.is-recording {
+  animation: voice-pulse 1.35s ease-in-out infinite;
+}
+@keyframes voice-pulse {
+  50% { box-shadow: 0 0 0 13px rgb(196 59 120 / 9%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-mic.is-recording { animation: none; }
+}
