@@ -9,7 +9,7 @@ import { getCoachFocus } from '../config/coaching.js';
 export default function InsightsView({ records, todays, avg, onPractice }) {
   const focus = getCoachFocus(records);
   return (
-    <section id="progress" className="scroll-mt-20 mt-5 mb-7 max-w-6xl mx-auto">
+    <section id="progress" className="insights-page scroll-mt-20 mt-4 mb-6 max-w-6xl mx-auto">
       <Heading
         small={null}
         title="Progress overview"
@@ -31,7 +31,7 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
           </button>
         </div>
       </div>
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <div className="insights-stat-grid grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         {[
           ['Total recordings', records.length],
           ['Recorded today', todays.length + ' / 5'],
@@ -47,21 +47,21 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
           </div>
         ))}
       </div>
-      <div className="grid lg:grid-cols-2 gap-4">
+      <div className="insights-panels grid lg:grid-cols-2 gap-4">
         <div className="card bg-base-100 border border-base-300 p-4">
           <h3 className="font-bold mb-4">Five daily sessions</h3>
           {PRACTICE_MODES.slice(0, 5).map((m) => (
             <div
               key={m.id}
-              className="flex justify-between items-center bg-pink-50 rounded-xl px-4 py-3 mb-2 text-sm"
+              className={"insights-session-row flex justify-between items-center rounded-xl px-4 py-3 mb-2 text-sm " + (todays.some((r) => r.mode === m.id) ? "is-complete" : "is-pending")}
             >
               <span>{m.name}</span>
               {todays.some((r) => r.mode === m.id) ? (
-                <span className="text-success flex gap-1 items-center">
+                <span className="insights-session-status is-done flex gap-1 items-center">
                   <CheckCircle2 size={15} /> Done
                 </span>
               ) : (
-                <span className="text-base-content/45">To do</span>
+                <span className="insights-session-status is-todo">To do</span>
               )}
             </div>
           ))}
@@ -87,7 +87,7 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
                 ))}
             </div>
           ) : (
-            <div className="bg-base-200 rounded-lg h-36 flex flex-col justify-center items-center text-center text-xs text-base-content/60">
+            <div className="insights-empty-state bg-base-200 rounded-lg h-36 flex flex-col justify-center items-center text-center text-xs text-base-content/65">
               <TrendingUp className="text-primary mb-3" />
               Your first AI analysis will appear here.
             </div>
