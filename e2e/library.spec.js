@@ -86,7 +86,14 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await expect(page.getByText('Recording deleted from Drive and library.')).toBeVisible();
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search recordings' }).fill('');
-  console.log('LIBRARY_AFTER_DELETE', JSON.stringify({ search: await page.getByRole('searchbox', { name: 'Search recordings' }).inputValue(), content: (await page.locator('#library').innerText()).slice(0, 650), requests: deleteRequests }));
+  console.log(
+    'LIBRARY_AFTER_DELETE',
+    JSON.stringify({
+      search: await page.getByRole('searchbox', { name: 'Search recordings' }).inputValue(),
+      content: (await page.locator('#library').innerText()).slice(0, 650),
+      requests: deleteRequests,
+    }),
+  );
   await expect(page.getByText('Your recording library is ready')).toBeVisible();
   expect(errors).toEqual([]);
 });
