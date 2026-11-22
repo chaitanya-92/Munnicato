@@ -275,16 +275,18 @@ test('studio actions use pointer cursors and keep camera preview bounded', async
   const stop = studio.getByRole('button', { name: 'Stop recording' });
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
-  const previewWidth = await studio.locator('.studio-preview').evaluate(node => node.getBoundingClientRect().width);
+  const previewWidth = await studio
+    .locator('.studio-preview')
+    .evaluate((node) => node.getBoundingClientRect().width);
   expect(previewWidth).toBeLessThanOrEqual(1081);
   await studio.getByRole('button', { name: 'Enable camera' }).click();
   await expect(start).toBeEnabled();
-  expect(await start.evaluate(node => getComputedStyle(node).cursor)).toBe('pointer');
-  expect(await stop.evaluate(node => getComputedStyle(node).cursor)).toBe('not-allowed');
+  expect(await start.evaluate((node) => getComputedStyle(node).cursor)).toBe('pointer');
+  expect(await stop.evaluate((node) => getComputedStyle(node).cursor)).toBe('not-allowed');
   await start.click();
   await expect(start).toBeDisabled();
   await expect(stop).toBeEnabled();
-  expect(await stop.evaluate(node => getComputedStyle(node).cursor)).toBe('pointer');
+  expect(await stop.evaluate((node) => getComputedStyle(node).cursor)).toBe('pointer');
   await stop.click();
   await expect(start).toHaveCount(0);
   await expect(stop).toHaveCount(0);
