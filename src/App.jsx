@@ -434,6 +434,7 @@ export default function App() {
               {view === 'coach' && (
                 <CoachView
                   records={records}
+                  connected={status?.connected}
                   onReview={(record) => setSelected(record)}
                   onPractice={(exercise) => {
                     setMode(exercise.mode);
