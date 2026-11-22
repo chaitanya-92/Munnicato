@@ -9,15 +9,15 @@ function RecordingDetails({ record, close, remove }) {
     <AppModal
       label="Recording details"
       onClose={close}
-      className="max-w-3xl max-h-[90vh] overflow-y-auto p-0"
+      className="recording-details-modal max-w-3xl p-0"
     >
-      <div className="p-5 border-b border-pink-100 flex justify-between items-center">
+      <div className="recording-details-header p-4 border-b border-base-300 flex justify-between items-center">
         <h3 className="text-lg font-bold">{record.title}</h3>
-        <button className="btn btn-ghost btn-square btn-sm" onClick={close}>
+        <button type="button" aria-label="Close recording details" className="btn btn-ghost btn-square btn-sm" onClick={close}>
           <X />
         </button>
       </div>
-      <div className="p-5 space-y-5">
+      <div className="recording-details-body p-4 space-y-4">
         <RecordingReview record={record} />
         <div className="flex justify-between gap-3 flex-wrap">
           <div>
@@ -96,7 +96,7 @@ function RecordingDetails({ record, close, remove }) {
             ))}
           </>
         ) : (
-          <div className="alert bg-pink-50 border-pink-100 text-sm">
+          <div className="recording-analysis-notice text-sm">
             {record.analysisError || 'AI analysis is not available.'}
           </div>
         )}
