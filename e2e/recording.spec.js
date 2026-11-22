@@ -313,6 +313,8 @@ test('record and stop controls remain anchored when recording starts', async ({ 
     expect(Math.abs(after[i].x - before[i].x)).toBeLessThanOrEqual(1);
     expect(Math.abs(after[i].y - before[i].y)).toBeLessThanOrEqual(1);
   }
+  // Allow the synthetic MediaRecorder to produce a first playable chunk.
+  await page.waitForTimeout(1500);
   await stop.click();
   await expect(stop).toHaveCount(0);
 });
