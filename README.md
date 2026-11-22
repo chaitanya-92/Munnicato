@@ -16,7 +16,7 @@
 - Google sign-in, Drive uploads, private playback, recording deletion, video gallery
 - Optional audio transcription and evidence-based transcript feedback with consent
 - AI reports and progress dashboard with durable Firestore history
-- Single-page daisyUI styling (pink + white)
+- Single-page daisyUI styling (pink + white) with Studio, Insights and Recordings as internally switched views\n- Motion for React animated view transitions (Framer Motion successor), not separate HTML pages\n- daisyUI dropdown menus for recording duration, webcam and microphone; daisyUI modal dialogs and toast notifications\n- Recordings page displays playable videos from private authenticated Google Drive streams, with search, pagination and feedback details
 
 ## Set up Firebase Firestore (cloud)
 
@@ -80,4 +80,4 @@ The previous database-free prototype used `Munnicato/history.json` in Drive. **E
 
 `npm run dev`: Vite + Node backend · `npm test`: tests · `npm run check`: syntax checks + UI build.
 
-The complete user interface is a **single page** with an in-page recording studio, progress and library sections. OAuth callbacks are backend endpoints.
+The complete user interface is **one React SPA**. The Studio, Insights, and Recordings navigation behaves like an app with in-place view transitions. Each view uses a shareable URL hash (`#studio`, `#insights`, `#recordings`), so browser back/forward works. An unsubmitted recording must be saved or discarded before navigating away. Video thumbnails use authenticated `/api/recordings/:id/video` streaming; access requires a valid approved-user session. OAuth callbacks remain backend endpoints.
