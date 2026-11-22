@@ -8,7 +8,7 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
       label="Delete recording confirmation"
       onClose={cancel}
       locked={deleting}
-      className="max-w-md p-5"
+      className="delete-confirm-modal max-w-md p-5"
     >
       <div className="flex justify-between items-start gap-3">
         <h2 id="delete-recording-title" className="text-base font-semibold">
@@ -25,7 +25,7 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         </button>
       </div>
       <p className="py-3 text-sm text-base-content/70">
-        {record?.kind === 'audio' ? 'This audio recording' : 'This video recording'} and its stored
+        <strong>{record?.title || 'This recording'}</strong> and its stored
         feedback will be removed from Google Drive and your library. This action cannot be undone.
       </p>
       <div className="modal-action mt-2">
@@ -39,7 +39,7 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         </button>
         <button
           type="button"
-          className="btn btn-error btn-sm"
+          className="btn btn-error btn-sm delete-confirm-action"
           onClick={confirm}
           disabled={deleting}
         >
