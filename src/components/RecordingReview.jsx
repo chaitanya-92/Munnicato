@@ -159,7 +159,9 @@ export default function RecordingReview({ record }) {
                     type="button"
                     key={index}
                     className="btn btn-outline btn-xs"
-                    onClick={() => { if (mediaRef.current) mediaRef.current.currentTime = pause.start; }}
+                    onClick={() => {
+                      if (mediaRef.current) mediaRef.current.currentTime = pause.start;
+                    }}
                   >
                     {clock(Math.floor(pause.start))} · {pause.duration}s
                   </button>
