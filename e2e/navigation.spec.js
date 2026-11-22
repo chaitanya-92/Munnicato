@@ -174,20 +174,25 @@ test('studio, sidebar and device controls fit desktop and mobile without horizon
   }
 });
 
-test('navigation stays usable on a short desktop viewport without spilling sideways', async ({ page }) => {
+test('navigation stays usable on a short desktop viewport without spilling sideways', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.goto('/#studio');
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar).toBeVisible();
-  const checkNavFits = async () => sidebar.evaluate((node) => {
-    const nav = node.querySelector('.sidebar-navigation');
-    return nav.scrollWidth <= nav.clientWidth + 2 &&
-      [...node.querySelectorAll('.sidebar-nav-item')].every((item) => {
-        const button = item.getBoundingClientRect();
-        const aside = node.getBoundingClientRect();
-        return button.left >= aside.left - 2 && button.right <= aside.right + 2;
-      });
-  });
+  const checkNavFits = async () =>
+    sidebar.evaluate((node) => {
+      const nav = node.querySelector('.sidebar-navigation');
+      return (
+        nav.scrollWidth <= nav.clientWidth + 2 &&
+        [...node.querySelectorAll('.sidebar-nav-item')].every((item) => {
+          const button = item.getBoundingClientRect();
+          const aside = node.getBoundingClientRect();
+          return button.left >= aside.left - 2 && button.right <= aside.right + 2;
+        })
+      );
+    });
   await expect(sidebar.getByRole('button', { name: /Recordings/i })).toBeVisible();
   await expect.poll(checkNavFits).toBe(true);
   await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
