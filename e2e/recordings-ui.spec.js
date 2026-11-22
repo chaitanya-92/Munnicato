@@ -1,0 +1,92 @@
+import { test, expect } from '@playwright/test';
+
+const record = {
+  id: '8a9232ab-a3f2-4f49-81eb-e77dbb8df119',
+  kind: 'video',
+  mime: 'video/webm',
+  title: 'Free practice',
+  mode: 'free',
+  prompt: 'Speak about anything on your mind.',
+  duration: 2,
+  createdAt: '2026-11-22T12:30:00.000Z',
+  driveUrl: 'https://drive.google.com/file/d/example/view',
+  metrics: null,
+  analysis: null,
+  analysisError: 'Recording saved without AI analysis, as requested.',
+};
+
+async function mockLibrary(page) {
+  await page.route('**/api/status', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ connected: true, oauthConfigured: true,
+      user: { name: 'Example User', email: 'example@example.com' } }),
+  }));
+  await page.route('**/api/recordings', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify([record]),
+  }));
+  await page.route('**/api/recordings/*/media', route => route.fulfill({
+    status: 503, contentType: 'application/json',
+    body: JSON.stringify({ error: 'Simulated media failure' }),
+  }));
+}
+
+test('saved recordings show playback error and retry instead of silently staying at zero', async ({ page }) => {
+  await mockLibrary(page);
+  await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'View feedback' }).click();
+  const details = page.getByRole('dialog', { name: 'Recording details' });
+  await expect(details).toBeVisible();
+  await expect(details.getByText(/Recording could not be loaded/)).toBeVisible({ timeout: 10000 });
+  await expect(details.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await expect(details.getByRole('button', { name: 'Close recording details' })).toBeVisible();
+});
+
+test('recording deletion requires confirmation and cancel does not delete', async ({ page }) => {
+  await mockLibrary(page);
+  let deleted = false;
+  await page.route('**/api/recordings/*', route => {
+    if (route.request().method() === 'DELETE') {
+      deleted = true;
+      return route.fulfill({ status: 200, body: '{"ok":true}', contentType: 'application/json' });
+    }
+    return route.continue();
+  });
+  await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('dialog', { name: 'Recording details' })
+    .getByRole('button', { name: 'Delete recording' }).click();
+  const confirm = page.getByRole('dialog', { name: 'Delete recording confirmation' });
+  await expect(confirm).toBeVisible();
+  await expect(confirm.getByText('Free practice')).toBeVisible();
+  await confirm.getByRole('button', { name: 'Cancel' }).click();
+  await expect(confirm).toHaveCount(0);
+  expect(deleted).toBe(false);
+});
+
+test('recording dialog header stays visible and page background has no abrupt bottom transition', async ({ page }) => {
+  await mockLibrary(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#recordings');
+  const pageColors = await page.evaluate(() => ({
+    app: getComputedStyle(document.querySelector('.workspace-shell')).backgroundColor,
+    main: getComputedStyle(document.querySelector('#home')).backgroundColor,
+    body: getComputedStyle(document.body).backgroundColor,
+    mainBottom: document.querySelector('#home').getBoundingClientRect().bottom,
+  }));
+  expect(pageColors.app).toBe(pageColors.main);
+  expect(pageColors.app).toBe(pageColors.body);
+  expect(pageColors.mainBottom).toBeGreaterThanOrEqual(900);
+  await page.getByRole('button', { name: 'View feedback' }).click();
+  const modal = page.locator('.recording-details-modal');
+  const body = modal.locator('.recording-details-body');
+  await body.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await expect(modal.getByRole('button', { name: 'Close recording details' })).toBeVisible();
+  const geometry = await modal.evaluate(node => {
+    const head = node.querySelector('.recording-details-header').getBoundingClientRect();
+    const body = node.querySelector('.recording-details-body').getBoundingClientRect();
+    return { headTop: head.top, bodyTop: body.top, modalTop: node.getBoundingClientRect().top };
+  });
+  expect(geometry.headTop).toBeGreaterThanOrEqual(geometry.modalTop);
+  expect(geometry.bodyTop).toBeGreaterThan(geometry.headTop);
+});
