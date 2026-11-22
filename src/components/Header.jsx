@@ -1,4 +1,4 @@
-import { Video, TrendingUp, Library, ArrowRight, LogOut } from 'lucide-react';
+import { Video, Mic, TrendingUp, Library, ArrowRight, LogOut } from 'lucide-react';
 import Logo from './Logo.jsx';
 function Header({ status, logout, view, navigate }) {
   return (
@@ -7,7 +7,7 @@ function Header({ status, logout, view, navigate }) {
         <button
           type="button"
           onClick={() => navigate('studio')}
-          className="btn btn-ghost px-0 hover:bg-transparent"
+          className="logo-link inline-flex items-center px-0 bg-transparent border-0 shadow-none"
         >
           <Logo />
         </button>
@@ -18,6 +18,7 @@ function Header({ status, logout, view, navigate }) {
         >
           {[
             ['studio', 'Studio', Video],
+            ['voice', 'Voice Recorder', Mic],
             ['insights', 'Insights', TrendingUp],
             ['recordings', 'Recordings', Library],
           ].map(([id, name, Icon]) => (
