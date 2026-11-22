@@ -1,76 +1,79 @@
 # Munnicato 🎙️
 
-**Record. Reflect. Improve.** A single-page, pink-and-white communication training studio using React, daisyUI and a small Express backend. It stores original recordings in each user's own Google Drive and optionally produces AI transcript-based feedback.
+**Record. Reflect. Improve.** A responsive **single-page** pink-and-white React + daisyUI communication studio.
+
+## Architecture
+
+- **Google Drive:** original video files under `Munnicato / Recordings`, owned by each signed-in user.
+- **Cloud Firestore:** recording history, video file IDs, transcripts, feedback, metrics, scores, and progress. All entries are scoped to `users/{googleUserId}/recordings/{recordingId}`.
+- **Node + Express:** secure OAuth token handling, browser uploads, AI analysis and server-side Firestore Admin SDK.
+- **Local sessions only:** encrypted session files in `.sessions/` for development and a single persistent backend instance. This folder is not a database. For multi-instance production, move sessions to a shared server-side store.
+- **No PostgreSQL, SQLite, or database server installation required.**
 
 ## Features
 
-- Single-page responsive recording studio with eight speaking modes and five daily prompts
-- Webcam/microphone device selection, configurable timer, retake and in-browser review
-- Google OAuth 2.0 with limited `drive.file` permission
-- Automatic upload to a private **Munnicato / Recordings** folder in the signed-in user's Google Drive
-- Personal recordings library, private playback proxy, deletion from Drive and app records
-- AI speech-to-text and actionable feedback (requires OpenAI API key)
-- Transcript, word count, words per minute, filler counts, example corrections
-- Daily practice tracker, streaks and history-based feedback chart
-- DaisyUI 5 components, Tailwind CSS 4, responsive pink/white design
+- Five daily prompts, eight modes, camera and microphone selection, timed recording, review and retake
+- Google sign-in, Drive uploads, private playback, recording deletion, video gallery
+- Optional audio transcription and evidence-based transcript feedback with consent
+- AI reports and progress dashboard with durable Firestore history
+- Single-page daisyUI styling (pink + white)
+
+## Set up Firebase Firestore (cloud)
+
+1. Open [Firebase Console](https://console.firebase.google.com/), create a project **or add Firebase to your existing Munnicato Google Cloud project**.
+2. Open **Build → Firestore Database → Create database**, select **Standard edition / Native mode**, and choose a region. Review the Spark plan's no-cost quota and project eligibility; billing requirements may differ by account and service. Firestore is not unlimited.
+3. In **Project settings → Service accounts → Firebase Admin SDK**, generate a private key **for the Munnicato project** (or use Google Application Default Credentials).
+4. Add a **single-line JSON string** to `FIREBASE_SERVICE_ACCOUNT_JSON` in the server's local `.env`. You can alternatively set `GOOGLE_APPLICATION_CREDENTIALS` to an absolute path pointing to the downloaded JSON. Never commit or share service account credentials.
+5. Set `FIREBASE_PROJECT_ID` (optional when using the JSON key, but recommended).
+6. Keep `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `BASE_URL=http://localhost:3000` for Google OAuth video uploads. Register `http://localhost:3000/auth/google/callback` in Google's authorized redirect URIs.
+
+**Important:** The Admin SDK uses privileged server credentials. Never expose these in the frontend; all Firestore access must go through the Express backend with session authentication.
 
 ## Run locally
 
-Prerequisites: Node.js 20+, npm, Google Cloud project. PostgreSQL is not required. Recording metadata and feedback are stored in a history.json file in your Google Drive; original videos are stored separately in Munnicato/Recordings. Local session files are kept in .sessions/.
+Requires Node.js 20+, npm, Google OAuth credentials, and Firebase Firestore credentials. **No local database installation.**
 
 ```bash
+git pull
 npm install
-cp .env.example .env
-# Fill in variables; never commit .env
+# Update existing .env from .env.example, preserving your existing secrets.
+# Generate SESSION_SECRET via: openssl rand -hex 32
 npm run dev
 ```
 
-Open **http://localhost:5173**. The frontend proxies `/api` and `/auth` to Express at `http://localhost:3000`.
-
-To run as a single backend-hosted application:
+Open `http://localhost:5173` (Vite), while Express runs on `http://localhost:3000`.
 
 ```bash
-npm run build
-npm start
-# open http://localhost:3000
+npm test
+npm run check
 ```
 
-## Configure Google OAuth
+To serve the built frontend from Express: `npm run build && npm start`.
 
-1. In Google Cloud Console, create/select a project, enable the **Google Drive API**, and configure the OAuth consent screen.
-2. Create **OAuth Client ID → Web application**. Add authorized redirect URI `http://localhost:3000/auth/google/callback`. For production use `https://YOUR_DOMAIN/auth/google/callback`.
-3. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `BASE_URL` in `.env`.
-4. Add test users while the consent screen is in Testing mode. Production may require Google OAuth verification.
-5. Use a strong random `SESSION_SECRET`. No DATABASE_URL is required. Login sessions are stored in local `.sessions/` and recordings/analysis in your own Google Drive.
-6. For AI transcription and text-only feedback, set `OPENAI_API_KEY` and optional model names. If it isn't configured, uploads still work but feedback is clearly shown as unavailable.
+## Data and lifecycle
 
-## Production deployment
+1. Google OAuth authenticates a user and authorizes Drive file access using `drive.file`.
+2. User records in browser. The server uploads video to their personal Drive.
+3. Optional audio transcription and text-only AI analysis run with explicit consent.
+4. The recording record, Drive file ID, metrics and feedback are written to cloud Firestore.
+5. History is retrieved from Firestore after restart, and playback streams the associated Drive video via the authenticated backend.
+6. Deletion removes the Drive video and Firestore document.
 
-Build with `npm run build` and start with `npm start` on a Node.js hosting provider supporting **long-lived Express processes**, up to 125 MB multipart uploads, and a persistent writable session directory (e.g. Render or Railway with a persistent disk). Configure HTTPS, `NODE_ENV=production`, `BASE_URL`, environment variables and the corresponding Google redirect URI. Deploying to Vercel's static frontend alone will **not** run the Express backend. OAuth credentials and billing must be provided by the operator.
+The previous database-free prototype used `Munnicato/history.json` in Drive. **Existing records in that file are not migrated automatically**; the Firestore version begins with an empty database unless history is migrated separately. Videos already in Drive remain untouched.
 
-For publicly accessible use, plan OAuth app verification, privacy policy, retention policy, abuse controls, quota monitoring, and stronger upload infrastructure. Uploads currently go through the backend to avoid exposing OAuth tokens to frontend JavaScript; they are never deliberately written to persistent server disk. Production-scale workloads should use resumable uploads and a background analysis queue.
+## Security and deployment limitations
 
-## Privacy, limitations and honesty
-
-- Google Drive has **finite user quotas**. Munnicato does not promise unlimited storage.
-- Video files live in a folder owned by the connected Google account; Munnicato stores metadata/transcripts/feedback in a `Munnicato/history.json` file in the same Google Drive.
-- Audio used for transcription is sent to the configured AI provider; original video is not sent for LLM analysis. User must consent before using AI-enabled recording.
-- AI feedback evaluates **transcript content only**. It does not measure true confidence, eye contact, accent, pronunciation or facial emotion.
-- Numeric scores are **subjective coaching estimates**, not standardised measurements.
-- Videos are initially held in browser and server memory while uploading. If upload fails, the recording remains available in the browser until you retake or reload.
-- Browser recording requires HTTPS (or localhost) and camera/microphone permission. Safari codec support may vary.
-- Recordings and analysis persist in Drive without a database. Login sessions are stored locally in `.sessions/`; production requires a secure secret and durable session storage. Concurrent writes from multiple server replicas are not supported by the simple JSON index.
+- Never commit `.env`, private keys, Google tokens or `.sessions/`.
+- Firebase Spark/no-cost quotas and Google Drive storage quotas apply.
+- Cloud Firestore stores metadata and reports, not original video binaries.
+- This simple server is intended for local or a **single durable Node.js backend**. Session files must persist across restarts. For scalable deployments, implement shared sessions, resumable Drive uploads, and a background AI job queue.
+- Google OAuth consent verification may be needed before public use.
+- AI feedback evaluates transcript content only; it cannot reliably score confidence, pronunciation, eye contact or body language.
+- API access may incur costs and requires an OpenAI API key.
+- Video uploads are memory-buffered (125 MB limit) and use request retries manually. Avoid promising unlimited videos or storage.
 
 ## Scripts
 
-`npm run dev` — dev frontend + backend  
-`npm run build` — production UI bundle  
-`npm test` — unit tests for feedback helpers  
-`npm run check` — backend syntax and Vite build  
+`npm run dev`: Vite + Node backend · `npm test`: tests · `npm run check`: syntax checks + UI build.
 
-## Scope
-
-The entire **user-facing product is one page**. Sign-in returns to the same page; video details and AI feedback appear in a modal. The OAuth callback and API endpoints are backend handlers, not additional pages.
-## Database-free storage notes
-
-The Drive-based storage adapter saves a history index as `Munnicato/history.json` (video metadata, text transcript, AI feedback) and video files under `Munnicato/Recordings`. These files consume your Google Drive quota. There is no PostgreSQL requirement. The local `.sessions/` folder keeps login cookies alive across development server restarts; keep it out of Git. For multi-instance hosting or heavy concurrent usage, replace JSON indexing and local sessions with a managed database/session service such as Firebase Firestore.
+The complete user interface is a **single page** with an in-page recording studio, progress and library sections. OAuth callbacks are backend endpoints.
