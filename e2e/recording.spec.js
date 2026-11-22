@@ -207,7 +207,9 @@ test('profile opens on avatar click, shows account information and closes on esc
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
 });
 
-test('editor flips only footage, shows filter previews and allows moving a free crop', async ({ page }) => {
+test('editor flips only footage, shows filter previews and allows moving a free crop', async ({
+  page,
+}) => {
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   await studio.getByRole('button', { name: 'Enable camera' }).click();
@@ -224,23 +226,32 @@ test('editor flips only footage, shows filter previews and allows moving a free 
   await expect(editor.locator('.video-filter-card')).toHaveCount(5);
   const preview = editor.locator('.video-editor-image');
   const playback = editor.locator('.video-editor-playback');
-  const originalControlTransform = await playback.evaluate(el => getComputedStyle(el).transform);
+  const originalControlTransform = await playback.evaluate((el) => getComputedStyle(el).transform);
   await editor.getByRole('button', { name: 'Horizontal' }).click();
-  await expect.poll(() => preview.evaluate(el => getComputedStyle(el).transform)).not.toBe('none');
-  expect(await playback.evaluate(el => getComputedStyle(el).transform)).toBe(originalControlTransform);
+  await expect
+    .poll(() => preview.evaluate((el) => getComputedStyle(el).transform))
+    .not.toBe('none');
+  expect(await playback.evaluate((el) => getComputedStyle(el).transform)).toBe(
+    originalControlTransform,
+  );
   await editor.getByRole('button', { name: 'Vertical' }).click();
   await editor.getByRole('button', { name: 'Warm sepia' }).click();
-  await expect(editor.getByRole('button', { name: 'Warm sepia' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(editor.getByRole('button', { name: 'Warm sepia' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await editor.getByLabel('Crop').selectOption('free');
   const crop = editor.locator('.video-crop-selection');
   await expect(crop).toHaveClass(/is-free/);
-  const before = await crop.evaluate(el => el.style.left);
+  const before = await crop.evaluate((el) => el.style.left);
   const bounds = await crop.boundingBox();
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.mouse.down();
-  await page.mouse.move(bounds.x + bounds.width / 2 + 25, bounds.y + bounds.height / 2 + 12, { steps: 4 });
+  await page.mouse.move(bounds.x + bounds.width / 2 + 25, bounds.y + bounds.height / 2 + 12, {
+    steps: 4,
+  });
   await page.mouse.up();
-  expect(await crop.evaluate(el => el.style.left)).not.toBe(before);
+  expect(await crop.evaluate((el) => el.style.left)).not.toBe(before);
   await editor.getByRole('button', { name: 'Close video editor' }).click();
   await expect(editor).toHaveCount(0);
 });
