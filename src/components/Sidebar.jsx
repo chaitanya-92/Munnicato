@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { PanelLeftClose, PanelLeftOpen, X, Mic2 } from 'lucide-react';
+import { X, Mic2 } from 'lucide-react';
 import { NAV_ITEMS } from '../config/navigation.js';
 import Logo from './Logo.jsx';
 
@@ -60,7 +60,7 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   );
 }
 
-function SidebarHeader({ collapsed, toggleCollapsed, navigate }) {
+function SidebarHeader({ collapsed, navigate }) {
   return (
     <div className="sidebar-header">
       <button
@@ -78,16 +78,6 @@ function SidebarHeader({ collapsed, toggleCollapsed, navigate }) {
           <Logo />
         )}
       </button>
-      <button
-        type="button"
-        className="sidebar-toggle sidebar-edge-toggle"
-        onClick={toggleCollapsed}
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-        aria-expanded={!collapsed}
-        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        {collapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
-      </button>
     </div>
   );
 }
@@ -96,7 +86,6 @@ export default function Sidebar({
   view,
   navigate,
   collapsed,
-  toggleCollapsed,
   mobileOpen,
   setMobileOpen,
 }) {
@@ -133,11 +122,7 @@ export default function Sidebar({
         aria-label="Workspace navigation"
         className={'sidebar-desktop' + (collapsed ? ' is-collapsed' : '')}
       >
-        <SidebarHeader
-          collapsed={collapsed}
-          toggleCollapsed={toggleCollapsed}
-          navigate={navigate}
-        />
+        <SidebarHeader collapsed={collapsed} navigate={navigate} />
         {!collapsed && <span className="sidebar-workspace-label">Workspace</span>}
         <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
       </aside>
