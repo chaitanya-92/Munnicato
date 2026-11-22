@@ -139,7 +139,7 @@ export default function Sidebar({
       </aside>
 
       {mobileOpen && (
-        <div className="drawer drawer-end drawer-open fixed inset-0 z-[80] md:hidden">
+        <div className="drawer drawer-open fixed inset-0 z-[80] md:hidden">
           <input className="drawer-toggle" type="checkbox" checked readOnly aria-hidden="true" />
           <div className="drawer-side">
             <button
@@ -150,7 +150,7 @@ export default function Sidebar({
             />
             <aside
               aria-label="Mobile navigation"
-              className="flex h-full w-[min(86vw,290px)] flex-col overflow-hidden border-l border-base-300 bg-base-100"
+              className="flex h-full w-[min(86vw,290px)] flex-col overflow-hidden border-r border-base-300 bg-base-100"
             >
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-base-300 px-4">
                 <span className="text-sm font-semibold">Munnicato</span>
