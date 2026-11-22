@@ -55,6 +55,8 @@ export default function App() {
     [mics, setMics] = useState([]),
     [cameraId, setCameraId] = useState(''),
     [micId, setMicId] = useState('');
+  const pendingRef = useRef({ phase: 'idle', voiceBusy: false });
+  pendingRef.current = { phase, voiceBusy };
   const prefersReduced = useReducedMotion();
   const navigate = (next, force = false) => {
     if (
@@ -77,8 +79,24 @@ export default function App() {
   };
   useEffect(() => {
     const change = () => {
-      const v = window.location.hash.slice(1);
-      const next = ['studio', 'voice', 'insights', 'recordings'].includes(v) ? v : 'studio';
+      const value = window.location.hash.slice(1);
+      const next = ['studio', 'voice', 'insights', 'recordings'].includes(value)
+        ? value
+        : 'studio';
+      const { phase: currentPhase, voiceBusy: currentVoiceBusy } = pendingRef.current;
+      const hasUnsavedVideo = next !== 'studio' && ['recording', 'review'].includes(currentPhase);
+      const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
+      if (hasUnsavedVideo || hasUnsavedVoice) {
+        window.history.replaceState(null, '', '#' + (currentVoiceBusy ? 'voice' : 'studio'));
+        setError('Save or discard your current recording before switching views.');
+        return;
+      }
+      if (next !== 'studio') {
+        media.current?.getTracks().forEach((track) => track.stop());
+        media.current = null;
+        setStream(null);
+        setPhase('idle');
+      }
       setView(next);
     };
     window.addEventListener('hashchange', change);
