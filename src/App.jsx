@@ -38,6 +38,7 @@ export default function App() {
     [status, setStatus] = useState(null),
     [libraryError, setLibraryError] = useState(''),
     [records, setRecords] = useState([]),
+    [loadingRecords, setLoadingRecords] = useState(true),
     [mode, setMode] = useState('free'),
     [topic, setTopic] = useState(''),
     [duration, setDuration] = useState(300),
@@ -176,6 +177,7 @@ export default function App() {
     [videoUrl],
   );
   const load = async () => {
+    setLoadingRecords(true);
     try {
       const data = await request('/api/status');
       setStatus(data);
@@ -195,6 +197,9 @@ export default function App() {
       }
     } catch (e) {
       setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+      setLibraryError('');
+    } finally {
+      setLoadingRecords(false);
     }
   };
   useEffect(() => {
@@ -623,6 +628,7 @@ export default function App() {
                 setVisibleCount={setVisibleCount}
                 status={status}
                 load={load}
+                loadingRecords={loadingRecords}
                 setSelected={setSelected}
                 navigate={navigate}
               />
