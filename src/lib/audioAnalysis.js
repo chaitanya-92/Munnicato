@@ -31,20 +31,36 @@ export function measurePcm(samples, sampleRate) {
   for (let i = 0; i < active.length;) {
     let end = i + 1;
     while (end < active.length && active[end] === active[i]) end += 1;
-    runs.push({ active: active[i], start: i * frameTime, end: Math.min(duration, end * frameTime) });
+    runs.push({
+      active: active[i],
+      start: i * frameTime,
+      end: Math.min(duration, end * frameTime),
+    });
     i = end;
   }
   const voiced = runs.filter((run) => run.active && run.end - run.start >= 0.1);
   const pauses = runs
-    .filter((run, index) => !run.active && run.end - run.start >= 0.3 &&
-      runs.slice(0, index).some((other) => other.active) &&
-      runs.slice(index + 1).some((other) => other.active))
-    .map((run) => ({ start: +run.start.toFixed(2), end: +run.end.toFixed(2), duration: +(run.end - run.start).toFixed(2) }))
+    .filter(
+      (run, index) =>
+        !run.active &&
+        run.end - run.start >= 0.3 &&
+        runs.slice(0, index).some((other) => other.active) &&
+        runs.slice(index + 1).some((other) => other.active),
+    )
+    .map((run) => ({
+      start: +run.start.toFixed(2),
+      end: +run.end.toFixed(2),
+      duration: +(run.end - run.start).toFixed(2),
+    }))
     .slice(0, 1000);
   const speechSeconds = voiced.reduce((sum, run) => sum + (run.end - run.start), 0);
   const voicedLevels = levels.filter((_, index) => active[index]);
-  const average = voicedLevels.length ? voicedLevels.reduce((sum, value) => sum + value, 0) / voicedLevels.length : 0;
-  const variance = voicedLevels.length ? voicedLevels.reduce((sum, value) => sum + (value - average) ** 2, 0) / voicedLevels.length : 0;
+  const average = voicedLevels.length
+    ? voicedLevels.reduce((sum, value) => sum + value, 0) / voicedLevels.length
+    : 0;
+  const variance = voicedLevels.length
+    ? voicedLevels.reduce((sum, value) => sum + (value - average) ** 2, 0) / voicedLevels.length
+    : 0;
 
   return {
     source: 'browser-webaudio-heuristic',
