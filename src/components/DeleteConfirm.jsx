@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Trash2 } from 'lucide-react';
 function DeleteConfirm({ record, cancel, confirm }) {
   const ref = useRef(null);
