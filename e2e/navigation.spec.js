@@ -136,7 +136,9 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
     .toBe(240);
 });
 
-test('studio, sidebar and device controls fit desktop and mobile without horizontal overflow', async ({ page }) => {
+test('studio, sidebar and device controls fit desktop and mobile without horizontal overflow', async ({
+  page,
+}) => {
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
@@ -151,17 +153,18 @@ test('studio, sidebar and device controls fit desktop and mobile without horizon
     await expect(page.getByRole('combobox', { name: 'Microphone device' })).toBeVisible();
     await expect
       .poll(() =>
-        page.evaluate(
-          () => document.documentElement.scrollWidth <= window.innerWidth + 1,
-        ),
+        page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       )
       .toBe(true);
     if (viewport.width >= 768) {
       const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
-      const inset = await sidebar.locator('.sidebar-nav-item').first().evaluate((item) => {
-        const side = item.closest('aside');
-        return item.getBoundingClientRect().left - side.getBoundingClientRect().left;
-      });
+      const inset = await sidebar
+        .locator('.sidebar-nav-item')
+        .first()
+        .evaluate((item) => {
+          const side = item.closest('aside');
+          return item.getBoundingClientRect().left - side.getBoundingClientRect().left;
+        });
       expect(inset).toBeGreaterThanOrEqual(10);
       await expect(sidebar.getByRole('button', { name: /Studio/i })).toHaveAttribute(
         'aria-current',
