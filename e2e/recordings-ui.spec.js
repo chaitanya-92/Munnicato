@@ -304,11 +304,12 @@ test('refresh uses the same skeleton, then shows an empty or failed state correc
     releaseRefresh = resolve;
   });
   await page.route('**/api/recordings', async (route) => {
-    if (!holdRefresh) return route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([record]),
-    });
+    if (!holdRefresh)
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([record]),
+      });
     await gate;
     return route.fulfill({
       status: 503,
