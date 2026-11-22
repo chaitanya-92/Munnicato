@@ -95,7 +95,9 @@ export default function StudioView({
           </div>
           {topic && (
             <div className="alert bg-base-200 border border-base-300 text-xs py-2 mb-2">
-              <span><strong className="font-semibold">Practice focus:</strong> {topic}</span>
+              <span>
+                <strong className="font-semibold">Practice focus:</strong> {topic}
+              </span>
             </div>
           )}
           <div className="studio-preview rounded-lg overflow-hidden bg-[#29232b] flex items-center justify-center relative">

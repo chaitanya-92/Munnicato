@@ -377,87 +377,87 @@ export default function App() {
           mobileOpen={mobileNavOpen}
           setMobileOpen={setMobileNavOpen}
         />
-      <main id="home" className="flex-1 min-w-0 w-full px-3 md:px-6 pb-4">
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={view}
-            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            transition={{ duration: prefersReduced ? 0 : 0.2, ease: 'easeOut' }}
-          >
-            {view === 'studio' && (
-              <StudioView
-                status={status}
-                topic={topic}
-                phase={phase}
-                videoBlob={videoBlob}
-                videoUrl={videoUrl}
-                audioUrl={audioUrl}
-                exportKind={exportKind}
-                stream={stream}
-                player={player}
-                seconds={seconds}
-                duration={duration}
-                openCamera={openCamera}
-                start={start}
-                release={release}
-                finish={finish}
-                retake={retake}
-                saving={saving}
-                save={save}
-                edit={() => setEditing(true)}
-                aiConsent={aiConsent}
-                setAiConsent={setAiConsent}
-                cameraId={cameraId}
-                setCameraId={setCameraId}
-                cameras={cameras}
-                micId={micId}
-                setMicId={setMicId}
-                mics={mics}
-              />
-            )}
-            {view === 'voice' && (
-              <VoiceRecorderView
-                connected={status?.connected}
-                onPendingChange={setVoiceBusy}
-                onSaved={(recording) => {
-                  setRecords((old) => [recording, ...old]);
-                  setMessage('Voice recording saved to Google Drive.');
-                  setSelected(recording);
-                  navigate('recordings', true);
-                }}
-              />
-            )}
-            {view === 'coach' && (
-              <CoachView
-                records={records}
-                onReview={(record) => setSelected(record)}
-                onPractice={(exercise) => {
-                  setMode(exercise.mode);
-                  setTopic(exercise.prompt);
-                  navigate('studio');
-                }}
-              />
-            )}
-            {view === 'insights' && <InsightsView records={records} todays={todays} avg={avg} />}
-            {view === 'recordings' && (
-              <RecordingsView
-                records={records}
-                filteredRecords={filteredRecords}
-                search={search}
-                setSearch={setSearch}
-                visibleCount={visibleCount}
-                setVisibleCount={setVisibleCount}
-                status={status}
-                load={load}
-                setSelected={setSelected}
-                navigate={navigate}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </main>
+        <main id="home" className="flex-1 min-w-0 w-full px-3 md:px-6 pb-4">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={view}
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+              transition={{ duration: prefersReduced ? 0 : 0.2, ease: 'easeOut' }}
+            >
+              {view === 'studio' && (
+                <StudioView
+                  status={status}
+                  topic={topic}
+                  phase={phase}
+                  videoBlob={videoBlob}
+                  videoUrl={videoUrl}
+                  audioUrl={audioUrl}
+                  exportKind={exportKind}
+                  stream={stream}
+                  player={player}
+                  seconds={seconds}
+                  duration={duration}
+                  openCamera={openCamera}
+                  start={start}
+                  release={release}
+                  finish={finish}
+                  retake={retake}
+                  saving={saving}
+                  save={save}
+                  edit={() => setEditing(true)}
+                  aiConsent={aiConsent}
+                  setAiConsent={setAiConsent}
+                  cameraId={cameraId}
+                  setCameraId={setCameraId}
+                  cameras={cameras}
+                  micId={micId}
+                  setMicId={setMicId}
+                  mics={mics}
+                />
+              )}
+              {view === 'voice' && (
+                <VoiceRecorderView
+                  connected={status?.connected}
+                  onPendingChange={setVoiceBusy}
+                  onSaved={(recording) => {
+                    setRecords((old) => [recording, ...old]);
+                    setMessage('Voice recording saved to Google Drive.');
+                    setSelected(recording);
+                    navigate('recordings', true);
+                  }}
+                />
+              )}
+              {view === 'coach' && (
+                <CoachView
+                  records={records}
+                  onReview={(record) => setSelected(record)}
+                  onPractice={(exercise) => {
+                    setMode(exercise.mode);
+                    setTopic(exercise.prompt);
+                    navigate('studio');
+                  }}
+                />
+              )}
+              {view === 'insights' && <InsightsView records={records} todays={todays} avg={avg} />}
+              {view === 'recordings' && (
+                <RecordingsView
+                  records={records}
+                  filteredRecords={filteredRecords}
+                  search={search}
+                  setSearch={setSearch}
+                  visibleCount={visibleCount}
+                  setVisibleCount={setVisibleCount}
+                  status={status}
+                  load={load}
+                  setSelected={setSelected}
+                  navigate={navigate}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
+        </main>
       </div>
       {(error || message) && (
         <div className="toast toast-end toast-top z-[120]">
