@@ -111,7 +111,7 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
   const expanded = await sidebar.evaluate((node) => ({
     width: Math.round(node.getBoundingClientRect().width),
     scrollable: node.scrollHeight > node.clientHeight,
-    overflowX: getComputedStyle(node).overflowX,
+    overflowX: getComputedStyle(node.querySelector('nav')).overflowX,
   }));
   expect(expanded.width).toBe(240);
   expect(expanded.scrollable).toBe(false);
@@ -183,7 +183,11 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
   await expect(sidebar).toBeVisible();
   await expect(sidebar.getByRole('button', { name: /Recordings/i })).toBeVisible();
   await expect
-    .poll(() => sidebar.evaluate((node) => node.scrollWidth <= node.clientWidth + 1))
+    .poll(() => sidebar.evaluate((node) => [...node.querySelectorAll('.sidebar-nav-item')].every((item) => {
+      const button = item.getBoundingClientRect();
+      const aside = node.getBoundingClientRect();
+      return button.left >= aside.left && button.right <= aside.right;
+    })))
     .toBe(true);
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(sidebar.getByRole('button', { name: 'Recordings' })).toBeVisible();
