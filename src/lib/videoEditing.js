@@ -99,16 +99,23 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
 
   try {
     await waitFor(video, 'loadedmetadata', 'Unable to read the original video.');
-    const total = video.duration;
+    // Chrome sometimes reports Infinity for WebM recordings without duration metadata.
+    // The actual recorded length is passed from the Studio as a fallback.
+    const total = Number.isFinite(video.duration) && video.duration > 0
+      ? video.duration
+      : Number(options.duration);
     if (!Number.isFinite(total) || total <= 0)
       throw new Error('The original video has no valid duration.');
 
-    const start = Math.max(0, Math.min(total - 0.1, Number(options.start) || 0));
+    const start = Math.max(0, Math.min(total - 0.15, Number(options.start) || 0));
     const end = Math.min(total, Number(options.end) || total);
     if (end - start < 0.15) throw new Error('Choose at least 0.15 seconds to export.');
 
-    video.currentTime = start;
-    await waitFor(video, 'seeked', 'Could not seek to the selected start time.');
+    if (Math.abs(video.currentTime - start) > 0.01) {
+      const seeked = waitFor(video, 'seeked', 'Could not seek to the selected start time.');
+      video.currentTime = start;
+      await seeked;
+    }
 
     context = new AudioContext();
     const sourceNode = context.createMediaElementSource(video);
