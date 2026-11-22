@@ -2389,3 +2389,164 @@ html body [role='button']:not([aria-disabled='true']) svg {
 .workspace-shell .border-gray-200 {
   border-color: #3a414e !important;
 }
+
+/* One uninterrupted app canvas: content continues to the bottom of the viewport
+   instead of ending abruptly and exposing a different near-black body surface. */
+html, body, #root, .workspace-shell, .workspace-shell #home {
+  background: #15181e !important;
+}
+.workspace-shell {
+  min-height: 100dvh;
+  grid-template-rows: 64px minmax(calc(100dvh - 64px), auto);
+}
+.workspace-shell #home {
+  min-height: calc(100dvh - 64px);
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.workspace-shell #home > div {
+  width: 100%;
+  min-height: 100%;
+}
+#library.recordings-page, #insights.insights-page {
+  max-width: none;
+}
+.recordings-page .recordings-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.recordings-page .recordings-grid > .card {
+  min-width: 0;
+  max-width: 520px;
+}
+@media (min-width: 1300px) {
+  .recordings-page .recordings-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.recording-details-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(800px, calc(100vw - 24px));
+  max-width: 800px;
+  height: min(735px, calc(100dvh - 36px));
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  background: #191c22;
+  border: 1px solid #343944;
+  border-radius: 14px;
+  padding: 0;
+}
+.recording-details-header {
+  position: relative;
+  flex: 0 0 auto;
+  background: #20242b;
+  border-color: #353a45;
+}
+.recording-details-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #4d5360 transparent;
+  scrollbar-width: thin;
+}
+.recording-analysis-notice {
+  padding: 12px 14px;
+  background: #322535;
+  border: 1px solid #574258;
+  border-left: 3px solid #d567a0;
+  border-radius: 10px;
+  color: #f0d8e7;
+  line-height: 1.5;
+}
+/* Some recording views show native media elements. Always maintain their
+   aspect ratio and make unplayable media recoverable instead of silent 0:00. */
+.recording-media {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px;
+  background: #22262e;
+  border: 1px solid #343a45;
+  border-radius: 11px;
+}
+.recording-media.is-compact {
+  border-radius: 0;
+  border: 0;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+  background: #21242b;
+}
+.recording-media .recording-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #111317;
+}
+.recording-media.is-compact .recording-video { max-height: none; border-radius: 0; }
+.recording-media .recording-audio {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  color-scheme: dark;
+}
+.recording-media-loading {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 1;
+  max-width: calc(100% - 24px);
+  padding: 8px 10px;
+  background: #252b35;
+  color: #e9ebf2;
+  border: 1px solid #454b58;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.recording-media-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #30232a;
+  border: 1px solid #794354;
+  color: #f6ceda;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.recording-media-problem span { flex: 1; min-width: 180px; }
+.recording-media-reload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  gap: 7px;
+  padding: 7px 10px;
+  background: #323741;
+  color: #e8ebf2;
+  border: 1px solid #4b5260;
+  border-radius: 8px;
+  font-size: 12px;
+}
+.recording-media-reload:hover { background: #404653; }
+.recording-media button:not(:disabled) { cursor: pointer !important; }
+@media (max-width: 767px) {
+  .workspace-shell { display: block; }
+  .workspace-shell #home { min-height: calc(100dvh - 64px); }
+  .recording-details-modal {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
+}
