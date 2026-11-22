@@ -173,3 +173,17 @@ test('studio, sidebar and device controls fit desktop and mobile without horizon
     }
   }
 });
+
+test('navigation stays usable on a short desktop viewport without spilling sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
+  await page.goto('/#studio');
+  const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+  await expect(sidebar).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: /Recordings/i })).toBeVisible();
+  await expect.poll(() => sidebar.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await expect(sidebar.getByRole('button', { name: 'Recordings' })).toBeVisible();
+  await expect.poll(() => sidebar.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+  await sidebar.getByRole('button', { name: 'Recordings' }).click();
+  await expect(page.getByRole('heading', { name: 'Recordings' })).toBeVisible();
+});
