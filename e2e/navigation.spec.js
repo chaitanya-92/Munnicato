@@ -549,37 +549,59 @@ test('interactive controls use pointer cursors across every workspace page', asy
   }
 });
 
-
-test('enabled click targets really receive pointer hits across workspace routes', async ({ page }) => {
+test('enabled click targets really receive pointer hits across workspace routes', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  for (const route of ['studio', 'voice', 'coach', 'vocabulary', 'questions', 'insights', 'recordings']) {
+  for (const route of [
+    'studio',
+    'voice',
+    'coach',
+    'vocabulary',
+    'questions',
+    'insights',
+    'recordings',
+  ]) {
     await page.goto('/#' + route);
     await expect(page.locator('.workspace-topbar')).toBeVisible();
     const targets = await page.evaluate(() => {
-      const nodes = [...document.querySelectorAll([
-        '.workspace-topbar button:not(:disabled)',
-        '.sidebar-desktop button:not(:disabled)',
-        '#home button:not(:disabled)',
-        '#home a[href]',
-      ].join(','))];
-      return nodes.map(node => {
-        const b = node.getBoundingClientRect();
-        if (b.width < 14 || b.height < 14 || b.top < 0 || b.bottom > innerHeight ||
-            b.left < 0 || b.right > innerWidth) return null;
-        if (getComputedStyle(node).visibility !== 'visible') return null;
-        const x = b.left + b.width / 2;
-        const y = b.top + b.height / 2;
-        const hit = document.elementFromPoint(x, y);
-        return {
-          name: (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 60),
-          target: hit?.tagName || 'none',
-          hitIsInsideControl: node.contains(hit),
-          cursor: hit ? getComputedStyle(hit).cursor : 'none',
-        };
-      }).filter(Boolean);
+      const nodes = [
+        ...document.querySelectorAll(
+          [
+            '.workspace-topbar button:not(:disabled)',
+            '.sidebar-desktop button:not(:disabled)',
+            '#home button:not(:disabled)',
+            '#home a[href]',
+          ].join(','),
+        ),
+      ];
+      return nodes
+        .map((node) => {
+          const b = node.getBoundingClientRect();
+          if (
+            b.width < 14 ||
+            b.height < 14 ||
+            b.top < 0 ||
+            b.bottom > innerHeight ||
+            b.left < 0 ||
+            b.right > innerWidth
+          )
+            return null;
+          if (getComputedStyle(node).visibility !== 'visible') return null;
+          const x = b.left + b.width / 2;
+          const y = b.top + b.height / 2;
+          const hit = document.elementFromPoint(x, y);
+          return {
+            name: (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 60),
+            target: hit?.tagName || 'none',
+            hitIsInsideControl: node.contains(hit),
+            cursor: hit ? getComputedStyle(hit).cursor : 'none',
+          };
+        })
+        .filter(Boolean);
     });
     expect(targets.length, 'No actionable hit targets on #' + route).toBeGreaterThan(4);
-    const misses = targets.filter(item => !item.hitIsInsideControl || item.cursor !== 'pointer');
+    const misses = targets.filter((item) => !item.hitIsInsideControl || item.cursor !== 'pointer');
     expect(misses, 'Mouse hit-target mismatch on #' + route).toEqual([]);
   }
 });
