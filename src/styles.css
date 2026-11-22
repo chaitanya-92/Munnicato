@@ -1271,3 +1271,44 @@ textarea:focus-visible {
     transition: none;
   }
 }
+
+/* Keep click affordances consistent across native, daisyUI and custom controls. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+a[href],
+summary,
+label[for],
+select:not(:disabled),
+input[type="checkbox"]:not(:disabled),
+input[type="radio"]:not(:disabled) {
+  cursor: pointer;
+}
+button:disabled,
+[role="button"][aria-disabled="true"],
+select:disabled {
+  cursor: not-allowed;
+}
+/* Keep the live camera at a sensible recording size on large screens. */
+#studio .studio-preview {
+  width: 100%;
+  max-width: 1080px;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+}
+#studio .studio-preview video {
+  object-fit: contain;
+  max-height: 100%;
+}
+#studio .studio-toolbar {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+#studio .studio-toolbar .tooltip::before,
+#studio .studio-toolbar .tooltip::after {
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  #studio .studio-preview { max-width: 100%; aspect-ratio: 16/9; }
+}
