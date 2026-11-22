@@ -242,7 +242,7 @@ test('hovered delete controls expose a hand cursor at the actual hit target', as
     expect(hit.button, name + ': hit target').toContain(name);
     const hand = page.getByTestId('pointer-hand');
     await expect(hand).toHaveClass(/is-visible/);
-    const visibleHand = await hand.evaluate(node => {
+    const visibleHand = await hand.evaluate((node) => {
       const svg = node.querySelector('svg');
       const box = node.getBoundingClientRect();
       return {
