@@ -482,10 +482,7 @@ export default function App() {
     rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null),
     avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
   return (
-    <div
-      data-theme="munnicato"
-      className="workspace-shell min-h-screen"
-    >
+    <div data-theme="munnicato" className="workspace-shell min-h-screen">
       <Header
         status={status}
         logout={logout}
@@ -564,16 +561,10 @@ export default function App() {
                 />
               )}
               {view === 'vocabulary' && (
-                <VocabularyView
-                  connected={status?.connected}
-                  onPractice={setPracticeChoice}
-                />
+                <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} />
               )}
               {view === 'questions' && (
-                <QuestionsView
-                  connected={status?.connected}
-                  onPractice={setPracticeChoice}
-                />
+                <QuestionsView connected={status?.connected} onPractice={setPracticeChoice} />
               )}
               {view === 'insights' && (
                 <InsightsView
