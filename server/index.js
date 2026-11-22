@@ -268,6 +268,7 @@ app.post(
   ]),
   async (req, res, next) => {
     let drive, fileId;
+    let uploadStage = 'validate';
     try {
       const video = req.files?.video?.[0];
       const voice = req.files?.voice?.[0];
@@ -286,9 +287,11 @@ app.post(
         prompt = String(req.body.prompt || '').slice(0, 1000),
         duration = Math.max(1, Math.min(1800, Number(req.body.duration) || 300)),
         id = crypto.randomUUID();
+      uploadStage = 'drive_folder';
       drive = google.drive({ version: 'v3', auth: client(req) });
       const root = await findOrCreateFolder(drive, 'Munnicato');
       const sub = await findOrCreateFolder(drive, 'Recordings', root);
+      uploadStage = 'drive_upload';
       fileId = (
         await drive.files.create(
           {
@@ -374,11 +377,27 @@ app.post(
           req.body.aiConsent === 'true'
             ? 'Recording saved; AI feedback not configured or audio unavailable.'
             : 'Recording saved without AI analysis, as requested.';
+      uploadStage = 'firestore';
       await firestoreLibrary.add(req.session.user.id, r);
       res.status(201).json(out(r));
     } catch (e) {
+      // Never send OAuth tokens, Google SDK payloads or service account details to browsers.
+      console.error('Recording save failed at', uploadStage, {
+        status: e?.response?.status || e?.code || null,
+        message: e?.message || 'Unknown error',
+      });
       if (drive && fileId) await drive.files.delete({ fileId }).catch(() => {});
-      next(e);
+      const descriptions = {
+        validate: 'Could not validate the recording. Please record or export it again.',
+        drive_folder: 'Could not access the Munnicato folder in Google Drive. Reconnect your Google account and retry.',
+        drive_upload: 'Google Drive rejected the recording upload. Check your Drive access and available storage, then retry.',
+        firestore: 'The video reached Drive, but its library entry could not be saved to Firestore. Check Firestore permissions and service credentials.',
+      };
+      return res.status(uploadStage === 'validate' ? 400 : 502).json({
+        error: descriptions[uploadStage],
+        code: 'RECORDING_SAVE_FAILED',
+        stage: uploadStage,
+      });
     }
   },
 );
