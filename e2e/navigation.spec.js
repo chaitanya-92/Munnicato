@@ -434,9 +434,7 @@ test('desktop studio preview and controls fit in one browser viewport', async ({
   expect(fit.rootBottom).toBeLessThanOrEqual(fit.viewport + 4);
 });
 
-test('header and sidebar share the same surface with no dividing borders', async ({
-  page,
-}) => {
+test('header and sidebar share the same surface with no dividing borders', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#vocabulary');
   const layout = await page.evaluate(() => {
@@ -484,7 +482,9 @@ test('connected account uses a discreet Drive status beside clickable profile', 
   await expect(page.getByRole('menu', { name: 'Profile' })).toBeVisible();
 });
 
-test('Insights daily sessions use readable dark surfaces in both empty and completed states', async ({ page }) => {
+test('Insights daily sessions use readable dark surfaces in both empty and completed states', async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#insights');
   const rows = page.locator('.insights-session-row');
@@ -494,12 +494,17 @@ test('Insights daily sessions use readable dark surfaces in both empty and compl
       const style = getComputedStyle(node);
       return { background: style.backgroundColor, text: style.color };
     });
-    const channels = (value) => value.match(/[0-9]+/g).slice(0, 3).map(Number);
+    const channels = (value) =>
+      value
+        .match(/[0-9]+/g)
+        .slice(0, 3)
+        .map(Number);
     expect(Math.max(...channels(colors.background))).toBeLessThan(80);
     expect(Math.min(...channels(colors.text))).toBeGreaterThan(175);
   }
   const header = page.locator('.workspace-topbar');
   const sidebar = page.locator('.sidebar-desktop');
-  expect(await header.evaluate(el => getComputedStyle(el).backgroundColor))
-    .toBe(await sidebar.evaluate(el => getComputedStyle(el).backgroundColor));
+  expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    await sidebar.evaluate((el) => getComputedStyle(el).backgroundColor),
+  );
 });
