@@ -289,6 +289,8 @@ test('studio actions use pointer cursors and keep camera preview bounded', async
   await expect(start).toBeDisabled();
   await expect(stop).toBeEnabled();
   expect(await stop.evaluate((node) => getComputedStyle(node).cursor)).toBe('pointer');
+  // Give MediaRecorder enough time to emit a complete first video chunk.
+  await page.waitForTimeout(1500);
   await stop.click();
   await expect(studio.getByRole('button', { name: 'Retake' })).toBeVisible({ timeout: 15000 });
   await expect(start).toHaveCount(0);
