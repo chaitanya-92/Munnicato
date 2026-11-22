@@ -16,22 +16,36 @@ const record = {
 };
 
 async function mockLibrary(page) {
-  await page.route('**/api/status', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ connected: true, oauthConfigured: true,
-      user: { name: 'Example User', email: 'example@example.com' } }),
-  }));
-  await page.route('**/api/recordings', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify([record]),
-  }));
-  await page.route('**/api/recordings/*/media', route => route.fulfill({
-    status: 503, contentType: 'application/json',
-    body: JSON.stringify({ error: 'Simulated media failure' }),
-  }));
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { name: 'Example User', email: 'example@example.com' },
+      }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([record]),
+    }),
+  );
+  await page.route('**/api/recordings/*/media', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Simulated media failure' }),
+    }),
+  );
 }
 
-test('saved recordings show playback error and retry instead of silently staying at zero', async ({ page }) => {
+test('saved recordings show playback error and retry instead of silently staying at zero', async ({
+  page,
+}) => {
   await mockLibrary(page);
   await page.goto('/#recordings');
   await page.getByRole('button', { name: 'View feedback' }).click();
@@ -45,7 +59,7 @@ test('saved recordings show playback error and retry instead of silently staying
 test('recording deletion requires confirmation and cancel does not delete', async ({ page }) => {
   await mockLibrary(page);
   let deleted = false;
-  await page.route('**/api/recordings/*', route => {
+  await page.route('**/api/recordings/*', (route) => {
     if (route.request().method() === 'DELETE') {
       deleted = true;
       return route.fulfill({ status: 200, body: '{"ok":true}', contentType: 'application/json' });
@@ -54,8 +68,10 @@ test('recording deletion requires confirmation and cancel does not delete', asyn
   });
   await page.goto('/#recordings');
   await page.getByRole('button', { name: 'View feedback' }).click();
-  await page.getByRole('dialog', { name: 'Recording details' })
-    .getByRole('button', { name: 'Delete recording' }).click();
+  await page
+    .getByRole('dialog', { name: 'Recording details' })
+    .getByRole('button', { name: 'Delete recording' })
+    .click();
   const confirm = page.getByRole('dialog', { name: 'Delete recording confirmation' });
   await expect(confirm).toBeVisible();
   await expect(confirm.getByText('Free practice')).toBeVisible();
@@ -64,7 +80,9 @@ test('recording deletion requires confirmation and cancel does not delete', asyn
   expect(deleted).toBe(false);
 });
 
-test('recording dialog header stays visible and page background has no abrupt bottom transition', async ({ page }) => {
+test('recording dialog header stays visible and page background has no abrupt bottom transition', async ({
+  page,
+}) => {
   await mockLibrary(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#recordings');
@@ -80,9 +98,11 @@ test('recording dialog header stays visible and page background has no abrupt bo
   await page.getByRole('button', { name: 'View feedback' }).click();
   const modal = page.locator('.recording-details-modal');
   const body = modal.locator('.recording-details-body');
-  await body.evaluate(node => { node.scrollTop = node.scrollHeight; });
+  await body.evaluate((node) => {
+    node.scrollTop = node.scrollHeight;
+  });
   await expect(modal.getByRole('button', { name: 'Close recording details' })).toBeVisible();
-  const geometry = await modal.evaluate(node => {
+  const geometry = await modal.evaluate((node) => {
     const head = node.querySelector('.recording-details-header').getBoundingClientRect();
     const body = node.querySelector('.recording-details-body').getBoundingClientRect();
     return { headTop: head.top, bodyTop: body.top, modalTop: node.getBoundingClientRect().top };
