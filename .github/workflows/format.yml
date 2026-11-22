@@ -7,6 +7,8 @@ on:
       - 'src/**'
       - 'server/**'
       - 'tests/**'
+      - 'e2e/**'
+      - 'playwright.config.js'
       - 'vite.config.js'
       - 'package.json'
       - '.prettierrc.json'
@@ -38,7 +40,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add src server tests vite.config.js
+          git add src server tests e2e vite.config.js playwright.config.js package-lock.json
           if ! git diff --cached --quiet; then
             git commit -m 'style: apply consistent Prettier formatting'
             git fetch origin main
