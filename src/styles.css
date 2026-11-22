@@ -1964,3 +1964,286 @@ html body [role='button']:not([aria-disabled='true']) svg {
     transition: none !important;
   }
 }
+
+/* Video editor is portalled to <body>, not nested under .workspace-shell.
+   All styling must be scoped to its own theme root to avoid bright default UI. */
+[data-theme='munnicato'] .video-editor-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(1050px, calc(100vw - 32px));
+  max-width: 1050px;
+  height: min(760px, calc(100dvh - 36px));
+  max-height: calc(100dvh - 36px);
+  overflow: hidden;
+  padding: 0;
+  background: #1b1e24;
+  color: #e8eaf0;
+  border: 1px solid #363c45;
+  border-radius: 16px;
+  box-shadow: 0 28px 80px rgb(0 0 0 / 55%);
+}
+[data-theme='munnicato'] .video-editor-heading {
+  flex: 0 0 auto;
+  background: #20242b;
+  border-color: #373d47;
+}
+[data-theme='munnicato'] .video-editor-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  align-items: start;
+}
+[data-theme='munnicato'] .video-editor-main {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #48505c transparent;
+  padding-right: 2px;
+}
+[data-theme='munnicato'] .video-editor-tools {
+  position: relative;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #48505c transparent;
+  padding-inline: 2px 5px;
+}
+[data-theme='munnicato'] .video-editor-preview {
+  min-height: 0;
+  height: clamp(180px, 31dvh, 295px);
+  background: #101217;
+}
+[data-theme='munnicato'] .video-editor-stage {
+  height: 100%;
+  max-height: 100%;
+  max-width: 100%;
+}
+[data-theme='munnicato'] .video-editor-playback {
+  min-height: 46px;
+  border: 1px solid #3a404b;
+  border-radius: 10px;
+  background: #272c34;
+  color: #e8eaf0;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 3%);
+}
+[data-theme='munnicato'] .video-editor-playback .btn {
+  color: #dce0e7;
+}
+[data-theme='munnicato'] .video-editor-playback .btn:hover:not(:disabled) {
+  background: #39404b;
+  color: white;
+}
+[data-theme='munnicato'] .video-editor-trim {
+  border-color: #3a404b;
+  background: #20242b;
+}
+[data-theme='munnicato'] .video-filter-grid {
+  gap: 9px;
+}
+[data-theme='munnicato'] .video-filter-card {
+  background: #292e37;
+  border: 1px solid #444b56;
+  color: #e3e6eb;
+  border-radius: 10px;
+  padding: 6px;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 3%) inset;
+  transition: background-color 160ms ease, border-color 160ms ease, transform 160ms ease;
+  animation: stack-row-arrive 260ms cubic-bezier(.2,.8,.2,1) both;
+}
+[data-theme='munnicato'] .video-filter-card:nth-child(2) { animation-delay: 45ms; }
+[data-theme='munnicato'] .video-filter-card:nth-child(3) { animation-delay: 90ms; }
+[data-theme='munnicato'] .video-filter-card:nth-child(4) { animation-delay: 135ms; }
+[data-theme='munnicato'] .video-filter-card:nth-child(5) { animation-delay: 180ms; }
+[data-theme='munnicato'] .video-filter-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: #343a44;
+  border-color: #cb6b9b;
+}
+[data-theme='munnicato'] .video-filter-card.is-selected {
+  background: #392836;
+  border-color: #ed76ae;
+  color: #ffc9e1;
+  box-shadow: inset 0 0 0 1px #ed76ae;
+}
+[data-theme='munnicato'] .video-filter-image {
+  background: #353940;
+}
+[data-theme='munnicato'] .video-filter-label {
+  color: inherit;
+  font-size: 11px;
+  line-height: 16px;
+}
+[data-theme='munnicato'] .video-editor-footer {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  flex: 0 0 auto;
+  background: #22262d;
+  border-top: 1px solid #373d47;
+}
+[data-theme='munnicato'] .video-editor-footer-status {
+  min-width: 0;
+  flex: 1;
+}
+[data-theme='munnicato'] .video-editor-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 0 0 auto;
+}
+[data-theme='munnicato'] .video-editor-footer-actions .btn {
+  min-width: 128px;
+}
+[data-theme='munnicato'] .video-editor-footer .btn-outline {
+  background: #2a3039;
+  color: #e6e9ee;
+  border-color: #484f5a;
+}
+[data-theme='munnicato'] .video-editor-footer .btn-outline:hover {
+  background: #373d47;
+  color: white;
+}
+[data-theme='munnicato'] .video-editor-saving {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #f0d8e5;
+  font-size: 12px;
+}
+[data-theme='munnicato'] .video-editor-saving progress {
+  width: min(150px, 25vw);
+}
+[data-theme='munnicato'] .video-editor-error {
+  font-size: 12px;
+  color: #ffafc5;
+}
+[data-theme='munnicato'] .crop-picker {
+  position: relative;
+  width: 100%;
+}
+[data-theme='munnicato'] .crop-picker-trigger {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 9px;
+  padding: 0 12px;
+  border: 1px solid #4b5360;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #333946, #292e38);
+  color: #f0f1f5;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 5%);
+  text-align: left;
+  font-size: 12px;
+  transition: border-color 160ms, box-shadow 160ms;
+}
+[data-theme='munnicato'] .crop-picker-trigger:hover,
+[data-theme='munnicato'] .crop-picker-trigger.is-open {
+  border-color: #e16ea5;
+  box-shadow: 0 0 0 3px rgb(225 110 165 / 12%);
+}
+[data-theme='munnicato'] .crop-picker-trigger svg {
+  flex: 0 0 auto;
+  transition: transform 180ms;
+}
+[data-theme='munnicato'] .crop-picker-trigger.is-open svg { transform: rotate(180deg); }
+[data-theme='munnicato'] .crop-picker-popover {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  padding: 6px;
+  background: #303540;
+  border: 1px solid #5b5362;
+  border-radius: 12px;
+  box-shadow: 0 16px 35px rgb(0 0 0 / 40%);
+  animation: stack-menu-arrive 170ms cubic-bezier(.2,.8,.2,1) both;
+}
+[data-theme='munnicato'] .crop-picker-options {
+  max-height: 210px;
+  display: grid;
+  gap: 4px;
+  overflow-y: auto;
+}
+[data-theme='munnicato'] .crop-picker-option {
+  width: 100%;
+  min-height: 35px;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #303540;
+  color: #e8eaf0;
+  text-align: left;
+  font-size: 12px;
+  animation: stack-row-arrive 245ms cubic-bezier(.2,.8,.2,1) both;
+  animation-delay: calc(var(--stack-index, 0) * 44ms);
+}
+[data-theme='munnicato'] .crop-picker-option:hover,
+[data-theme='munnicato'] .crop-picker-option:focus-visible {
+  background: #404351;
+  border-color: #66526a;
+}
+[data-theme='munnicato'] .crop-picker-option.is-selected {
+  color: #ffc2de;
+  background: #463042;
+}
+[data-theme='munnicato'] .crop-picker-option,
+[data-theme='munnicato'] .crop-picker-trigger,
+[data-theme='munnicato'] .video-filter-card,
+[data-theme='munnicato'] .video-editor-footer button,
+[data-theme='munnicato'] .video-editor-playback button {
+  cursor: pointer !important;
+}
+[data-theme='munnicato'] .video-editor-modal button:disabled {
+  cursor: not-allowed !important;
+}
+@media (max-width: 767px) {
+  [data-theme='munnicato'] .video-editor-modal {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    height: calc(100dvh - 16px);
+  }
+  [data-theme='munnicato'] .video-editor-content {
+    display: block;
+    overflow-y: auto;
+  }
+  [data-theme='munnicato'] .video-editor-main,
+  [data-theme='munnicato'] .video-editor-tools {
+    max-height: none;
+    overflow: visible;
+  }
+  [data-theme='munnicato'] .video-editor-tools {
+    margin-top: 16px;
+  }
+  [data-theme='munnicato'] .video-editor-footer {
+    flex-wrap: wrap;
+  }
+  [data-theme='munnicato'] .video-editor-footer-actions {
+    width: 100%;
+  }
+  [data-theme='munnicato'] .video-editor-footer-actions .btn {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-theme='munnicato'] .video-filter-card,
+  [data-theme='munnicato'] .crop-picker-popover,
+  [data-theme='munnicato'] .crop-picker-option {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
