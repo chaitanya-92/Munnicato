@@ -1,0 +1,100 @@
+import React, { useMemo, useState } from 'react';
+import { BookOpen, ArrowRight, Target, GraduationCap } from 'lucide-react';
+import { COACH_EXERCISES, MASTERY_STAGES, getCoachFocus } from '../config/coaching.js';
+
+export default function CoachView({ records, onPractice, onReview }) {
+  const [skillFilter, setSkillFilter] = useState('All');
+  const focus = useMemo(() => getCoachFocus(records), [records]);
+  const skills = ['All', ...new Set(COACH_EXERCISES.map((exercise) => exercise.skill))];
+  const exercises = COACH_EXERCISES.filter(
+    (exercise) => skillFilter === 'All' || exercise.skill === skillFilter,
+  );
+
+  return (
+    <section className="max-w-5xl mx-auto pt-5 space-y-5 pb-8" aria-label="Communication coach">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-lg font-semibold">Personal Coach</h1>
+          <p className="text-xs mt-1 text-base-content/55">
+            One measurable focus at a time. Practice with your existing recorders.
+          </p>
+        </div>
+        <span className="badge badge-primary badge-outline">Personalized practice</span>
+      </header>
+
+      <article className="card bg-base-100 border border-base-300 p-4 md:p-5 gap-3">
+        <div className="text-xs text-primary font-semibold flex items-center gap-2">
+          <Target size={16} /> CURRENT IMPROVEMENT FOCUS
+        </div>
+        <h2 className="text-base font-semibold">{focus.skill}</h2>
+        <p className="text-sm text-base-content/70">{focus.evidence}</p>
+        {focus.source?.id && (
+          <button type="button" className="link link-primary w-fit text-sm" onClick={() => onReview(focus.source)}>
+            View supporting recording
+          </button>
+        )}
+        <div className="flex items-center flex-wrap gap-3 border-t border-base-300 pt-3">
+          <span className="text-sm">Next: {focus.exercise.label}</span>
+          <button type="button" className="btn btn-primary btn-sm ml-auto" onClick={() => onPractice(focus.exercise)}>
+            Practice this <ArrowRight size={15} />
+          </button>
+        </div>
+      </article>
+
+      <section className="card bg-base-100 border border-base-300 p-4 md:p-5 space-y-3">
+        <div>
+          <h2 className="font-semibold text-sm flex gap-2 items-center"><BookOpen size={17}/> Exercise library</h2>
+          <p className="text-xs text-base-content/55 mt-1">Choose an exercise and open it in Studio.</p>
+        </div>
+        <div className="flex flex-wrap gap-1.5" aria-label="Filter exercises by skill">
+          {skills.map((skill) => (
+            <button
+              type="button"
+              key={skill}
+              className={'btn btn-sm ' + (skill === skillFilter ? 'btn-primary' : 'btn-outline')}
+              aria-pressed={skill === skillFilter}
+              onClick={() => setSkillFilter(skill)}
+            >
+              {skill}
+            </button>
+          ))}
+        </div>
+        <div className="grid md:grid-cols-2 gap-2">
+          {exercises.map((exercise) => (
+            <article key={exercise.id} className="rounded-lg border border-base-300 p-3 flex items-start gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-sm">{exercise.label}</p>
+                <p className="text-[11px] text-primary my-1">{exercise.skill}</p>
+                <p className="text-xs text-base-content/65 leading-5">{exercise.prompt}</p>
+              </div>
+              <button
+                type="button"
+                className="btn btn-ghost btn-sm btn-square shrink-0"
+                aria-label={'Practice ' + exercise.label}
+                title={'Practice ' + exercise.label}
+                onClick={() => onPractice(exercise)}
+              >
+                <ArrowRight size={17}/>
+              </button>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="card bg-base-100 border border-base-300 p-4 md:p-5">
+        <h2 className="text-sm font-semibold flex items-center gap-2"><GraduationCap size={17}/> Mastery roadmap</h2>
+        <p className="text-xs text-base-content/55 mt-1 mb-3">
+          Flexible practice stages, not automatic certifications or inferred mastery.
+        </p>
+        <ol className="grid sm:grid-cols-2 gap-2">
+          {MASTERY_STAGES.map((stage, index) => (
+            <li key={stage} className="flex items-center gap-2 rounded-lg border border-base-300 px-3 py-2.5">
+              <span className="badge badge-ghost badge-sm tabular-nums">{index + 1}</span>
+              <span className="text-sm">{stage}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    </section>
+  );
+}
