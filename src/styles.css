@@ -2262,3 +2262,43 @@ html body [role='button']:not([aria-disabled='true']) svg {
     transform: none !important;
   }
 }
+
+/* Finish the portalled editor controls: inherited light .btn-outline rules
+   otherwise override the dark daisyUI theme in the flip/reset toolbar. */
+[data-theme='munnicato'] .video-editor-modal .btn.btn-outline {
+  background: #292e37;
+  border: 1px solid #4c535f;
+  color: #e8eaf0;
+}
+[data-theme='munnicato'] .video-editor-modal .btn.btn-outline:hover:not(:disabled) {
+  background: #383e49;
+  border-color: #cf75a0;
+  color: #fff;
+}
+[data-theme='munnicato'] .video-editor-modal .btn.btn-primary {
+  background: #c43b78;
+  color: #fff;
+  border-color: #c43b78;
+}
+[data-theme='munnicato'] .video-editor-modal .btn.btn-ghost {
+  color: #e8eaf0;
+}
+[data-theme='munnicato'] .video-editor-modal .btn.btn-ghost:hover {
+  background: #343a44;
+}
+[data-theme='munnicato'] .video-editor-stage {
+  height: auto;
+  flex: 0 1 auto;
+}
+[data-theme='munnicato'] .video-editor-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+[data-theme='munnicato'] .video-editor-tools > section {
+  padding-bottom: 4px;
+}
+[data-theme='munnicato'] .video-editor-modal .range,
+[data-theme='munnicato'] .video-editor-modal input[type='range'] {
+  cursor: pointer;
+}
