@@ -315,7 +315,10 @@ test('desktop navbar joins the sidebar with no top gap and brand lives inside si
     await page.goto('/#vocabulary');
     const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
     if (collapsed) {
-      await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
+      await page
+        .locator('.workspace-topbar')
+        .getByRole('button', { name: 'Collapse sidebar' })
+        .click();
       await expect
         .poll(() => sidebar.evaluate((node) => Math.round(node.getBoundingClientRect().width)))
         .toBe(64);
@@ -356,26 +359,40 @@ test('mobile navbar retains logo and navigation without desktop sidebar gap', as
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
 });
 
-test('desktop chrome places a compact header toggle immediately outside sidebar, with matching dark surfaces', async ({ page }) => {
+test('desktop chrome places a compact header toggle immediately outside sidebar, with matching dark surfaces', async ({
+  page,
+}) => {
   for (const collapsed of [false, true]) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/#coach');
     if (collapsed) {
-      await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
-      await expect.poll(() => page.locator('.sidebar-desktop').evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(64);
+      await page
+        .locator('.workspace-topbar')
+        .getByRole('button', { name: 'Collapse sidebar' })
+        .click();
+      await expect
+        .poll(() =>
+          page
+            .locator('.sidebar-desktop')
+            .evaluate((node) => Math.round(node.getBoundingClientRect().width)),
+        )
+        .toBe(64);
     }
     const dimensions = await page.evaluate(() => {
       const aside = document.querySelector('.sidebar-desktop').getBoundingClientRect();
       const header = document.querySelector('.workspace-topbar').getBoundingClientRect();
       const toggle = document.querySelector('.topbar-sidebar-toggle').getBoundingClientRect();
       const asideBg = getComputedStyle(document.querySelector('.sidebar-desktop')).backgroundColor;
-      const headerBg = getComputedStyle(document.querySelector('.workspace-topbar')).backgroundColor;
+      const headerBg = getComputedStyle(
+        document.querySelector('.workspace-topbar'),
+      ).backgroundColor;
       return {
         apart: Math.abs(header.left - aside.right),
         top: Math.abs(header.top - aside.top),
         buttonInset: toggle.left - header.left,
         buttonHeight: toggle.height,
-        asideBg, headerBg,
+        asideBg,
+        headerBg,
       };
     });
     expect(dimensions.apart).toBeLessThanOrEqual(1);
