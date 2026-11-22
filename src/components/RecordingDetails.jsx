@@ -1,27 +1,12 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import AppModal from './AppModal.jsx';
 import { X, ExternalLink, Trash2 } from 'lucide-react';
 import Bar from './Bar.jsx';
 import RecordingReview from './RecordingReview.jsx';
 import { clock, totalScore } from '../lib/format.js';
 function RecordingDetails({ record, close, remove }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      // Capture the element: React clears refs before passive unmount cleanup.
-      if (dialog?.open) dialog.close();
-    };
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      className="modal"
-      onClose={() => {
-        if (!ref.current?.open) close();
-      }}
-    >
-      <div className="modal-box max-w-3xl max-h-[90vh] overflow-y-auto p-0">
+    <AppModal label="Recording details" onClose={close} className="max-w-3xl max-h-[90vh] overflow-y-auto p-0">
         <div className="p-5 border-b border-pink-100 flex justify-between items-center">
           <h3 className="text-lg font-bold">{record.title}</h3>
           <button className="btn btn-ghost btn-square btn-sm" onClick={close}>
@@ -124,11 +109,7 @@ function RecordingDetails({ record, close, remove }) {
             </button>
           </div>
         </div>
-      </div>
-      <form method="dialog" className="modal-backdrop">
-        <button onClick={close}>Close</button>
-      </form>
-    </dialog>
+    </AppModal>
   );
 }
 
