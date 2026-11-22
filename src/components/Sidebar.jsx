@@ -2,56 +2,61 @@ import React, { useEffect, useRef } from 'react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { NAV_ITEMS } from '../config/navigation.js';
 
-/**
- * One shared set of links for the fixed desktop rail and the mobile daisyUI drawer.
- * When collapsed, the icon remains centered and each item keeps an accessible label.
- */
+const NAV_GROUPS = [
+  { label: 'Practice', items: ['studio', 'voice', 'coach'] },
+  { label: 'Learn', items: ['vocabulary', 'questions'] },
+  { label: 'Your activity', items: ['insights', 'recordings'] },
+];
+
 function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   return (
-    <nav aria-label="Main navigation" className="min-h-0 flex-1 px-2 py-2">
-      <ul className="menu menu-sm w-full gap-1 p-0">
-        {NAV_ITEMS.map(({ id, label, icon: Icon, description }) => {
-          const active = view === id;
-          return (
-            <li key={id} className="w-full">
-              <button
-                type="button"
-                className={
-                  'group relative flex w-full items-center gap-3 rounded-lg border border-transparent ' +
-                  'transition-colors duration-150 min-h-11 ' +
-                  (collapsed ? 'justify-center !p-0' : 'px-3 py-1.5 text-left ') +
-                  (active
-                    ? '!bg-primary/10 !text-primary font-semibold'
-                    : '!bg-transparent text-base-content/70 hover:!bg-base-200 hover:!text-base-content')
-                }
-                aria-label={collapsed ? label : undefined}
-                aria-current={active ? 'page' : undefined}
-                title={collapsed ? label : undefined}
-                onClick={() => {
-                  const navigated = navigate(id);
-                  if (navigated !== false) onNavigated?.();
-                }}
-              >
-                <Icon size={18} strokeWidth={1.85} className="shrink-0" aria-hidden="true" />
-                {!collapsed && (
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-[13px] leading-5">{label}</span>
-                    <span className="truncate text-[10px] font-normal leading-4 text-base-content/45">
-                      {description}
-                    </span>
-                  </span>
-                )}
-                {active && !collapsed && (
-                  <span
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+    <nav aria-label="Main navigation" className="sidebar-navigation flex-1 min-h-0 px-2.5 py-3">
+      {NAV_GROUPS.map((group, index) => (
+        <div key={group.label} className={index ? 'mt-3' : ''}>
+          {!collapsed && (
+            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-base-content/40">
+              {group.label}
+            </p>
+          )}
+          {collapsed && index > 0 && <div className="mx-3 my-2 border-t border-base-300" />}
+          <ul className="menu menu-sm w-full gap-0.5 p-0">
+            {group.items.map((id) => {
+              const item = NAV_ITEMS.find((entry) => entry.id === id);
+              if (!item) return null;
+              const { label, icon: Icon } = item;
+              const active = view === id;
+              return (
+                <li key={id} className="w-full">
+                  <button
+                    type="button"
+                    aria-label={collapsed ? label : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    title={collapsed ? label : undefined}
+                    className={
+                      'sidebar-nav-item group relative flex min-h-10 w-full items-center rounded-lg ' +
+                      'border-0 shadow-none transition-colors duration-150 ' +
+                      (collapsed ? 'justify-center !px-0 !py-2' : 'gap-3 !px-3 !py-2') +
+                      (active
+                        ? ' !bg-primary/10 !text-primary font-semibold'
+                        : ' !bg-transparent text-base-content/70 hover:!bg-base-200 hover:!text-base-content')
+                    }
+                    onClick={() => {
+                      const result = navigate(id);
+                      if (result !== false) onNavigated?.();
+                    }}
+                  >
+                    <Icon size={18} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
+                    {!collapsed && <span className="min-w-0 flex-1 truncate text-left text-[13px]">{label}</span>}
+                    {active && !collapsed && (
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 }
@@ -61,28 +66,27 @@ function SidebarHeader({ collapsed, toggleCollapsed }) {
     <div
       className={
         'flex h-14 shrink-0 items-center border-b border-base-300 ' +
-        (collapsed ? 'justify-center' : 'justify-between px-3')
+        (collapsed ? 'justify-center' : 'justify-between px-3.5')
       }
     >
       {!collapsed && (
-        <span className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-base-content/45">
-          Workspace
-        </span>
+        <span className="px-1 text-[11px] font-semibold text-base-content/65">Navigation</span>
       )}
       <button
         type="button"
-        className="btn btn-ghost btn-sm btn-square text-base-content/65 hover:bg-base-200"
+        className="btn btn-ghost btn-square btn-sm text-base-content/60 hover:bg-base-200"
         onClick={toggleCollapsed}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
         title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+        {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
       </button>
     </div>
   );
 }
 
+/** Fixed-height sidebar; only page content scrolls. A compact icon rail replaces the full panel. */
 export default function Sidebar({
   view,
   navigate,
@@ -96,13 +100,13 @@ export default function Sidebar({
   useEffect(() => {
     if (!mobileOpen) return;
     const previousFocus = document.activeElement;
-    const handleEscape = (event) => {
+    const onKeyDown = (event) => {
       if (event.key === 'Escape') setMobileOpen(false);
     };
-    document.addEventListener('keydown', handleEscape);
+    document.addEventListener('keydown', onKeyDown);
     closeRef.current?.focus();
     return () => {
-      document.removeEventListener('keydown', handleEscape);
+      document.removeEventListener('keydown', onKeyDown);
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus();
       }
@@ -114,16 +118,17 @@ export default function Sidebar({
       <aside
         aria-label="Workspace navigation"
         className={
-          'sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-hidden ' +
-          'self-start border-r border-base-300 bg-base-100 transition-[width] duration-200 ease-out md:flex ' +
-          (collapsed ? 'w-[68px]' : 'w-[224px]')
+          'sidebar-desktop sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 self-start ' +
+          'flex-col overflow-hidden border-r border-base-300 bg-base-100 ' +
+          'transition-[width] duration-200 ease-out md:flex ' +
+          (collapsed ? 'w-16' : 'w-60')
         }
       >
         <SidebarHeader collapsed={collapsed} toggleCollapsed={toggleCollapsed} />
         <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
         {!collapsed && (
-          <div className="shrink-0 px-4 pb-4 pt-2 text-[10px] text-base-content/35">
-            Your practice workspace
+          <div className="mt-auto shrink-0 border-t border-base-300 px-5 py-3 text-[10px] text-base-content/40">
+            Your communication workspace
           </div>
         )}
       </aside>
@@ -140,16 +145,16 @@ export default function Sidebar({
             />
             <aside
               aria-label="Mobile navigation"
-              className="flex h-full w-[min(84vw,290px)] flex-col overflow-hidden border-l border-base-300 bg-base-100"
+              className="flex h-full w-[min(86vw,290px)] flex-col overflow-hidden border-l border-base-300 bg-base-100"
             >
               <div className="flex h-16 shrink-0 items-center justify-between border-b border-base-300 px-4">
                 <span className="text-sm font-semibold">Munnicato</span>
                 <button
-                  ref={closeRef}
                   type="button"
-                  className="btn btn-ghost btn-sm btn-square"
-                  aria-label="Close sidebar"
+                  ref={closeRef}
+                  className="btn btn-ghost btn-square btn-sm"
                   onClick={() => setMobileOpen(false)}
+                  aria-label="Close sidebar"
                 >
                   <X size={18} />
                 </button>
