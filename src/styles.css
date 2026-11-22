@@ -2599,3 +2599,17 @@ body,
 @media (max-width: 560px) {
   .recordings-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.recording-media.is-compact .recording-media-reload {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 5px 8px;
+  font-size: 11px;
+  border: 1px solid #50596b;
+  background: rgb(29 33 41 / 92%);
+}
+.recording-media.is-compact .recording-media-problem {
+  margin: 6px;
+}
