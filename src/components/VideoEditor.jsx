@@ -70,7 +70,14 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   };
 
   return (
-    <dialog ref={dialogRef} className="modal" onClose={canClose} onCancel={(event) => { if (processing) event.preventDefault(); }}>
+    <dialog
+      ref={dialogRef}
+      className="modal"
+      onClose={canClose}
+      onCancel={(event) => {
+        if (processing) event.preventDefault();
+      }}
+    >
       <div className="modal-box max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         <div className="sticky top-0 z-10 bg-base-100 flex items-center justify-between gap-4 border-b border-base-300 px-5 py-3">
           <div>
