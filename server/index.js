@@ -336,10 +336,12 @@ app.post(
           const transcription = await ai.audio.transcriptions.create({
             model,
             file: await toFile(audio.buffer, 'audio.' + ext, { type: audio.mimetype }),
-            ...(model === 'whisper-1' ? {
-              response_format: 'verbose_json',
-              timestamp_granularities: ['segment'],
-            } : {}),
+            ...(model === 'whisper-1'
+              ? {
+                  response_format: 'verbose_json',
+                  timestamp_granularities: ['segment'],
+                }
+              : {}),
           });
           const text = transcription.text || '';
           r.transcript = text;
