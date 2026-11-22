@@ -2897,7 +2897,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   cursor: not-allowed !important;
 }
 
-
 /* Visible pointer hand for desktop mouse input. Native cursor is hidden ONLY
    while the hand is over an enabled actionable element. Pointer-events: none
    keeps all clicks and hover events on the actual underlying controls. */
@@ -2920,7 +2919,10 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   opacity: 1;
   visibility: visible;
 }
-.munnicato-pointer-hand svg { display: block; pointer-events: none; }
+.munnicato-pointer-hand svg {
+  display: block;
+  pointer-events: none;
+}
 @media (hover: hover) and (pointer: fine) {
   html[data-munnicato-pointer-hand='true'][data-munnicato-pointer-hand='true'] body,
   html[data-munnicato-pointer-hand='true'][data-munnicato-pointer-hand='true'] body *,
@@ -2930,5 +2932,7 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   }
 }
 @media (hover: none), (pointer: coarse) {
-  .munnicato-pointer-hand { display: none !important; }
+  .munnicato-pointer-hand {
+    display: none !important;
+  }
 }
