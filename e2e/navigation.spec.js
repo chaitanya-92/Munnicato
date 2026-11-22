@@ -120,12 +120,11 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
   await expect(sidebar.getByText('Learn', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
-  const compact = await sidebar.evaluate((node) => ({
-    width: Math.round(node.getBoundingClientRect().width),
-    scrollable: node.scrollHeight > node.clientHeight,
-  }));
-  expect(compact.width).toBe(64);
-  expect(compact.scrollable).toBe(false);
+  await expect
+    .poll(() => sidebar.evaluate((node) => Math.round(node.getBoundingClientRect().width)))
+    .toBe(64);
+  const compactScrollable = await sidebar.evaluate((node) => node.scrollHeight > node.clientHeight);
+  expect(compactScrollable).toBe(false);
   await expect(sidebar.getByRole('button', { name: 'Studio' })).toHaveAttribute(
     'aria-current',
     'page',
