@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 /**
  * React-controlled daisyUI modal.
@@ -68,8 +69,14 @@ export default function AppModal({ children, onClose, locked = false, label, cla
     };
   }, []);
 
-  return (
-    <div className="modal modal-open z-[100]" role="dialog" aria-modal="true" aria-label={label}>
+  return createPortal(
+    <div
+      data-theme="munnicato"
+      className="modal modal-open z-[100]"
+      role="dialog"
+      aria-modal="true"
+      aria-label={label}
+    >
       <div ref={innerRef} tabIndex={-1} className={'modal-box ' + className}>
         {children}
       </div>
@@ -84,6 +91,7 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       >
         Close
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }
