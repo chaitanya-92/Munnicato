@@ -284,7 +284,7 @@ test('recording skeleton stays visible until the API finishes and then reveals c
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeEnabled();
 });
 
-test('refresh uses the same skeleton, then shows an empty or failed state correctly', async ({
+test('refresh uses the same skeleton, then preserves previous recordings on failure', async ({
   page,
 }) => {
   await page.route('**/api/status', (route) =>
@@ -326,6 +326,6 @@ test('refresh uses the same skeleton, then shows an empty or failed state correc
   await expect.poll(() => typeof releaseRefresh).toBe('function');
   releaseRefresh();
   await expect(page.getByRole('status', { name: 'Loading your recordings' })).toHaveCount(0);
-  await expect(page.getByText('Your recording library is ready')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
   await expect(page.getByText(/recordings could not be loaded/)).toBeVisible();
 });
