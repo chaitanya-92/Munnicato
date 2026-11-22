@@ -9,11 +9,11 @@ import { getCoachFocus } from '../config/coaching.js';
 export default function InsightsView({ records, todays, avg, onPractice }) {
   const focus = getCoachFocus(records);
   return (
-    <section id="progress" className="scroll-mt-28 mt-9 mb-16">
+    <section id="progress" className="scroll-mt-20 mt-5 mb-7 max-w-6xl mx-auto">
       <Heading
-        small="02 / YOUR GROWTH"
+        small={null}
         title="Progress overview"
-        detail="Measure consistency and celebrate small improvements."
+        detail="Practice consistency, focused coaching and measurable progress."
       />
       <div className="card bg-base-100 border border-base-300 p-4 mb-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -41,14 +41,14 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
             Math.floor(records.reduce((a, b) => a + (b.duration || 0), 0) / 60) + ' min',
           ],
         ].map(([k, v]) => (
-          <div key={k} className="card bg-white border border-pink-100 p-5">
-            <p className="text-xs text-[#987d8b]">{k}</p>
-            <b className="text-3xl mt-3">{v}</b>
+          <div key={k} className="card bg-base-100 border border-base-300 p-4">
+            <p className="text-xs text-base-content/60">{k}</p>
+            <b className="text-xl mt-1 tabular-nums">{v}</b>
           </div>
         ))}
       </div>
       <div className="grid lg:grid-cols-2 gap-4">
-        <div className="card bg-white border border-pink-100 p-6">
+        <div className="card bg-base-100 border border-base-300 p-4">
           <h3 className="font-bold mb-4">Five daily sessions</h3>
           {PRACTICE_MODES.slice(0, 5).map((m) => (
             <div
@@ -61,18 +61,18 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
                   <CheckCircle2 size={15} /> Done
                 </span>
               ) : (
-                <span className="text-[#ad96a5]">To do</span>
+                <span className="text-base-content/45">To do</span>
               )}
             </div>
           ))}
         </div>
-        <div className="card bg-white border border-pink-100 p-6">
+        <div className="card bg-base-100 border border-base-300 p-4">
           <h3 className="font-bold mb-2">Recent feedback</h3>
-          <p className="text-xs text-[#9a8290] mb-4">
+          <p className="text-xs text-base-content/55 mb-4">
             AI ratings reflect text-based coaching only.
           </p>
           {records.filter((r) => totalScore(r.analysis) != null).length ? (
-            <div className="flex items-end h-44 gap-2 border-b border-pink-100">
+            <div className="flex items-end h-36 gap-2 border-b border-base-300">
               {records
                 .filter((r) => totalScore(r.analysis) != null)
                 .slice(0, 12)
@@ -87,7 +87,7 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
                 ))}
             </div>
           ) : (
-            <div className="bg-pink-50 rounded-xl h-44 flex flex-col justify-center items-center text-center text-sm text-[#967e8c]">
+            <div className="bg-base-200 rounded-lg h-36 flex flex-col justify-center items-center text-center text-xs text-base-content/60">
               <TrendingUp className="text-primary mb-3" />
               Your first AI analysis will appear here.
             </div>
