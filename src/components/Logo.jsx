@@ -1,3 +1,4 @@
+import React from 'react';
 import { Mic2 } from 'lucide-react';
 function Logo() {
   return (
