@@ -242,18 +242,28 @@ test('hovered delete controls expose a hand cursor at the actual hit target', as
   }
 });
 
-
-test('recording skeleton stays visible until the API finishes and then reveals cards', async ({ page }) => {
-  await page.route('**/api/status', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ connected: true, oauthConfigured: true,
-      user: { name: 'Example User', email: 'example@example.com' } }),
-  }));
+test('recording skeleton stays visible until the API finishes and then reveals cards', async ({
+  page,
+}) => {
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { name: 'Example User', email: 'example@example.com' },
+      }),
+    }),
+  );
   let releaseRequest;
-  await page.route('**/api/recordings', async route => {
-    await new Promise(resolve => { releaseRequest = resolve; });
+  await page.route('**/api/recordings', async (route) => {
+    await new Promise((resolve) => {
+      releaseRequest = resolve;
+    });
     await route.fulfill({
-      status: 200, contentType: 'application/json',
+      status: 200,
+      contentType: 'application/json',
       body: JSON.stringify([record]),
     });
   });
@@ -273,22 +283,36 @@ test('recording skeleton stays visible until the API finishes and then reveals c
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeEnabled();
 });
 
-test('refresh uses the same skeleton, then shows an empty or failed state correctly', async ({ page }) => {
-  await page.route('**/api/status', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ connected: true, oauthConfigured: true,
-      user: { name: 'Example User', email: 'example@example.com' } }),
-  }));
+test('refresh uses the same skeleton, then shows an empty or failed state correctly', async ({
+  page,
+}) => {
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { name: 'Example User', email: 'example@example.com' },
+      }),
+    }),
+  );
   let calls = 0;
   let releaseRefresh;
-  await page.route('**/api/recordings', async route => {
+  await page.route('**/api/recordings', async (route) => {
     calls++;
-    if (calls === 1) return route.fulfill({
-      status: 200, contentType: 'application/json', body: JSON.stringify([record]),
+    if (calls === 1)
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify([record]),
+      });
+    await new Promise((resolve) => {
+      releaseRefresh = resolve;
     });
-    await new Promise(resolve => { releaseRefresh = resolve; });
     return route.fulfill({
-      status: 503, contentType: 'application/json',
+      status: 503,
+      contentType: 'application/json',
       body: JSON.stringify({ error: 'Service unavailable' }),
     });
   });
