@@ -76,8 +76,12 @@ export default function Sidebar({
           (collapsed ? 'w-[68px]' : 'w-[224px]')
         }
       >
-        <div className={'flex items-center h-14 border-b border-base-300 ' +
-          (collapsed ? 'justify-center' : 'justify-between px-4')}>
+        <div
+          className={
+            'flex items-center h-14 border-b border-base-300 ' +
+            (collapsed ? 'justify-center' : 'justify-between px-4')
+          }
+        >
           {!collapsed && (
             <span className="text-[10px] font-semibold tracking-widest uppercase text-base-content/50">
               Workspace
@@ -98,7 +102,10 @@ export default function Sidebar({
       </aside>
 
       {mobileOpen && (
-        <div className="drawer drawer-end drawer-open fixed inset-0 z-[80] md:hidden" role="presentation">
+        <div
+          className="drawer drawer-end drawer-open fixed inset-0 z-[80] md:hidden"
+          role="presentation"
+        >
           <input
             id="munnicato-nav-drawer"
             type="checkbox"
