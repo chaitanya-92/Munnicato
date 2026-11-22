@@ -20,7 +20,7 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         if (deleting) event.preventDefault();
       }}
       onClose={() => {
-        if (!deleting) cancel();
+        if (!deleting && !ref.current?.open) cancel();
       }}
     >
       <div className="modal-box max-w-md p-5">
