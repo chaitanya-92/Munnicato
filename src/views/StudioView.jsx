@@ -131,22 +131,30 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                className="btn btn-primary btn-sm"
-                onClick={start}
-                disabled={phase !== 'ready' || cameraBusy || saving}
-              >
-                <span className="text-[10px]">●</span> Start recording
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={finish}
-                disabled={phase !== 'recording'}
-              >
-                <Square size={14} /> Stop recording
-              </button>
+              <span className="tooltip tooltip-bottom" data-tip={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}>
+                <button
+                  type="button"
+                  className="studio-record-button studio-record-start"
+                  aria-label="Start recording"
+                  title={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}
+                  onClick={start}
+                  disabled={phase !== 'ready' || cameraBusy || saving}
+                >
+                  <span className="record-circle" aria-hidden="true" />
+                </button>
+              </span>
+              <span className="tooltip tooltip-bottom" data-tip="Stop recording">
+                <button
+                  type="button"
+                  className="studio-record-button studio-record-stop"
+                  aria-label="Stop recording"
+                  title="Stop recording"
+                  onClick={finish}
+                  disabled={phase !== 'recording'}
+                >
+                  <Square size={17} fill="currentColor" aria-hidden="true" />
+                </button>
+              </span>
               {phase === 'review' && (
                 <>
                   <button
