@@ -29,13 +29,21 @@ export default function CoachView({ records, onPractice, onReview }) {
         <h2 className="text-base font-semibold">{focus.skill}</h2>
         <p className="text-sm text-base-content/70">{focus.evidence}</p>
         {focus.source?.id && (
-          <button type="button" className="link link-primary w-fit text-sm" onClick={() => onReview(focus.source)}>
+          <button
+            type="button"
+            className="link link-primary w-fit text-sm"
+            onClick={() => onReview(focus.source)}
+          >
             View supporting recording
           </button>
         )}
         <div className="flex items-center flex-wrap gap-3 border-t border-base-300 pt-3">
           <span className="text-sm">Next: {focus.exercise.label}</span>
-          <button type="button" className="btn btn-primary btn-sm ml-auto" onClick={() => onPractice(focus.exercise)}>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm ml-auto"
+            onClick={() => onPractice(focus.exercise)}
+          >
             Practice this <ArrowRight size={15} />
           </button>
         </div>
@@ -43,8 +51,12 @@ export default function CoachView({ records, onPractice, onReview }) {
 
       <section className="card bg-base-100 border border-base-300 p-4 md:p-5 space-y-3">
         <div>
-          <h2 className="font-semibold text-sm flex gap-2 items-center"><BookOpen size={17}/> Exercise library</h2>
-          <p className="text-xs text-base-content/55 mt-1">Choose an exercise and open it in Studio.</p>
+          <h2 className="font-semibold text-sm flex gap-2 items-center">
+            <BookOpen size={17} /> Exercise library
+          </h2>
+          <p className="text-xs text-base-content/55 mt-1">
+            Choose an exercise and open it in Studio.
+          </p>
         </div>
         <div className="flex flex-wrap gap-1.5" aria-label="Filter exercises by skill">
           {skills.map((skill) => (
@@ -61,7 +73,10 @@ export default function CoachView({ records, onPractice, onReview }) {
         </div>
         <div className="grid md:grid-cols-2 gap-2">
           {exercises.map((exercise) => (
-            <article key={exercise.id} className="rounded-lg border border-base-300 p-3 flex items-start gap-3">
+            <article
+              key={exercise.id}
+              className="rounded-lg border border-base-300 p-3 flex items-start gap-3"
+            >
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm">{exercise.label}</p>
                 <p className="text-[11px] text-primary my-1">{exercise.skill}</p>
@@ -74,7 +89,7 @@ export default function CoachView({ records, onPractice, onReview }) {
                 title={'Practice ' + exercise.label}
                 onClick={() => onPractice(exercise)}
               >
-                <ArrowRight size={17}/>
+                <ArrowRight size={17} />
               </button>
             </article>
           ))}
@@ -82,13 +97,18 @@ export default function CoachView({ records, onPractice, onReview }) {
       </section>
 
       <section className="card bg-base-100 border border-base-300 p-4 md:p-5">
-        <h2 className="text-sm font-semibold flex items-center gap-2"><GraduationCap size={17}/> Mastery roadmap</h2>
+        <h2 className="text-sm font-semibold flex items-center gap-2">
+          <GraduationCap size={17} /> Mastery roadmap
+        </h2>
         <p className="text-xs text-base-content/55 mt-1 mb-3">
           Flexible practice stages, not automatic certifications or inferred mastery.
         </p>
         <ol className="grid sm:grid-cols-2 gap-2">
           {MASTERY_STAGES.map((stage, index) => (
-            <li key={stage} className="flex items-center gap-2 rounded-lg border border-base-300 px-3 py-2.5">
+            <li
+              key={stage}
+              className="flex items-center gap-2 rounded-lg border border-base-300 px-3 py-2.5"
+            >
               <span className="badge badge-ghost badge-sm tabular-nums">{index + 1}</span>
               <span className="text-sm">{stage}</span>
             </li>
