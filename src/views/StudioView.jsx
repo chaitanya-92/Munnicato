@@ -259,6 +259,12 @@ export default function StudioView({
               )}
             </div>
           </div>
+          {phase === 'review' && !status?.connected && (
+            <div className="alert bg-base-200 border border-base-300 text-xs py-2 mt-2">
+              <ShieldCheck size={16} />
+              <span>Sign in with an approved Google account to save your recording to Drive.</span>
+            </div>
+          )}
           <label className="flex gap-2 text-[11px] leading-4 text-base-content/60 items-center border-t border-base-300 pt-2">
             <input
               type="checkbox"
