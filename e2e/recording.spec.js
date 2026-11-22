@@ -145,3 +145,51 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   await stop.click();
   await expect(page.getByText('Review audio', { exact: true })).toBeVisible({ timeout: 15000 });
 });
+
+test('studio icon controls are disabled until camera permission and show their labels via tooltips', async ({ page }) => {
+  await page.goto('/#studio');
+  const studio = page.locator('#studio');
+  const start = studio.getByRole('button', { name: 'Start recording' });
+  const stop = studio.getByRole('button', { name: 'Stop recording' });
+  await expect(start).toBeDisabled();
+  await expect(stop).toBeDisabled();
+  await expect(start).toHaveAttribute('title', /Enable camera/);
+  await expect(start.locator('.record-circle')).toBeVisible();
+  await expect(stop.locator('svg')).toBeVisible();
+  await studio.getByRole('button', { name: 'Enable camera' }).click();
+  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(start).toBeEnabled();
+  await expect(stop).toBeDisabled();
+  await start.click();
+  await expect(stop).toBeEnabled();
+  await expect(start).toBeDisabled();
+  await page.waitForTimeout(500);
+  await stop.click();
+  await expect(stop).toBeDisabled();
+});
+
+test('profile opens on avatar click, shows account information and closes on escape', async ({ page }) => {
+  await page.route('**/api/status', route => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ connected: true, oauthConfigured: true, user: {
+      name: 'Sample User', email: 'sample@example.com'
+    } }),
+  }));
+  await page.route('**/api/recordings', route => route.fulfill({
+    status: 503,
+    contentType: 'application/json',
+    body: JSON.stringify({ error: 'Storage unavailable' }),
+  }));
+  await page.goto('/#studio');
+  await expect(page.getByText('Signed in, but recordings could not load')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Open profile' }).click();
+  await expect(page.getByRole('menu', { name: 'Profile' })).toBeVisible();
+  await expect(page.getByText('sample@example.com')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu', { name: 'Profile' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Recordings' }).click();
+  await expect(page.getByText('Your recordings could not be loaded.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+});
