@@ -80,7 +80,6 @@ export default function RecordingReview({ record }) {
   const [seekTo, setSeekTo] = useState(null);
   const mediaRef = useRef(null);
   const audioOnly = isAudio(record);
-  const mediaUrl = '/api/recordings/' + record.id + '/media';
 
   function seek(seconds) {
     if (!Number.isFinite(Number(seconds))) return;
@@ -137,16 +136,8 @@ export default function RecordingReview({ record }) {
               Listen without moving video to notice pace, fillers and pauses.
             </p>
           </div>
-          <audio
-            controls
-            src={mediaUrl}
-            className="w-full"
-            preload="metadata"
-            ref={mediaRef}
-            onLoadedMetadata={(event) => {
-              if (seekTo != null) event.currentTarget.currentTime = seekTo;
-            }}
-          />
+          <RecordingMedia record={record} audioOnly autoLoad seekSeconds={seekTo}
+            onMediaElement={(element) => { mediaRef.current = element; }} />
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[
               ['Words/min', record.metrics?.wordsPerMinute],
