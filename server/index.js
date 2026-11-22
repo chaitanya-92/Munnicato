@@ -78,6 +78,7 @@ const guard = (req, res, next) =>
 const out = (r) => ({
   id: r.id,
   title: r.title,
+  kind: r.kind || (r.mime?.startsWith('audio/') ? 'audio' : 'video'),
   mode: r.mode,
   prompt: r.prompt,
   duration: r.duration,
@@ -170,14 +171,19 @@ app.post(
   upload.fields([
     { name: 'video', maxCount: 1 },
     { name: 'audio', maxCount: 1 },
+    { name: 'voice', maxCount: 1 },
   ]),
   async (req, res, next) => {
     let drive, fileId;
     try {
-      const video = req.files?.video?.[0],
-        audio = req.files?.audio?.[0];
-      if (!video || !video.mimetype.startsWith('video/'))
-        return res.status(400).json({ error: 'Missing video' });
+      const video = req.files?.video?.[0];
+      const voice = req.files?.voice?.[0];
+      const audio = voice || req.files?.audio?.[0];
+      const media = voice || video;
+      const kind = voice ? 'audio' : 'video';
+      if (video && voice) return res.status(400).json({ error: 'Choose one recording type' });
+      if (!media || !media.mimetype.startsWith(kind + '/'))
+        return res.status(400).json({ error: 'A valid audio or video file is required' });
       const mode = String(req.body.mode || 'free');
       if (!MODES.some((m) => m.id === mode)) return res.status(400).json({ error: 'Invalid mode' });
       const title = String(req.body.title || 'Practice').slice(0, 80),
@@ -196,10 +202,10 @@ app.post(
                 '_' +
                 id +
                 '.' +
-                (video.mimetype.includes('mp4') ? 'mp4' : 'webm'),
+                (media.mimetype.includes('mp4') ? (kind === 'audio' ? 'm4a' : 'mp4') : media.mimetype.includes('mpeg') ? 'mp3' : media.mimetype.includes('ogg') ? 'ogg' : 'webm'),
               parents: [sub],
             },
-            media: { mimeType: video.mimetype, body: Readable.from(video.buffer) },
+            media: { mimeType: media.mimetype, body: Readable.from(media.buffer) },
             fields: 'id',
           },
           { timeout: 180000 },
@@ -212,7 +218,8 @@ app.post(
         mode,
         prompt,
         duration,
-        mime: video.mimetype,
+        kind,
+        mime: media.mimetype,
         driveFileId: fileId,
         createdAt: new Date().toISOString(),
         transcript: null,
@@ -253,13 +260,13 @@ app.post(
           }
         } catch (e) {
           console.error('AI:', e.message);
-          r.analysisError = 'Video saved; AI feedback unavailable.';
+          r.analysisError = 'Recording saved; AI feedback unavailable.';
         }
       } else
         r.analysisError =
           req.body.aiConsent === 'true'
-            ? 'Video saved; AI feedback not configured or audio unavailable.'
-            : 'Video saved without AI analysis, as requested.';
+            ? 'Recording saved; AI feedback not configured or audio unavailable.'
+            : 'Recording saved without AI analysis, as requested.';
       await firestoreLibrary.add(req.session.user.id, r);
       res.status(201).json(out(r));
     } catch (e) {
@@ -268,7 +275,7 @@ app.post(
     }
   },
 );
-app.get('/api/recordings/:id/video', guard, async (req, res, next) => {
+app.get(['/api/recordings/:id/video', '/api/recordings/:id/media'], guard, async (req, res, next) => {
   try {
     const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
     if (!r) return res.sendStatus(404);
