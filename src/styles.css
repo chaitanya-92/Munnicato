@@ -313,18 +313,32 @@ textarea:focus-visible {
   font-weight: 650;
   line-height: 1.2;
   box-shadow: 0 2px 5px rgb(134 33 69 / 10%);
-  transition: background-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
 }
-.voice-stop-button:hover { background: #a82950; border-color: #a82950; }
-.voice-stop-button:active { background: #942345; }
-.voice-stop-button:focus { outline: none; }
+.voice-stop-button:hover {
+  background: #a82950;
+  border-color: #a82950;
+}
+.voice-stop-button:active {
+  background: #942345;
+}
+.voice-stop-button:focus {
+  outline: none;
+}
 .voice-stop-button:focus-visible {
   outline: 2px solid #d85b89;
   outline-offset: 3px;
 }
-.voice-stop-button:disabled { opacity: .55; cursor: not-allowed; }
+.voice-stop-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 @media (prefers-reduced-motion: reduce) {
-  .voice-stop-button { transition: none; }
+  .voice-stop-button {
+    transition: none;
+  }
 }
 
 .voice-mic.is-recording {
