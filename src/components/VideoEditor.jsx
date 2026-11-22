@@ -36,9 +36,10 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   }, [videoBlob]);
 
   useEffect(() => {
-    if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) dialog.showModal();
     return () => {
-      if (dialogRef.current?.open) dialogRef.current.close();
+      if (dialog?.open) dialog.close();
     };
   }, []);
 
