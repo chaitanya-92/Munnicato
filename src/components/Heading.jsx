@@ -1,3 +1,4 @@
+import React from 'react';
 function Heading({ small, title, detail }) {
   return (
     <div className="mb-6">
