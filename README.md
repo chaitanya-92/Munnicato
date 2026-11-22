@@ -101,4 +101,42 @@ The Vite config uses React's automatic JSX transform for all reusable components
 
 The application has one white/pink single-page layout with a **collapsible desktop sidebar** and a **daisyUI mobile drawer**, driven by the same shared `src/config/navigation.js` route list. It supports Studio, Voice Recorder, Coach, Insights and Recordings without loading separate webpages.
 
-The initial Coach view offers a focused recommendation based on **existing** transcript scores and filler metrics, an exercise library that sends prompts to the **existing** Studio, and a flexible practice roadmap. These are introductory coaching features: the Story Bank, advanced timestamped/audio/visual analysis and longitudinal comparison described in the longer coaching specification are not yet implemented.
+The Coach view offers a focus based on stored transcript scores/filler metrics, exercise prompts that open the existing Studio, and a flexible practice roadmap. An authenticated **Story Bank** stores personal notes under `users/{googleUserId}/storyBank/{storyId}`.
+
+## Daily communication learning
+
+The same SPA has two additional sidebar tabs:
+
+- **Daily Vocabulary** (`#vocabulary`): three curated words, meanings, examples, pronunciation playback and a prompt that opens Studio.
+- **Better Questions** (`#questions`): a new questioning technique each day, example wording, a writing exercise and speaking practice.
+
+The material changes deterministically with the user's local calendar date. When signed in, completion state is saved under `users/{googleUserId}/dailyLearning/{YYYY-MM-DD}`. Practice remains accessible in preview mode when signed out, but progress is not saved. This is a curated, repeating review rotation, not generated vocabulary or an AI assessment of sentence quality.
+
+## Enhanced recording review and audio metrics
+
+Recording details now support **Original**, **Listen only**, **Watch muted** (video only) and **Transcript review**. New recordings transcribed using `whisper-1` request segment timestamps; if available, transcript timestamps and evidence links allow seeking in the audio player. Earlier Firestore records continue to open without segments.
+
+- Transcript word count, words/minute and fillers remain derived from transcription text.
+- Optional browser-side Web Audio decoding estimates speech/silence, pause count and duration, and relative loudness variation. These are **RMS-energy heuristics**, not validated speech/pause detection. Browser support and recording quality affect availability.
+- No pitch measurement or automated posture, gesture, face orientation, emotion, eye contact or confidence recognition is claimed. Muted playback supports manual self-observation.
+- The existing Insight dashboard now contains a focus recommendation and two-recording comparison. Metrics missing from older recordings remain unavailable.
+
+The new learning, Story Bank, and optional audio-metric APIs use authenticated Express endpoints with existing allowlisted Google sessions and user-scoped Firestore documents. The database and Drive file IDs are unchanged.
+
+## Testing
+
+```bash
+npm install
+npm test
+npm run check
+npm run format:check
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+Playwright smoke tests cover browser startup, SPA navigation, the learning tabs, and sidebar interactions. This detects missing React JSX globals in a real Chromium browser. It does **not** exercise Google consent, a real webcam/microphone, OpenAI quota, Firestore credentials, or live uploads; perform those checks manually with your approved Google account.
+
+### Remaining work for a complete communication-analysis specification
+
+A production-quality validated VAD/pitch pipeline, optional pose/gesture landmark analysis with quality thresholds, word-level transcript confidence, full longitudinal training goals/attempt history, and a robust background media-analysis job system are not yet implemented. These need careful accuracy/security evaluation and real-user integration testing; missing results are displayed as unavailable rather than invented.
