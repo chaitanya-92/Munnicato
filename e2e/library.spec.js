@@ -75,7 +75,8 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await expect(dialog.getByText('Transcript-supported observations')).toBeVisible();
 
   await dialog.getByRole('tab', { name: 'Watch muted' }).click();
-  await expect(dialog.locator('video[muted]')).toBeVisible();
+  await expect(dialog.locator('video')).toBeVisible();
+  await expect.poll(() => dialog.locator('video').evaluate((video) => video.muted)).toBe(true);
   await dialog.getByRole('button', { name: 'Delete recording' }).click();
   await expect(page.getByText('Delete this recording?')).toBeVisible();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
