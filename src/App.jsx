@@ -62,6 +62,7 @@ export default function App() {
   const cameraGeneration = useRef(0);
   const libraryRequestId = useRef(0);
   const recordingActive = useRef(false);
+  const libraryRequestId = useRef(0);
   pendingRef.current = { phase, voiceBusy, saving, editing };
   const prefersReduced = useReducedMotion();
   useEffect(() => {
@@ -178,37 +179,39 @@ export default function App() {
     [videoUrl],
   );
   const load = async () => {
-    // StrictMode and rapid Refresh clicks can overlap. Only the latest request
-    // may publish results or hide the skeleton.
+    // StrictMode can start this request twice. Only the newest request may
+    // update library state, including when an earlier request finishes last.
     const requestId = ++libraryRequestId.current;
+    const isCurrent = () => requestId === libraryRequestId.current;
     setLoadingRecords(true);
     try {
       const data = await request('/api/status');
-      if (requestId !== libraryRequestId.current) return;
+      if (!isCurrent()) return;
       setStatus(data);
       if (data.connected) {
         try {
-          const nextRecords = await request('/api/recordings');
-          if (requestId !== libraryRequestId.current) return;
-          setRecords(nextRecords);
-          setLibraryError('');
-        } catch (cause) {
-          if (requestId !== libraryRequestId.current) return;
-          // Keep the last known recordings on transient refresh failures.
-          setLibraryError(
-            'Your recordings could not be loaded. Check storage configuration or retry.',
-          );
+          const recordings = await request('/api/recordings');
+          if (isCurrent()) {
+            setRecords(recordings);
+            setLibraryError('');
+          }
+        } catch (e) {
+          if (isCurrent()) {
+            setRecords([]);
+            setLibraryError('Your recordings could not be loaded. Check storage configuration or retry.');
+          }
         }
-      } else {
+      } else if (isCurrent()) {
         setRecords([]);
         setLibraryError('');
       }
-    } catch (cause) {
-      if (requestId !== libraryRequestId.current) return;
-      setLibraryError('Unable to load recordings. Check your backend connection and retry.');
-      setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+    } catch (e) {
+      if (isCurrent()) {
+        setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+        setLibraryError('');
+      }
     } finally {
-      if (requestId === libraryRequestId.current) setLoadingRecords(false);
+      if (isCurrent()) setLoadingRecords(false);
     }
   };
   useEffect(() => {
