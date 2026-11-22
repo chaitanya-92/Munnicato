@@ -1300,36 +1300,62 @@ textarea:focus-visible {
   }
 }
 
-
 /* Unified dark interface: no light islands inside the app or modal surfaces. */
-html, body, #root, .workspace-shell, .workspace-shell #home {
+html,
+body,
+#root,
+.workspace-shell,
+.workspace-shell #home {
   background-color: #121418;
   color: var(--color-base-content);
 }
-.workspace-shell { --shell-bg: #121418; --shell-border: transparent; }
-.workspace-topbar, .sidebar-desktop, .sidebar-desktop.is-collapsed,
+.workspace-shell {
+  --shell-bg: #121418;
+  --shell-border: transparent;
+}
+.workspace-topbar,
+.sidebar-desktop,
+.sidebar-desktop.is-collapsed,
 .sidebar-header {
   background-color: #121418 !important;
   border-color: transparent !important;
   box-shadow: none !important;
 }
-.workspace-topbar { border-bottom: 0 !important; }
-.sidebar-desktop, .sidebar-desktop.is-collapsed { border-right: 0 !important; }
-.sidebar-header { border-bottom: 0 !important; }
-.sidebar-mobile-panel, .sidebar-mobile-header {
+.workspace-topbar {
+  border-bottom: 0 !important;
+}
+.sidebar-desktop,
+.sidebar-desktop.is-collapsed {
+  border-right: 0 !important;
+}
+.sidebar-header {
+  border-bottom: 0 !important;
+}
+.sidebar-mobile-panel,
+.sidebar-mobile-header {
   background: #17191e;
   color: var(--color-base-content);
   border-color: #30343c;
 }
-.workspace-shell .card, .workspace-shell .modal-box,
-.workspace-shell .bg-white, .workspace-shell .bg-base-100 {
+.workspace-shell .card,
+.workspace-shell .modal-box,
+.workspace-shell .bg-white,
+.workspace-shell .bg-base-100 {
   background-color: #1b1e24 !important;
   color: #e9eaf0;
 }
-.workspace-shell .border-pink-200 { border-color: #654056; }
-.workspace-shell .bg-base-200 { background-color: #242830; }
-.workspace-shell .border-base-300 { border-color: #323640; }
-.workspace-shell .text-\[\#26252b\] { color: #f3f3f6; }
+.workspace-shell .border-pink-200 {
+  border-color: #654056;
+}
+.workspace-shell .bg-base-200 {
+  background-color: #242830;
+}
+.workspace-shell .border-base-300 {
+  border-color: #323640;
+}
+.workspace-shell .text-\[\#26252b\] {
+  color: #f3f3f6;
+}
 .workspace-shell .btn.btn-outline {
   background: #252932;
   color: #e5e7ee;
@@ -1340,40 +1366,86 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   color: #ffe6f0;
   border-color: #965b7b;
 }
-.workspace-shell .btn.btn-ghost:not(:disabled):hover { background: #30343b; color: #fff; }
-.workspace-shell .tabs.tabs-box { border-color: #343943; background: #1b1e24; }
-.workspace-shell .tabs.tabs-box .tab:hover { background: #2d313a; color: #f4d7e7; }
-.workspace-shell .tabs.tabs-box .tab.tab-active { background: #31343e; color: #f6f6f9; }
-.workspace-shell .voice-stage { background: #20232a; border-color: #353942; }
-.workspace-shell .voice-mic { background: #392938; border-color: #684059; color: #f2a1c4; }
-.workspace-shell .metric-track { background: #39303b; }
-.workspace-shell .app-toast, .workspace-shell .profile-popover,
-.workspace-shell .video-editor-playback, .workspace-shell .video-filter-card {
+.workspace-shell .btn.btn-ghost:not(:disabled):hover {
+  background: #30343b;
+  color: #fff;
+}
+.workspace-shell .tabs.tabs-box {
+  border-color: #343943;
+  background: #1b1e24;
+}
+.workspace-shell .tabs.tabs-box .tab:hover {
+  background: #2d313a;
+  color: #f4d7e7;
+}
+.workspace-shell .tabs.tabs-box .tab.tab-active {
+  background: #31343e;
+  color: #f6f6f9;
+}
+.workspace-shell .voice-stage {
+  background: #20232a;
+  border-color: #353942;
+}
+.workspace-shell .voice-mic {
+  background: #392938;
+  border-color: #684059;
+  color: #f2a1c4;
+}
+.workspace-shell .metric-track {
+  background: #39303b;
+}
+.workspace-shell .app-toast,
+.workspace-shell .profile-popover,
+.workspace-shell .video-editor-playback,
+.workspace-shell .video-filter-card {
   background: #242830;
   color: #e9eaf0;
   border-color: #383c45;
 }
-.workspace-shell .profile-identity-icon { background: #402a39; color: #f1a4c7; }
-.workspace-shell .profile-logout:hover { background: #382a35; }
-.workspace-shell .library-warning { background: #393022; color: #f3d39c; border-color: #75603b; }
-.workspace-shell .video-filter-card.is-selected { border-color: #d75e97; box-shadow: 0 0 0 1px #d75e97; }
-.workspace-shell .video-filter-image { background: #32343b; }
+.workspace-shell .profile-identity-icon {
+  background: #402a39;
+  color: #f1a4c7;
+}
+.workspace-shell .profile-logout:hover {
+  background: #382a35;
+}
+.workspace-shell .library-warning {
+  background: #393022;
+  color: #f3d39c;
+  border-color: #75603b;
+}
+.workspace-shell .video-filter-card.is-selected {
+  border-color: #d75e97;
+  box-shadow: 0 0 0 1px #d75e97;
+}
+.workspace-shell .video-filter-image {
+  background: #32343b;
+}
 .workspace-shell .studio-record-button:disabled {
   background: #24272e;
   color: #727781;
   border-color: #353940;
 }
-.workspace-shell .studio-record-button:not(:disabled) { cursor: pointer !important; }
-.workspace-shell input, .workspace-shell select, .workspace-shell textarea {
+.workspace-shell .studio-record-button:not(:disabled) {
+  cursor: pointer !important;
+}
+.workspace-shell input,
+.workspace-shell select,
+.workspace-shell textarea {
   color-scheme: dark;
 }
-.workspace-shell .input, .workspace-shell .select,
-.workspace-shell .textarea, .workspace-shell .dropdown-content {
+.workspace-shell .input,
+.workspace-shell .select,
+.workspace-shell .textarea,
+.workspace-shell .dropdown-content {
   background-color: #252930;
   color: #e9eaf0;
   border-color: #3b414c;
 }
-.workspace-shell input::placeholder, .workspace-shell textarea::placeholder { color: #9599a4; }
+.workspace-shell input::placeholder,
+.workspace-shell textarea::placeholder {
+  color: #9599a4;
+}
 /* These interaction targets must show an actual pointer even if daisyUI
    defines a more specific default cursor. */
 :where(body) button:not(:disabled):not([aria-disabled='true']),
@@ -1390,13 +1462,23 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
 :where(body) select:not(:disabled) {
   cursor: pointer !important;
 }
-:where(body) button:disabled, :where(body) .btn:disabled,
-:where(body) select:disabled, :where(body) [aria-disabled='true'] {
+:where(body) button:disabled,
+:where(body) .btn:disabled,
+:where(body) select:disabled,
+:where(body) [aria-disabled='true'] {
   cursor: not-allowed !important;
 }
 /* Keep recording action positions stable while the control state changes. */
-#studio .studio-toolbar { min-height: 68px; align-items: center; }
-#studio .studio-actions { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+#studio .studio-toolbar {
+  min-height: 68px;
+  align-items: center;
+}
+#studio .studio-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
 #studio .studio-record-slots {
   display: grid;
   grid-template-columns: 40px 40px;
@@ -1405,8 +1487,14 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   min-width: 88px;
   align-items: center;
 }
-#studio .studio-record-slots > .tooltip { display: flex; align-items: center; width: 40px; }
-#studio .studio-record-button:active:not(:disabled) { transform: none; }
+#studio .studio-record-slots > .tooltip {
+  display: flex;
+  align-items: center;
+  width: 40px;
+}
+#studio .studio-record-button:active:not(:disabled) {
+  transform: none;
+}
 #studio .studio-device-options {
   min-width: 0;
   display: flex;
@@ -1419,6 +1507,10 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   pointer-events: none;
 }
 @media (max-width: 640px) {
-  #studio .studio-toolbar { align-items: flex-start; }
-  #studio .studio-device-options.is-hidden { display: none; }
+  #studio .studio-toolbar {
+    align-items: flex-start;
+  }
+  #studio .studio-device-options.is-hidden {
+    display: none;
+  }
 }
