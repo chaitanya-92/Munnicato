@@ -1,0 +1,54 @@
+import {initializeApp,cert,applicationDefault,getApps} from 'firebase-admin/app';
+import {getFirestore} from 'firebase-admin/firestore';
+
+const idPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function firebaseConfigured(){
+  return Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_JSON || process.env.GOOGLE_APPLICATION_CREDENTIALS);
+}
+
+let cached;
+export function database(){
+  if(cached)return cached;
+  if(!firebaseConfigured())throw new Error('Firebase is not configured: set FIREBASE_SERVICE_ACCOUNT_JSON or GOOGLE_APPLICATION_CREDENTIALS');
+  const options={};
+  if(process.env.FIREBASE_SERVICE_ACCOUNT_JSON){
+    let serviceAccount;
+    try{serviceAccount=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)}
+    catch{throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON must contain valid JSON')}
+    options.credential=cert(serviceAccount);
+    options.projectId=process.env.FIREBASE_PROJECT_ID||serviceAccount.project_id;
+  }else{
+    options.credential=applicationDefault();
+    if(process.env.FIREBASE_PROJECT_ID)options.projectId=process.env.FIREBASE_PROJECT_ID;
+  }
+  const app=getApps().find(a=>a.name==='munnicato-server')||initializeApp(options,'munnicato-server');
+  cached=getFirestore(app);
+  return cached;
+}
+
+function collection(userId){
+  if(!userId||typeof userId!=='string')throw Error('Missing user ID');
+  return database().collection('users').doc(userId).collection('recordings');
+}
+
+export const firestoreLibrary={
+  async recordings(userId){
+    const snap=await collection(userId).orderBy('createdAt','desc').limit(500).get();
+    return snap.docs.map(doc=>doc.data());
+  },
+  async recording(userId,id){
+    if(!idPattern.test(id))return null;
+    const snap=await collection(userId).doc(id).get();
+    return snap.exists?snap.data():null;
+  },
+  async add(userId,record){
+    if(!idPattern.test(record?.id))throw Error('Invalid recording ID');
+    await collection(userId).doc(record.id).create(record);
+  },
+  async remove(userId,id){
+    if(!idPattern.test(id))return false;
+    await collection(userId).doc(id).delete();
+    return true;
+  }
+};
