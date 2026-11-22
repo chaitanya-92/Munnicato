@@ -94,3 +94,11 @@ The Studio now shows **Start recording** and **Stop recording** at all times (di
 After stopping a recording, use **Retake**, **Edit video**, or **Save video to Drive**. The editor supports trim start/end, centred aspect-ratio crops (original, 1:1, 9:16, 16:9), horizontal/vertical flip, five lightweight filters, and extracting **audio only**. After applying edits, review the generated media and choose Save. Audio-only output is uploaded with the `voice` field and stored in the unified Recordings library.
 
 Editing uses browser-native canvas, MediaRecorder and Web Audio: Chrome-compatible browsers are recommended, exports run in approximately real time, and saved edited video is commonly WebM. Original media is not uploaded or overwritten until the user explicitly saves. Cropping is centred (not a drag-to-select region); unsupported browsers display an error instead of pretending the edit succeeded. Unit tests cover crop geometry, but browser media editing, device access and Google Drive integration still require live browser testing.
+
+## Runtime stability and navigation
+
+The Vite config uses React's automatic JSX transform for all reusable components. The navigation regression test uses Vite SSR and ReactDOMServer to render the actual Header and Sidebar, protecting against the reported `React is not defined` runtime crash.
+
+The application has one white/pink single-page layout with a **collapsible desktop sidebar** and a **daisyUI mobile drawer**, driven by the same shared `src/config/navigation.js` route list. It supports Studio, Voice Recorder, Coach, Insights and Recordings without loading separate webpages.
+
+The initial Coach view offers a focused recommendation based on **existing** transcript scores and filler metrics, an exercise library that sends prompts to the **existing** Studio, and a flexible practice roadmap. These are introductory coaching features: the Story Bank, advanced timestamped/audio/visual analysis and longitudinal comparison described in the longer coaching specification are not yet implemented.
