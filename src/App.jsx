@@ -26,7 +26,9 @@ export default function App() {
     [pendingDelete, setPendingDelete] = useState(null),
     [deleting, setDeleting] = useState(false),
     [voiceBusy, setVoiceBusy] = useState(false),
-    [sidebarCollapsed, setSidebarCollapsed] = useState(() => sessionStorage.getItem('munnicato-sidebar') === 'collapsed'),
+    [sidebarCollapsed, setSidebarCollapsed] = useState(
+      () => sessionStorage.getItem('munnicato-sidebar') === 'collapsed',
+    ),
     [mobileNavOpen, setMobileNavOpen] = useState(false),
     [search, setSearch] = useState(''),
     [aiConsent, setAiConsent] = useState(false),
@@ -61,7 +63,8 @@ export default function App() {
   }, [sidebarCollapsed]);
 
   useEffect(() => {
-    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing) return;
+    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing)
+      return;
     const preventAccidentalClose = (event) => {
       event.preventDefault();
       event.returnValue = '';
