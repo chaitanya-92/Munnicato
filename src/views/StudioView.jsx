@@ -10,6 +10,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import DaisyDropdown from '../components/DaisyDropdown.jsx';
+import RecorderStatus from '../components/RecorderStatus.jsx';
 import { clock } from '../lib/format.js';
 
 export default function StudioView({
@@ -63,31 +64,10 @@ export default function StudioView({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={
-                  'badge badge-sm border ' +
-                  (phase === 'recording'
-                    ? 'badge-error'
-                    : phase === 'review'
-                      ? 'badge-primary badge-outline'
-                      : phase === 'ready'
-                        ? 'badge-success badge-outline'
-                        : 'badge-ghost')
-                }
-              >
-                {phase === 'idle'
-                  ? 'Camera off'
-                  : phase === 'ready'
-                    ? 'Camera ready'
-                    : phase === 'recording'
-                      ? '● Recording'
-                      : phase === 'processing'
-                        ? 'Finalizing…'
-                        : 'Review recording'}
-              </span>
+              <RecorderStatus phase={phase} />
               <button
                 type="button"
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm border-base-300 hover:border-primary/30"
                 onClick={phase === 'ready' ? release : openCamera}
                 disabled={
                   cameraBusy ||
