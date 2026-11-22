@@ -13,7 +13,7 @@ const MODES = [
 const isAudio = (record) => record.kind === 'audio' || record.mime?.startsWith('audio/');
 
 function HighlightFillers({ text }) {
-  const pieces = String(text || '').split(/(\\b(?:um+|uh+|erm|you know|i mean)\\b)/gi);
+  const pieces = String(text || '').split(/(\b(?:um+|uh+|erm|you know|i mean)\b)/gi);
   return pieces.map((piece, index) =>
     /^(?:um+|uh+|erm|you know|i mean)$/i.test(piece) ? (
       <mark key={index} className="rounded-sm bg-primary/15 text-primary px-0.5">{piece}</mark>
