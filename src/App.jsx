@@ -171,7 +171,9 @@ export default function App() {
           setLibraryError('');
         } catch (e) {
           setRecords([]);
-          setLibraryError('Your recordings could not be loaded. Check storage configuration or retry.');
+          setLibraryError(
+            'Your recordings could not be loaded. Check storage configuration or retry.',
+          );
         }
       } else {
         setRecords([]);
