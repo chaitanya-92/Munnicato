@@ -60,6 +60,7 @@ export default function App() {
     [cameraBusy, setCameraBusy] = useState(false);
   const pendingRef = useRef({ phase: 'idle', voiceBusy: false, saving: false, editing: false });
   const cameraGeneration = useRef(0);
+  const libraryRequestId = useRef(0);
   const recordingActive = useRef(false);
   pendingRef.current = { phase, voiceBusy, saving, editing };
   const prefersReduced = useReducedMotion();
@@ -177,16 +178,23 @@ export default function App() {
     [videoUrl],
   );
   const load = async () => {
+    // StrictMode and rapid Refresh clicks can overlap. Only the latest request
+    // may publish results or hide the skeleton.
+    const requestId = ++libraryRequestId.current;
     setLoadingRecords(true);
     try {
       const data = await request('/api/status');
+      if (requestId !== libraryRequestId.current) return;
       setStatus(data);
       if (data.connected) {
         try {
-          setRecords(await request('/api/recordings'));
+          const nextRecords = await request('/api/recordings');
+          if (requestId !== libraryRequestId.current) return;
+          setRecords(nextRecords);
           setLibraryError('');
-        } catch (e) {
-          setRecords([]);
+        } catch (cause) {
+          if (requestId !== libraryRequestId.current) return;
+          // Keep the last known recordings on transient refresh failures.
           setLibraryError(
             'Your recordings could not be loaded. Check storage configuration or retry.',
           );
@@ -195,11 +203,12 @@ export default function App() {
         setRecords([]);
         setLibraryError('');
       }
-    } catch (e) {
+    } catch (cause) {
+      if (requestId !== libraryRequestId.current) return;
+      setLibraryError('Unable to load recordings. Check your backend connection and retry.');
       setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
-      setLibraryError('');
     } finally {
-      setLoadingRecords(false);
+      if (requestId === libraryRequestId.current) setLoadingRecords(false);
     }
   };
   useEffect(() => {
@@ -486,6 +495,8 @@ export default function App() {
     try {
       await request('/api/logout', { method: 'POST' });
       setStatus((current) => ({ ...current, connected: false, user: null }));
+      libraryRequestId.current += 1;
+      setLoadingRecords(false);
       setRecords([]);
       setLibraryError('');
       setSelected(null);
