@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, LogOut, Menu, UserRound, ChevronDown } from 'lucide-react';
+import { ArrowRight, LogOut, Menu, UserRound, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Logo from './Logo.jsx';
-function Header({ status, logout, navigate, openSidebar }) {
+import { NAV_ITEMS } from '../config/navigation.js';
+function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollapsed, view }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
   useEffect(() => {
@@ -18,6 +19,7 @@ function Header({ status, logout, navigate, openSidebar }) {
       document.removeEventListener('pointerdown', close);
     };
   }, [profileOpen]);
+  const currentPage = NAV_ITEMS.find((item) => item.id === view);
   const person = status?.user;
   const initial = (person?.name || person?.email || 'U').trim().charAt(0).toUpperCase();
   return (
@@ -38,6 +40,22 @@ function Header({ status, logout, navigate, openSidebar }) {
         >
           <Logo />
         </button>
+        <div className="topbar-location hidden min-w-0 items-center gap-3 md:flex">
+          <button
+            type="button"
+            className="topbar-sidebar-toggle"
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            aria-controls="desktop-workspace-navigation"
+            onClick={toggleCollapsed}
+            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          >
+            {collapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
+          </button>
+          <span className="topbar-breadcrumb-root">Munnicato</span>
+          <span className="topbar-breadcrumb-divider" aria-hidden="true">/</span>
+          <span className="topbar-breadcrumb-page">{currentPage?.label || 'Studio'}</span>
+        </div>
         <div className="flex-1" />
         {status?.connected ? (
           <div className="flex items-center gap-3">
