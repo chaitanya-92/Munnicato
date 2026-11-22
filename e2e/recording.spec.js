@@ -292,3 +292,45 @@ test('studio actions use pointer cursors and keep camera preview bounded', async
   await expect(stop).toHaveCount(0);
   await expect(studio.getByRole('button', { name: 'Retake' })).toBeVisible();
 });
+
+test('record and stop controls remain anchored when recording starts', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#studio');
+  const studio = page.locator('#studio');
+  await studio.getByRole('button', { name: 'Enable camera' }).click();
+  const start = studio.getByRole('button', { name: 'Start recording' });
+  const stop = studio.getByRole('button', { name: 'Stop recording' });
+  await expect(start).toBeEnabled();
+  const before = await Promise.all([start.boundingBox(), stop.boundingBox()]);
+  await start.click();
+  await expect(stop).toBeEnabled();
+  const after = await Promise.all([start.boundingBox(), stop.boundingBox()]);
+  for (let i = 0; i < 2; i++) {
+    expect(Math.abs(after[i].x - before[i].x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(after[i].y - before[i].y)).toBeLessThanOrEqual(1);
+  }
+  await stop.click();
+  await expect(stop).toHaveCount(0);
+});
+
+test('workspace renders a consistent dark theme without shell border seams', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#studio');
+  const surfaces = await page.evaluate(() => {
+    const computed = (selector) => getComputedStyle(document.querySelector(selector));
+    return {
+      scheme: computed('html').colorScheme,
+      sidebarBorder: computed('.sidebar-desktop').borderRightWidth,
+      headerBorder: computed('.workspace-topbar').borderBottomWidth,
+      cardBackground: computed('#studio .card').backgroundColor,
+      pageBackground: computed('#home').backgroundColor,
+    };
+  });
+  expect(surfaces.sidebarBorder).toBe('0px');
+  expect(surfaces.headerBorder).toBe('0px');
+  // Dark RGB surfaces all have low channel brightness.
+  for (const color of [surfaces.cardBackground, surfaces.pageBackground]) {
+    const channels = color.match(/[0-9]+/g).map(Number).slice(0, 3);
+    expect(Math.max(...channels)).toBeLessThan(75);
+  }
+});
