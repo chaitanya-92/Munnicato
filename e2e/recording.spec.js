@@ -66,7 +66,9 @@ test('voice recording finishes and can be discarded without leaving the site', a
   expect(errors).toEqual([]);
 });
 
-test('recorded video can be uploaded through the authenticated UI and opened in the library', async ({ page }) => {
+test('recorded video can be uploaded through the authenticated UI and opened in the library', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   const id = '8a9232ab-a3f2-4f49-81eb-e77dbb8df119';
@@ -87,11 +89,18 @@ test('recorded video can be uploaded through the authenticated UI and opened in 
       status: 201,
       contentType: 'application/json',
       body: JSON.stringify({
-        id, kind: 'video', mime: 'video/webm', title: 'Free practice',
-        mode: 'free', prompt: 'Practice speaking', duration: 2,
+        id,
+        kind: 'video',
+        mime: 'video/webm',
+        title: 'Free practice',
+        mode: 'free',
+        prompt: 'Practice speaking',
+        duration: 2,
         createdAt: new Date().toISOString(),
         driveUrl: 'https://drive.google.com/file/d/example/view',
-        metrics: null, analysis: null, analysisError: 'Saved without AI analysis',
+        metrics: null,
+        analysis: null,
+        analysisError: 'Saved without AI analysis',
       }),
     });
   });
@@ -102,7 +111,9 @@ test('recorded video can be uploaded through the authenticated UI and opened in 
   await studio.getByRole('button', { name: /Start recording/i }).click();
   await page.waitForTimeout(1000);
   await studio.getByRole('button', { name: /Stop recording/i }).click();
-  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
   await studio.getByRole('button', { name: 'Save video to Drive' }).click();
   await expect(page).toHaveURL(/#recordings$/);
   await expect(page.getByText('Free practice').first()).toBeVisible();
