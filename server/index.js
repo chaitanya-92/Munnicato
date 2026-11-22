@@ -18,6 +18,7 @@ import {
   firebaseConfigured,
 } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
+import { detectRecordingMime, recordingExtension } from './media-validation.js';
 
 const app = express(),
   port = +(process.env.PORT || 3000),
@@ -274,8 +275,9 @@ app.post(
       const media = voice || video;
       const kind = voice ? 'audio' : 'video';
       if (video && voice) return res.status(400).json({ error: 'Choose one recording type' });
-      if (!media || !media.mimetype.startsWith(kind + '/'))
-        return res.status(400).json({ error: 'A valid audio or video file is required' });
+      const validatedMime = detectRecordingMime(media, kind);
+      if (!validatedMime)
+        return res.status(400).json({ error: 'Invalid or unsupported recording file. Please record again.' });
       const mode = String(req.body.mode || 'free');
       if (!MODES.some((m) => m.id === mode)) return res.status(400).json({ error: 'Invalid mode' });
       const title = String(req.body.title || 'Practice').slice(0, 80),
@@ -294,18 +296,10 @@ app.post(
                 '_' +
                 id +
                 '.' +
-                (media.mimetype.includes('mp4')
-                  ? kind === 'audio'
-                    ? 'm4a'
-                    : 'mp4'
-                  : media.mimetype.includes('mpeg')
-                    ? 'mp3'
-                    : media.mimetype.includes('ogg')
-                      ? 'ogg'
-                      : 'webm'),
+                recordingExtension(validatedMime),
               parents: [sub],
             },
-            media: { mimeType: media.mimetype, body: Readable.from(media.buffer) },
+            media: { mimeType: validatedMime, body: Readable.from(media.buffer) },
             fields: 'id',
           },
           { timeout: 180000 },
@@ -319,7 +313,7 @@ app.post(
         prompt,
         duration,
         kind,
-        mime: media.mimetype,
+        mime: validatedMime,
         driveFileId: fileId,
         createdAt: new Date().toISOString(),
         transcript: null,
