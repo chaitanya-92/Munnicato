@@ -1,29 +1,15 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
+import AppModal from './AppModal.jsx';
 import { Trash2, X } from 'lucide-react';
 
 export default function DeleteConfirm({ record, cancel, confirm, deleting = false }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (dialog?.open) dialog.close();
-    };
-  }, []);
-
   return (
-    <dialog
-      ref={ref}
-      className="modal"
-      aria-labelledby="delete-recording-title"
-      onCancel={(event) => {
-        if (deleting) event.preventDefault();
-      }}
-      onClose={() => {
-        if (!deleting && !ref.current?.open) cancel();
-      }}
+    <AppModal
+      label="Delete recording confirmation"
+      onClose={cancel}
+      locked={deleting}
+      className="max-w-md p-5"
     >
-      <div className="modal-box max-w-md p-5">
         <div className="flex justify-between items-start gap-3">
           <h2 id="delete-recording-title" className="text-base font-semibold">
             Delete this recording?
@@ -66,12 +52,6 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
             {deleting ? 'Deleting…' : 'Delete permanently'}
           </button>
         </div>
-      </div>
-      <form method="dialog" className="modal-backdrop">
-        <button type="button" onClick={cancel} disabled={deleting} aria-label="Cancel deletion">
-          Close
-        </button>
-      </form>
-    </dialog>
+    </AppModal>
   );
 }
