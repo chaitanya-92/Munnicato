@@ -2392,7 +2392,11 @@ html body [role='button']:not([aria-disabled='true']) svg {
 
 /* One uninterrupted app canvas: content continues to the bottom of the viewport
    instead of ending abruptly and exposing a different near-black body surface. */
-html, body, #root, .workspace-shell, .workspace-shell #home {
+html,
+body,
+#root,
+.workspace-shell,
+.workspace-shell #home {
   background: #15181e !important;
 }
 .workspace-shell {
@@ -2407,7 +2411,8 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   width: 100%;
   min-height: 100%;
 }
-#library.recordings-page, #insights.insights-page {
+#library.recordings-page,
+#insights.insights-page {
   max-width: none;
 }
 .recordings-page .recordings-grid {
@@ -2490,7 +2495,10 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   border-radius: 7px;
   background: #111317;
 }
-.recording-media.is-compact .recording-video { max-height: none; border-radius: 0; }
+.recording-media.is-compact .recording-video {
+  max-height: none;
+  border-radius: 0;
+}
 .recording-media .recording-audio {
   display: block;
   width: 100%;
@@ -2525,7 +2533,10 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   border-radius: 8px;
   font-size: 12px;
 }
-.recording-media-problem span { flex: 1; min-width: 180px; }
+.recording-media-problem span {
+  flex: 1;
+  min-width: 180px;
+}
 .recording-media-reload {
   display: inline-flex;
   align-items: center;
@@ -2539,11 +2550,19 @@ html, body, #root, .workspace-shell, .workspace-shell #home {
   border-radius: 8px;
   font-size: 12px;
 }
-.recording-media-reload:hover { background: #404653; }
-.recording-media button:not(:disabled) { cursor: pointer !important; }
+.recording-media-reload:hover {
+  background: #404653;
+}
+.recording-media button:not(:disabled) {
+  cursor: pointer !important;
+}
 @media (max-width: 767px) {
-  .workspace-shell { display: block; }
-  .workspace-shell #home { min-height: calc(100dvh - 64px); }
+  .workspace-shell {
+    display: block;
+  }
+  .workspace-shell #home {
+    min-height: calc(100dvh - 64px);
+  }
   .recording-details-modal {
     width: calc(100vw - 16px);
     height: calc(100dvh - 16px);
