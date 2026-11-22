@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CROP_RATIOS, FILTERS, cropRect } from '../src/lib/videoEditing.js';
+import { CROP_RATIOS, FILTERS, cropRect, normalizedCropRect } from '../src/lib/videoEditing.js';
 
 describe('video editing geometry', () => {
   it('preserves original dimensions when crop is disabled', () => {
@@ -40,5 +40,24 @@ describe('video editing geometry', () => {
     for (const presets of [CROP_RATIOS, FILTERS]) {
       assert.equal(new Set(presets.map((preset) => preset.id)).size, presets.length);
     }
+  });
+});
+
+describe('free crop geometry', () => {
+  it('exports an arbitrary crop rather than the center of the frame', () => {
+    assert.deepEqual(normalizedCropRect(1000, 500, {
+      x: 0.1, y: 0.2, width: 0.4, height: 0.5,
+    }), { x: 100, y: 100, width: 400, height: 250 });
+  });
+  it('clamps selections to the original frame', () => {
+    const rect = normalizedCropRect(1000, 500, {
+      x: 0.8, y: 0.9, width: 0.9, height: 0.9,
+    });
+    assert.ok(rect.x + rect.width <= 1000);
+    assert.ok(rect.y + rect.height <= 500);
+    assert.ok(rect.width > 0 && rect.height > 0);
+  });
+  it('includes free crop among editor options', () => {
+    assert.ok(CROP_RATIOS.some((option) => option.id === 'free'));
   });
 });
