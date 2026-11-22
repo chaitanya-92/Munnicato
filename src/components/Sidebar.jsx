@@ -2,43 +2,81 @@ import React, { useEffect, useRef } from 'react';
 import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react';
 import { NAV_ITEMS } from '../config/navigation.js';
 
-/** Shared navigation for desktop and the daisyUI mobile drawer. */
+/**
+ * One shared set of links for the fixed desktop rail and the mobile daisyUI drawer.
+ * When collapsed, the icon remains centered and each item keeps an accessible label.
+ */
 function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   return (
-    <nav aria-label="Main navigation" className="px-2 py-3">
+    <nav aria-label="Main navigation" className="min-h-0 flex-1 px-2 py-2">
       <ul className="menu menu-sm w-full gap-1 p-0">
-        {NAV_ITEMS.map(({ id, label, icon: Icon, description }) => (
-          <li key={id}>
-            <button
-              type="button"
-              className={
-                'min-h-11 flex items-center rounded-lg gap-3 transition-colors ' +
-                (view === id
-                  ? 'menu-active !bg-primary/10 !text-primary font-semibold'
-                  : 'text-base-content/70 hover:bg-base-200 hover:text-base-content') +
-                (collapsed ? ' justify-center px-0' : '')
-              }
-              aria-current={view === id ? 'page' : undefined}
-              title={collapsed ? label : undefined}
-              onClick={() => {
-                const didNavigate = navigate(id);
-                if (didNavigate !== false) onNavigated?.();
-              }}
-            >
-              <Icon size={18} aria-hidden="true" className="shrink-0" />
-              {!collapsed && (
-                <span className="flex-1 min-w-0 text-left">
-                  <span className="block text-sm leading-5">{label}</span>
-                  <span className="block text-[11px] leading-4 font-normal opacity-60">
-                    {description}
+        {NAV_ITEMS.map(({ id, label, icon: Icon, description }) => {
+          const active = view === id;
+          return (
+            <li key={id} className="w-full">
+              <button
+                type="button"
+                className={
+                  'group relative flex w-full items-center gap-3 rounded-lg border border-transparent ' +
+                  'transition-colors duration-150 min-h-11 ' +
+                  (collapsed ? 'justify-center !p-0' : 'px-3 py-1.5 text-left ') +
+                  (active
+                    ? '!bg-primary/10 !text-primary font-semibold'
+                    : '!bg-transparent text-base-content/70 hover:!bg-base-200 hover:!text-base-content')
+                }
+                aria-label={collapsed ? label : undefined}
+                aria-current={active ? 'page' : undefined}
+                title={collapsed ? label : undefined}
+                onClick={() => {
+                  const navigated = navigate(id);
+                  if (navigated !== false) onNavigated?.();
+                }}
+              >
+                <Icon size={18} strokeWidth={1.85} className="shrink-0" aria-hidden="true" />
+                {!collapsed && (
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-[13px] leading-5">{label}</span>
+                    <span className="truncate text-[10px] font-normal leading-4 text-base-content/45">
+                      {description}
+                    </span>
                   </span>
-                </span>
-              )}
-            </button>
-          </li>
-        ))}
+                )}
+                {active && !collapsed && (
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                )}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </nav>
+  );
+}
+
+function SidebarHeader({ collapsed, toggleCollapsed }) {
+  return (
+    <div
+      className={
+        'flex h-14 shrink-0 items-center border-b border-base-300 ' +
+        (collapsed ? 'justify-center' : 'justify-between px-3')
+      }
+    >
+      {!collapsed && (
+        <span className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-base-content/45">
+          Workspace
+        </span>
+      )}
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm btn-square text-base-content/65 hover:bg-base-200"
+        onClick={toggleCollapsed}
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-expanded={!collapsed}
+        title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+      >
+        {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+      </button>
+    </div>
   );
 }
 
@@ -54,15 +92,17 @@ export default function Sidebar({
 
   useEffect(() => {
     if (!mobileOpen) return;
-    const previous = document.activeElement;
-    const onEscape = (event) => {
+    const previousFocus = document.activeElement;
+    const handleEscape = (event) => {
       if (event.key === 'Escape') setMobileOpen(false);
     };
-    document.addEventListener('keydown', onEscape);
+    document.addEventListener('keydown', handleEscape);
     closeRef.current?.focus();
     return () => {
-      document.removeEventListener('keydown', onEscape);
-      if (previous instanceof HTMLElement) previous.focus();
+      document.removeEventListener('keydown', handleEscape);
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
     };
   }, [mobileOpen, setMobileOpen]);
 
@@ -71,67 +111,42 @@ export default function Sidebar({
       <aside
         aria-label="Workspace navigation"
         className={
-          'hidden md:flex shrink-0 flex-col self-stretch border-r border-base-300 bg-base-100 ' +
-          'transition-[width] duration-200 ' +
+          'sticky top-16 hidden h-[calc(100dvh-4rem)] shrink-0 flex-col overflow-hidden ' +
+          'self-start border-r border-base-300 bg-base-100 transition-[width] duration-200 ease-out md:flex ' +
           (collapsed ? 'w-[68px]' : 'w-[224px]')
         }
       >
-        <div
-          className={
-            'flex items-center h-14 border-b border-base-300 ' +
-            (collapsed ? 'justify-center' : 'justify-between px-4')
-          }
-        >
-          {!collapsed && (
-            <span className="text-[10px] font-semibold tracking-widest uppercase text-base-content/50">
-              Workspace
-            </span>
-          )}
-          <button
-            type="button"
-            className="btn btn-ghost btn-square btn-sm"
-            onClick={toggleCollapsed}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          >
-            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
-          </button>
-        </div>
+        <SidebarHeader collapsed={collapsed} toggleCollapsed={toggleCollapsed} />
         <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
+        {!collapsed && (
+          <div className="shrink-0 px-4 pb-4 pt-2 text-[10px] text-base-content/35">
+            Your practice workspace
+          </div>
+        )}
       </aside>
 
       {mobileOpen && (
-        <div
-          className="drawer drawer-end drawer-open fixed inset-0 z-[80] md:hidden"
-          role="presentation"
-        >
-          <input
-            id="munnicato-nav-drawer"
-            type="checkbox"
-            className="drawer-toggle"
-            checked
-            readOnly
-          />
+        <div className="drawer drawer-end drawer-open fixed inset-0 z-[80] md:hidden">
+          <input className="drawer-toggle" type="checkbox" checked readOnly aria-hidden="true" />
           <div className="drawer-side">
             <button
               type="button"
               className="drawer-overlay"
-              onClick={() => setMobileOpen(false)}
               aria-label="Close navigation"
+              onClick={() => setMobileOpen(false)}
             />
             <aside
-              className="bg-base-100 min-h-full w-[min(86vw,290px)] border-l border-base-300"
               aria-label="Mobile navigation"
+              className="flex h-full w-[min(84vw,290px)] flex-col overflow-hidden border-l border-base-300 bg-base-100"
             >
-              <div className="flex h-16 items-center justify-between gap-2 px-4 border-b border-base-300">
+              <div className="flex h-16 shrink-0 items-center justify-between border-b border-base-300 px-4">
                 <span className="text-sm font-semibold">Munnicato</span>
                 <button
                   ref={closeRef}
                   type="button"
-                  className="btn btn-ghost btn-square btn-sm"
-                  onClick={() => setMobileOpen(false)}
+                  className="btn btn-ghost btn-sm btn-square"
                   aria-label="Close sidebar"
+                  onClick={() => setMobileOpen(false)}
                 >
                   <X size={18} />
                 </button>
