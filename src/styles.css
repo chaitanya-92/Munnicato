@@ -2966,51 +2966,48 @@ body,
   }
 }
 
-
 /* Interaction cursor contract.
    One definitive rule for all enabled clickable elements, including SVG
    descendants and nested text. Deliberately excludes native media controls,
    disabled actions, and drag/resize handles. */
-html body :is(
-  button:not(:disabled):not([aria-disabled='true']),
-  a[href]:not([aria-disabled='true']),
-  select:not(:disabled),
-  summary,
-  label[for],
-  [role='button']:not([aria-disabled='true']),
-  [role='link']:not([aria-disabled='true']),
-  [role='tab']:not([aria-disabled='true']),
-  [role='option']:not([aria-disabled='true']),
-  [role='menuitem']:not([aria-disabled='true']),
-  [role='switch']:not([aria-disabled='true']),
-  input[type='checkbox']:not(:disabled),
-  input[type='radio']:not(:disabled),
-  input[type='range']:not(:disabled)
-) {
+html
+  body
+  :is(
+    button:not(:disabled):not([aria-disabled='true']),
+    a[href]:not([aria-disabled='true']),
+    select:not(:disabled),
+    summary,
+    label[for],
+    [role='button']:not([aria-disabled='true']),
+    [role='link']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']),
+    [role='option']:not([aria-disabled='true']),
+    [role='menuitem']:not([aria-disabled='true']),
+    [role='switch']:not([aria-disabled='true']),
+    input[type='checkbox']:not(:disabled),
+    input[type='radio']:not(:disabled),
+    input[type='range']:not(:disabled)
+  ) {
   cursor: pointer !important;
 }
-html body :is(
-  button:not(:disabled):not([aria-disabled='true']),
-  a[href]:not([aria-disabled='true']),
-  summary,
-  label[for],
-  [role='button']:not([aria-disabled='true']),
-  [role='link']:not([aria-disabled='true']),
-  [role='tab']:not([aria-disabled='true']),
-  [role='option']:not([aria-disabled='true']),
-  [role='menuitem']:not([aria-disabled='true']),
-  [role='switch']:not([aria-disabled='true'])
-) * {
+html
+  body
+  :is(
+    button:not(:disabled):not([aria-disabled='true']),
+    a[href]:not([aria-disabled='true']),
+    summary,
+    label[for],
+    [role='button']:not([aria-disabled='true']),
+    [role='link']:not([aria-disabled='true']),
+    [role='tab']:not([aria-disabled='true']),
+    [role='option']:not([aria-disabled='true']),
+    [role='menuitem']:not([aria-disabled='true']),
+    [role='switch']:not([aria-disabled='true'])
+  )
+  * {
   cursor: pointer !important;
 }
-html body :is(
-  button:disabled,
-  select:disabled,
-  input:disabled,
-  [aria-disabled='true']
-), html body :is(
-  button:disabled,
-  [aria-disabled='true']
-) * {
+html body :is(button:disabled, select:disabled, input:disabled, [aria-disabled='true']),
+html body :is(button:disabled, [aria-disabled='true']) * {
   cursor: not-allowed !important;
 }
