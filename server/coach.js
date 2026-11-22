@@ -84,7 +84,7 @@ export function transcriptSegments(segments) {
 /** Findings here are derived from transcript text only, never inferred audio or video signals. */
 export function transcriptFindings(segments) {
   return transcriptSegments(segments).flatMap((segment) => {
-    const count = (segment.text.match(/\\b(?:um+|uh+|erm|you know|i mean)\\b/gi) || []).length;
+    const count = (segment.text.match(/\b(?:um+|uh+|erm|you know|i mean)\b/gi) || []).length;
     if (!count) return [];
     return [{
       id: 'filler-' + segment.id,
