@@ -68,7 +68,7 @@ export default function RecordingReview({ record }) {
       mediaRef.current.currentTime = Number(seconds);
       mediaRef.current.play().catch(() => {});
     } else {
-      setMode(audioOnly ? 'listen' : 'original');
+      setMode('listen');
     }
   }
 
@@ -144,7 +144,7 @@ export default function RecordingReview({ record }) {
           <Transcript record={record} onSeek={seek} />
           {seekTo != null && (
             <div className="text-xs text-base-content/60">
-              Playback queued from {clock(Math.floor(seekTo))}. Switch to Original or Listen only to play.
+              Playback starts at {clock(Math.floor(seekTo))} in Listen only mode.
             </div>
           )}
         </>
