@@ -12,11 +12,12 @@
 
 ## Features
 
-- Five daily prompts, eight modes, camera and microphone selection, timed recording, review and retake
-- Google sign-in, Drive uploads, private playback, recording deletion, video gallery
+- Webcam Studio plus separate **Voice Recorder** top tab for audio-only practice
+- Camera and microphone selection, timed recording, playback, review and retake
+- Google sign-in, Drive uploads of **videos and audio**, private playback, recording deletion, unified media gallery
 - Optional audio transcription and evidence-based transcript feedback with consent
 - AI reports and progress dashboard with durable Firestore history
-- Single-page daisyUI styling (pink + white) with Studio, Insights and Recordings as internally switched views\n- Motion for React animated view transitions (Framer Motion successor), not separate HTML pages\n- daisyUI dropdown menus for recording duration, webcam and microphone; daisyUI modal dialogs and toast notifications\n- Recordings page displays playable videos from private authenticated Google Drive streams, with search, pagination and feedback details
+- Single-page daisyUI styling (pink + white) with **Studio, Voice Recorder, Insights and Recordings** as internally switched views; no promotional footers\n- Motion for React animated view transitions (Framer Motion successor), not separate HTML pages\n- daisyUI dropdown menus for recording duration, webcam and microphone; daisyUI modal dialogs and toast notifications\n- Recordings page displays playable videos from private authenticated Google Drive streams, with search, pagination and feedback details
 
 ## Set up Firebase Firestore (cloud)
 
@@ -80,4 +81,8 @@ The previous database-free prototype used `Munnicato/history.json` in Drive. **E
 
 `npm run dev`: Vite + Node backend · `npm test`: tests · `npm run check`: syntax checks + UI build.
 
-The complete user interface is **one React SPA**. The Studio, Insights, and Recordings navigation behaves like an app with in-place view transitions. Each view uses a shareable URL hash (`#studio`, `#insights`, `#recordings`), so browser back/forward works. An unsubmitted recording must be saved or discarded before navigating away. Video thumbnails use authenticated `/api/recordings/:id/video` streaming; access requires a valid approved-user session. OAuth callbacks remain backend endpoints.
+The complete user interface is **one React SPA**. Studio, Voice Recorder, Insights and Recordings use in-place animated view transitions. Each view uses a shareable URL hash (`#studio`, `#voice`, `#insights`, `#recordings`), so browser back/forward works. An unsubmitted recording must be saved or discarded before navigating away. Recordings use authenticated `/api/recordings/:id/media` streaming (the older `/video` route remains compatible). Audio-only sessions upload using the `voice` form-data field; the backend stores their MIME type and `kind: 'audio'` in Firestore. Access requires a valid approved-user session. OAuth callbacks remain backend endpoints.
+
+## Frontend maintainability
+
+The UI is separated into `src/views/` (Studio, Voice Recorder, Insights, Recordings), `src/components/` (header, logo, dropdowns, player/report dialog, confirmation dialog), `src/hooks/useVoiceRecorder.js` (microphone lifecycle), `src/lib/` (HTTP and formatting), and `src/config/` (practice modes). Run `npm run format` for consistent Prettier formatting and `npm run format:check` to verify style.
