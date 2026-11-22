@@ -41,3 +41,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible
 #studio .card,#studio aside{overflow:visible}
 /* Dashboard-style content transitions remain subtle. */
 @media(prefers-reduced-motion:reduce){.btn,.nav-link{transition:none}}
+
+/* Studio is a focused, viewport-friendly workspace rather than a landing page. */
+#studio .studio-preview{height:min(52vh,480px);min-height:250px;max-height:480px;aspect-ratio:auto}
+#studio .btn{font-size:.75rem}
+#studio .dropdown summary.btn{min-height:34px;height:34px;padding-inline:10px}
+#studio .textarea{min-height:52px}
+#studio .card{box-shadow:0 1px 5px rgb(41 38 45 / .035)}
+@media(max-width:1023px){#studio .studio-preview{height:auto;min-height:0;aspect-ratio:16/9;max-height:none}}
+@media(max-height:760px) and (min-width:1024px){#studio .studio-preview{height:44vh;min-height:220px}}
