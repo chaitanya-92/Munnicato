@@ -45,7 +45,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173` (Vite), while Express runs on `http://localhost:3000`.
+Open **http://localhost:5173** (Vite). Express runs on **http://localhost:3000** for OAuth and API only. In development the backend root redirects to Vite, and Google OAuth returns to `FRONTEND_URL` (defaults to `http://localhost:5173`). The redirect URI registered with Google remains **http://localhost:3000/auth/google/callback**. Set `FRONTEND_URL=http://localhost:5173` in `.env` if desired. Sign-in errors are shown inside the one-page UI.
 
 ```bash
 npm test
