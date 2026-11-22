@@ -13,10 +13,12 @@ function SidebarNavigation({ view, navigate, collapsed = false, onNavigate }) {
             navigate(id);
             onNavigate?.();
           }}
-          className={'flex min-h-11 items-center gap-3 rounded-lg text-left ' +
+          className={
+            'flex min-h-11 items-center gap-3 rounded-lg text-left ' +
             (view === id
               ? 'active bg-primary/10 text-primary font-semibold'
-              : 'text-base-content/70 hover:bg-base-200')}
+              : 'text-base-content/70 hover:bg-base-200')
+          }
           aria-current={view === id ? 'page' : undefined}
           title={collapsed ? label : undefined}
         >
@@ -34,7 +36,14 @@ function SidebarNavigation({ view, navigate, collapsed = false, onNavigate }) {
   );
 }
 
-export default function Sidebar({ view, navigate, collapsed, toggleCollapsed, mobileOpen, setMobileOpen }) {
+export default function Sidebar({
+  view,
+  navigate,
+  collapsed,
+  toggleCollapsed,
+  mobileOpen,
+  setMobileOpen,
+}) {
   useEffect(() => {
     if (!mobileOpen) return;
     const handleEscape = (event) => {
@@ -47,12 +56,23 @@ export default function Sidebar({ view, navigate, collapsed, toggleCollapsed, mo
   return (
     <>
       <aside
-        className={'hidden md:flex shrink-0 flex-col border-r border-base-300 bg-base-100 transition-[width] duration-200 ' +
-          (collapsed ? 'w-[70px]' : 'w-[218px]')}
+        className={
+          'hidden md:flex shrink-0 flex-col border-r border-base-300 bg-base-100 transition-[width] duration-200 ' +
+          (collapsed ? 'w-[70px]' : 'w-[218px]')
+        }
         aria-label="Sidebar"
       >
-        <div className={'flex items-center border-b border-base-300 h-14 ' + (collapsed ? 'justify-center' : 'justify-between px-4')}>
-          {!collapsed && <span className="text-[10px] font-bold uppercase tracking-[.16em] text-base-content/45">Workspace</span>}
+        <div
+          className={
+            'flex items-center border-b border-base-300 h-14 ' +
+            (collapsed ? 'justify-center' : 'justify-between px-4')
+          }
+        >
+          {!collapsed && (
+            <span className="text-[10px] font-bold uppercase tracking-[.16em] text-base-content/45">
+              Workspace
+            </span>
+          )}
           <button
             type="button"
             className="btn btn-ghost btn-sm btn-square"
@@ -92,7 +112,11 @@ export default function Sidebar({ view, navigate, collapsed, toggleCollapsed, mo
                 <X size={18} />
               </button>
             </div>
-            <SidebarNavigation view={view} navigate={navigate} onNavigate={() => setMobileOpen(false)} />
+            <SidebarNavigation
+              view={view}
+              navigate={navigate}
+              onNavigate={() => setMobileOpen(false)}
+            />
           </aside>
         </div>
       </div>
