@@ -16,10 +16,10 @@ export default function RecordingsView({
   navigate,
 }) {
   return (
-    <section id="library" className="mt-9">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <section id="library" className="mt-5 max-w-6xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <Heading
-          small="YOUR RECORDING LIBRARY"
+          small={null}
           title="Recordings"
           detail="Replay audio and video sessions and review your speaking feedback."
         />
@@ -47,11 +47,11 @@ export default function RecordingsView({
       </div>
       {filteredRecords.length ? (
         <>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {filteredRecords.slice(0, visibleCount).map((r) => (
               <article
                 key={r.id}
-                className="card bg-base-100 border border-base-300 shadow-sm overflow-hidden"
+                className="card bg-base-100 border border-base-300 overflow-hidden"
               >
                 {r.kind === 'audio' || r.mime?.startsWith('audio/') ? (
                   <div className="aspect-video bg-base-200 flex flex-col justify-center items-center gap-5 p-5">
@@ -78,19 +78,19 @@ export default function RecordingsView({
                     />
                   </div>
                 )}
-                <div className="card-body p-4 gap-2">
+                <div className="card-body p-3 gap-2">
                   <div className="flex items-start justify-between gap-2">
-                    <h3 className="card-title text-base">{r.title}</h3>
+                    <h3 className="card-title text-sm">{r.title}</h3>
                     {totalScore(r.analysis) != null && (
                       <span className="badge badge-primary badge-outline whitespace-nowrap">
                         {totalScore(r.analysis)}/100
                       </span>
                     )}
                   </div>
-                  <p className="text-sm text-base-content/55">
+                  <p className="text-xs text-base-content/55">
                     {new Date(r.createdAt).toLocaleString()} · {clock(r.duration || 0)}
                   </p>
-                  <p className="line-clamp-2 text-sm text-base-content/70">
+                  <p className="line-clamp-2 text-xs text-base-content/70">
                     {r.prompt || 'Speaking practice'}
                   </p>
                   <div className="card-actions mt-2">
