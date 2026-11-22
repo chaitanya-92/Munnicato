@@ -136,8 +136,15 @@ export default function RecordingReview({ record }) {
               Listen without moving video to notice pace, fillers and pauses.
             </p>
           </div>
-          <RecordingMedia record={record} audioOnly autoLoad seekSeconds={seekTo}
-            onMediaElement={(element) => { mediaRef.current = element; }} />
+          <RecordingMedia
+            record={record}
+            audioOnly
+            autoLoad
+            seekSeconds={seekTo}
+            onMediaElement={(element) => {
+              mediaRef.current = element;
+            }}
+          />
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
             {[
               ['Words/min', record.metrics?.wordsPerMinute],
