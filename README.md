@@ -29,6 +29,10 @@
 
 **Important:** The Admin SDK uses privileged server credentials. Never expose these in the frontend; all Firestore access must go through the Express backend with session authentication.
 
+## Restrict sign-in to approved Google accounts
+
+Set `ALLOWED_GOOGLE_EMAILS=approved@gmail.com` in the backend `.env` (comma-separate additional emails). Munnicato rejects all Google logins when this list is empty and checks the email on every authenticated API request. Also configure the same accounts in **Google Auth Platform → Audience → External → Testing → Test users**. Google Workspace `Internal` mode will reject regular Gmail addresses. Never trust the OAuth test-user list as your sole access control. If an account was previously signed in, the API guard rejects it after its address is removed from the list.
+
 ## Run locally
 
 Requires Node.js 20+, npm, Google OAuth credentials, and Firebase Firestore credentials. **No local database installation.**
