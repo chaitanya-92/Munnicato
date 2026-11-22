@@ -155,9 +155,14 @@ export default function RecordingMedia({
         </div>
       )}
       {phase !== 'loading' && phase !== 'error' && (
-        <button type="button" className="recording-media-reload" onClick={fetchForPlayback}
-          aria-label={compact ? 'Load recording preview' : 'Load recording'}>
-          <Play size={14} /> {compact ? 'Load preview' : phase === 'ready' ? 'Reload recording' : 'Load recording'}
+        <button
+          type="button"
+          className="recording-media-reload"
+          onClick={fetchForPlayback}
+          aria-label={compact ? 'Load recording preview' : 'Load recording'}
+        >
+          <Play size={14} />{' '}
+          {compact ? 'Load preview' : phase === 'ready' ? 'Reload recording' : 'Load recording'}
         </button>
       )}
     </div>
