@@ -301,8 +301,12 @@ textarea:focus-visible {
   animation: voice-pulse 1.35s ease-in-out infinite;
 }
 @keyframes voice-pulse {
-  50% { box-shadow: 0 0 0 13px rgb(196 59 120 / 9%); }
+  50% {
+    box-shadow: 0 0 0 13px rgb(196 59 120 / 9%);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .voice-mic.is-recording { animation: none; }
+  .voice-mic.is-recording {
+    animation: none;
+  }
 }

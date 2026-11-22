@@ -202,7 +202,15 @@ app.post(
                 '_' +
                 id +
                 '.' +
-                (media.mimetype.includes('mp4') ? (kind === 'audio' ? 'm4a' : 'mp4') : media.mimetype.includes('mpeg') ? 'mp3' : media.mimetype.includes('ogg') ? 'ogg' : 'webm'),
+                (media.mimetype.includes('mp4')
+                  ? kind === 'audio'
+                    ? 'm4a'
+                    : 'mp4'
+                  : media.mimetype.includes('mpeg')
+                    ? 'mp3'
+                    : media.mimetype.includes('ogg')
+                      ? 'ogg'
+                      : 'webm'),
               parents: [sub],
             },
             media: { mimeType: media.mimetype, body: Readable.from(media.buffer) },
@@ -275,25 +283,29 @@ app.post(
     }
   },
 );
-app.get(['/api/recordings/:id/video', '/api/recordings/:id/media'], guard, async (req, res, next) => {
-  try {
-    const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
-    if (!r) return res.sendStatus(404);
-    const drive = google.drive({ version: 'v3', auth: client(req) });
-    const response = await drive.files.get(
-      { fileId: r.driveFileId, alt: 'media' },
-      { responseType: 'stream', headers: req.headers.range ? { Range: req.headers.range } : {} },
-    );
-    res.status(response.status === 206 ? 206 : 200);
-    res.set('Content-Type', r.mime || 'video/webm');
-    res.set('Cache-Control', 'private,no-store');
-    for (const key of ['content-length', 'content-range', 'accept-ranges'])
-      if (response.headers[key]) res.set(key, response.headers[key]);
-    response.data.on('error', next).pipe(res);
-  } catch (e) {
-    next(e);
-  }
-});
+app.get(
+  ['/api/recordings/:id/video', '/api/recordings/:id/media'],
+  guard,
+  async (req, res, next) => {
+    try {
+      const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
+      if (!r) return res.sendStatus(404);
+      const drive = google.drive({ version: 'v3', auth: client(req) });
+      const response = await drive.files.get(
+        { fileId: r.driveFileId, alt: 'media' },
+        { responseType: 'stream', headers: req.headers.range ? { Range: req.headers.range } : {} },
+      );
+      res.status(response.status === 206 ? 206 : 200);
+      res.set('Content-Type', r.mime || 'video/webm');
+      res.set('Cache-Control', 'private,no-store');
+      for (const key of ['content-length', 'content-range', 'accept-ranges'])
+        if (response.headers[key]) res.set(key, response.headers[key]);
+      response.data.on('error', next).pipe(res);
+    } catch (e) {
+      next(e);
+    }
+  },
+);
 app.delete('/api/recordings/:id', guard, async (req, res, next) => {
   try {
     const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);

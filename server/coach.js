@@ -57,13 +57,11 @@ export function safeReport(p = {}) {
     improvements: strings(p.improvements),
     nextExercise: String(p.nextExercise || 'Explain a topic in three clear points.').slice(0, 400),
     corrections: Array.isArray(p.corrections)
-      ? p.corrections
-          .slice(0, 5)
-          .map((x) => ({
-            original: String(x.original || '').slice(0, 200),
-            better: String(x.better || '').slice(0, 200),
-            why: String(x.why || '').slice(0, 200),
-          }))
+      ? p.corrections.slice(0, 5).map((x) => ({
+          original: String(x.original || '').slice(0, 200),
+          better: String(x.better || '').slice(0, 200),
+          why: String(x.why || '').slice(0, 200),
+        }))
       : [],
   };
 }

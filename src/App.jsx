@@ -57,7 +57,11 @@ export default function App() {
     [micId, setMicId] = useState('');
   const prefersReduced = useReducedMotion();
   const navigate = (next, force = false) => {
-    if (!force && ((next !== 'studio' && (phase === 'recording' || phase === 'review')) || (next !== 'voice' && voiceBusy))) {
+    if (
+      !force &&
+      ((next !== 'studio' && (phase === 'recording' || phase === 'review')) ||
+        (next !== 'voice' && voiceBusy))
+    ) {
       setError('Save or discard your current recording before switching views.');
       return;
     }
@@ -385,8 +389,6 @@ export default function App() {
             )}
           </motion.div>
         </AnimatePresence>
-
-
       </main>
       {(error || message) && (
         <div className="toast toast-end toast-top z-[120]">

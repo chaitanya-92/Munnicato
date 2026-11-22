@@ -5,10 +5,7 @@ import { request } from '../lib/api.js';
 import { clock } from '../lib/format.js';
 
 export default function VoiceRecorderView({ connected, onSaved, onPendingChange }) {
-  const {
-    phase, elapsed, audioBlob, previewUrl, error,
-    start, stop, reset,
-  } = useVoiceRecorder();
+  const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset } = useVoiceRecorder();
   const [saving, setSaving] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
   const [uploadError, setUploadError] = useState('');
@@ -58,20 +55,28 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
               Record audio without using your camera. Save privately to Google Drive.
             </p>
           </div>
-          <span className={'badge badge-sm ' + (phase === 'recording' ? 'badge-error' : 'badge-ghost')}>
+          <span
+            className={'badge badge-sm ' + (phase === 'recording' ? 'badge-error' : 'badge-ghost')}
+          >
             {phase === 'recording' ? 'Recording' : phase === 'review' ? 'Review' : 'Ready'}
           </span>
         </div>
 
         <div className="voice-stage rounded-xl flex flex-col items-center justify-center gap-4 py-12 px-4">
-          <div className={'voice-mic grid place-items-center ' + (phase === 'recording' ? 'is-recording' : '')}>
+          <div
+            className={
+              'voice-mic grid place-items-center ' + (phase === 'recording' ? 'is-recording' : '')
+            }
+          >
             {phase === 'recording' ? <AudioLines size={34} /> : <Mic size={34} />}
           </div>
           <div className="font-mono text-3xl tracking-tight tabular-nums">{clock(elapsed)}</div>
           <p className="text-xs text-base-content/60">
-            {phase === 'recording' ? 'Capturing your voice · maximum 5 minutes' :
-              phase === 'review' ? 'Listen to your recording before saving' :
-              'Microphone only · no camera permission required'}
+            {phase === 'recording'
+              ? 'Capturing your voice · maximum 5 minutes'
+              : phase === 'review'
+                ? 'Listen to your recording before saving'
+                : 'Microphone only · no camera permission required'}
           </p>
           {phase === 'review' && previewUrl && (
             <audio className="w-full max-w-lg" src={previewUrl} controls preload="metadata" />
@@ -94,8 +99,17 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
               <button type="button" onClick={reset} disabled={saving} className="btn btn-outline">
                 <RotateCcw size={15} /> Discard and retry
               </button>
-              <button type="button" onClick={save} disabled={saving || !connected} className="btn btn-primary">
-                {saving ? <span className="loading loading-spinner loading-xs" /> : <CloudUpload size={16} />}
+              <button
+                type="button"
+                onClick={save}
+                disabled={saving || !connected}
+                className="btn btn-primary"
+              >
+                {saving ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : (
+                  <CloudUpload size={16} />
+                )}
                 {saving ? 'Uploading…' : 'Save to Google Drive'}
               </button>
             </>

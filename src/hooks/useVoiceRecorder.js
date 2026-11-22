@@ -97,17 +97,23 @@ export default function useVoiceRecorder() {
     [audioBlob],
   );
 
-  useEffect(() => () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-  }, [previewUrl]);
+  useEffect(
+    () => () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    },
+    [previewUrl],
+  );
 
-  useEffect(() => () => {
-    clearInterval(intervalRef.current);
-    if (recorderRef.current?.state === 'recording') {
-      recorderRef.current.stop();
-    }
-    streamRef.current?.getTracks().forEach((track) => track.stop());
-  }, []);
+  useEffect(
+    () => () => {
+      clearInterval(intervalRef.current);
+      if (recorderRef.current?.state === 'recording') {
+        recorderRef.current.stop();
+      }
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
 
   return { phase, elapsed, audioBlob, previewUrl, error, setError, start, stop, reset };
 }
