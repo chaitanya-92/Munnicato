@@ -389,9 +389,12 @@ app.post(
       if (drive && fileId) await drive.files.delete({ fileId }).catch(() => {});
       const descriptions = {
         validate: 'Could not validate the recording. Please record or export it again.',
-        drive_folder: 'Could not access the Munnicato folder in Google Drive. Reconnect your Google account and retry.',
-        drive_upload: 'Google Drive rejected the recording upload. Check your Drive access and available storage, then retry.',
-        firestore: 'The video reached Drive, but its library entry could not be saved to Firestore. Check Firestore permissions and service credentials.',
+        drive_folder:
+          'Could not access the Munnicato folder in Google Drive. Reconnect your Google account and retry.',
+        drive_upload:
+          'Google Drive rejected the recording upload. Check your Drive access and available storage, then retry.',
+        firestore:
+          'The video reached Drive, but its library entry could not be saved to Firestore. Check Firestore permissions and service credentials.',
       };
       return res.status(uploadStage === 'validate' ? 400 : 502).json({
         error: descriptions[uploadStage],
