@@ -10,11 +10,11 @@ const NAV_GROUPS = [
 
 function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   return (
-    <nav aria-label="Main navigation" className="sidebar-navigation flex-1 min-h-0 px-2.5 py-3">
+    <nav aria-label="Main navigation" className="sidebar-navigation min-h-0 flex-1 px-3 py-3">
       {NAV_GROUPS.map((group, index) => (
-        <div key={group.label} className={index ? 'mt-3' : ''}>
+        <div key={group.label} className={index ? 'mt-4' : ''}>
           {!collapsed && (
-            <p className="px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-base-content/40">
+            <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-base-content/45">
               {group.label}
             </p>
           )}
@@ -33,12 +33,12 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
                     aria-current={active ? 'page' : undefined}
                     title={collapsed ? label : undefined}
                     className={
-                      'sidebar-nav-item group relative flex min-h-10 w-full items-center rounded-lg ' +
+                      'sidebar-nav-item group relative flex min-h-11 w-full items-center rounded-lg ' +
                       'border-0 shadow-none transition-colors duration-150 ' +
-                      (collapsed ? 'justify-center !px-0 !py-2' : 'gap-3 !px-3 !py-2') +
+                      (collapsed ? 'justify-center !px-0 !py-2' : 'gap-3 !px-3 !py-2.5') +
                       (active
                         ? ' !bg-primary/10 !text-primary font-semibold'
-                        : ' !bg-transparent text-base-content/70 hover:!bg-base-200 hover:!text-base-content')
+                        : ' !bg-transparent text-base-content/70 hover:!bg-base-200/80 hover:!text-base-content')
                     }
                     onClick={() => {
                       const result = navigate(id);
