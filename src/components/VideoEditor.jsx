@@ -11,11 +11,11 @@ import {
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, exportEditedMedia } from '../lib/videoEditing.js';
+import AppModal from './AppModal.jsx';
 
 const seconds = (n) => Number(n || 0).toFixed(1);
 
 export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApply }) {
-  const dialogRef = useRef(null);
   const previewRef = useRef(null);
   const [duration, setDuration] = useState(recordedSeconds || 0);
   const [start, setStart] = useState(0);
@@ -34,14 +34,6 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
     setPreviewUrl(url);
     return () => URL.revokeObjectURL(url);
   }, [videoBlob]);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => {
-      if (dialog?.open) dialog.close();
-    };
-  }, []);
 
   const canClose = () => {
     if (!processing) onClose();
@@ -71,17 +63,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   };
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="modal"
-      onClose={() => {
-        if (!dialogRef.current?.open) canClose();
-      }}
-      onCancel={(event) => {
-        if (processing) event.preventDefault();
-      }}
-    >
-      <div className="modal-box max-w-4xl max-h-[90vh] overflow-y-auto p-0">
+    <AppModal label="Video editor" onClose={canClose} locked={processing} className="max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         <div className="sticky top-0 z-10 bg-base-100 flex items-center justify-between gap-4 border-b border-base-300 px-5 py-3">
           <div>
             <h2 className="font-semibold text-base">Edit recording</h2>
@@ -277,12 +259,6 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
             </div>
           </div>
         </div>
-      </div>
-      <form method="dialog" className="modal-backdrop">
-        <button type="button" onClick={canClose} disabled={processing} aria-label="Close editor">
-          Close
-        </button>
-      </form>
-    </dialog>
+    </AppModal>
   );
 }
