@@ -6,13 +6,19 @@ import { CROP_RATIOS, FILTERS, cropRect } from '../src/lib/videoEditing.js';
 describe('video editing geometry', () => {
   it('preserves original dimensions when crop is disabled', () => {
     assert.deepEqual(cropRect(1920, 1080, null), {
-      x: 0, y: 0, width: 1920, height: 1080,
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
     });
   });
 
   it('centres a 1:1 crop in a landscape frame', () => {
     assert.deepEqual(cropRect(1920, 1080, 1), {
-      x: 420, y: 0, width: 1080, height: 1080,
+      x: 420,
+      y: 0,
+      width: 1080,
+      height: 1080,
     });
   });
 
