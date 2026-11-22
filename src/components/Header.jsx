@@ -3,8 +3,8 @@ import { ArrowRight, LogOut, Menu } from 'lucide-react';
 import Logo from './Logo.jsx';
 function Header({ status, logout, navigate, openSidebar }) {
   return (
-    <header className="sticky top-0 z-30 navbar bg-base-100/95 backdrop-blur border-b border-base-300 px-4 md:px-6">
-      <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 navbar min-h-16 h-16 bg-base-100/95 backdrop-blur border-b border-base-300 px-4 md:px-5">
+      <div className="w-full flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => navigate('studio')}
@@ -34,19 +34,20 @@ function Header({ status, logout, navigate, openSidebar }) {
                 className="w-8 h-8 rounded-lg"
               />
             )}
-            <button className="btn btn-ghost btn-sm" onClick={logout} title="Sign out">
+            <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={logout} title="Sign out" aria-label="Sign out">
               <LogOut size={16} />
             </button>
           </div>
         ) : (
-          <a
-            href="/auth/google"
-            className={
-              'btn btn-primary btn-sm ' + (status && !status.oauthConfigured ? 'btn-disabled' : '')
-            }
-          >
-            Sign in <ArrowRight size={15} />
-          </a>
+          status && !status.oauthConfigured ? (
+            <button type="button" className="btn btn-primary btn-sm" disabled title="Google OAuth is not configured">
+              Sign in <ArrowRight size={15} />
+            </button>
+          ) : (
+            <a href="/auth/google" className="btn btn-primary btn-sm">
+              Sign in <ArrowRight size={15} />
+            </a>
+          )
         )}
       </div>
     </header>
