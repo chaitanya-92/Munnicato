@@ -63,7 +63,11 @@ export default function RecordingsView({
               className="btn btn-outline btn-sm"
               aria-label={loadingRecords ? 'Loading recordings' : 'Refresh'}
             >
-              {loadingRecords ? <span className="loading loading-spinner loading-xs" /> : <RefreshCw size={15} />}
+              {loadingRecords ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <RefreshCw size={15} />
+              )}
               {loadingRecords ? 'Loading…' : 'Refresh'}
             </button>
           )}
