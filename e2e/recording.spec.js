@@ -138,7 +138,7 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   });
   expect(colors.color).toBe('rgb(255, 255, 255)');
   // The hover transition may be mid-frame; assert a red action, not one exact RGB tick.
-  const channels = colors.background.match(/\\d+/g)?.map(Number) || [];
+  const channels = colors.background.match(/[0-9]+/g)?.map(Number) || [];
   expect(channels.length).toBeGreaterThanOrEqual(3);
   expect(channels[0]).toBeGreaterThan(channels[1]);
   expect(channels[0]).toBeGreaterThan(channels[2]);
