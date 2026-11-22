@@ -1274,17 +1274,17 @@ textarea:focus-visible {
 
 /* Keep click affordances consistent across native, daisyUI and custom controls. */
 button:not(:disabled),
-[role="button"]:not([aria-disabled="true"]),
+[role='button']:not([aria-disabled='true']),
 a[href],
 summary,
 label[for],
 select:not(:disabled),
-input[type="checkbox"]:not(:disabled),
-input[type="radio"]:not(:disabled) {
+input[type='checkbox']:not(:disabled),
+input[type='radio']:not(:disabled) {
   cursor: pointer;
 }
 button:disabled,
-[role="button"][aria-disabled="true"],
+[role='button'][aria-disabled='true'],
 select:disabled {
   cursor: not-allowed;
 }
@@ -1310,5 +1310,8 @@ select:disabled {
   pointer-events: none;
 }
 @media (max-width: 640px) {
-  #studio .studio-preview { max-width: 100%; aspect-ratio: 16/9; }
+  #studio .studio-preview {
+    max-width: 100%;
+    aspect-ratio: 16/9;
+  }
 }
