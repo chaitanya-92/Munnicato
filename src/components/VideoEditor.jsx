@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Crop, FlipHorizontal2, FlipVertical2, Scissors, SlidersHorizontal, Music2, X, Check } from 'lucide-react';
+import {
+  Crop,
+  FlipHorizontal2,
+  FlipVertical2,
+  Scissors,
+  SlidersHorizontal,
+  Music2,
+  X,
+  Check,
+} from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, exportEditedMedia } from '../lib/videoEditing.js';
 
@@ -28,7 +37,9 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
     };
   }, []);
 
-  const canClose = () => { if (!processing) onClose(); };
+  const canClose = () => {
+    if (!processing) onClose();
+  };
   const selectedCrop = CROP_RATIOS.find((option) => option.id === crop);
   const selectedFilter = FILTERS.find((option) => option.id === filter);
 
@@ -59,9 +70,17 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
         <div className="sticky top-0 z-10 bg-base-100 flex items-center justify-between gap-4 border-b border-base-300 px-5 py-3">
           <div>
             <h2 className="font-semibold text-base">Edit recording</h2>
-            <p className="text-xs text-base-content/55">Your edits are processed locally before upload.</p>
+            <p className="text-xs text-base-content/55">
+              Your edits are processed locally before upload.
+            </p>
           </div>
-          <button type="button" className="btn btn-ghost btn-square btn-sm" disabled={processing} aria-label="Close video editor" onClick={canClose}>
+          <button
+            type="button"
+            className="btn btn-ghost btn-square btn-sm"
+            disabled={processing}
+            aria-label="Close video editor"
+            onClick={canClose}
+          >
             <X size={17} />
           </button>
         </div>
@@ -94,7 +113,9 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
 
             <div className="border border-base-300 rounded-lg p-4 space-y-4">
               <div className="flex justify-between items-center">
-                <h3 className="font-medium text-sm flex items-center gap-2"><Scissors size={16}/> Trim video</h3>
+                <h3 className="font-medium text-sm flex items-center gap-2">
+                  <Scissors size={16} /> Trim video
+                </h3>
                 <span className="text-xs tabular-nums text-base-content/60">
                   {seconds(start)}s – {seconds(end)}s
                 </span>
@@ -129,14 +150,19 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                   onChange={(e) => setEnd(Math.max(start + 0.1, Number(e.target.value)))}
                 />
               </label>
-              <p className="text-[11px] text-base-content/50">Selected section: {seconds(Math.max(0, end - start))} seconds.</p>
+              <p className="text-[11px] text-base-content/50">
+                Selected section: {seconds(Math.max(0, end - start))} seconds.
+              </p>
             </div>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label htmlFor="video-crop" className="text-xs font-medium flex gap-2 items-center mb-2">
-                <Crop size={16}/> Crop
+              <label
+                htmlFor="video-crop"
+                className="text-xs font-medium flex gap-2 items-center mb-2"
+              >
+                <Crop size={16} /> Crop
               </label>
               <select
                 id="video-crop"
@@ -145,9 +171,15 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                 disabled={processing}
                 onChange={(event) => setCrop(event.target.value)}
               >
-                {CROP_RATIOS.map((option) => <option value={option.id} key={option.id}>{option.label}</option>)}
+                {CROP_RATIOS.map((option) => (
+                  <option value={option.id} key={option.id}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
-              <p className="text-[11px] text-base-content/50 mt-1">Crops the centre of the frame.</p>
+              <p className="text-[11px] text-base-content/50 mt-1">
+                Crops the centre of the frame.
+              </p>
             </div>
 
             <div>
@@ -159,7 +191,7 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                   disabled={processing}
                   onClick={() => setFlipX((x) => !x)}
                 >
-                  <FlipHorizontal2 size={15}/> Horizontal
+                  <FlipHorizontal2 size={15} /> Horizontal
                 </button>
                 <button
                   type="button"
@@ -167,14 +199,17 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                   disabled={processing}
                   onClick={() => setFlipY((x) => !x)}
                 >
-                  <FlipVertical2 size={15}/> Vertical
+                  <FlipVertical2 size={15} /> Vertical
                 </button>
               </div>
             </div>
 
             <div>
-              <label htmlFor="video-filter" className="text-xs font-medium flex gap-2 items-center mb-2">
-                <SlidersHorizontal size={16}/> Filter
+              <label
+                htmlFor="video-filter"
+                className="text-xs font-medium flex gap-2 items-center mb-2"
+              >
+                <SlidersHorizontal size={16} /> Filter
               </label>
               <select
                 id="video-filter"
@@ -183,7 +218,11 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                 disabled={processing}
                 onChange={(event) => setFilter(event.target.value)}
               >
-                {FILTERS.map((option) => <option value={option.id} key={option.id}>{option.label}</option>)}
+                {FILTERS.map((option) => (
+                  <option value={option.id} key={option.id}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -195,10 +234,14 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
             {processing && (
               <div aria-live="polite" className="space-y-2">
                 <p className="text-xs">Processing recording… {progress}%</p>
-                <progress className="progress progress-primary w-full" value={progress} max={100}/>
+                <progress className="progress progress-primary w-full" value={progress} max={100} />
               </div>
             )}
-            {error && <div role="alert" className="alert alert-error text-xs">{error}</div>}
+            {error && (
+              <div role="alert" className="alert alert-error text-xs">
+                {error}
+              </div>
+            )}
             <div className="flex flex-col gap-2">
               <button
                 type="button"
@@ -206,7 +249,7 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                 disabled={processing || !duration}
                 onClick={() => runExport(false)}
               >
-                <Check size={16}/> Apply video edits
+                <Check size={16} /> Apply video edits
               </button>
               <button
                 type="button"
@@ -214,14 +257,16 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
                 disabled={processing || !duration}
                 onClick={() => runExport(true)}
               >
-                <Music2 size={16}/> Extract audio only
+                <Music2 size={16} /> Extract audio only
               </button>
             </div>
           </div>
         </div>
       </div>
       <form method="dialog" className="modal-backdrop">
-        <button type="button" onClick={canClose} disabled={processing} aria-label="Close editor">Close</button>
+        <button type="button" onClick={canClose} disabled={processing} aria-label="Close editor">
+          Close
+        </button>
       </form>
     </dialog>
   );
