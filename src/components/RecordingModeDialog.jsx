@@ -60,7 +60,9 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
             </span>
             <span className="block">
               <span className="block text-sm font-semibold">{title}</span>
-              <span className="mt-1 block text-xs leading-5 text-base-content/60">{description}</span>
+              <span className="mt-1 block text-xs leading-5 text-base-content/60">
+                {description}
+              </span>
             </span>
             <span className="mt-auto flex items-center gap-1 text-xs font-semibold text-primary">
               Continue <ArrowRight size={14} />
