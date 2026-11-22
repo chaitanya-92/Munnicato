@@ -2,6 +2,7 @@ import React from 'react';
 import { Search, RefreshCw, Video, Mic, ArrowRight, ExternalLink, X } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
+import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
 import { totalScore, clock } from '../lib/format.js';
 
 export default function RecordingsView({
@@ -13,11 +14,12 @@ export default function RecordingsView({
   setVisibleCount,
   status,
   load,
+  loadingRecords = false,
   setSelected,
   navigate,
 }) {
   return (
-    <section id="library" className="recordings-page mt-5 w-full">
+    <section id="library" className="recordings-page mt-5 w-full" aria-busy={loadingRecords}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <Heading
           small={null}
@@ -53,14 +55,23 @@ export default function RecordingsView({
               </button>
             )}
           </div>
-          {status?.connected && (
-            <button type="button" onClick={load} className="btn btn-outline btn-sm">
-              <RefreshCw size={15} /> Refresh
+          {(status?.connected || loadingRecords) && (
+            <button
+              type="button"
+              onClick={load}
+              disabled={loadingRecords}
+              className="btn btn-outline btn-sm"
+              aria-label={loadingRecords ? 'Loading recordings' : 'Refresh'}
+            >
+              {loadingRecords ? <span className="loading loading-spinner loading-xs" /> : <RefreshCw size={15} />}
+              {loadingRecords ? 'Loading…' : 'Refresh'}
             </button>
           )}
         </div>
       </div>
-      {filteredRecords.length ? (
+      {loadingRecords ? (
+        <RecordingsSkeleton />
+      ) : filteredRecords.length ? (
         <>
           <div className="recordings-grid grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {filteredRecords.slice(0, visibleCount).map((r) => (
