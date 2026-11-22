@@ -208,3 +208,29 @@ test('sidebar omits redundant WORKSPACE label and retains navigation categories'
   await expect(sidebar.getByText('Learn', { exact: true })).toBeVisible();
   await expect(sidebar.getByText('Your activity', { exact: true })).toBeVisible();
 });
+
+test('hovered delete controls expose a hand cursor at the actual hit target', async ({ page }) => {
+  await mockLibrary(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('dialog', { name: 'Recording details' })
+    .getByRole('button', { name: 'Delete recording' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete recording confirmation' });
+  for (const name of ['Cancel', 'Delete permanently', 'Close confirmation']) {
+    const button = dialog.getByRole('button', { name });
+    await expect(button).toBeVisible();
+    const bounds = await button.boundingBox();
+    await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
+    const hit = await page.evaluate(({ x, y }) => {
+      const element = document.elementFromPoint(x, y);
+      return {
+        cursor: element ? getComputedStyle(element).cursor : null,
+        button: element?.closest('button')?.getAttribute('aria-label') ||
+          element?.closest('button')?.textContent?.trim() || null,
+      };
+    }, { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 });
+    expect(hit.cursor, name + ': hit cursor').toBe('pointer');
+    expect(hit.button, name + ': hit target').toContain(name);
+  }
+});
