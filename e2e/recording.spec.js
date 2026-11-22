@@ -31,13 +31,13 @@ test('video recording waits for permission, finalization, review and retake', as
   const start = studio.getByRole('button', { name: /Start recording/i });
   const stop = studio.getByRole('button', { name: /Stop recording/i });
   await expect(start).toBeDisabled();
-  await expect(stop).toHaveCount(0);
+  await expect(stop).toBeDisabled();
   await expect(studio.getByText('Camera off', { exact: true })).toBeVisible();
   await studio.getByRole('button', { name: 'Enable camera' }).click();
   await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(start).toBeEnabled();
   await start.click();
-  await expect(start).toHaveCount(0);
+  await expect(start).toBeDisabled();
   await expect(studio.getByText('Recording', { exact: false }).first()).toBeVisible();
   await expect(stop).toBeEnabled();
   await page.waitForTimeout(1300);
@@ -54,6 +54,7 @@ test('video recording waits for permission, finalization, review and retake', as
   await studio.getByRole('button', { name: 'Retake' }).click();
   await expect(studio.getByText('Camera off', { exact: true })).toBeVisible();
   await expect(start).toBeDisabled();
+  await expect(stop).toBeDisabled();
   expect(errors).toEqual([]);
 });
 
@@ -161,16 +162,16 @@ test('studio icon controls are disabled until camera permission and show their l
   const start = studio.getByRole('button', { name: 'Start recording' });
   const stop = studio.getByRole('button', { name: 'Stop recording' });
   await expect(start).toBeDisabled();
-  await expect(stop).toHaveCount(0);
+  await expect(stop).toBeDisabled();
   await expect(start).toHaveAttribute('title', /Enable camera/);
   await expect(start.locator('.record-circle')).toBeVisible();
-  await expect(stop).toHaveCount(0);
+  await expect(stop).toBeDisabled();
   await studio.getByRole('button', { name: 'Enable camera' }).click();
   await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(start).toBeEnabled();
-  await expect(stop).toHaveCount(0);
+  await expect(stop).toBeDisabled();
   await start.click();
-  await expect(start).toHaveCount(0);
+  await expect(start).toBeDisabled();
   await expect(stop).toBeEnabled();
   await page.waitForTimeout(500);
   await stop.click();
