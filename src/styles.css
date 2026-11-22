@@ -175,9 +175,8 @@ textarea:focus-visible {
 
 /* Studio is a focused, viewport-friendly workspace rather than a landing page. */
 #studio .studio-preview {
-  height: min(61vh, 530px);
+  height: min(55dvh, 490px);
   min-height: 250px;
-  max-height: 530px;
   aspect-ratio: 16/9;
 }
 #studio .btn {
@@ -192,7 +191,7 @@ textarea:focus-visible {
   min-height: 52px;
 }
 #studio .card {
-  box-shadow: 0 1px 5px rgb(41 38 45 / 0.025);
+  box-shadow: 0 2px 12px rgb(41 38 45 / 0.03);
 }
 #studio .studio-toolbar .dropdown[open] {
   z-index: 90;
@@ -213,7 +212,7 @@ textarea:focus-visible {
 }
 @media (max-height: 760px) and (min-width: 1024px) {
   #studio .studio-preview {
-    height: 51vh;
+    height: min(49dvh, 420px);
     min-height: 220px;
   }
 }
@@ -308,5 +307,48 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .voice-mic.is-recording {
     animation: none;
+  }
+}
+
+/* Navigation spacing: daisyUI menu defaults otherwise push icons to the panel edge. */
+.sidebar-desktop .sidebar-navigation,
+.sidebar-desktop .sidebar-navigation .menu,
+.sidebar-desktop .sidebar-navigation .menu > li {
+  min-width: 0;
+}
+
+.sidebar-navigation .sidebar-nav-item {
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.sidebar-navigation .sidebar-nav-item:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+@media (max-width: 640px) {
+  #studio .studio-toolbar {
+    gap: 0.75rem;
+  }
+
+  #studio .studio-toolbar > div {
+    justify-content: flex-start;
+  }
+
+  #studio .studio-toolbar > div:last-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: 100%;
+  }
+
+  #studio .studio-toolbar > div:last-child > div {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #studio .studio-toolbar > div:last-child > button {
+    grid-column: 1 / -1;
+    justify-self: end;
   }
 }
