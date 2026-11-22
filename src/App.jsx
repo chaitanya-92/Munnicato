@@ -62,7 +62,6 @@ export default function App() {
   const cameraGeneration = useRef(0);
   const libraryRequestId = useRef(0);
   const recordingActive = useRef(false);
-  const libraryRequestId = useRef(0);
   pendingRef.current = { phase, voiceBusy, saving, editing };
   const prefersReduced = useReducedMotion();
   useEffect(() => {
