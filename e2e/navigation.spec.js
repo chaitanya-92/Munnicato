@@ -42,23 +42,34 @@ test('sidebar can collapse and expand without losing selected view', async ({ pa
   expect(errors).toEqual([]);
 });
 
-test('sidebar remains pinned while long Coach content scrolls, both expanded and collapsed', async ({ page }) => {
+test('sidebar remains pinned while long Coach content scrolls, both expanded and collapsed', async ({
+  page,
+}) => {
   await page.goto('/#coach');
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar).toBeVisible();
   const topBefore = await sidebar.evaluate((element) => element.getBoundingClientRect().top);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
-  await expect.poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(topBefore, 0);
+  await expect
+    .poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeCloseTo(topBefore, 0);
   await expect(sidebar.getByRole('button', { name: /Studio/i })).toBeVisible();
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(sidebar.getByRole('button', { name: 'Studio' })).toBeVisible();
-  await expect.poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top)).toBeCloseTo(topBefore, 0);
+  await expect
+    .poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top))
+    .toBeCloseTo(topBefore, 0);
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
-  await expect(sidebar.getByRole('button', { name: /Coach/i })).toHaveAttribute('aria-current', 'page');
+  await expect(sidebar.getByRole('button', { name: /Coach/i })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 });
 
-test('Coach practice lets the user choose video or audio without losing the prompt', async ({ page }) => {
+test('Coach practice lets the user choose video or audio without losing the prompt', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#coach');
@@ -72,7 +83,10 @@ test('Coach practice lets the user choose video or audio without losing the prom
   await expect(page.getByText('Practice focus:')).toBeVisible();
   await page.getByRole('button', { name: /Coach/i }).click();
   await page.getByRole('button', { name: 'Practice this' }).click();
-  await page.getByRole('dialog', { name: 'Choose recording format' }).getByRole('button', { name: 'Record video' }).click();
+  await page
+    .getByRole('dialog', { name: 'Choose recording format' })
+    .getByRole('button', { name: 'Record video' })
+    .click();
   await expect(page).toHaveURL(/#studio$/);
   await expect(page.getByText('Practice focus:')).toBeVisible();
   expect(errors).toEqual([]);
