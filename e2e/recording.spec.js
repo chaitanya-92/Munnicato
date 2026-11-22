@@ -124,7 +124,9 @@ test('recorded video can be uploaded through the authenticated UI and opened in 
   expect(errors).toEqual([]);
 });
 
-test('voice stop control has readable text, no dark ring and keyboard focus visibility', async ({ page }) => {
+test('voice stop control has readable text, no dark ring and keyboard focus visibility', async ({
+  page,
+}) => {
   await page.goto('/#voice');
   await page.getByRole('button', { name: 'Start voice recording' }).click();
   const stop = page.getByRole('button', { name: 'Stop recording' });
@@ -138,7 +140,7 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   expect(colors.background).toBe('rgb(189, 52, 95)');
   expect(colors.outline).toBe('none');
   await stop.focus();
-  const outline = await stop.evaluate(node => getComputedStyle(node).outlineColor);
+  const outline = await stop.evaluate((node) => getComputedStyle(node).outlineColor);
   expect(outline).not.toBe('rgb(0, 0, 0)');
   await stop.click();
   await expect(page.getByText('Review audio', { exact: true })).toBeVisible({ timeout: 15000 });
