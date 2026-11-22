@@ -131,5 +131,7 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
   );
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
-  await expect(sidebar).toHaveJSProperty('clientWidth', 240);
+  await expect
+    .poll(() => sidebar.evaluate((node) => Math.round(node.getBoundingClientRect().width)))
+    .toBe(240);
 });
