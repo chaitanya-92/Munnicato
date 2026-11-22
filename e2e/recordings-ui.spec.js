@@ -53,7 +53,11 @@ test('saved recordings show playback error and retry instead of silently staying
   await expect(details).toBeVisible();
   await expect(details.getByText(/Recording could not be loaded/)).toBeVisible({ timeout: 10000 });
   await expect(details.getByRole('button', { name: 'Retry' })).toBeVisible();
-  await expect(details.locator('.recording-details-header').getByRole('button', { name: 'Close recording details' })).toBeVisible();
+  await expect(
+    details
+      .locator('.recording-details-header')
+      .getByRole('button', { name: 'Close recording details' }),
+  ).toBeVisible();
 });
 
 test('recording deletion requires confirmation and cancel does not delete', async ({ page }) => {
@@ -101,7 +105,11 @@ test('recording dialog header stays visible and page background has no abrupt bo
   await body.evaluate((node) => {
     node.scrollTop = node.scrollHeight;
   });
-  await expect(modal.locator('.recording-details-header').getByRole('button', { name: 'Close recording details' })).toBeVisible();
+  await expect(
+    modal
+      .locator('.recording-details-header')
+      .getByRole('button', { name: 'Close recording details' }),
+  ).toBeVisible();
   const geometry = await modal.evaluate((node) => {
     const head = node.querySelector('.recording-details-header').getBoundingClientRect();
     const body = node.querySelector('.recording-details-body').getBoundingClientRect();
