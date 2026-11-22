@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('mobile sidebar opens, selects a view, and closes without covering content', async ({ page }) => {
+test('mobile sidebar opens, selects a view, and closes without covering content', async ({
+  page,
+}) => {
   const failures = [];
   page.on('pageerror', (error) => failures.push(error.message));
   await page.setViewportSize({ width: 390, height: 844 });
@@ -37,7 +39,9 @@ test('video recording waits for permission, finalization, review and retake', as
   await page.waitForTimeout(1300);
   await stop.click();
   await expect(stop).toBeDisabled();
-  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({
+    timeout: 15000,
+  });
   await expect(studio.locator('video[controls]')).toBeVisible();
   await expect(studio.getByRole('button', { name: 'Edit video' })).toBeEnabled();
   await expect(studio.getByRole('button', { name: 'Save video to Drive' })).toBeDisabled();
