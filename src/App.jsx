@@ -1,28 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import {
-  Video,
-  ArrowRight,
-  Square,
-  RotateCcw,
-  CloudUpload,
-  CheckCircle2,
-  TrendingUp,
-  ShieldCheck,
-  ExternalLink,
-  VideoOff,
-  X,
-  RefreshCw,
-  Search,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { PRACTICE_MODES } from './config/practice.js';
 import { request } from './lib/api.js';
-import { clock, totalScore } from './lib/format.js';
+import { totalScore } from './lib/format.js';
 import { measureAudioBlob } from './lib/audioAnalysis.js';
 import Header from './components/Header.jsx';
-import Heading from './components/Heading.jsx';
-import Logo from './components/Logo.jsx';
-import DaisyDropdown from './components/DaisyDropdown.jsx';
 import DeleteConfirm from './components/DeleteConfirm.jsx';
 import RecordingDetails from './components/RecordingDetails.jsx';
 import StudioView from './views/StudioView.jsx';
