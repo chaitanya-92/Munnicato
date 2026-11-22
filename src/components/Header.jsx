@@ -8,7 +8,8 @@ function Header({ status, logout, navigate, openSidebar }) {
     if (!profileOpen) return undefined;
     const close = (event) => {
       if (event.type === 'keydown' && event.key === 'Escape') setProfileOpen(false);
-      if (event.type === 'pointerdown' && !profileRef.current?.contains(event.target)) setProfileOpen(false);
+      if (event.type === 'pointerdown' && !profileRef.current?.contains(event.target))
+        setProfileOpen(false);
     };
     document.addEventListener('keydown', close);
     document.addEventListener('pointerdown', close);
@@ -61,32 +62,46 @@ function Header({ status, logout, navigate, openSidebar }) {
                     className="profile-avatar"
                   />
                 ) : (
-                  <span className="profile-avatar profile-initial" aria-hidden="true">{initial}</span>
+                  <span className="profile-avatar profile-initial" aria-hidden="true">
+                    {initial}
+                  </span>
                 )}
                 <ChevronDown size={14} aria-hidden="true" />
               </button>
               {profileOpen && (
                 <div className="profile-popover" role="menu" aria-label="Profile">
                   <div className="profile-identity">
-                    <span className="profile-identity-icon"><UserRound size={18} /></span>
+                    <span className="profile-identity-icon">
+                      <UserRound size={18} />
+                    </span>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-sm">{person?.name || 'Signed in'}</p>
-                      <p className="truncate text-xs text-base-content/60">{person?.email || 'Google account'}</p>
+                      <p className="truncate font-semibold text-sm">
+                        {person?.name || 'Signed in'}
+                      </p>
+                      <p className="truncate text-xs text-base-content/60">
+                        {person?.email || 'Google account'}
+                      </p>
                     </div>
                   </div>
-                  <div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success" /> Google Drive connected</div>
+                  <div className="profile-account-status">
+                    <span className="h-2 w-2 rounded-full bg-success" /> Google Drive connected
+                  </div>
                   <button
                     type="button"
                     role="menuitem"
                     className="profile-logout"
-                    onClick={() => { setProfileOpen(false); logout(); }}
+                    onClick={() => {
+                      setProfileOpen(false);
+                      logout();
+                    }}
                   >
                     <LogOut size={16} /> Sign out
                   </button>
                 </div>
               )}
             </div>
-          </div>        ) : status && !status.oauthConfigured ? (
+          </div>
+        ) : status && !status.oauthConfigured ? (
           <button
             type="button"
             className="btn btn-primary btn-sm"
