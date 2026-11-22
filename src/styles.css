@@ -1127,3 +1127,107 @@ textarea:focus-visible {
     transition: none;
   }
 }
+
+
+/* Reference-inspired Root Lab shell: a seamless dark sidebar + dark topbar. */
+.workspace-shell {
+  --shell-bg: #111315;
+  --shell-border: #25282b;
+  --shell-muted: #899098;
+}
+.workspace-topbar {
+  background: var(--shell-bg) !important;
+  border-bottom: 1px solid var(--shell-border) !important;
+  color: #e7e9eb;
+  backdrop-filter: none;
+  padding-inline: 12px 20px;
+  min-height: 64px;
+}
+.topbar-location { height: 100%; flex-shrink: 0; }
+.topbar-sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+  border: 1px solid #34383e;
+  border-radius: 8px;
+  background: #22262a;
+  color: #adb4be;
+  box-shadow: none;
+}
+.topbar-sidebar-toggle:hover { background: #30353a; color: #fff; }
+.topbar-sidebar-toggle:focus-visible { outline: 2px solid #ec78ac; outline-offset: 3px; }
+.topbar-breadcrumb-root {
+  font-size: 10px;
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--shell-muted);
+}
+.topbar-breadcrumb-divider { color: #626870; font-size: 12px; }
+.topbar-breadcrumb-page {
+  max-width: min(32vw, 280px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e7e9eb;
+  font-size: 12px;
+  font-weight: 500;
+}
+.sidebar-desktop,
+.sidebar-desktop.is-collapsed {
+  background: var(--shell-bg);
+  border-right: 1px solid var(--shell-border);
+}
+.sidebar-header {
+  border-bottom: 1px solid var(--shell-border);
+  padding: 0 18px;
+}
+.sidebar-desktop.is-collapsed .sidebar-header { padding: 0; }
+.sidebar-brand strong,
+.sidebar-desktop .sidebar-brand strong { color: #f4f5f6 !important; }
+.sidebar-brand .brand-mark { background: #c43b78; }
+.sidebar-workspace-label,
+.sidebar-group-label { color: #737983; }
+.sidebar-desktop .sidebar-navigation .sidebar-nav-item {
+  color: #a0a5ac;
+  background: transparent;
+  border: 1px solid transparent;
+}
+.sidebar-desktop .sidebar-navigation .sidebar-nav-item:hover {
+  background: #23272a;
+  color: #f5f6f7;
+}
+.sidebar-desktop .sidebar-navigation .sidebar-nav-item.is-active {
+  color: #fbe0ec;
+  background: #34222e;
+  border-color: #503043;
+}
+.sidebar-desktop .sidebar-group-divider { background: var(--shell-border); }
+.sidebar-desktop.is-collapsed .sidebar-navigation { padding-top: 16px; }
+.workspace-topbar .badge-success {
+  color: #8ac8aa;
+  border-color: #365746;
+  background: #1b3025;
+}
+.workspace-topbar .profile-trigger { color: #aeb5bd; }
+.workspace-topbar .profile-trigger:hover,
+.workspace-topbar .profile-trigger[aria-expanded='true'] {
+  color: #fff;
+  border-color: #44484e;
+  background: #272b30;
+}
+.workspace-topbar .profile-popover { color: #29262d; }
+.workspace-topbar .btn-primary { background: #c43b78; border-color: #c43b78; }
+.workspace-topbar .logo-link strong { color: #f4f5f6 !important; }
+.workspace-topbar .logo-link { flex-shrink: 0; }
+@media (max-width: 767px) {
+  .workspace-topbar { padding-inline: 12px; }
+  .workspace-topbar .btn-ghost { color: #e7e9eb; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-sidebar-toggle { transition: none; }
+}
