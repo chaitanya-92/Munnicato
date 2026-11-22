@@ -40,7 +40,7 @@ export default function VocabularyView({ connected, onPractice }) {
         </p>
       )}
       {error && (
-        <p role="alert" className="alert alert-error text-sm">
+        <p role="alert" className="learning-inline-error text-xs">
           {error}
         </p>
       )}
