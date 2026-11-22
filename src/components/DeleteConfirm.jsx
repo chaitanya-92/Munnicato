@@ -11,9 +11,13 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
       className="delete-confirm-modal max-w-md p-0"
     >
       <div className="delete-confirm-header">
-        <div className="delete-confirm-icon" aria-hidden="true"><AlertTriangle size={20} /></div>
+        <div className="delete-confirm-icon" aria-hidden="true">
+          <AlertTriangle size={20} />
+        </div>
         <div className="delete-confirm-heading">
-          <h2 id="delete-recording-title" className="text-base font-semibold">Delete recording?</h2>
+          <h2 id="delete-recording-title" className="text-base font-semibold">
+            Delete recording?
+          </h2>
           <p className="text-xs">This action cannot be undone.</p>
         </div>
         <button
@@ -22,7 +26,9 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
           className="delete-confirm-close"
           onClick={cancel}
           disabled={deleting}
-        ><X size={18} /></button>
+        >
+          <X size={18} />
+        </button>
       </div>
       <p className="delete-confirm-description">
         <strong>{record?.title || 'This recording'}</strong> and its saved feedback will be
@@ -34,14 +40,20 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
           className="delete-confirm-cancel"
           onClick={cancel}
           disabled={deleting}
-        >Cancel</button>
+        >
+          Cancel
+        </button>
         <button
           type="button"
           className="delete-confirm-action"
           onClick={confirm}
           disabled={deleting}
         >
-          {deleting ? <span className="loading loading-spinner loading-xs" /> : <Trash2 size={15} />}
+          {deleting ? (
+            <span className="loading loading-spinner loading-xs" />
+          ) : (
+            <Trash2 size={15} />
+          )}
           {deleting ? 'Deleting…' : 'Delete permanently'}
         </button>
       </div>
