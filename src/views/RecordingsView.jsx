@@ -1,4 +1,4 @@
-import { Search, RefreshCw, Video, ArrowRight, ExternalLink } from 'lucide-react';
+import { Search, RefreshCw, Video, Mic, ArrowRight, ExternalLink } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import { totalScore, clock } from '../lib/format.js';
 
@@ -18,9 +18,9 @@ export default function RecordingsView({
     <section id="library" className="mt-9">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <Heading
-          small="YOUR VIDEO LIBRARY"
+          small="YOUR RECORDING LIBRARY"
           title="Recordings"
-          detail="Replay sessions and review your speaking feedback."
+          detail="Replay audio and video sessions and review your speaking feedback."
         />
         <div className="flex flex-wrap gap-2 items-center">
           <label className="input input-bordered flex items-center gap-2 w-full sm:w-52">
@@ -52,16 +52,31 @@ export default function RecordingsView({
                 key={r.id}
                 className="card bg-base-100 border border-base-300 shadow-sm overflow-hidden"
               >
-                <div className="relative aspect-video bg-[#211b24]">
-                  <video
-                    src={'/api/recordings/' + r.id + '/video'}
-                    preload="metadata"
-                    controls
-                    playsInline
-                    className="h-full w-full"
-                    aria-label={'Playback: ' + r.title}
-                  />
-                </div>
+                {r.kind === 'audio' || r.mime?.startsWith('audio/') ? (
+                  <div className="aspect-video bg-base-200 flex flex-col justify-center items-center gap-5 p-5">
+                    <div className="rounded-full p-4 bg-base-100 text-primary">
+                      <Mic size={28} />
+                    </div>
+                    <audio
+                      src={'/api/recordings/' + r.id + '/media'}
+                      preload="metadata"
+                      controls
+                      className="w-full"
+                      aria-label={'Play voice recording: ' + r.title}
+                    />
+                  </div>
+                ) : (
+                  <div className="relative aspect-video bg-[#211b24]">
+                    <video
+                      src={'/api/recordings/' + r.id + '/media'}
+                      preload="metadata"
+                      controls
+                      playsInline
+                      className="h-full w-full"
+                      aria-label={'Play video recording: ' + r.title}
+                    />
+                  </div>
+                )}
                 <div className="card-body p-4 gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="card-title text-base">{r.title}</h3>
@@ -115,14 +130,14 @@ export default function RecordingsView({
           <div className="card-body items-center text-center py-14">
             <Video size={33} className="text-primary mb-2" />
             <h3 className="card-title">
-              {search ? 'No matching recordings' : 'Your video library is ready'}
+              {search ? 'No matching recordings' : 'Your recording library is ready'}
             </h3>
             <p className="text-sm text-base-content/60">
               {search
                 ? 'Try a different search term.'
                 : status?.connected
                   ? 'Record your first session to see it here.'
-                  : 'Sign in with an approved Google account to view your videos.'}
+                  : 'Sign in with an approved Google account to view recordings.'}
             </p>
             <div className="card-actions mt-3">
               <button type="button" className="btn btn-primary" onClick={() => navigate('studio')}>
