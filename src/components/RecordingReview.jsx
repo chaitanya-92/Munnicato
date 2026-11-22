@@ -136,24 +136,40 @@ export default function RecordingReview({ record }) {
             }}
           />
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <div className="bg-base-100 rounded-lg p-3">
-              <strong>{record.metrics?.wordsPerMinute ?? '—'}</strong>
-              <p className="text-[11px] text-base-content/60">Estimated words/min</p>
-            </div>
-            <div className="bg-base-100 rounded-lg p-3">
-              <strong>{record.metrics?.fillerCount ?? '—'}</strong>
-              <p className="text-[11px] text-base-content/60">Transcript fillers</p>
-            </div>
-            <div className="bg-base-100 rounded-lg p-3">
-              <strong>Unavailable</strong>
-              <p className="text-[11px] text-base-content/60">
-                Measured pauses, pitch and loudness
-              </p>
-            </div>
+            {[
+              ['Words/min', record.metrics?.wordsPerMinute],
+              ['Transcript fillers', record.metrics?.fillerCount],
+              ['Estimated pauses', record.audioAnalysis?.estimatedPauseCount],
+              ['Approx. pause seconds', record.audioAnalysis?.estimatedPauseSeconds],
+              ['Relative loudness variation', record.audioAnalysis?.relativeLoudnessVariation],
+              ['Pitch variation', null],
+            ].map(([label, value]) => (
+              <div className="bg-base-100 rounded-lg p-3" key={label}>
+                <strong>{value ?? 'Unavailable'}</strong>
+                <p className="text-[11px] text-base-content/60">{label}</p>
+              </div>
+            ))}
           </div>
+          {record.audioAnalysis?.pauses?.length > 0 && (
+            <div className="space-y-2">
+              <p className="text-xs font-medium">Estimated silence intervals</p>
+              <div className="flex flex-wrap gap-2">
+                {record.audioAnalysis.pauses.slice(0, 12).map((pause, index) => (
+                  <button
+                    type="button"
+                    key={index}
+                    className="btn btn-outline btn-xs"
+                    onClick={() => { if (mediaRef.current) mediaRef.current.currentTime = pause.start; }}
+                  >
+                    {clock(Math.floor(pause.start))} · {pause.duration}s
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="text-[11px] text-base-content/50">
-            Rate and fillers are transcript-derived estimates, not acoustic measurements. Silence,
-            pitch and volume have not been measured.
+            Speaking rate and fillers are transcript-derived. Silence and loudness measurements use
+            a browser energy threshold, not a validated speech detector. Pitch remains unavailable.
           </p>
         </div>
       )}
