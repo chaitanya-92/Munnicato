@@ -13,6 +13,7 @@ import InsightsView from './views/InsightsView.jsx';
 import RecordingsView from './views/RecordingsView.jsx';
 import VoiceRecorderView from './views/VoiceRecorderView.jsx';
 import VideoEditor from './components/VideoEditor.jsx';
+import RecordingModeDialog from './components/RecordingModeDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import CoachView from './views/CoachView.jsx';
 import VocabularyView from './views/VocabularyView.jsx';
@@ -25,6 +26,8 @@ export default function App() {
     }),
     [pendingDelete, setPendingDelete] = useState(null),
     [deleting, setDeleting] = useState(false),
+    [practiceChoice, setPracticeChoice] = useState(null),
+    [voicePractice, setVoicePractice] = useState(null),
     [voiceBusy, setVoiceBusy] = useState(false),
     [sidebarCollapsed, setSidebarCollapsed] = useState(
       () => sessionStorage.getItem('munnicato-sidebar') === 'collapsed',
@@ -460,6 +463,16 @@ export default function App() {
       setError('Sign out failed: ' + cause.message);
     }
   };
+  const choosePracticeMedia = (mediaType) => {
+    if (!practiceChoice) return;
+    const exercise = practiceChoice;
+    const target = mediaType === 'audio' ? 'voice' : 'studio';
+    if (navigate(target) === false) return;
+    setMode(exercise.mode || 'free');
+    setTopic(exercise.prompt || '');
+    setVoicePractice(mediaType === 'audio' ? exercise : null);
+    setPracticeChoice(null);
+  };
   const [visibleCount, setVisibleCount] = useState(12);
   const filteredRecords = records.filter((r) =>
     [r.title, r.prompt, r.mode].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
@@ -471,8 +484,6 @@ export default function App() {
   return (
     <div
       data-theme="munnicato"
-      data-debug-selected={selected?.id || ''}
-      data-debug-pending={pendingDelete?.id || ''}
       className="workspace-shell min-h-screen"
     >
       <Header
@@ -534,6 +545,7 @@ export default function App() {
               {view === 'voice' && (
                 <VoiceRecorderView
                   connected={status?.connected}
+                  practice={voicePractice}
                   onPendingChange={setVoiceBusy}
                   onSaved={(recording) => {
                     setRecords((old) => [recording, ...old]);
@@ -548,31 +560,19 @@ export default function App() {
                   records={records}
                   connected={status?.connected}
                   onReview={(record) => setSelected(record)}
-                  onPractice={(exercise) => {
-                    setMode(exercise.mode);
-                    setTopic(exercise.prompt);
-                    navigate('studio');
-                  }}
+                  onPractice={setPracticeChoice}
                 />
               )}
               {view === 'vocabulary' && (
                 <VocabularyView
                   connected={status?.connected}
-                  onPractice={(exercise) => {
-                    setMode(exercise.mode);
-                    setTopic(exercise.prompt);
-                    navigate('studio');
-                  }}
+                  onPractice={setPracticeChoice}
                 />
               )}
               {view === 'questions' && (
                 <QuestionsView
                   connected={status?.connected}
-                  onPractice={(exercise) => {
-                    setMode(exercise.mode);
-                    setTopic(exercise.prompt);
-                    navigate('studio');
-                  }}
+                  onPractice={setPracticeChoice}
                 />
               )}
               {view === 'insights' && (
@@ -580,11 +580,7 @@ export default function App() {
                   records={records}
                   todays={todays}
                   avg={avg}
-                  onPractice={(exercise) => {
-                    setMode(exercise.mode);
-                    setTopic(exercise.prompt);
-                    navigate('studio');
-                  }}
+                  onPractice={setPracticeChoice}
                 />
               )}
               {view === 'recordings' && (
@@ -625,6 +621,13 @@ export default function App() {
             </button>
           </div>
         </div>
+      )}
+      {practiceChoice && (
+        <RecordingModeDialog
+          exercise={practiceChoice}
+          onClose={() => setPracticeChoice(null)}
+          onChoose={choosePracticeMedia}
+        />
       )}
       {editing && videoBlob && (
         <VideoEditor
