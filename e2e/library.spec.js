@@ -80,7 +80,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await expect(dialog.locator('video')).toBeVisible();
   await expect.poll(() => dialog.locator('video').evaluate((video) => video.muted)).toBe(true);
   await dialog.getByRole('button', { name: 'Delete recording' }).click();
-  await expect(page.getByText('Delete this recording?')).toBeVisible();
+  await expect(page.getByText('Delete recording?')).toBeVisible();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect.poll(() => deleteRequests).toBe(1);
   await expect(page.getByText('Recording deleted from Drive and library.')).toBeVisible();
