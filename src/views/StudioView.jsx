@@ -132,8 +132,9 @@ export default function StudioView({
             )}
           </div>
           <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="studio-actions flex flex-wrap items-center gap-2">
               {['idle', 'ready', 'recording'].includes(phase) && (
+                <div className="studio-record-slots">
                 <>
                   <span
                     className="tooltip tooltip-bottom"
@@ -169,7 +170,7 @@ export default function StudioView({
                       <Square size={17} fill="currentColor" aria-hidden="true" />
                     </button>
                   </span>
-                </>
+                </div>
               )}
               {phase === 'processing' && (
                 <span
@@ -218,8 +219,8 @@ export default function StudioView({
                 </>
               )}
             </div>
-            {(phase === 'idle' || phase === 'ready') && (
-              <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+            {['idle', 'ready', 'recording'].includes(phase) && (
+              <div className={'studio-device-options flex min-w-0 flex-wrap items-center justify-end gap-2' + (phase === 'recording' ? ' is-hidden' : '')}>
                 <div className="w-40 max-w-full">
                   <DaisyDropdown
                     label="Camera device"
@@ -260,13 +261,13 @@ export default function StudioView({
                     ]}
                   />
                 </div>
-                {stream && phase === 'ready' && (
+                {stream && (phase === 'ready' || phase === 'recording') && (
                   <button
                     className="btn btn-ghost btn-sm btn-square"
                     title="Apply selected camera and microphone"
                     aria-label="Apply selected devices"
                     onClick={openCamera}
-                    disabled={cameraBusy}
+                    disabled={cameraBusy || phase !== 'ready'}
                   >
                     <RefreshCw size={15} />
                   </button>
