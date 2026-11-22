@@ -605,3 +605,39 @@ test('enabled click targets really receive pointer hits across workspace routes'
     expect(misses, 'Mouse hit-target mismatch on #' + route).toEqual([]);
   }
 });
+
+
+test('real pointer-hand SVG appears on hover across all workspace pages', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of [
+    'studio', 'voice', 'coach', 'vocabulary', 'questions', 'insights', 'recordings',
+  ]) {
+    await page.goto('/#' + route);
+    const button = page.locator('.sidebar-desktop .sidebar-nav-item').first();
+    await expect(button).toBeVisible();
+    await button.hover();
+    const hand = page.getByTestId('pointer-hand');
+    await expect(hand, 'No visible hand over sidebar on #' + route).toHaveClass(/is-visible/);
+    await expect(page.locator('html')).toHaveAttribute('data-munnicato-pointer-hand', 'true');
+    const state = await hand.evaluate(node => ({
+      opacity: getComputedStyle(node).opacity,
+      visibility: getComputedStyle(node).visibility,
+      pointerEvents: getComputedStyle(node).pointerEvents,
+    }));
+    expect(state).toEqual({ opacity: '1', visibility: 'visible', pointerEvents: 'none' });
+    await page.mouse.move(1100, 820);
+    await expect(hand, 'Hand did not disappear over plain canvas on #' + route)
+      .not.toHaveClass(/is-visible/);
+    await expect(page.locator('html')).not.toHaveAttribute('data-munnicato-pointer-hand', 'true');
+  }
+});
+
+test('disabled studio recording controls never trigger the pointer hand', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#studio');
+  const start = page.getByRole('button', { name: 'Start recording' });
+  await expect(start).toBeDisabled();
+  const box = await start.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByTestId('pointer-hand')).not.toHaveClass(/is-visible/);
+});
