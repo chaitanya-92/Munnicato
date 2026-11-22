@@ -31,6 +31,8 @@ import VoiceRecorderView from './views/VoiceRecorderView.jsx';
 import VideoEditor from './components/VideoEditor.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import CoachView from './views/CoachView.jsx';
+import VocabularyView from './views/VocabularyView.jsx';
+import QuestionsView from './views/QuestionsView.jsx';
 import { isView } from './config/navigation.js';
 export default function App() {
   const [view, setView] = useState(() => {
@@ -433,6 +435,26 @@ export default function App() {
                 <CoachView
                   records={records}
                   onReview={(record) => setSelected(record)}
+                  onPractice={(exercise) => {
+                    setMode(exercise.mode);
+                    setTopic(exercise.prompt);
+                    navigate('studio');
+                  }}
+                />
+              )}
+              {view === 'vocabulary' && (
+                <VocabularyView
+                  connected={status?.connected}
+                  onPractice={(exercise) => {
+                    setMode(exercise.mode);
+                    setTopic(exercise.prompt);
+                    navigate('studio');
+                  }}
+                />
+              )}
+              {view === 'questions' && (
+                <QuestionsView
+                  connected={status?.connected}
                   onPractice={(exercise) => {
                     setMode(exercise.mode);
                     setTopic(exercise.prompt);
