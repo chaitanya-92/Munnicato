@@ -101,7 +101,11 @@ export default function RecordingMedia({
   const MediaTag = audioOnly ? 'audio' : 'video';
   useEffect(() => {
     if (!mediaRef.current || seekSeconds == null || !Number.isFinite(Number(seekSeconds))) return;
-    try { mediaRef.current.currentTime = Number(seekSeconds); } catch { /* Metadata not ready yet. */ }
+    try {
+      mediaRef.current.currentTime = Number(seekSeconds);
+    } catch {
+      /* Metadata not ready yet. */
+    }
   }, [seekSeconds, source]);
   return (
     <div className={'recording-media' + (compact ? ' is-compact' : '')}>
@@ -120,7 +124,11 @@ export default function RecordingMedia({
         onError={onFailure}
         onLoadedMetadata={(event) => {
           if (seekSeconds != null && Number.isFinite(Number(seekSeconds))) {
-            try { event.currentTarget.currentTime = Number(seekSeconds); } catch { /* Seekable ranges not ready. */ }
+            try {
+              event.currentTarget.currentTime = Number(seekSeconds);
+            } catch {
+              /* Seekable ranges not ready. */
+            }
           }
           onMediaElement?.(event.currentTarget);
           setPhase('ready');
