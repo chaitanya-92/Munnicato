@@ -193,3 +193,35 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
   await sidebar.getByRole('button', { name: 'Recordings' }).click();
   await expect(page.getByRole('heading', { name: 'Recordings' })).toBeVisible();
 });
+
+test('Studio starts near sidebar with consistent gutter across desktop widths', async ({ page }) => {
+  for (const width of [1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/#studio');
+    const gutter = await page.evaluate(() => {
+      const sidebar = document.querySelector('.sidebar-desktop');
+      const studio = document.querySelector('#studio');
+      return studio.getBoundingClientRect().left - sidebar.getBoundingClientRect().right;
+    });
+    expect(gutter).toBeGreaterThanOrEqual(12);
+    expect(gutter).toBeLessThanOrEqual(40);
+  }
+});
+
+test('Sidebar navigation labels and compact icons remain aligned', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#studio');
+  const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+  await expect(sidebar.getByText('Workspace')).toBeVisible();
+  const expandedInset = await sidebar.locator('.sidebar-nav-item').first().evaluate(node =>
+    node.getBoundingClientRect().left - node.closest('aside').getBoundingClientRect().left
+  );
+  expect(expandedInset).toBeGreaterThanOrEqual(8);
+  await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+  const compact = await sidebar.locator('.sidebar-nav-item').first().evaluate(node => {
+    const button = node.getBoundingClientRect();
+    const icon = node.querySelector('svg').getBoundingClientRect();
+    return Math.abs((button.left + button.width / 2) - (icon.left + icon.width / 2));
+  });
+  expect(compact).toBeLessThanOrEqual(2);
+});
