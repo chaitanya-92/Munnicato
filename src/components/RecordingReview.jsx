@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Video, Headphones, EyeOff, FileText } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import EvidenceList from './EvidenceList.jsx';
+import RecordingMedia from './RecordingMedia.jsx';
 
 const MODES = [
   { id: 'original', label: 'Original', icon: Video },
@@ -124,17 +125,9 @@ export default function RecordingReview({ record }) {
       </div>
       {mode === 'original' &&
         (audioOnly ? (
-          <div className="bg-base-200 rounded-lg p-4">
-            <audio controls src={mediaUrl} className="w-full" preload="metadata" />
-          </div>
+          <RecordingMedia record={record} audioOnly autoLoad />
         ) : (
-          <video
-            controls
-            playsInline
-            src={mediaUrl}
-            className="w-full aspect-video rounded-lg bg-[#29232b]"
-            preload="metadata"
-          />
+          <RecordingMedia record={record} autoLoad />
         ))}
       {mode === 'listen' && (
         <div className="rounded-lg border border-base-300 bg-base-200 p-5 space-y-4">
@@ -196,14 +189,7 @@ export default function RecordingReview({ record }) {
       )}
       {mode === 'muted' && !audioOnly && (
         <div className="space-y-2">
-          <video
-            controls
-            muted
-            playsInline
-            src={mediaUrl}
-            className="w-full aspect-video rounded-lg bg-[#29232b]"
-            preload="metadata"
-          />
+          <RecordingMedia record={record} muted autoLoad />
           <p className="text-xs text-base-content/60">
             Watch your visible posture, gestures and movement without sound. Automated visual
             observations are unavailable; the app does not infer confidence or eye contact.
