@@ -97,7 +97,7 @@ export default function StudioView({
               </span>
             </div>
           )}
-          <div className="studio-preview relative flex w-full items-center justify-center overflow-hidden rounded-xl bg-[#29232b]">
+          <div className="studio-preview relative mx-auto flex w-full items-center justify-center overflow-hidden rounded-xl bg-[#29232b]">
             {phase === 'review' && exportKind === 'audio' && audioUrl ? (
               <div className="text-center w-full max-w-md px-6">
                 <p className="text-white text-sm mb-4">Extracted audio preview</p>
@@ -116,7 +116,7 @@ export default function StudioView({
                 autoPlay
                 muted
                 playsInline
-                className="w-full h-full scale-x-[-1]"
+                className="h-full w-full scale-x-[-1] object-contain"
               />
             ) : (
               <div className="text-white/75 text-center">
@@ -133,39 +133,37 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
             <div className="flex flex-wrap items-center gap-2">
-              {(phase === 'idle' || phase === 'ready') && (
-                <span
-                  className="tooltip tooltip-bottom"
-                  data-tip={
-                    phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'
-                  }
-                >
-                  <button
-                    type="button"
-                    className="studio-record-button studio-record-start"
-                    aria-label="Start recording"
-                    title={
-                      phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'
-                    }
-                    onClick={start}
-                    disabled={phase !== 'ready' || cameraBusy || saving}
+              {['idle', 'ready', 'recording'].includes(phase) && (
+                <>
+                  <span
+                    className="tooltip tooltip-bottom"
+                    data-tip={phase === 'recording' ? 'Already recording' : phase === 'ready' ? 'Start recording' : 'Enable camera first'}
                   >
-                    <span className="record-circle" aria-hidden="true" />
-                  </button>
-                </span>
-              )}
-              {phase === 'recording' && (
-                <span className="tooltip tooltip-bottom" data-tip="Stop recording">
-                  <button
-                    type="button"
-                    className="studio-record-button studio-record-stop"
-                    aria-label="Stop recording"
-                    title="Stop recording"
-                    onClick={finish}
+                    <button
+                      type="button"
+                      className="studio-record-button studio-record-start"
+                      aria-label="Start recording"
+                      onClick={start}
+                      disabled={phase !== 'ready' || cameraBusy || saving}
+                    >
+                      <span className="record-circle" aria-hidden="true" />
+                    </button>
+                  </span>
+                  <span
+                    className="tooltip tooltip-bottom"
+                    data-tip={phase === 'recording' ? 'Stop recording' : 'No active recording'}
                   >
-                    <Square size={17} fill="currentColor" aria-hidden="true" />
-                  </button>
-                </span>
+                    <button
+                      type="button"
+                      className="studio-record-button studio-record-stop"
+                      aria-label="Stop recording"
+                      onClick={finish}
+                      disabled={phase !== 'recording'}
+                    >
+                      <Square size={17} fill="currentColor" aria-hidden="true" />
+                    </button>
+                  </span>
+                </>
               )}
               {phase === 'processing' && (
                 <span
