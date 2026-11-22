@@ -14,9 +14,12 @@ export default function useVoiceRecorder() {
   const intervalRef = useRef(null);
   const startRef = useRef(0);
   const elapsedRef = useRef(0);
+  const mountedRef = useRef(true);
+  const requestRef = useRef(0);
 
   const stop = useCallback(() => {
     clearInterval(intervalRef.current);
+    setPhase((current) => current === 'recording' ? 'processing' : current);
     if (recorderRef.current?.state === 'recording') {
       recorderRef.current.stop();
     }
@@ -25,12 +28,16 @@ export default function useVoiceRecorder() {
   }, []);
 
   const start = async () => {
+    if (recorderRef.current?.state === 'recording') return;
+    const request = ++requestRef.current;
+    setPhase('starting');
     setError('');
     setAudioBlob(null);
     setElapsed(0);
     elapsedRef.current = 0;
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setError('Microphone recording requires a supported browser and HTTPS or localhost.');
+      setPhase('idle');
       return;
     }
 
@@ -39,6 +46,10 @@ export default function useVoiceRecorder() {
         audio: { echoCancellation: true, noiseSuppression: true },
         video: false,
       });
+      if (!mountedRef.current || request !== requestRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       const mimeType = AUDIO_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
@@ -77,6 +88,7 @@ export default function useVoiceRecorder() {
         if (next >= MAX_SECONDS) stop();
       }, 250);
     } catch (cause) {
+      if (!mountedRef.current || request !== requestRef.current) return;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       setError(cause?.message || 'Could not open the microphone.');
@@ -85,6 +97,7 @@ export default function useVoiceRecorder() {
   };
 
   const reset = () => {
+    requestRef.current += 1;
     stop();
     setAudioBlob(null);
     setElapsed(0);
@@ -105,12 +118,17 @@ export default function useVoiceRecorder() {
   );
 
   useEffect(
-    () => () => {
-      clearInterval(intervalRef.current);
+    () => {
+      mountedRef.current = true;
+      return () => {
+        mountedRef.current = false;
+        requestRef.current += 1;
+        clearInterval(intervalRef.current);
       if (recorderRef.current?.state === 'recording') {
         recorderRef.current.stop();
       }
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+        streamRef.current?.getTracks().forEach((track) => track.stop());
+      };
     },
     [],
   );
