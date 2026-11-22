@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight, LogOut, Menu, UserRound, ChevronDown, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import {
+  ArrowRight,
+  LogOut,
+  Menu,
+  UserRound,
+  ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
+} from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
 function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollapsed, view }) {
@@ -50,10 +58,16 @@ function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollap
             onClick={toggleCollapsed}
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            {collapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
+            {collapsed ? (
+              <PanelLeftOpen size={17} aria-hidden="true" />
+            ) : (
+              <PanelLeftClose size={17} aria-hidden="true" />
+            )}
           </button>
           <span className="topbar-breadcrumb-root">Munnicato</span>
-          <span className="topbar-breadcrumb-divider" aria-hidden="true">/</span>
+          <span className="topbar-breadcrumb-divider" aria-hidden="true">
+            /
+          </span>
           <span className="topbar-breadcrumb-page">{currentPage?.label || 'Studio'}</span>
         </div>
         <div className="flex-1" />

@@ -82,13 +82,7 @@ function SidebarHeader({ collapsed, navigate }) {
   );
 }
 
-export default function Sidebar({
-  view,
-  navigate,
-  collapsed,
-  mobileOpen,
-  setMobileOpen,
-}) {
+export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobileOpen }) {
   const closeRef = useRef(null);
 
   useEffect(() => {
