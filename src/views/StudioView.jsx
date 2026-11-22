@@ -82,16 +82,28 @@ export default function StudioView({
                     : phase === 'recording'
                       ? '● Recording'
                       : phase === 'processing'
-                    ? 'Finalizing…'
-                    : 'Review recording'}
+                        ? 'Finalizing…'
+                        : 'Review recording'}
               </span>
               <button
                 type="button"
                 className="btn btn-outline btn-sm"
                 onClick={phase === 'ready' ? release : openCamera}
-                disabled={cameraBusy || phase === 'recording' || phase === 'processing' || phase === 'review' || saving}
+                disabled={
+                  cameraBusy ||
+                  phase === 'recording' ||
+                  phase === 'processing' ||
+                  phase === 'review' ||
+                  saving
+                }
               >
-                {cameraBusy ? <span className="loading loading-spinner loading-xs" /> : phase === 'ready' ? <VideoOff size={14} /> : <Video size={14} />}
+                {cameraBusy ? (
+                  <span className="loading loading-spinner loading-xs" />
+                ) : phase === 'ready' ? (
+                  <VideoOff size={14} />
+                ) : (
+                  <Video size={14} />
+                )}
                 {cameraBusy ? 'Opening…' : phase === 'ready' ? 'Disable camera' : 'Enable camera'}
               </button>
             </div>
@@ -198,7 +210,12 @@ export default function StudioView({
                 <DaisyDropdown
                   label="Camera device"
                   value={cameraId}
-                  disabled={phase === 'recording' || phase === 'processing' || phase === 'review' || cameraBusy}
+                  disabled={
+                    phase === 'recording' ||
+                    phase === 'processing' ||
+                    phase === 'review' ||
+                    cameraBusy
+                  }
                   onChange={setCameraId}
                   options={[
                     { value: '', label: 'Default camera' },
@@ -213,7 +230,12 @@ export default function StudioView({
                 <DaisyDropdown
                   label="Microphone device"
                   value={micId}
-                  disabled={phase === 'recording' || phase === 'processing' || phase === 'review' || cameraBusy}
+                  disabled={
+                    phase === 'recording' ||
+                    phase === 'processing' ||
+                    phase === 'review' ||
+                    cameraBusy
+                  }
                   onChange={setMicId}
                   options={[
                     { value: '', label: 'Default microphone' },
