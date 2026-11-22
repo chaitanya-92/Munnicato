@@ -241,3 +241,65 @@ test('hovered delete controls expose a hand cursor at the actual hit target', as
     expect(hit.button, name + ': hit target').toContain(name);
   }
 });
+
+
+test('recording skeleton stays visible until the API finishes and then reveals cards', async ({ page }) => {
+  await page.route('**/api/status', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ connected: true, oauthConfigured: true,
+      user: { name: 'Example User', email: 'example@example.com' } }),
+  }));
+  let releaseRequest;
+  await page.route('**/api/recordings', async route => {
+    await new Promise(resolve => { releaseRequest = resolve; });
+    await route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify([record]),
+    });
+  });
+  await page.goto('/#recordings');
+  const library = page.locator('#library');
+  const skeleton = page.getByRole('status', { name: 'Loading your recordings' });
+  await expect(skeleton).toBeVisible();
+  await expect(library).toHaveAttribute('aria-busy', 'true');
+  await expect(skeleton.locator('.recording-skeleton-card')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: 'Loading recordings' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'View feedback' })).toHaveCount(0);
+  await expect.poll(() => typeof releaseRequest).toBe('function');
+  releaseRequest();
+  await expect(skeleton).toHaveCount(0);
+  await expect(library).toHaveAttribute('aria-busy', 'false');
+  await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Refresh' })).toBeEnabled();
+});
+
+test('refresh uses the same skeleton, then shows an empty or failed state correctly', async ({ page }) => {
+  await page.route('**/api/status', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ connected: true, oauthConfigured: true,
+      user: { name: 'Example User', email: 'example@example.com' } }),
+  }));
+  let calls = 0;
+  let releaseRefresh;
+  await page.route('**/api/recordings', async route => {
+    calls++;
+    if (calls === 1) return route.fulfill({
+      status: 200, contentType: 'application/json', body: JSON.stringify([record]),
+    });
+    await new Promise(resolve => { releaseRefresh = resolve; });
+    return route.fulfill({
+      status: 503, contentType: 'application/json',
+      body: JSON.stringify({ error: 'Service unavailable' }),
+    });
+  });
+  await page.goto('/#recordings');
+  await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
+  await page.getByRole('button', { name: 'Refresh' }).click();
+  await expect(page.getByRole('status', { name: 'Loading your recordings' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Loading recordings' })).toBeDisabled();
+  await expect.poll(() => typeof releaseRefresh).toBe('function');
+  releaseRefresh();
+  await expect(page.getByRole('status', { name: 'Loading your recordings' })).toHaveCount(0);
+  await expect(page.getByText('Your recording library is ready')).toBeVisible();
+  await expect(page.getByText(/recordings could not be loaded/)).toBeVisible();
+});
