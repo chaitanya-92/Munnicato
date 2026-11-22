@@ -89,9 +89,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
     if (id === 'original' || id === 'free') {
       // Leave exposed video outside the selection so dragging anywhere can
       // draw a new region, rather than always moving a full-frame overlay.
-      setSelection(id === 'free'
-        ? { x: 0.15, y: 0.15, width: 0.7, height: 0.7 }
-        : FULL_FRAME);
+      setSelection(id === 'free' ? { x: 0.15, y: 0.15, width: 0.7, height: 0.7 } : FULL_FRAME);
       return;
     }
     const ratio = CROP_RATIOS.find((option) => option.id === id)?.ratio;
