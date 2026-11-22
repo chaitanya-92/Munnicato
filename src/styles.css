@@ -639,3 +639,99 @@ textarea:focus-visible {
     min-height: 220px;
   }
 }
+
+/* Unified desktop shell: the sidebar occupies both grid rows so the navbar
+   starts at exactly the sidebar's right edge, without a blank top strip. */
+.workspace-shell {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-rows: 64px minmax(0, 1fr);
+  align-items: start;
+  transition: grid-template-columns 180ms ease;
+}
+.workspace-shell.shell-collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+.workspace-topbar {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.workspace-shell #home { grid-column: 2; grid-row: 2; width: 100%; }
+.sidebar-desktop {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  width: 100%;
+  flex-basis: auto;
+  overflow: visible;
+  z-index: 45;
+  border-right: 1px solid var(--color-base-300);
+}
+.sidebar-desktop.is-collapsed { width: 100%; flex-basis: auto; }
+.sidebar-header {
+  position: relative;
+  height: 64px;
+  min-height: 64px;
+  padding: 0 16px 0 20px;
+  justify-content: flex-start;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+.sidebar-brand .brand-mark { flex: 0 0 34px; }
+.sidebar-desktop.is-collapsed .sidebar-header {
+  padding: 0;
+  justify-content: center;
+}
+.sidebar-brand-icon {
+  font-weight: 700;
+}
+.sidebar-edge-toggle {
+  position: absolute;
+  z-index: 55;
+  top: 76px;
+  right: -18px;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #e9dfe5;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 2px 9px rgb(50 23 38 / 10%);
+}
+.sidebar-edge-toggle:hover { background: #fff3f8; }
+.sidebar-workspace-label {
+  flex: 0 0 auto;
+  height: 44px;
+  padding: 20px 24px 8px;
+  font-size: 10px;
+  line-height: 16px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: #8a858b;
+}
+.sidebar-desktop:not(.is-collapsed) .sidebar-navigation {
+  padding-top: 10px;
+}
+.sidebar-desktop.is-collapsed .sidebar-navigation {
+  padding-top: 64px;
+}
+@media (max-width: 767px) {
+  .workspace-shell {
+    display: block;
+    min-height: 100dvh;
+  }
+  .workspace-topbar { position: sticky; top: 0; }
+  .sidebar-desktop { display: none; }
+  .workspace-shell #home { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell { transition: none; }
+}
