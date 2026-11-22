@@ -16,7 +16,7 @@
 
 ## Run locally
 
-Prerequisites: Node.js 20+, npm, Google Cloud project; PostgreSQL is **required for persistent history and production**. Without DATABASE_URL the server uses non-persistent process memory for local previews only.
+Prerequisites: Node.js 20+, npm, Google Cloud project. PostgreSQL is not required. Recording metadata and feedback are stored in a history.json file in your Google Drive; original videos are stored separately in Munnicato/Recordings. Local session files are kept in .sessions/.
 
 ```bash
 npm install
@@ -41,25 +41,25 @@ npm start
 2. Create **OAuth Client ID → Web application**. Add authorized redirect URI `http://localhost:3000/auth/google/callback`. For production use `https://YOUR_DOMAIN/auth/google/callback`.
 3. Configure `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `BASE_URL` in `.env`.
 4. Add test users while the consent screen is in Testing mode. Production may require Google OAuth verification.
-5. Use a strong random `SESSION_SECRET` and a PostgreSQL `DATABASE_URL`. For persistent login sessions the app automatically initialises its database tables.
+5. Use a strong random `SESSION_SECRET`. No DATABASE_URL is required. Login sessions are stored in local `.sessions/` and recordings/analysis in your own Google Drive.
 6. For AI transcription and text-only feedback, set `OPENAI_API_KEY` and optional model names. If it isn't configured, uploads still work but feedback is clearly shown as unavailable.
 
 ## Production deployment
 
-Build with `npm run build` and start with `npm start` on a Node.js hosting provider supporting **long-lived Express processes**, up to 125 MB multipart uploads, and PostgreSQL (e.g. Render or Railway). Configure HTTPS, `NODE_ENV=production`, `BASE_URL`, environment variables and the corresponding Google redirect URI. Deploying to Vercel's static frontend alone will **not** run the Express backend. OAuth credentials and billing must be provided by the operator.
+Build with `npm run build` and start with `npm start` on a Node.js hosting provider supporting **long-lived Express processes**, up to 125 MB multipart uploads, and a persistent writable session directory (e.g. Render or Railway with a persistent disk). Configure HTTPS, `NODE_ENV=production`, `BASE_URL`, environment variables and the corresponding Google redirect URI. Deploying to Vercel's static frontend alone will **not** run the Express backend. OAuth credentials and billing must be provided by the operator.
 
 For publicly accessible use, plan OAuth app verification, privacy policy, retention policy, abuse controls, quota monitoring, and stronger upload infrastructure. Uploads currently go through the backend to avoid exposing OAuth tokens to frontend JavaScript; they are never deliberately written to persistent server disk. Production-scale workloads should use resumable uploads and a background analysis queue.
 
 ## Privacy, limitations and honesty
 
 - Google Drive has **finite user quotas**. Munnicato does not promise unlimited storage.
-- Video files live in a folder owned by the connected Google account; Munnicato stores metadata/transcripts/feedback in PostgreSQL.
+- Video files live in a folder owned by the connected Google account; Munnicato stores metadata/transcripts/feedback in a `Munnicato/history.json` file in the same Google Drive.
 - Audio used for transcription is sent to the configured AI provider; original video is not sent for LLM analysis. User must consent before using AI-enabled recording.
 - AI feedback evaluates **transcript content only**. It does not measure true confidence, eye contact, accent, pronunciation or facial emotion.
 - Numeric scores are **subjective coaching estimates**, not standardised measurements.
 - Videos are initially held in browser and server memory while uploading. If upload fails, the recording remains available in the browser until you retake or reload.
 - Browser recording requires HTTPS (or localhost) and camera/microphone permission. Safari codec support may vary.
-- Local development sessions and recording metadata are ephemeral without PostgreSQL; production refuses to start without a DB and secure secret.
+- Recordings and analysis persist in Drive without a database. Login sessions are stored locally in `.sessions/`; production requires a secure secret and durable session storage. Concurrent writes from multiple server replicas are not supported by the simple JSON index.
 
 ## Scripts
 
@@ -71,3 +71,6 @@ For publicly accessible use, plan OAuth app verification, privacy policy, retent
 ## Scope
 
 The entire **user-facing product is one page**. Sign-in returns to the same page; video details and AI feedback appear in a modal. The OAuth callback and API endpoints are backend handlers, not additional pages.
+## Database-free storage notes
+
+The Drive-based storage adapter saves a history index as `Munnicato/history.json` (video metadata, text transcript, AI feedback) and video files under `Munnicato/Recordings`. These files consume your Google Drive quota. There is no PostgreSQL requirement. The local `.sessions/` folder keeps login cookies alive across development server restarts; keep it out of Git. For multi-instance hosting or heavy concurrent usage, replace JSON indexing and local sessions with a managed database/session service such as Firebase Firestore.
