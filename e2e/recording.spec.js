@@ -65,3 +65,47 @@ test('voice recording finishes and can be discarded without leaving the site', a
   await expect(page.getByRole('button', { name: 'Start voice recording' })).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('recorded video can be uploaded through the authenticated UI and opened in the library', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  const id = '8a9232ab-a3f2-4f49-81eb-e77dbb8df119';
+  let uploaded = false;
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ connected: true, oauthConfigured: true, user: { name: 'Test User' } }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) => {
+    if (route.request().method() !== 'POST') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
+    uploaded = Boolean(route.request().postDataBuffer()?.length);
+    return route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        id, kind: 'video', mime: 'video/webm', title: 'Free practice',
+        mode: 'free', prompt: 'Practice speaking', duration: 2,
+        createdAt: new Date().toISOString(),
+        driveUrl: 'https://drive.google.com/file/d/example/view',
+        metrics: null, analysis: null, analysisError: 'Saved without AI analysis',
+      }),
+    });
+  });
+  await page.goto('/#studio');
+  const studio = page.locator('#studio');
+  await studio.getByRole('button', { name: 'Enable camera' }).click();
+  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await studio.getByRole('button', { name: /Start recording/i }).click();
+  await page.waitForTimeout(1000);
+  await studio.getByRole('button', { name: /Stop recording/i }).click();
+  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({ timeout: 15000 });
+  await studio.getByRole('button', { name: 'Save video to Drive' }).click();
+  await expect(page).toHaveURL(/#recordings$/);
+  await expect(page.getByText('Free practice').first()).toBeVisible();
+  expect(uploaded).toBe(true);
+  expect(errors).toEqual([]);
+});
