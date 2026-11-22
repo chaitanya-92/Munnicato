@@ -1,7 +1,24 @@
-import React from 'react';
-import { ArrowRight, LogOut, Menu } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, LogOut, Menu, UserRound, ChevronDown } from 'lucide-react';
 import Logo from './Logo.jsx';
 function Header({ status, logout, navigate, openSidebar }) {
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef(null);
+  useEffect(() => {
+    if (!profileOpen) return undefined;
+    const close = (event) => {
+      if (event.type === 'keydown' && event.key === 'Escape') setProfileOpen(false);
+      if (event.type === 'pointerdown' && !profileRef.current?.contains(event.target)) setProfileOpen(false);
+    };
+    document.addEventListener('keydown', close);
+    document.addEventListener('pointerdown', close);
+    return () => {
+      document.removeEventListener('keydown', close);
+      document.removeEventListener('pointerdown', close);
+    };
+  }, [profileOpen]);
+  const person = status?.user;
+  const initial = (person?.name || person?.email || 'U').trim().charAt(0).toUpperCase();
   return (
     <header className="workspace-topbar sticky top-0 z-40 navbar min-h-16 h-16 bg-base-100/95 backdrop-blur border-b border-base-300 px-3 sm:px-4 md:px-5">
       <div className="w-full flex items-center justify-between gap-2 sm:gap-3">
@@ -22,29 +39,54 @@ function Header({ status, logout, navigate, openSidebar }) {
         </button>
         <div className="flex-1" />
         {status?.connected ? (
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
             <span className="badge badge-success badge-outline hidden md:inline-flex">
               Drive connected
             </span>
-            {status.user?.picture && (
-              <img
-                src={status.user.picture}
-                referrerPolicy="no-referrer"
-                alt=""
-                className="w-8 h-8 rounded-lg"
-              />
-            )}
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-square"
-              onClick={logout}
-              title="Sign out"
-              aria-label="Sign out"
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
-        ) : status && !status.oauthConfigured ? (
+            <div className="profile-menu" ref={profileRef}>
+              <button
+                type="button"
+                className="profile-trigger"
+                aria-label="Open profile"
+                aria-haspopup="menu"
+                aria-expanded={profileOpen}
+                onClick={() => setProfileOpen((open) => !open)}
+                title="Your profile"
+              >
+                {person?.picture ? (
+                  <img
+                    src={person.picture}
+                    referrerPolicy="no-referrer"
+                    alt=""
+                    className="profile-avatar"
+                  />
+                ) : (
+                  <span className="profile-avatar profile-initial" aria-hidden="true">{initial}</span>
+                )}
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+              {profileOpen && (
+                <div className="profile-popover" role="menu" aria-label="Profile">
+                  <div className="profile-identity">
+                    <span className="profile-identity-icon"><UserRound size={18} /></span>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-sm">{person?.name || 'Signed in'}</p>
+                      <p className="truncate text-xs text-base-content/60">{person?.email || 'Google account'}</p>
+                    </div>
+                  </div>
+                  <div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success" /> Google Drive connected</div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="profile-logout"
+                    onClick={() => { setProfileOpen(false); logout(); }}
+                  >
+                    <LogOut size={16} /> Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>        ) : status && !status.oauthConfigured ? (
           <button
             type="button"
             className="btn btn-primary btn-sm"
