@@ -108,6 +108,29 @@ export default function RecordingsView({
                 </div>
               </article>
             ))}
+            {filteredRecords.length < 3 && (
+              <aside className={'recordings-overview-card card border border-base-300 ' + (filteredRecords.length === 1 ? 'xl:col-span-2' : '')}>
+                <div className="card-body gap-4">
+                  <div>
+                    <h3 className="text-base font-semibold">Your recording library</h3>
+                    <p className="text-xs text-base-content/60 mt-1">
+                      Review sessions, practise again, and monitor your progress.
+                    </p>
+                  </div>
+                  <div className="recordings-overview-metrics">
+                    <div><strong>{records.length}</strong><span>Total sessions</span></div>
+                    <div><strong>{Math.round(records.reduce((total, item) => total + (Number(item.duration) || 0), 0) / 60)} min</strong><span>Practice time</span></div>
+                    <div><strong>{records.filter((item) => item.analysis).length}</strong><span>Analysed</span></div>
+                  </div>
+                  <p className="text-xs text-base-content/65 leading-relaxed">
+                    Your recordings are stored privately in Google Drive. To troubleshoot playback,
+                    open a recording and select Load recording, or use Open in Drive.
+                  </p>
+                  <button type="button" className="btn btn-primary btn-sm self-start"
+                    onClick={() => navigate('studio')}>Start another practice <ArrowRight size={14} /></button>
+                </div>
+              </aside>
+            )}
           </div>
           {filteredRecords.length > visibleCount && (
             <div className="text-center mt-7">
