@@ -1615,3 +1615,17 @@ html body summary svg,
 html body [role='button']:not([aria-disabled='true']) svg {
   pointer-events: none;
 }
+
+.learning-inline-error {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #65404b;
+  border-left: 3px solid #cf6c87;
+  border-radius: 8px;
+  background: #292229;
+  color: #f1bfcd;
+  line-height: 1.5;
+}
