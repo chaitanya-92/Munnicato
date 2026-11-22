@@ -759,7 +759,9 @@ textarea:focus-visible {
 }
 
 /* Accessible lightweight notifications; errors are not full red cards. */
-.app-toast-container { max-width: min(420px, calc(100vw - 24px)); }
+.app-toast-container {
+  max-width: min(420px, calc(100vw - 24px));
+}
 .app-toast {
   display: flex;
   align-items: flex-start;
@@ -773,10 +775,20 @@ textarea:focus-visible {
   color: #332a31;
   box-shadow: 0 8px 24px rgb(42 25 35 / 12%);
 }
-.app-toast > span { flex: 1; min-width: 0; line-height: 1.5; }
-.app-toast-error { border-left-color: #c33f64; }
-.app-toast-success { border-left-color: #26845e; }
-.app-toast .btn-ghost { color: #74646e; }
+.app-toast > span {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.5;
+}
+.app-toast-error {
+  border-left-color: #c33f64;
+}
+.app-toast-success {
+  border-left-color: #26845e;
+}
+.app-toast .btn-ghost {
+  color: #74646e;
+}
 .library-warning {
   display: flex;
   flex-wrap: wrap;
@@ -792,7 +804,9 @@ textarea:focus-visible {
 }
 
 /* Profile dropdown is anchored to the avatar rather than the viewport. */
-.profile-menu { position: relative; }
+.profile-menu {
+  position: relative;
+}
 .profile-trigger {
   display: inline-flex;
   align-items: center;
@@ -803,11 +817,15 @@ textarea:focus-visible {
   background: transparent;
   color: #685962;
 }
-.profile-trigger:hover, .profile-trigger[aria-expanded="true"] {
+.profile-trigger:hover,
+.profile-trigger[aria-expanded='true'] {
   background: #f9eff4;
   border-color: #f1dbe5;
 }
-.profile-trigger:focus-visible { outline: 2px solid #c43b78; outline-offset: 2px; }
+.profile-trigger:focus-visible {
+  outline: 2px solid #c43b78;
+  outline-offset: 2px;
+}
 .profile-avatar {
   display: grid;
   place-items: center;
@@ -816,7 +834,12 @@ textarea:focus-visible {
   border-radius: 9px;
   object-fit: cover;
 }
-.profile-initial { background: #bf3b78; color: white; font-size: 15px; font-weight: 650; }
+.profile-initial {
+  background: #bf3b78;
+  color: white;
+  font-size: 15px;
+  font-weight: 650;
+}
 .profile-popover {
   position: absolute;
   top: calc(100% + 9px);
@@ -829,7 +852,12 @@ textarea:focus-visible {
   background: white;
   box-shadow: 0 14px 38px rgb(40 20 33 / 14%);
 }
-.profile-identity { display: flex; align-items: center; gap: 10px; padding: 10px; }
+.profile-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
 .profile-identity-icon {
   flex: 0 0 36px;
   display: grid;
@@ -839,7 +867,15 @@ textarea:focus-visible {
   background: #fbecf2;
   color: #b53970;
 }
-.profile-account-status { display: flex; align-items: center; gap: 8px; padding: 10px; border-top: 1px solid #f0edf0; font-size: 12px; color: #37775a; }
+.profile-account-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  border-top: 1px solid #f0edf0;
+  font-size: 12px;
+  color: #37775a;
+}
 .profile-logout {
   display: flex;
   width: 100%;
@@ -853,8 +889,13 @@ textarea:focus-visible {
   text-align: left;
   font-size: 13px;
 }
-.profile-logout:hover { background: #fff0f5; }
-.profile-logout:focus-visible { outline: 2px solid #c43b78; outline-offset: -2px; }
+.profile-logout:hover {
+  background: #fff0f5;
+}
+.profile-logout:focus-visible {
+  outline: 2px solid #c43b78;
+  outline-offset: -2px;
+}
 
 /* Distinct, consistent start/stop controls; disabled states do not look active. */
 .studio-record-button {
@@ -868,13 +909,46 @@ textarea:focus-visible {
   background: white;
   color: #695b66;
   box-shadow: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
-.studio-record-start:not(:disabled) { background: #c43b78; border-color: #c43b78; color: white; }
-.studio-record-start:not(:disabled):hover { background: #a92d65; }
-.studio-record-stop:not(:disabled) { background: #bd345f; border-color: #bd345f; color: white; }
-.studio-record-stop:not(:disabled):hover { background: #a82950; }
-.studio-record-button:disabled { background: #f7f5f6; border-color: #e9e5e8; color: #b7aeb4; cursor: not-allowed; opacity: 1; }
-.studio-record-button:focus-visible { outline: 2px solid #c43b78; outline-offset: 3px; }
-.record-circle { display: block; width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
-@media (prefers-reduced-motion: reduce) { .studio-record-button { transition: none; } }
+.studio-record-start:not(:disabled) {
+  background: #c43b78;
+  border-color: #c43b78;
+  color: white;
+}
+.studio-record-start:not(:disabled):hover {
+  background: #a92d65;
+}
+.studio-record-stop:not(:disabled) {
+  background: #bd345f;
+  border-color: #bd345f;
+  color: white;
+}
+.studio-record-stop:not(:disabled):hover {
+  background: #a82950;
+}
+.studio-record-button:disabled {
+  background: #f7f5f6;
+  border-color: #e9e5e8;
+  color: #b7aeb4;
+  cursor: not-allowed;
+  opacity: 1;
+}
+.studio-record-button:focus-visible {
+  outline: 2px solid #c43b78;
+  outline-offset: 3px;
+}
+.record-circle {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-record-button {
+    transition: none;
+  }
+}
