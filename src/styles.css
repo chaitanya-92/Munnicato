@@ -649,7 +649,9 @@ textarea:focus-visible {
   align-items: start;
   transition: grid-template-columns 180ms ease;
 }
-.workspace-shell.shell-collapsed { grid-template-columns: 64px minmax(0, 1fr); }
+.workspace-shell.shell-collapsed {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
 .workspace-topbar {
   grid-column: 2;
   grid-row: 1;
@@ -657,7 +659,11 @@ textarea:focus-visible {
   min-width: 0;
   margin: 0;
 }
-.workspace-shell #home { grid-column: 2; grid-row: 2; width: 100%; }
+.workspace-shell #home {
+  grid-column: 2;
+  grid-row: 2;
+  width: 100%;
+}
 .sidebar-desktop {
   grid-column: 1;
   grid-row: 1 / -1;
@@ -670,7 +676,10 @@ textarea:focus-visible {
   z-index: 45;
   border-right: 1px solid var(--color-base-300);
 }
-.sidebar-desktop.is-collapsed { width: 100%; flex-basis: auto; }
+.sidebar-desktop.is-collapsed {
+  width: 100%;
+  flex-basis: auto;
+}
 .sidebar-header {
   position: relative;
   height: 64px;
@@ -685,7 +694,9 @@ textarea:focus-visible {
   min-width: 0;
   border: none;
 }
-.sidebar-brand .brand-mark { flex: 0 0 34px; }
+.sidebar-brand .brand-mark {
+  flex: 0 0 34px;
+}
 .sidebar-desktop.is-collapsed .sidebar-header {
   padding: 0;
   justify-content: center;
@@ -705,7 +716,9 @@ textarea:focus-visible {
   background: white;
   box-shadow: 0 2px 9px rgb(50 23 38 / 10%);
 }
-.sidebar-edge-toggle:hover { background: #fff3f8; }
+.sidebar-edge-toggle:hover {
+  background: #fff3f8;
+}
 .sidebar-workspace-label {
   flex: 0 0 auto;
   height: 44px;
@@ -713,7 +726,7 @@ textarea:focus-visible {
   font-size: 10px;
   line-height: 16px;
   font-weight: 700;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: #8a858b;
 }
@@ -728,10 +741,19 @@ textarea:focus-visible {
     display: block;
     min-height: 100dvh;
   }
-  .workspace-topbar { position: sticky; top: 0; }
-  .sidebar-desktop { display: none; }
-  .workspace-shell #home { width: 100%; }
+  .workspace-topbar {
+    position: sticky;
+    top: 0;
+  }
+  .sidebar-desktop {
+    display: none;
+  }
+  .workspace-shell #home {
+    width: 100%;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-shell { transition: none; }
+  .workspace-shell {
+    transition: none;
+  }
 }
