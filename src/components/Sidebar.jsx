@@ -46,9 +46,14 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
                     }}
                   >
                     <Icon size={18} strokeWidth={1.8} className="shrink-0" aria-hidden="true" />
-                    {!collapsed && <span className="min-w-0 flex-1 truncate text-left text-[13px]">{label}</span>}
+                    {!collapsed && (
+                      <span className="min-w-0 flex-1 truncate text-left text-[13px]">{label}</span>
+                    )}
                     {active && !collapsed && (
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                        aria-hidden="true"
+                      />
                     )}
                   </button>
                 </li>
