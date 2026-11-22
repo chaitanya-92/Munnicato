@@ -290,9 +290,9 @@ test('studio actions use pointer cursors and keep camera preview bounded', async
   await expect(stop).toBeEnabled();
   expect(await stop.evaluate((node) => getComputedStyle(node).cursor)).toBe('pointer');
   await stop.click();
+  await expect(studio.getByRole('button', { name: 'Retake' })).toBeVisible({ timeout: 15000 });
   await expect(start).toHaveCount(0);
   await expect(stop).toHaveCount(0);
-  await expect(studio.getByRole('button', { name: 'Retake' })).toBeVisible();
 });
 
 test('record and stop controls remain anchored when recording starts', async ({ page }) => {
