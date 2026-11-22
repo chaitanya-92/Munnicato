@@ -330,7 +330,10 @@ test('workspace renders a consistent dark theme without shell border seams', asy
   expect(surfaces.headerBorder).toBe('0px');
   // Dark RGB surfaces all have low channel brightness.
   for (const color of [surfaces.cardBackground, surfaces.pageBackground]) {
-    const channels = color.match(/[0-9]+/g).map(Number).slice(0, 3);
+    const channels = color
+      .match(/[0-9]+/g)
+      .map(Number)
+      .slice(0, 3);
     expect(Math.max(...channels)).toBeLessThan(75);
   }
 });
