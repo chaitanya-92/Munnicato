@@ -146,7 +146,9 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   await expect(page.getByText('Review audio', { exact: true })).toBeVisible({ timeout: 15000 });
 });
 
-test('studio icon controls are disabled until camera permission and show their labels via tooltips', async ({ page }) => {
+test('studio icon controls are disabled until camera permission and show their labels via tooltips', async ({
+  page,
+}) => {
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   const start = studio.getByRole('button', { name: 'Start recording' });
@@ -168,19 +170,30 @@ test('studio icon controls are disabled until camera permission and show their l
   await expect(stop).toBeDisabled();
 });
 
-test('profile opens on avatar click, shows account information and closes on escape', async ({ page }) => {
-  await page.route('**/api/status', route => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ connected: true, oauthConfigured: true, user: {
-      name: 'Sample User', email: 'sample@example.com'
-    } }),
-  }));
-  await page.route('**/api/recordings', route => route.fulfill({
-    status: 503,
-    contentType: 'application/json',
-    body: JSON.stringify({ error: 'Storage unavailable' }),
-  }));
+test('profile opens on avatar click, shows account information and closes on escape', async ({
+  page,
+}) => {
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: {
+          name: 'Sample User',
+          email: 'sample@example.com',
+        },
+      }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'Storage unavailable' }),
+    }),
+  );
   await page.goto('/#studio');
   await expect(page.getByText('Signed in, but recordings could not load')).toHaveCount(0);
   await page.getByRole('button', { name: 'Open profile' }).click();
