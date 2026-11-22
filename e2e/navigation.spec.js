@@ -508,3 +508,33 @@ test('Insights daily sessions use readable dark surfaces in both empty and compl
     await sidebar.evaluate((el) => getComputedStyle(el).backgroundColor),
   );
 });
+
+test('interactive controls use pointer cursors across every workspace page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of ['studio', 'voice', 'coach', 'vocabulary', 'questions', 'insights', 'recordings']) {
+    await page.goto('/#' + route);
+    const mismatches = await page.evaluate(() => {
+      const selectors = [
+        'button:not(:disabled):not([aria-disabled="true"])',
+        'a[href]:not([aria-disabled="true"])',
+        'select:not(:disabled)',
+        '[role="button"]:not([aria-disabled="true"])',
+        '[role="tab"]:not([aria-disabled="true"])',
+        '[role="menuitem"]:not([aria-disabled="true"])',
+      ].join(',');
+      return [...document.querySelectorAll(selectors)]
+        .filter(node => {
+          const box = node.getBoundingClientRect();
+          return box.width > 0 && box.height > 0 && getComputedStyle(node).visibility !== 'hidden';
+        })
+        .filter(node => getComputedStyle(node).cursor !== 'pointer')
+        .map(node => ({
+          tag: node.tagName,
+          label: (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 80),
+          cursor: getComputedStyle(node).cursor,
+        }))
+        .slice(0, 12);
+    });
+    expect(mismatches, 'Invalid cursor on #' + route + ': ' + JSON.stringify(mismatches)).toEqual([]);
+  }
+});
