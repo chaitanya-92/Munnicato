@@ -84,6 +84,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect.poll(() => deleteRequests).toBe(1);
   await expect(page.getByText('Recording deleted from Drive and library.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(page.getByRole('searchbox', { name: 'Search recordings' })).toHaveValue('');
