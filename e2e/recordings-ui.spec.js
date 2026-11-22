@@ -257,10 +257,11 @@ test('recording skeleton stays visible until the API finishes and then reveals c
     }),
   );
   let releaseRequest;
+  const gate = new Promise((resolve) => {
+    releaseRequest = resolve;
+  });
   await page.route('**/api/recordings', async (route) => {
-    await new Promise((resolve) => {
-      releaseRequest = resolve;
-    });
+    await gate;
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
@@ -297,19 +298,18 @@ test('refresh uses the same skeleton, then shows an empty or failed state correc
       }),
     }),
   );
-  let calls = 0;
+  let holdRefresh = false;
   let releaseRefresh;
+  const gate = new Promise((resolve) => {
+    releaseRefresh = resolve;
+  });
   await page.route('**/api/recordings', async (route) => {
-    calls++;
-    if (calls === 1)
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify([record]),
-      });
-    await new Promise((resolve) => {
-      releaseRefresh = resolve;
+    if (!holdRefresh) return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([record]),
     });
+    await gate;
     return route.fulfill({
       status: 503,
       contentType: 'application/json',
@@ -318,6 +318,7 @@ test('refresh uses the same skeleton, then shows an empty or failed state correc
   });
   await page.goto('/#recordings');
   await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
+  holdRefresh = true;
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.getByRole('status', { name: 'Loading your recordings' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Loading recordings' })).toBeDisabled();
