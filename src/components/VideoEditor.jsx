@@ -73,7 +73,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
     <dialog
       ref={dialogRef}
       className="modal"
-      onClose={canClose}
+      onClose={() => { if (!dialogRef.current?.open) canClose(); }}
       onCancel={(event) => {
         if (processing) event.preventDefault();
       }}
