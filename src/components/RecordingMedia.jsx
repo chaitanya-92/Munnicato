@@ -154,9 +154,10 @@ export default function RecordingMedia({
           </button>
         </div>
       )}
-      {!compact && phase !== 'loading' && phase !== 'error' && (
-        <button type="button" className="recording-media-reload" onClick={fetchForPlayback}>
-          <Play size={14} /> {phase === 'ready' ? 'Reload recording' : 'Load recording'}
+      {phase !== 'loading' && phase !== 'error' && (
+        <button type="button" className="recording-media-reload" onClick={fetchForPlayback}
+          aria-label={compact ? 'Load recording preview' : 'Load recording'}>
+          <Play size={14} /> {compact ? 'Load preview' : phase === 'ready' ? 'Reload recording' : 'Load recording'}
         </button>
       )}
     </div>
