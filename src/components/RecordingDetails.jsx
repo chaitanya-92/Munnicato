@@ -6,8 +6,12 @@ import { clock, totalScore } from '../lib/format.js';
 function RecordingDetails({ record, close, remove }) {
   const ref = useRef(null);
   useEffect(() => {
-    ref.current?.showModal();
-    return () => ref.current?.close();
+    const dialog = ref.current;
+    if (dialog && !dialog.open) dialog.showModal();
+    return () => {
+      // Capture the element: React clears refs before passive unmount cleanup.
+      if (dialog?.open) dialog.close();
+    };
   }, []);
   return (
     <dialog
