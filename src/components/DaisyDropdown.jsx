@@ -8,7 +8,9 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
   const id = useId();
   return (
     <div className="w-full min-w-0">
-      <label className="sr-only" htmlFor={id}>{label}</label>
+      <label className="sr-only" htmlFor={id}>
+        {label}
+      </label>
       <select
         id={id}
         aria-label={label}
