@@ -6,6 +6,7 @@ import React, { useEffect, useRef } from 'react';
  * Supports nested confirmation dialogs, Escape, backdrop close and focus trapping.
  */
 const modalStack = [];
+let originalBodyOverflow = '';
 
 export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
   const innerRef = useRef(null);
@@ -18,8 +19,10 @@ export default function AppModal({ children, onClose, locked = false, label, cla
   useEffect(() => {
     const token = tokenRef.current;
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    if (modalStack.length === 0) {
+      originalBodyOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+    }
     modalStack.push(token);
 
     const focusable = () =>
@@ -60,7 +63,7 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       document.removeEventListener('keydown', onKeyDown);
       const index = modalStack.lastIndexOf(token);
       if (index >= 0) modalStack.splice(index, 1);
-      document.body.style.overflow = previousOverflow;
+      if (modalStack.length === 0) document.body.style.overflow = originalBodyOverflow;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
   }, []);
