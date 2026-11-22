@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
+  ChevronDown,
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, cropRect, exportEditedMedia } from '../lib/videoEditing.js';
@@ -21,6 +22,86 @@ import AppModal from './AppModal.jsx';
 const seconds = (value) => Number(value || 0).toFixed(1);
 const FULL_FRAME = { x: 0, y: 0, width: 1, height: 1 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+function CropPicker({ value, onChange, disabled }) {
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const [open, setOpen] = useState(false);
+  const selectedIndex = Math.max(0, CROP_RATIOS.findIndex((item) => item.id === value));
+  const [focusedIndex, setFocusedIndex] = useState(selectedIndex);
+  useEffect(() => {
+    if (!open) return undefined;
+    const outside = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const escape = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [open]);
+  const pick = (index) => {
+    onChange(CROP_RATIOS[index].id);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+  return (
+    <div ref={rootRef} className="crop-picker">
+      <button type="button" ref={triggerRef} disabled={disabled}
+        className={'crop-picker-trigger' + (open ? ' is-open' : '')}
+        aria-label="Crop" aria-haspopup="listbox" aria-expanded={open}
+        onClick={() => { setFocusedIndex(selectedIndex); setOpen((wasOpen) => !wasOpen); }}
+        onKeyDown={(event) => {
+          if (!open && ['ArrowDown', 'Enter', ' '].includes(event.key)) {
+            event.preventDefault(); setFocusedIndex(selectedIndex); setOpen(true);
+          }
+        }}>
+        <span>{CROP_RATIOS[selectedIndex]?.label}</span>
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="crop-picker-popover">
+          <div role="listbox" aria-label="Crop options" className="crop-picker-options"
+            onKeyDown={(event) => {
+              let next = focusedIndex;
+              if (event.key === 'ArrowDown') next = (next + 1) % CROP_RATIOS.length;
+              else if (event.key === 'ArrowUp') next = (next - 1 + CROP_RATIOS.length) % CROP_RATIOS.length;
+              else if (event.key === 'Home') next = 0;
+              else if (event.key === 'End') next = CROP_RATIOS.length - 1;
+              else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault(); pick(focusedIndex); return;
+              } else return;
+              event.preventDefault();
+              setFocusedIndex(next);
+              event.currentTarget.querySelectorAll('[role="option"]')[next]?.focus();
+            }}>
+            {CROP_RATIOS.map((item, index) => (
+              <button type="button" role="option" key={item.id}
+                tabIndex={index === focusedIndex ? 0 : -1}
+                aria-selected={value === item.id}
+                onMouseEnter={() => setFocusedIndex(index)}
+                onClick={() => pick(index)}
+                className={'crop-picker-option stack-enter' + (value === item.id ? ' is-selected' : '')}
+                style={{ '--stack-index': index }}>
+                <span>{item.label}</span>
+                {value === item.id && <Check size={15} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApply }) {
   const videoRef = useRef(null);
@@ -55,7 +136,6 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   }, [videoBlob]);
 
   const selectedFilter = FILTERS.find((option) => option.id === filter);
-  const selectedCrop = CROP_RATIOS.find((option) => option.id === crop);
   const canClose = () => {
     if (!processing) onClose();
   };
@@ -210,9 +290,9 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
       label="Video editor"
       onClose={canClose}
       locked={processing}
-      className="video-editor-modal max-w-5xl max-h-[92dvh] overflow-y-auto p-0"
+      className="video-editor-modal max-w-5xl p-0"
     >
-      <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-base-300 bg-base-100 px-5 py-4">
+      <header className="video-editor-heading flex items-center justify-between gap-3 border-b border-base-300 bg-base-100 px-5 py-3">
         <div>
           <h2 className="text-base font-semibold">Edit recording</h2>
           <p className="text-xs text-base-content/60">
@@ -229,8 +309,8 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
           <X size={18} />
         </button>
       </header>
-      <div className="grid gap-5 p-4 md:grid-cols-[minmax(0,1fr)_280px] md:p-6">
-        <div className="min-w-0 space-y-4">
+      <div className="video-editor-content grid gap-4 p-4 md:grid-cols-[minmax(0,1fr)_280px] md:p-5">
+        <div className="video-editor-main min-w-0 space-y-3">
           <div className="video-editor-preview">
             {!ready && (
               <div
@@ -330,7 +410,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
           </div>
-          <section className="rounded-xl border border-base-300 p-4 space-y-4">
+          <section className="video-editor-trim rounded-xl border border-base-300 p-3 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <h3 className="flex items-center gap-2 text-sm font-semibold">
                 <Scissors size={17} /> Trim video
@@ -378,27 +458,15 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
             </p>
           </section>
         </div>
-        <aside className="min-w-0 space-y-5">
+        <aside className="video-editor-tools min-w-0 space-y-4">
           <section>
             <label
               className="flex items-center gap-2 text-sm font-semibold mb-2"
-              htmlFor="video-crop"
+
             >
               <Crop size={16} /> Crop
             </label>
-            <select
-              id="video-crop"
-              className="select select-bordered select-sm w-full"
-              value={crop}
-              disabled={processing}
-              onChange={(event) => chooseCrop(event.target.value)}
-            >
-              {CROP_RATIOS.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+            <CropPicker value={crop} disabled={processing} onChange={chooseCrop} />
             <p className="mt-2 text-xs text-base-content/55">
               {crop === 'free'
                 ? 'Drag on the video to draw a crop. Move the selection or drag its corner to resize.'
@@ -469,54 +537,31 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               ))}
             </div>
           </section>
-          {processing && (
-            <div
-              className="rounded-xl border border-primary/20 bg-primary/5 p-3 space-y-2"
-              role="status"
-              aria-live="polite"
-            >
-              <div className="flex items-center gap-2 text-xs font-semibold">
-                <span className="loading loading-spinner loading-sm" /> Saving changes… {progress}%
-              </div>
-              <progress className="progress progress-primary w-full" value={progress} max={100} />
-              <p className="text-[11px] text-base-content/60">
-                Rendering video locally. This can run at playback speed.
-              </p>
-            </div>
-          )}
-          {error && (
-            <div className="alert alert-error text-xs" role="alert">
-              {error}
-            </div>
-          )}
-          <div className="flex flex-col gap-2 border-t border-base-300 pt-4">
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={!ready || processing}
-              onClick={() => runExport(false)}
-            >
-              {processing ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <Check size={16} />
-              )}
-              {processing ? 'Saving changes…' : 'Save changes'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              disabled={!ready || processing}
-              onClick={() => runExport(true)}
-            >
-              <Music2 size={16} /> Extract audio only
-            </button>
-          </div>
-          <p className="text-[11px] leading-5 text-base-content/55">
-            Edits create a new local preview. Your original is unchanged until you choose to upload.
-          </p>
         </aside>
       </div>
+      <footer className="video-editor-footer">
+        <div className="video-editor-footer-status" aria-live="polite">
+          {processing ? (
+            <div className="video-editor-saving" role="status">
+              <span className="loading loading-spinner loading-sm" />
+              <span>Rendering edits · {progress}%</span>
+              <progress className="progress progress-primary" value={progress} max={100} />
+            </div>
+          ) : error ? <span className="video-editor-error" role="alert">{error}</span>
+            : <span className="text-xs text-base-content/60">Edits are rendered locally. Original remains unchanged.</span>}
+        </div>
+        <div className="video-editor-footer-actions">
+          <button type="button" className="btn btn-outline btn-sm"
+            disabled={!ready || processing} onClick={() => runExport(true)}>
+            <Music2 size={15} /> Extract audio
+          </button>
+          <button type="button" className="btn btn-primary btn-sm"
+            disabled={!ready || processing} onClick={() => runExport(false)}>
+            {processing ? <span className="loading loading-spinner loading-xs" /> : <Check size={16} />}
+            {processing ? 'Saving changes…' : 'Save changes'}
+          </button>
+        </div>
+      </footer>
     </AppModal>
   );
 }
