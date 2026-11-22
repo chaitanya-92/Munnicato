@@ -42,7 +42,10 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
                   </span>
                 )}
                 {active && !collapsed && (
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
                 )}
               </button>
             </li>
