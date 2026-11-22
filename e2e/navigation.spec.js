@@ -222,7 +222,7 @@ test('Sidebar navigation labels and compact icons remain aligned', async ({ page
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#studio');
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
-  await expect(sidebar.getByText('Workspace')).toBeVisible();
+  await expect(sidebar.locator('.sidebar-workspace-label')).toHaveCount(0);
   const expandedInset = await sidebar
     .locator('.sidebar-nav-item')
     .first()
