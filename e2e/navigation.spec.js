@@ -101,7 +101,9 @@ test('practice format chooser can cancel with Escape', async ({ page }) => {
   await expect(page).toHaveURL(/#coach$/);
 });
 
-test('sidebar padding and width remain consistent in expanded and collapsed states', async ({ page }) => {
+test('sidebar padding and width remain consistent in expanded and collapsed states', async ({
+  page,
+}) => {
   await page.goto('/#studio');
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar).toBeVisible();
@@ -124,7 +126,10 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
   }));
   expect(compact.width).toBe(64);
   expect(compact.scrollable).toBe(false);
-  await expect(sidebar.getByRole('button', { name: 'Studio' })).toHaveAttribute('aria-current', 'page');
+  await expect(sidebar.getByRole('button', { name: 'Studio' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar).toHaveJSProperty('clientWidth', 240);
