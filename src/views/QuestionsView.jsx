@@ -20,11 +20,21 @@ export default function QuestionsView({ connected, onPractice }) {
         </div>
         <span className="badge badge-primary badge-outline">{date}</span>
       </header>
-      {!connected && <p className="alert bg-base-200 border border-base-300 text-xs">Sign in to save question practice across devices.</p>}
-      {error && <p role="alert" className="alert alert-error text-sm">{error}</p>}
+      {!connected && (
+        <p className="alert bg-base-200 border border-base-300 text-xs">
+          Sign in to save question practice across devices.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="alert alert-error text-sm">
+          {error}
+        </p>
+      )}
       <article className="card bg-base-100 border border-base-300 p-4 md:p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-primary/10 text-primary p-2"><MessageCircleQuestion size={20}/></div>
+          <div className="rounded-lg bg-primary/10 text-primary p-2">
+            <MessageCircleQuestion size={20} />
+          </div>
           <div>
             <p className="text-[11px] text-primary font-semibold">TODAY'S QUESTION SKILL</p>
             <h2 className="text-base font-semibold">{question.title}</h2>
@@ -44,7 +54,9 @@ export default function QuestionsView({ connected, onPractice }) {
           <p className="text-xs text-base-content/55 mb-2">Today's challenge</p>
           <p className="text-sm">{question.challenge}</p>
         </div>
-        <label className="block text-xs font-medium" htmlFor="question-draft">Write one better question</label>
+        <label className="block text-xs font-medium" htmlFor="question-draft">
+          Write one better question
+        </label>
         <textarea
           id="question-draft"
           value={response}
@@ -55,7 +67,11 @@ export default function QuestionsView({ connected, onPractice }) {
           placeholder="Your specific, respectful question..."
         />
         <div className="flex flex-wrap gap-2 justify-between items-center">
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => setShowExample((visible) => !visible)}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => setShowExample((visible) => !visible)}
+          >
             {showExample ? 'Hide example' : 'See an example'}
           </button>
           <div className="flex gap-2 flex-wrap">
@@ -63,20 +79,26 @@ export default function QuestionsView({ connected, onPractice }) {
               type="button"
               className="btn btn-outline btn-sm"
               disabled={!response.trim()}
-              onClick={() => onPractice({
-                mode: 'free',
-                prompt: 'Ask this question clearly and explain why it is useful: ' + response.trim(),
-              })}
+              onClick={() =>
+                onPractice({
+                  mode: 'free',
+                  prompt:
+                    'Ask this question clearly and explain why it is useful: ' + response.trim(),
+                })
+              }
             >
-              <Mic size={15}/> Speak in Studio
+              <Mic size={15} /> Speak in Studio
             </button>
             <button
               type="button"
               className="btn btn-primary btn-sm"
-              disabled={saving || loading || !connected || !response.trim() || state.questionPracticed}
+              disabled={
+                saving || loading || !connected || !response.trim() || state.questionPracticed
+              }
               onClick={() => save({ questionPracticed: true })}
             >
-              <Check size={15}/>{state.questionPracticed ? 'Completed today' : 'Mark practiced'}
+              <Check size={15} />
+              {state.questionPracticed ? 'Completed today' : 'Mark practiced'}
             </button>
           </div>
         </div>
@@ -87,7 +109,8 @@ export default function QuestionsView({ connected, onPractice }) {
           </div>
         )}
         <p className="text-[11px] text-base-content/45">
-          This exercise tracks completion, not the quality of your question. Apply it in real conversations to improve.
+          This exercise tracks completion, not the quality of your question. Apply it in real
+          conversations to improve.
         </p>
       </article>
     </section>
