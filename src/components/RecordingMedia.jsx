@@ -39,10 +39,16 @@ export default function RecordingMedia({
     setPhase('loading');
     setMessage('');
     try {
-      const response = await fetch(url, { credentials: 'same-origin', signal: abortRef.current.signal });
+      const response = await fetch(url, {
+        credentials: 'same-origin',
+        signal: abortRef.current.signal,
+      });
       if (!response.ok) {
-        throw new Error(response.status === 401 ? 'Sign in again to play this recording.' :
-          'Recording could not be loaded (HTTP ' + response.status + ').');
+        throw new Error(
+          response.status === 401
+            ? 'Sign in again to play this recording.'
+            : 'Recording could not be loaded (HTTP ' + response.status + ').',
+        );
       }
       const size = Number(response.headers.get('content-length') || 0);
       // Avoid buffering potentially huge recordings in browser JavaScript.
@@ -55,7 +61,9 @@ export default function RecordingMedia({
       const data = await response.blob();
       if (!data.size) throw new Error('Google Drive returned an empty recording.');
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-      const blob = new Blob([data], { type: record.mime || data.type || (audioOnly ? 'audio/webm' : 'video/webm') });
+      const blob = new Blob([data], {
+        type: record.mime || data.type || (audioOnly ? 'audio/webm' : 'video/webm'),
+      });
       const localUrl = URL.createObjectURL(blob);
       objectUrl.current = localUrl;
       setSource(localUrl);
@@ -80,9 +88,11 @@ export default function RecordingMedia({
       fetchForPlayback();
     } else {
       setPhase('error');
-      setMessage(failure?.code === 4
-        ? 'This recording uses a video or audio codec your browser cannot play. Open it in Google Drive.'
-        : 'The saved recording could not be decoded. Try again or open it in Drive.');
+      setMessage(
+        failure?.code === 4
+          ? 'This recording uses a video or audio codec your browser cannot play. Open it in Google Drive.'
+          : 'The saved recording could not be decoded. Try again or open it in Drive.',
+      );
     }
   };
 
@@ -98,14 +108,17 @@ export default function RecordingMedia({
         muted={muted}
         preload={autoLoad ? 'auto' : 'metadata'}
         className={audioOnly ? 'recording-audio' : 'recording-video'}
-        aria-label={(audioOnly ? 'Play voice recording: ' : 'Play video recording: ') + record.title}
+        aria-label={
+          (audioOnly ? 'Play voice recording: ' : 'Play video recording: ') + record.title
+        }
         onError={onFailure}
         onLoadedMetadata={() => {
           setPhase('ready');
           setMessage('');
         }}
         onStalled={() => {
-          if (source === url && phase !== 'loading') setMessage('Streaming from Drive is slow. Use Load recording to retry.');
+          if (source === url && phase !== 'loading')
+            setMessage('Streaming from Drive is slow. Use Load recording to retry.');
         }}
       />
       {phase === 'loading' && (
