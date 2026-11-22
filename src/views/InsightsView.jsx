@@ -53,7 +53,10 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
           {PRACTICE_MODES.slice(0, 5).map((m) => (
             <div
               key={m.id}
-              className={"insights-session-row flex justify-between items-center rounded-xl px-4 py-3 mb-2 text-sm " + (todays.some((r) => r.mode === m.id) ? "is-complete" : "is-pending")}
+              className={
+                'insights-session-row flex justify-between items-center rounded-xl px-4 py-3 mb-2 text-sm ' +
+                (todays.some((r) => r.mode === m.id) ? 'is-complete' : 'is-pending')
+              }
             >
               <span>{m.name}</span>
               {todays.some((r) => r.mode === m.id) ? (
