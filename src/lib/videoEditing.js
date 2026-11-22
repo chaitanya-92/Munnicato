@@ -36,8 +36,14 @@ export function cropRect(width, height, ratio) {
 
 function waitFor(element, event, onError) {
   return new Promise((resolve, reject) => {
-    function done() { cleanup(); resolve(); }
-    function fail() { cleanup(); reject(new Error(onError)); }
+    function done() {
+      cleanup();
+      resolve();
+    }
+    function fail() {
+      cleanup();
+      reject(new Error(onError));
+    }
     function cleanup() {
       element.removeEventListener(event, done);
       element.removeEventListener('error', fail);
@@ -50,7 +56,9 @@ function waitFor(element, event, onError) {
 function recordChunks(recorder) {
   const parts = [];
   const completed = new Promise((resolve, reject) => {
-    recorder.ondataavailable = (event) => { if (event.data.size) parts.push(event.data); };
+    recorder.ondataavailable = (event) => {
+      if (event.data.size) parts.push(event.data);
+    };
     recorder.onerror = () => reject(new Error('Could not export this recording.'));
     recorder.onstop = () => {
       const blob = new Blob(parts, { type: recorder.mimeType });
@@ -92,7 +100,8 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
   try {
     await waitFor(video, 'loadedmetadata', 'Unable to read the original video.');
     const total = video.duration;
-    if (!Number.isFinite(total) || total <= 0) throw new Error('The original video has no valid duration.');
+    if (!Number.isFinite(total) || total <= 0)
+      throw new Error('The original video has no valid duration.');
 
     const start = Math.max(0, Math.min(total - 0.1, Number(options.start) || 0));
     const end = Math.min(total, Number(options.end) || total);
@@ -112,7 +121,8 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
     if (audioOnly) {
       outputStream = destination.stream;
     } else {
-      const originalRatio = options.crop === 'original' ? null : CROP_RATIOS.find((r) => r.id === options.crop)?.ratio;
+      const originalRatio =
+        options.crop === 'original' ? null : CROP_RATIOS.find((r) => r.id === options.crop)?.ratio;
       const crop = cropRect(video.videoWidth, video.videoHeight, originalRatio);
       if (!crop.width || !crop.height) throw new Error('The video dimensions are invalid.');
       const canvas = document.createElement('canvas');
@@ -129,7 +139,17 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
         ctx.filter = selectedFilter?.css || 'none';
         ctx.translate(options.flipX ? canvas.width : 0, options.flipY ? canvas.height : 0);
         ctx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1);
-        ctx.drawImage(video, crop.x, crop.y, crop.width, crop.height, 0, 0, canvas.width, canvas.height);
+        ctx.drawImage(
+          video,
+          crop.x,
+          crop.y,
+          crop.width,
+          crop.height,
+          0,
+          0,
+          canvas.width,
+          canvas.height,
+        );
         ctx.restore();
         frameId = requestAnimationFrame(draw);
       };
@@ -168,12 +188,21 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
     watchdog = setInterval(() => {
       const current = Number.isFinite(video.currentTime) ? video.currentTime : start;
       onProgress(Math.min(100, Math.round(((current - start) / (end - start)) * 100)));
-      if (current >= end - 0.045 || video.ended || performance.now() - startTime > (end - start + 5) * 1000) stop();
+      if (
+        current >= end - 0.045 ||
+        video.ended ||
+        performance.now() - startTime > (end - start + 5) * 1000
+      )
+        stop();
     }, 40);
     video.addEventListener('ended', stop, { once: true });
 
-    try { await video.play(); }
-    catch { stop(); throw new Error('Playback was blocked. Click Export again.'); }
+    try {
+      await video.play();
+    } catch {
+      stop();
+      throw new Error('Playback was blocked. Click Export again.');
+    }
 
     const blob = await exported;
     const audioBlob = exportedAudio ? await exportedAudio : null;
