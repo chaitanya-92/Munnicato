@@ -73,7 +73,11 @@ function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollap
         <div className="flex-1" />
         {status?.connected ? (
           <div className="flex items-center gap-3">
-            <span className="header-connection-indicator" title="Google Drive connected" aria-label="Google Drive connected">
+            <span
+              className="header-connection-indicator"
+              title="Google Drive connected"
+              aria-label="Google Drive connected"
+            >
               <span className="header-connection-dot" aria-hidden="true" />
             </span>
             <div className="profile-menu" ref={profileRef}>
