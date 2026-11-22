@@ -219,7 +219,12 @@ export default function StudioView({
               )}
             </div>
             {['idle', 'ready', 'recording'].includes(phase) && (
-              <div className={'studio-device-options flex min-w-0 flex-wrap items-center justify-end gap-2' + (phase === 'recording' ? ' is-hidden' : '')}>
+              <div
+                className={
+                  'studio-device-options flex min-w-0 flex-wrap items-center justify-end gap-2' +
+                  (phase === 'recording' ? ' is-hidden' : '')
+                }
+              >
                 <div className="w-40 max-w-full">
                   <DaisyDropdown
                     label="Camera device"
