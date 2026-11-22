@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Crop,
   FlipHorizontal2,
@@ -44,8 +44,15 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
 
-  const previewUrl = useMemo(() => URL.createObjectURL(videoBlob), [videoBlob]);
-  useEffect(() => () => URL.revokeObjectURL(previewUrl), [previewUrl]);
+  // Generate a fresh object URL for each effect setup. StrictMode runs effect
+  // cleanup/setup twice in development, so a useMemo-created URL can be revoked
+  // permanently before the browser reads the preview.
+  const [previewUrl, setPreviewUrl] = useState(null);
+  useEffect(() => {
+    const url = URL.createObjectURL(videoBlob);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [videoBlob]);
 
   const selectedFilter = FILTERS.find((option) => option.id === filter);
   const selectedCrop = CROP_RATIOS.find((option) => option.id === crop);
