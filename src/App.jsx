@@ -36,6 +36,7 @@ export default function App() {
     [search, setSearch] = useState(''),
     [aiConsent, setAiConsent] = useState(false),
     [status, setStatus] = useState(null),
+    [libraryError, setLibraryError] = useState(''),
     [records, setRecords] = useState([]),
     [mode, setMode] = useState('free'),
     [topic, setTopic] = useState(''),
@@ -167,11 +168,15 @@ export default function App() {
       if (data.connected) {
         try {
           setRecords(await request('/api/recordings'));
+          setLibraryError('');
         } catch (e) {
           setRecords([]);
-          setError('Signed in, but recordings could not load: ' + e.message);
+          setLibraryError('Your recordings could not be loaded. Check storage configuration or retry.');
         }
-      } else setRecords([]);
+      } else {
+        setRecords([]);
+        setLibraryError('');
+      }
     } catch (e) {
       setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
     }
@@ -461,6 +466,7 @@ export default function App() {
       await request('/api/logout', { method: 'POST' });
       setStatus((current) => ({ ...current, connected: false, user: null }));
       setRecords([]);
+      setLibraryError('');
       setSelected(null);
       release();
       navigate('studio', true);
@@ -506,6 +512,14 @@ export default function App() {
         setMobileOpen={setMobileNavOpen}
       />
       <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
+        {libraryError && view === 'recordings' && (
+          <div className="library-warning mt-4" role="alert">
+            <span>{libraryError}</span>
+            <button type="button" className="btn btn-outline btn-sm" onClick={load}>
+              Retry
+            </button>
+          </div>
+        )}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
@@ -599,10 +613,10 @@ export default function App() {
         </AnimatePresence>
       </main>
       {(error || message) && (
-        <div className="toast toast-end toast-top z-[120]">
+        <div className="toast toast-end toast-top z-[120] app-toast-container">
           <div
-            role="status"
-            className={'alert shadow-lg max-w-md ' + (error ? 'alert-error' : 'alert-success')}
+            role={error ? 'alert' : 'status'}
+            className={'app-toast ' + (error ? 'app-toast-error' : 'app-toast-success')}
           >
             <span className="text-sm">{error || message}</span>
             <button
