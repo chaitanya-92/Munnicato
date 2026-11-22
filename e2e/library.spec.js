@@ -84,39 +84,6 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect.poll(() => deleteRequests).toBe(1);
   await expect(page.getByText('Recording deleted from Drive and library.')).toBeVisible();
-  console.log(
-    'MODAL_REACT_STATE',
-    JSON.stringify(
-      await page.locator('[data-theme="munnicato"]').evaluate((node) => ({
-        selected: node.getAttribute('data-debug-selected'),
-        pending: node.getAttribute('data-debug-pending'),
-      })),
-    ),
-  );
-  console.log(
-    'DIALOG_STATE_AFTER_DELETE',
-    JSON.stringify(
-      await page.locator('dialog').evaluateAll((dialogs) =>
-        dialogs.map((dialog) => ({
-          open: dialog.open,
-          text: dialog.innerText.slice(0, 100),
-        })),
-      ),
-    ),
-  );
-  console.log(
-    'DIALOG_ROLE_NODES',
-    JSON.stringify(
-      await page.locator('[role="dialog"]').evaluateAll((nodes) =>
-        nodes.map((node) => ({
-          text: node.innerText.slice(0, 120),
-          klass: node.className,
-          parent: node.parentElement?.className,
-          html: node.outerHTML.slice(0, 160),
-        })),
-      ),
-    ),
-  );
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
