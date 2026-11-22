@@ -107,7 +107,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
             </button>
           )}
           {phase === 'recording' && (
-            <button type="button" onClick={stop} className="btn btn-error">
+            <button type="button" onClick={stop} className="voice-stop-button">
               <Square size={15} /> Stop recording
             </button>
           )}
