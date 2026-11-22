@@ -31,21 +31,24 @@ test('video recording waits for permission, finalization, review and retake', as
   const start = studio.getByRole('button', { name: /Start recording/i });
   const stop = studio.getByRole('button', { name: /Stop recording/i });
   await expect(start).toBeDisabled();
-  await expect(stop).toBeDisabled();
+  await expect(stop).toHaveCount(0);
   await expect(studio.getByText('Camera off', { exact: true })).toBeVisible();
   await studio.getByRole('button', { name: 'Enable camera' }).click();
   await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(start).toBeEnabled();
   await start.click();
+  await expect(start).toHaveCount(0);
   await expect(studio.getByText('Recording', { exact: false }).first()).toBeVisible();
   await expect(stop).toBeEnabled();
   await page.waitForTimeout(1300);
   await stop.click();
-  await expect(stop).toBeDisabled();
+  await expect(stop).toHaveCount(0);
   await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({
     timeout: 15000,
   });
   await expect(studio.locator('video[controls]')).toBeVisible();
+  await expect(start).toHaveCount(0);
+  await expect(stop).toHaveCount(0);
   await expect(studio.getByRole('button', { name: 'Edit video' })).toBeEnabled();
   await expect(studio.getByRole('button', { name: 'Save video to Drive' })).toBeDisabled();
   await studio.getByRole('button', { name: 'Retake' }).click();
@@ -158,20 +161,20 @@ test('studio icon controls are disabled until camera permission and show their l
   const start = studio.getByRole('button', { name: 'Start recording' });
   const stop = studio.getByRole('button', { name: 'Stop recording' });
   await expect(start).toBeDisabled();
-  await expect(stop).toBeDisabled();
+  await expect(stop).toHaveCount(0);
   await expect(start).toHaveAttribute('title', /Enable camera/);
   await expect(start.locator('.record-circle')).toBeVisible();
-  await expect(stop.locator('svg')).toBeVisible();
+  await expect(stop).toHaveCount(0);
   await studio.getByRole('button', { name: 'Enable camera' }).click();
   await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(start).toBeEnabled();
-  await expect(stop).toBeDisabled();
+  await expect(stop).toHaveCount(0);
   await start.click();
+  await expect(start).toHaveCount(0);
   await expect(stop).toBeEnabled();
-  await expect(start).toBeDisabled();
   await page.waitForTimeout(500);
   await stop.click();
-  await expect(stop).toBeDisabled();
+  await expect(stop).toHaveCount(0);
 });
 
 test('profile opens on avatar click, shows account information and closes on escape', async ({
