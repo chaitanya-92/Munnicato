@@ -36,6 +36,7 @@ export function cropRect(width, height, ratio) {
 
 function waitFor(element, event, onError) {
   return new Promise((resolve, reject) => {
+    const timeout = setTimeout(fail, 10000);
     function done() {
       cleanup();
       resolve();
@@ -45,6 +46,7 @@ function waitFor(element, event, onError) {
       reject(new Error(onError));
     }
     function cleanup() {
+      clearTimeout(timeout);
       element.removeEventListener(event, done);
       element.removeEventListener('error', fail);
     }
