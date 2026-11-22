@@ -86,3 +86,11 @@ The complete user interface is **one React SPA**. Studio, Voice Recorder, Insigh
 ## Frontend maintainability
 
 The UI is separated into `src/views/` (Studio, Voice Recorder, Insights, Recordings), `src/components/` (header, logo, dropdowns, player/report dialog, confirmation dialog), `src/hooks/useVoiceRecorder.js` (microphone lifecycle), `src/lib/` (HTTP and formatting), and `src/config/` (practice modes). Run `npm run format` for consistent Prettier formatting and `npm run format:check` to verify style.
+
+## Recording studio editing
+
+The Studio now shows **Start recording** and **Stop recording** at all times (disabled until the correct stage), while **Enable camera** lives separately in the studio header. Its badge reports **Camera off / Camera ready / Recording / Review** rather than showing Ready before camera permission.
+
+After stopping a recording, use **Retake**, **Edit video**, or **Save video to Drive**. The editor supports trim start/end, centred aspect-ratio crops (original, 1:1, 9:16, 16:9), horizontal/vertical flip, five lightweight filters, and extracting **audio only**. After applying edits, review the generated media and choose Save. Audio-only output is uploaded with the `voice` field and stored in the unified Recordings library.
+
+Editing uses browser-native canvas, MediaRecorder and Web Audio: Chrome-compatible browsers are recommended, exports run in approximately real time, and saved edited video is commonly WebM. Original media is not uploaded or overwritten until the user explicitly saves. Cropping is centred (not a drag-to-select region); unsupported browsers display an error instead of pretending the edit succeeded. Unit tests cover crop geometry, but browser media editing, device access and Google Drive integration still require live browser testing.
