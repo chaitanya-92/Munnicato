@@ -504,12 +504,14 @@ export default function App() {
         logout={logout}
         navigate={navigate}
         openSidebar={() => setMobileNavOpen(true)}
+        collapsed={sidebarCollapsed}
+        toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
+        view={view}
       />
       <Sidebar
         view={view}
         navigate={navigate}
         collapsed={sidebarCollapsed}
-        toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
         mobileOpen={mobileNavOpen}
         setMobileOpen={setMobileNavOpen}
       />
