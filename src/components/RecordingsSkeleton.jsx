@@ -21,7 +21,12 @@ function RecordingSkeletonCard() {
 
 export default function RecordingsSkeleton() {
   return (
-    <div className="recordings-loading" role="status" aria-label="Loading your recordings" aria-live="polite">
+    <div
+      className="recordings-loading"
+      role="status"
+      aria-label="Loading your recordings"
+      aria-live="polite"
+    >
       <span className="sr-only">Loading your recordings from Google Drive.</span>
       <div className="recordings-skeleton-grid">
         {Array.from({ length: 3 }, (_, index) => (
