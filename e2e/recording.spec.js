@@ -163,7 +163,7 @@ test('studio icon controls are disabled until camera permission and show their l
   const stop = studio.getByRole('button', { name: 'Stop recording' });
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
-  await expect(start).toHaveAttribute('title', /Enable camera/);
+  await expect(start.locator('xpath=..')).toHaveAttribute('data-tip', /Enable camera/);
   await expect(start.locator('.record-circle')).toBeVisible();
   await expect(stop).toBeDisabled();
   await studio.getByRole('button', { name: 'Enable camera' }).click();
