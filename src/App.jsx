@@ -487,15 +487,17 @@ export default function App() {
     rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null),
     avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
   return (
-    <div data-theme="munnicato" className="workspace-shell min-h-screen">
+    <div
+      data-theme="munnicato"
+      className={'workspace-shell min-h-screen' + (sidebarCollapsed ? ' shell-collapsed' : '')}
+    >
       <Header
         status={status}
         logout={logout}
         navigate={navigate}
         openSidebar={() => setMobileNavOpen(true)}
       />
-      <div className="flex min-h-[calc(100dvh-4rem)]">
-        <Sidebar
+      <Sidebar
           view={view}
           navigate={navigate}
           collapsed={sidebarCollapsed}
@@ -503,7 +505,7 @@ export default function App() {
           mobileOpen={mobileNavOpen}
           setMobileOpen={setMobileNavOpen}
         />
-        <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
+      <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={view}
@@ -595,8 +597,7 @@ export default function App() {
               )}
             </motion.div>
           </AnimatePresence>
-        </main>
-      </div>
+      </main>
       {(error || message) && (
         <div className="toast toast-end toast-top z-[120]">
           <div
