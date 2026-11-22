@@ -1,3 +1,4 @@
+import React from 'react';
 function Bar({ name, value }) {
   return (
     <div>
