@@ -298,3 +298,43 @@ test('sidebar has no internal vertical scroll at regular desktop height', async 
   }));
   expect(collapsed.scrollHeight).toBeLessThanOrEqual(collapsed.clientHeight);
 });
+
+test('desktop navbar joins the sidebar with no top gap and brand lives inside sidebar', async ({ page }) => {
+  for (const collapsed of [false, true]) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#vocabulary');
+    const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+    if (collapsed) await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect(sidebar.getByRole('button', { name: 'Munnicato home' })).toBeVisible();
+    await expect(page.locator('.workspace-topbar .logo-link')).toBeHidden();
+    const bounds = await page.evaluate(() => {
+      const sidebar = document.querySelector('.sidebar-desktop').getBoundingClientRect();
+      const topbar = document.querySelector('.workspace-topbar').getBoundingClientRect();
+      const toggle = document.querySelector('.sidebar-edge-toggle').getBoundingClientRect();
+      const main = document.querySelector('#home').getBoundingClientRect();
+      return { sidebar, topbar, toggle, main };
+    });
+    expect(Math.abs(bounds.sidebar.top - bounds.topbar.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bounds.sidebar.right - bounds.topbar.left)).toBeLessThanOrEqual(1);
+    expect(Math.abs(bounds.sidebar.right - bounds.main.left)).toBeLessThanOrEqual(1);
+    expect(bounds.toggle.left).toBeLessThan(bounds.sidebar.right);
+    expect(bounds.toggle.right).toBeGreaterThan(bounds.sidebar.right);
+    expect(bounds.sidebar.width).toBe(collapsed ? 64 : 240);
+  }
+});
+
+test('mobile navbar retains logo and navigation without desktop sidebar gap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/#vocabulary');
+  await expect(page.locator('.workspace-topbar .logo-link')).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toBeHidden();
+  const layout = await page.evaluate(() => ({
+    headerLeft: document.querySelector('.workspace-topbar').getBoundingClientRect().left,
+    mainLeft: document.querySelector('#home').getBoundingClientRect().left,
+    documentWidth: document.documentElement.scrollWidth,
+    viewportWidth: window.innerWidth,
+  }));
+  expect(layout.headerLeft).toBe(0);
+  expect(layout.mainLeft).toBe(0);
+  expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
+});
