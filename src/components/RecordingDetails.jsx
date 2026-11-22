@@ -10,7 +10,7 @@ function RecordingDetails({ record, close, remove }) {
     return () => ref.current?.close();
   }, []);
   return (
-    <dialog ref={ref} className="modal" onClose={close}>
+    <dialog ref={ref} className="modal" onClose={() => { if (!ref.current?.open) close(); }}>
       <div className="modal-box max-w-3xl max-h-[90vh] overflow-y-auto p-0">
         <div className="p-5 border-b border-pink-100 flex justify-between items-center">
           <h3 className="text-lg font-bold">{record.title}</h3>
