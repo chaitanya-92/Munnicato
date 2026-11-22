@@ -7,6 +7,10 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:5173',
     ...devices['Desktop Chrome'],
+    permissions: ['camera', 'microphone'],
+    launchOptions: {
+      args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    },
   },
   webServer: {
     command: 'npm run dev',
