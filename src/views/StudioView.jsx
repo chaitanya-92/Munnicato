@@ -135,7 +135,6 @@ export default function StudioView({
             <div className="studio-actions flex flex-wrap items-center gap-2">
               {['idle', 'ready', 'recording'].includes(phase) && (
                 <div className="studio-record-slots">
-                <>
                   <span
                     className="tooltip tooltip-bottom"
                     data-tip={
