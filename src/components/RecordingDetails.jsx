@@ -18,12 +18,24 @@ function RecordingDetails({ record, close, remove }) {
           </button>
         </div>
         <div className="p-5 space-y-5">
-          <video
-            src={'/api/recordings/' + record.id + '/video'}
-            controls
-            playsInline
-            className="w-full aspect-video rounded-xl bg-[#30202d]"
-          />
+          {record.kind === 'audio' || record.mime?.startsWith('audio/') ? (
+            <div className="p-6 bg-base-200 rounded-xl">
+              <p className="text-xs font-medium text-base-content/70 mb-3">Voice recording</p>
+              <audio
+                src={'/api/recordings/' + record.id + '/media'}
+                controls
+                preload="metadata"
+                className="w-full"
+              />
+            </div>
+          ) : (
+            <video
+              src={'/api/recordings/' + record.id + '/media'}
+              controls
+              playsInline
+              className="w-full aspect-video rounded-xl bg-[#30202d]"
+            />
+          )}
           <div className="flex justify-between gap-3 flex-wrap">
             <div>
               <p className="text-sm font-semibold">{record.prompt}</p>
