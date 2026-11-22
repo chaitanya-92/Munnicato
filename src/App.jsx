@@ -76,8 +76,11 @@ export default function App() {
     if (next === view) return true;
     if (
       !force &&
-      ((next !== 'studio' && (phase === 'recording' || phase === 'review' || phase === 'processing')) ||
-        (next !== 'voice' && voiceBusy) || saving || editing)
+      ((next !== 'studio' &&
+        (phase === 'recording' || phase === 'review' || phase === 'processing')) ||
+        (next !== 'voice' && voiceBusy) ||
+        saving ||
+        editing)
     ) {
       setError('Finish, save or discard your recording before navigating.');
       return false;
@@ -98,8 +101,14 @@ export default function App() {
     const change = () => {
       const value = window.location.hash.slice(1);
       const next = isView(value) ? value : 'studio';
-      const { phase: currentPhase, voiceBusy: currentVoiceBusy, saving: currentSaving, editing: currentEditing } = pendingRef.current;
-      const hasUnsavedVideo = next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
+      const {
+        phase: currentPhase,
+        voiceBusy: currentVoiceBusy,
+        saving: currentSaving,
+        editing: currentEditing,
+      } = pendingRef.current;
+      const hasUnsavedVideo =
+        next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
       if (hasUnsavedVideo || hasUnsavedVoice || currentSaving || currentEditing) {
         window.history.replaceState(null, '', '#' + (currentVoiceBusy ? 'voice' : 'studio'));
@@ -197,7 +206,8 @@ export default function App() {
     setPhase('idle');
   };
   const openCamera = async () => {
-    if (cameraBusy || recordingActive.current || saving || ['review', 'processing'].includes(phase)) return;
+    if (cameraBusy || recordingActive.current || saving || ['review', 'processing'].includes(phase))
+      return;
     const generation = ++cameraGeneration.current;
     setCameraBusy(true);
     setError('');
@@ -224,9 +234,13 @@ export default function App() {
       setStream(nextStream);
       setPhase('ready');
       for (const track of nextStream.getTracks()) {
-        track.addEventListener('ended', () => {
-          if (media.current === nextStream && !recordingActive.current) release();
-        }, { once: true });
+        track.addEventListener(
+          'ended',
+          () => {
+            if (media.current === nextStream && !recordingActive.current) release();
+          },
+          { once: true },
+        );
       }
       const devices = await navigator.mediaDevices.enumerateDevices();
       if (generation !== cameraGeneration.current) return;
@@ -260,7 +274,8 @@ export default function App() {
   };
 
   const start = () => {
-    if (!media.current?.active || phase !== 'ready' || recordingActive.current || cameraBusy) return;
+    if (!media.current?.active || phase !== 'ready' || recordingActive.current || cameraBusy)
+      return;
     try {
       if (!window.MediaRecorder) throw new Error('This browser does not support recording.');
       videoParts.current = [];
@@ -302,8 +317,12 @@ export default function App() {
         setAudioBlob(audioResult?.size ? audioResult : null);
         setPhase('review');
       };
-      vr.ondataavailable = (event) => { if (event.data.size) videoParts.current.push(event.data); };
-      ar.ondataavailable = (event) => { if (event.data.size) audioParts.current.push(event.data); };
+      vr.ondataavailable = (event) => {
+        if (event.data.size) videoParts.current.push(event.data);
+      };
+      ar.ondataavailable = (event) => {
+        if (event.data.size) audioParts.current.push(event.data);
+      };
       vr.onstop = () => {
         videoResult = new Blob(videoParts.current, { type: vr.mimeType || 'video/webm' });
         conclude();
@@ -337,7 +356,9 @@ export default function App() {
       try {
         if (videoRec.current?.state === 'recording') videoRec.current.stop();
         if (audioRec.current?.state === 'recording') audioRec.current.stop();
-      } catch { /* Recorder may not have started. */ }
+      } catch {
+        /* Recorder may not have started. */
+      }
       setError('Unable to start recording: ' + cause.message);
       setPhase(media.current?.active ? 'ready' : 'idle');
     }
