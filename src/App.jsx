@@ -459,6 +459,7 @@ export default function App() {
       {editing && videoBlob && (
         <VideoEditor
           videoBlob={videoBlob}
+          recordedSeconds={seconds}
           onClose={() => setEditing(false)}
           onApply={applyVideoEdit}
         />
