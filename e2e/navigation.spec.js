@@ -183,11 +183,15 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
   await expect(sidebar).toBeVisible();
   await expect(sidebar.getByRole('button', { name: /Recordings/i })).toBeVisible();
   await expect
-    .poll(() => sidebar.evaluate((node) => [...node.querySelectorAll('.sidebar-nav-item')].every((item) => {
-      const button = item.getBoundingClientRect();
-      const aside = node.getBoundingClientRect();
-      return button.left >= aside.left && button.right <= aside.right;
-    })))
+    .poll(() =>
+      sidebar.evaluate((node) =>
+        [...node.querySelectorAll('.sidebar-nav-item')].every((item) => {
+          const button = item.getBoundingClientRect();
+          const aside = node.getBoundingClientRect();
+          return button.left >= aside.left && button.right <= aside.right;
+        }),
+      ),
+    )
     .toBe(true);
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(sidebar.getByRole('button', { name: 'Recordings' })).toBeVisible();
