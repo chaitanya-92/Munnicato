@@ -42,7 +42,8 @@ function Transcript({ record, onSeek }) {
         <p className="whitespace-pre-wrap text-sm leading-6">{record.transcript}</p>
       ) : (
         <p className="text-sm text-base-content/60">
-          Transcript unavailable. Enable AI consent when saving a recording to request transcription.
+          Transcript unavailable. Enable AI consent when saving a recording to request
+          transcription.
         </p>
       )}
       {segments.length === 0 && record.transcript && (
@@ -74,32 +75,55 @@ export default function RecordingReview({ record }) {
 
   return (
     <section aria-label="Recording review" className="space-y-3">
-      <div role="tablist" aria-label="Recording review modes" className="tabs tabs-box bg-base-200 flex-wrap h-auto p-1 gap-1">
-        {MODES.filter((item) => !audioOnly || item.id === 'original' || item.id === 'listen' || item.id === 'transcript').map(({ id, label, icon: Icon }) => (
+      <div
+        role="tablist"
+        aria-label="Recording review modes"
+        className="tabs tabs-box bg-base-200 flex-wrap h-auto p-1 gap-1"
+      >
+        {MODES.filter(
+          (item) =>
+            !audioOnly ||
+            item.id === 'original' ||
+            item.id === 'listen' ||
+            item.id === 'transcript',
+        ).map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={mode === id}
             className={'tab gap-1.5 text-xs ' + (mode === id ? 'tab-active' : '')}
-            onClick={() => { setMode(id); setSeekTo(null); }}
+            onClick={() => {
+              setMode(id);
+              setSeekTo(null);
+            }}
           >
-            <Icon size={14} />{label}
+            <Icon size={14} />
+            {label}
           </button>
         ))}
       </div>
-      {mode === 'original' && (audioOnly ? (
-        <div className="bg-base-200 rounded-lg p-4">
-          <audio controls src={mediaUrl} className="w-full" preload="metadata" />
-        </div>
-      ) : (
-        <video controls playsInline src={mediaUrl} className="w-full aspect-video rounded-lg bg-[#29232b]" preload="metadata" />
-      ))}
+      {mode === 'original' &&
+        (audioOnly ? (
+          <div className="bg-base-200 rounded-lg p-4">
+            <audio controls src={mediaUrl} className="w-full" preload="metadata" />
+          </div>
+        ) : (
+          <video
+            controls
+            playsInline
+            src={mediaUrl}
+            className="w-full aspect-video rounded-lg bg-[#29232b]"
+            preload="metadata"
+          />
+        ))}
       {mode === 'listen' && (
         <div className="rounded-lg border border-base-300 bg-base-200 p-5 space-y-4">
           <div>
             <h4 className="text-sm font-semibold">Focus on your voice</h4>
-            <p className="text-xs text-base-content/60 mt-1">Listen without moving video to notice pace, fillers and pauses.</p>
+            <p className="text-xs text-base-content/60 mt-1">
+              Listen without moving video to notice pace, fillers and pauses.
+            </p>
           </div>
           <audio
             controls
@@ -122,17 +146,27 @@ export default function RecordingReview({ record }) {
             </div>
             <div className="bg-base-100 rounded-lg p-3">
               <strong>Unavailable</strong>
-              <p className="text-[11px] text-base-content/60">Measured pauses, pitch and loudness</p>
+              <p className="text-[11px] text-base-content/60">
+                Measured pauses, pitch and loudness
+              </p>
             </div>
           </div>
           <p className="text-[11px] text-base-content/50">
-            Rate and fillers are transcript-derived estimates, not acoustic measurements. Silence, pitch and volume have not been measured.
+            Rate and fillers are transcript-derived estimates, not acoustic measurements. Silence,
+            pitch and volume have not been measured.
           </p>
         </div>
       )}
       {mode === 'muted' && !audioOnly && (
         <div className="space-y-2">
-          <video controls muted playsInline src={mediaUrl} className="w-full aspect-video rounded-lg bg-[#29232b]" preload="metadata" />
+          <video
+            controls
+            muted
+            playsInline
+            src={mediaUrl}
+            className="w-full aspect-video rounded-lg bg-[#29232b]"
+            preload="metadata"
+          />
           <p className="text-xs text-base-content/60">
             Watch your visible posture, gestures and movement without sound. Automated visual
             observations are unavailable; the app does not infer confidence or eye contact.

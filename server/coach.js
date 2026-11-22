@@ -76,7 +76,8 @@ export function transcriptSegments(segments) {
     const start = Number(segment.start);
     const end = Number(segment.end);
     const text = String(segment.text || '').trim();
-    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start || !text) return [];
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start < 0 || end < start || !text)
+      return [];
     return [{ id: index, start, end, text: text.slice(0, 1500) }];
   });
 }
@@ -86,16 +87,21 @@ export function transcriptFindings(segments) {
   return transcriptSegments(segments).flatMap((segment) => {
     const count = (segment.text.match(/\b(?:um+|uh+|erm|you know|i mean)\b/gi) || []).length;
     if (!count) return [];
-    return [{
-      id: 'filler-' + segment.id,
-      skill: 'Filler reduction',
-      description: count + (count === 1 ? ' filler expression' : ' filler expressions') + ' in this transcript segment.',
-      evidence: segment.text,
-      timestamp: segment.start,
-      measurement: { fillerCount: count, source: 'transcript' },
-      recommendation: 'Practice a controlled pause instead of a filler.',
-      exercise: 'filler-reduction',
-      availability: 'estimated-transcription',
-    }];
+    return [
+      {
+        id: 'filler-' + segment.id,
+        skill: 'Filler reduction',
+        description:
+          count +
+          (count === 1 ? ' filler expression' : ' filler expressions') +
+          ' in this transcript segment.',
+        evidence: segment.text,
+        timestamp: segment.start,
+        measurement: { fillerCount: count, source: 'transcript' },
+        recommendation: 'Practice a controlled pause instead of a filler.',
+        exercise: 'filler-reduction',
+        availability: 'estimated-transcription',
+      },
+    ];
   });
 }
