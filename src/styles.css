@@ -1435,28 +1435,6 @@ body,
 .workspace-shell textarea::placeholder {
   color: #9599a4;
 }
-/* These interaction targets must show an actual pointer even if daisyUI
-   defines a more specific default cursor. */
-:where(body) button:not(:disabled):not([aria-disabled='true']),
-:where(body) .btn:not(:disabled):not([aria-disabled='true']),
-:where(body) a[href],
-:where(body) summary:not([aria-disabled='true']),
-:where(body) [role='button']:not([aria-disabled='true']),
-:where(body) [role='menuitem']:not([aria-disabled='true']),
-:where(body) [role='tab']:not([aria-disabled='true']),
-:where(body) label[for],
-:where(body) input[type='checkbox']:not(:disabled),
-:where(body) input[type='radio']:not(:disabled),
-:where(body) input[type='range']:not(:disabled),
-:where(body) select:not(:disabled) {
-  cursor: pointer !important;
-}
-:where(body) button:disabled,
-:where(body) .btn:disabled,
-:where(body) select:disabled,
-:where(body) [aria-disabled='true'] {
-  cursor: not-allowed !important;
-}
 /* Keep recording action positions stable while the control state changes. */
 #studio .studio-toolbar {
   min-height: 68px;
@@ -1605,41 +1583,6 @@ body,
     padding: 12px;
   }
 }
-/* Real pointer cursor on actionable controls, including nested icons and
-   DaisyUI buttons/summary elements. Disabled controls remain not-allowed. */
-html body button:not(:disabled):not([aria-disabled='true']),
-html body a[href],
-html body .btn:not(:disabled):not([aria-disabled='true']),
-html body summary:not([aria-disabled='true']),
-html body [role='button']:not([aria-disabled='true']),
-html body [role='menuitem']:not([aria-disabled='true']),
-html body [role='tab']:not([aria-disabled='true']),
-html body [role='option']:not([aria-disabled='true']),
-html body [role='switch']:not([aria-disabled='true']),
-html body label[for],
-html body input[type='checkbox']:not(:disabled),
-html body input[type='radio']:not(:disabled),
-html body input[type='range']:not(:disabled),
-html body select:not(:disabled),
-html body .video-filter-card:not(:disabled),
-html body .sidebar-nav-item:not(:disabled),
-html body .topbar-sidebar-toggle:not(:disabled) {
-  cursor: pointer !important;
-}
-html body button:disabled,
-html body .btn:disabled,
-html body input:disabled,
-html body select:disabled,
-html body [aria-disabled='true'] {
-  cursor: not-allowed !important;
-}
-html body button:not(:disabled) svg,
-html body a[href] svg,
-html body summary svg,
-html body [role='button']:not([aria-disabled='true']) svg {
-  pointer-events: none;
-}
-
 .learning-inline-error {
   display: flex;
   align-items: center;
@@ -2614,49 +2557,6 @@ body,
   margin: 6px;
 }
 
-/* Cursor contract — use the real clickable control and its nested content.
-   Cursor styles must not depend on hover transitions or browser defaults. */
-:where(body)
-  :is(
-    button:not(:disabled):not([aria-disabled='true']),
-    a[href]:not([aria-disabled='true']),
-    select:not(:disabled),
-    summary,
-    label[for],
-    [role='button']:not([aria-disabled='true']),
-    [role='link']:not([aria-disabled='true']),
-    [role='tab']:not([aria-disabled='true']),
-    [role='option']:not([aria-disabled='true']),
-    [role='menuitem']:not([aria-disabled='true']),
-    [role='switch']:not([aria-disabled='true']),
-    input[type='checkbox']:not(:disabled),
-    input[type='radio']:not(:disabled),
-    input[type='range']:not(:disabled)
-  ) {
-  cursor: pointer !important;
-}
-:where(body) :is(button:disabled, select:disabled, [aria-disabled='true']) {
-  cursor: not-allowed !important;
-}
-/* The cursor should still be a hand over the icon, label or nested span.
-   Native video controls are deliberately excluded. */
-:where(body)
-  :is(
-    button:not(:disabled):not([aria-disabled='true']),
-    a[href]:not([aria-disabled='true']),
-    [role='button']:not([aria-disabled='true']),
-    [role='tab']:not([aria-disabled='true']),
-    [role='menuitem']:not([aria-disabled='true']),
-    [role='option']:not([aria-disabled='true'])
-  )
-  :is(svg, span, strong, small, img, .label, .badge) {
-  cursor: inherit !important;
-}
-:where(body) button:disabled :is(svg, span),
-:where(body) [aria-disabled='true'] :is(svg, span) {
-  cursor: not-allowed !important;
-}
-
 /* Confirmation dialogs are rendered in a portal outside .workspace-shell.
    Avoid DaisyUI light/error buttons there; use a coherent dark palette. */
 [data-theme='munnicato'] .delete-confirm-modal {
@@ -2794,44 +2694,6 @@ body,
   cursor: pointer !important;
 }
 
-/* Pointer consistency across portal and app controls, including clickable
-   descendants. This does not attempt to change the OS cursor appearance. */
-html
-  body
-  :is(
-    button:not(:disabled):not([aria-disabled='true']),
-    a[href]:not([aria-disabled='true']),
-    select:not(:disabled),
-    summary,
-    label[for],
-    [role='button']:not([aria-disabled='true']),
-    [role='link']:not([aria-disabled='true']),
-    [role='tab']:not([aria-disabled='true']),
-    [role='option']:not([aria-disabled='true']),
-    [role='menuitem']:not([aria-disabled='true']),
-    [role='switch']:not([aria-disabled='true']),
-    input[type='checkbox']:not(:disabled),
-    input[type='radio']:not(:disabled),
-    input[type='range']:not(:disabled)
-  ) {
-  cursor: pointer !important;
-}
-html
-  body
-  :is(
-    button:not(:disabled):not([aria-disabled='true']),
-    a[href]:not([aria-disabled='true']),
-    [role='button']:not([aria-disabled='true']),
-    [role='tab']:not([aria-disabled='true']),
-    [role='option']:not([aria-disabled='true']),
-    [role='menuitem']:not([aria-disabled='true'])
-  )
-  :is(svg, span, strong, small, img) {
-  cursor: pointer !important;
-}
-html body :is(button:disabled, [aria-disabled='true'], select:disabled) {
-  cursor: not-allowed !important;
-}
 @media (max-width: 520px) {
   [data-theme='munnicato'] .delete-confirm-actions {
     padding: 12px 16px 16px;
@@ -3102,4 +2964,53 @@ html body :is(button:disabled, [aria-disabled='true'], select:disabled) {
   .recording-skeleton-button {
     animation: none;
   }
+}
+
+
+/* Interaction cursor contract.
+   One definitive rule for all enabled clickable elements, including SVG
+   descendants and nested text. Deliberately excludes native media controls,
+   disabled actions, and drag/resize handles. */
+html body :is(
+  button:not(:disabled):not([aria-disabled='true']),
+  a[href]:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary,
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  [role='link']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true']),
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  input[type='range']:not(:disabled)
+) {
+  cursor: pointer !important;
+}
+html body :is(
+  button:not(:disabled):not([aria-disabled='true']),
+  a[href]:not([aria-disabled='true']),
+  summary,
+  label[for],
+  [role='button']:not([aria-disabled='true']),
+  [role='link']:not([aria-disabled='true']),
+  [role='tab']:not([aria-disabled='true']),
+  [role='option']:not([aria-disabled='true']),
+  [role='menuitem']:not([aria-disabled='true']),
+  [role='switch']:not([aria-disabled='true'])
+) * {
+  cursor: pointer !important;
+}
+html body :is(
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled='true']
+), html body :is(
+  button:disabled,
+  [aria-disabled='true']
+) * {
+  cursor: not-allowed !important;
 }
