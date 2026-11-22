@@ -14,12 +14,12 @@ import { CROP_RATIOS, FILTERS, exportEditedMedia } from '../lib/videoEditing.js'
 
 const seconds = (n) => Number(n || 0).toFixed(1);
 
-export default function VideoEditor({ videoBlob, onClose, onApply }) {
+export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApply }) {
   const dialogRef = useRef(null);
   const previewRef = useRef(null);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState(recordedSeconds || 0);
   const [start, setStart] = useState(0);
-  const [end, setEnd] = useState(0);
+  const [end, setEnd] = useState(recordedSeconds || 0);
   const [crop, setCrop] = useState('original');
   const [flipX, setFlipX] = useState(false);
   const [flipY, setFlipY] = useState(false);
@@ -53,7 +53,7 @@ export default function VideoEditor({ videoBlob, onClose, onApply }) {
     try {
       const result = await exportEditedMedia(
         videoBlob,
-        { start, end, crop, flipX, flipY, filter, audioOnly },
+        { start, end, crop, flipX, flipY, filter, audioOnly, duration },
         setProgress,
       );
       onApply(result);
