@@ -70,13 +70,15 @@ export default function App() {
   // dismissing a newer notification.
   useEffect(() => {
     if (!error && !message) return undefined;
-    const timeout = window.setTimeout(() => {
-      setError('');
-      setMessage('');
-    }, error ? 4500 : 3000);
+    const timeout = window.setTimeout(
+      () => {
+        setError('');
+        setMessage('');
+      },
+      error ? 4500 : 3000,
+    );
     return () => window.clearTimeout(timeout);
   }, [error, message]);
-
 
   useEffect(() => {
     if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing)

@@ -13,7 +13,12 @@ function RecordingDetails({ record, close, remove }) {
     >
       <div className="recording-details-header p-4 border-b border-base-300 flex justify-between items-center">
         <h3 className="text-lg font-bold">{record.title}</h3>
-        <button type="button" aria-label="Close recording details" className="btn btn-ghost btn-square btn-sm" onClick={close}>
+        <button
+          type="button"
+          aria-label="Close recording details"
+          className="btn btn-ghost btn-square btn-sm"
+          onClick={close}
+        >
           <X />
         </button>
       </div>
