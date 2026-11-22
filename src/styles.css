@@ -2569,3 +2569,33 @@ body,
     max-height: calc(100dvh - 16px);
   }
 }
+
+/* Give sparse libraries a useful, balanced second column rather than leaving a
+   large unused rectangle on desktop. */
+.recordings-overview-card {
+  background: #1c2129 !important;
+  color: #e6e9f0;
+  border-color: #343d49;
+  min-height: 290px;
+  max-width: none !important;
+}
+.recordings-overview-card .card-body { padding: 22px; }
+.recordings-overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.recordings-overview-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  background: #292f3a;
+  border: 1px solid #394251;
+  border-radius: 10px;
+}
+.recordings-overview-metrics strong { font-size: 20px; font-weight: 700; color: #fff; }
+.recordings-overview-metrics span { font-size: 11px; color: #b6bdc9; }
+@media (max-width: 560px) {
+  .recordings-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
