@@ -65,20 +65,25 @@ export default function App() {
     [cameras, setCameras] = useState([]),
     [mics, setMics] = useState([]),
     [cameraId, setCameraId] = useState(''),
-    [micId, setMicId] = useState('');
-  const pendingRef = useRef({ phase: 'idle', voiceBusy: false });
-  pendingRef.current = { phase, voiceBusy };
+    [micId, setMicId] = useState(''),
+    [cameraBusy, setCameraBusy] = useState(false);
+  const pendingRef = useRef({ phase: 'idle', voiceBusy: false, saving: false, editing: false });
+  const cameraGeneration = useRef(0);
+  const recordingActive = useRef(false);
+  pendingRef.current = { phase, voiceBusy, saving, editing };
   const prefersReduced = useReducedMotion();
   const navigate = (next, force = false) => {
+    if (next === view) return true;
     if (
       !force &&
-      ((next !== 'studio' && (phase === 'recording' || phase === 'review')) ||
-        (next !== 'voice' && voiceBusy))
+      ((next !== 'studio' && (phase === 'recording' || phase === 'review' || phase === 'processing')) ||
+        (next !== 'voice' && voiceBusy) || saving || editing)
     ) {
-      setError('Save or discard your current recording before switching views.');
-      return;
+      setError('Finish, save or discard your recording before navigating.');
+      return false;
     }
     if (next !== 'studio') {
+      cameraGeneration.current += 1;
       media.current?.getTracks().forEach((t) => t.stop());
       media.current = null;
       setStream(null);
@@ -87,20 +92,22 @@ export default function App() {
     setView(next);
     window.history.pushState(null, '', '#' + next);
     window.scrollTo({ top: 0, behavior: 'instant' });
+    return true;
   };
   useEffect(() => {
     const change = () => {
       const value = window.location.hash.slice(1);
       const next = isView(value) ? value : 'studio';
-      const { phase: currentPhase, voiceBusy: currentVoiceBusy } = pendingRef.current;
-      const hasUnsavedVideo = next !== 'studio' && ['recording', 'review'].includes(currentPhase);
+      const { phase: currentPhase, voiceBusy: currentVoiceBusy, saving: currentSaving, editing: currentEditing } = pendingRef.current;
+      const hasUnsavedVideo = next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
-      if (hasUnsavedVideo || hasUnsavedVoice) {
+      if (hasUnsavedVideo || hasUnsavedVoice || currentSaving || currentEditing) {
         window.history.replaceState(null, '', '#' + (currentVoiceBusy ? 'voice' : 'studio'));
         setError('Save or discard your current recording before switching views.');
         return;
       }
       if (next !== 'studio') {
+        cameraGeneration.current += 1;
         media.current?.getTracks().forEach((track) => track.stop());
         media.current = null;
         setStream(null);
@@ -183,17 +190,24 @@ export default function App() {
   const modes = status?.modes || PRACTICE_MODES,
     chosen = modes.find((m) => m.id === mode) || modes[0];
   const release = () => {
+    cameraGeneration.current += 1;
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     setStream(null);
     setPhase('idle');
   };
   const openCamera = async () => {
+    if (cameraBusy || recordingActive.current || saving || ['review', 'processing'].includes(phase)) return;
+    const generation = ++cameraGeneration.current;
+    setCameraBusy(true);
     setError('');
-    if (!navigator.mediaDevices?.getUserMedia) return setError('Camera needs HTTPS or localhost');
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError('Camera access requires HTTPS or localhost and a supported browser.');
+      setCameraBusy(false);
+      return;
+    }
     try {
-      media.current?.getTracks().forEach((t) => t.stop());
-      const s = await navigator.mediaDevices.getUserMedia({
+      const nextStream = await navigator.mediaDevices.getUserMedia({
         video: cameraId
           ? { deviceId: { ideal: cameraId } }
           : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
@@ -201,14 +215,33 @@ export default function App() {
           ? { deviceId: { ideal: micId } }
           : { echoCancellation: true, noiseSuppression: true },
       });
-      media.current = s;
-      setStream(s);
+      if (generation !== cameraGeneration.current) {
+        nextStream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      media.current?.getTracks().forEach((track) => track.stop());
+      media.current = nextStream;
+      setStream(nextStream);
       setPhase('ready');
+      for (const track of nextStream.getTracks()) {
+        track.addEventListener('ended', () => {
+          if (media.current === nextStream && !recordingActive.current) release();
+        }, { once: true });
+      }
       const devices = await navigator.mediaDevices.enumerateDevices();
-      setCameras(devices.filter((x) => x.kind === 'videoinput'));
-      setMics(devices.filter((x) => x.kind === 'audioinput'));
-    } catch (e) {
-      setError('Camera permission error: ' + e.message);
+      if (generation !== cameraGeneration.current) return;
+      setCameras(devices.filter((device) => device.kind === 'videoinput'));
+      setMics(devices.filter((device) => device.kind === 'audioinput'));
+    } catch (cause) {
+      if (generation === cameraGeneration.current) {
+        setError('Could not enable your camera and microphone: ' + cause.message);
+        if (!media.current?.active) {
+          setStream(null);
+          setPhase('idle');
+        }
+      }
+    } finally {
+      if (generation === cameraGeneration.current) setCameraBusy(false);
     }
   };
   useEffect(() => {
@@ -218,23 +251,28 @@ export default function App() {
     }
   }, [stream, phase, view]);
   const finish = () => {
+    if (!recordingActive.current) return;
+    recordingActive.current = false;
     clearInterval(interval.current);
-    if (videoRec.current?.state !== 'inactive') videoRec.current?.stop();
-    if (audioRec.current?.state !== 'inactive') audioRec.current?.stop();
-    setPhase('review');
+    setPhase('processing');
+    if (videoRec.current?.state === 'recording') videoRec.current.stop();
+    if (audioRec.current?.state === 'recording') audioRec.current.stop();
   };
+
   const start = () => {
+    if (!media.current?.active || phase !== 'ready' || recordingActive.current || cameraBusy) return;
     try {
+      if (!window.MediaRecorder) throw new Error('This browser does not support recording.');
       videoParts.current = [];
       audioParts.current = [];
       setVideoBlob(null);
       setAudioBlob(null);
       setExportKind('video');
-      const vm = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) =>
-        MediaRecorder.isTypeSupported(t),
+      const vm = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((type) =>
+        MediaRecorder.isTypeSupported(type),
       );
-      const am = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((t) =>
-        MediaRecorder.isTypeSupported(t),
+      const am = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((type) =>
+        MediaRecorder.isTypeSupported(type),
       );
       const vr = new MediaRecorder(
         media.current,
@@ -244,33 +282,64 @@ export default function App() {
         new MediaStream(media.current.getAudioTracks()),
         am ? { mimeType: am } : {},
       );
-      vr.ondataavailable = (e) => e.data.size && videoParts.current.push(e.data);
-      ar.ondataavailable = (e) => e.data.size && audioParts.current.push(e.data);
-      vr.onstop = () =>
-        setVideoBlob(new Blob(videoParts.current, { type: vr.mimeType || 'video/webm' }));
-      ar.onstop = () =>
-        setAudioBlob(new Blob(audioParts.current, { type: ar.mimeType || 'audio/webm' }));
-      vr.start(1000);
-      ar.start(1000);
+      let completed = 0;
+      let videoResult = null;
+      let audioResult = null;
+      const conclude = () => {
+        completed += 1;
+        if (completed !== 2) return;
+        media.current?.getTracks().forEach((track) => track.stop());
+        media.current = null;
+        setStream(null);
+        videoRec.current = null;
+        audioRec.current = null;
+        if (!videoResult?.size) {
+          setError('No video frames were captured. Check camera permissions and retry.');
+          setPhase('idle');
+          return;
+        }
+        setVideoBlob(videoResult);
+        setAudioBlob(audioResult?.size ? audioResult : null);
+        setPhase('review');
+      };
+      vr.ondataavailable = (event) => { if (event.data.size) videoParts.current.push(event.data); };
+      ar.ondataavailable = (event) => { if (event.data.size) audioParts.current.push(event.data); };
+      vr.onstop = () => {
+        videoResult = new Blob(videoParts.current, { type: vr.mimeType || 'video/webm' });
+        conclude();
+      };
+      ar.onstop = () => {
+        audioResult = new Blob(audioParts.current, { type: ar.mimeType || 'audio/webm' });
+        conclude();
+      };
+      const failed = () => {
+        setError('Recording failed. Please try again.');
+        finish();
+      };
+      vr.onerror = failed;
+      ar.onerror = failed;
       videoRec.current = vr;
       audioRec.current = ar;
+      recordingActive.current = true;
+      vr.start(1000);
+      ar.start(1000);
       startAt.current = Date.now();
       setSeconds(0);
       setPhase('recording');
-      interval.current = setInterval(
-        () =>
-          setSeconds((prev) => {
-            const n = Math.floor((Date.now() - startAt.current) / 1000);
-            if (n >= duration) {
-              queueMicrotask(finish);
-              return duration;
-            }
-            return n;
-          }),
-        250,
-      );
-    } catch (e) {
-      setError('Unable to record: ' + e.message);
+      interval.current = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startAt.current) / 1000);
+        setSeconds(Math.min(duration, elapsed));
+        if (elapsed >= duration) finish();
+      }, 250);
+    } catch (cause) {
+      recordingActive.current = false;
+      clearInterval(interval.current);
+      try {
+        if (videoRec.current?.state === 'recording') videoRec.current.stop();
+        if (audioRec.current?.state === 'recording') audioRec.current.stop();
+      } catch { /* Recorder may not have started. */ }
+      setError('Unable to start recording: ' + cause.message);
+      setPhase(media.current?.active ? 'ready' : 'idle');
     }
   };
   const retake = () => {
@@ -278,7 +347,7 @@ export default function App() {
     setAudioBlob(null);
     setExportKind('video');
     setSeconds(0);
-    setPhase(stream ? 'ready' : 'idle');
+    setPhase('idle');
   };
   const save = async () => {
     if (!status?.connected) return setError('Connect your Google account first');
@@ -394,6 +463,7 @@ export default function App() {
               {view === 'studio' && (
                 <StudioView
                   status={status}
+                  cameraBusy={cameraBusy}
                   topic={topic}
                   phase={phase}
                   videoBlob={videoBlob}
