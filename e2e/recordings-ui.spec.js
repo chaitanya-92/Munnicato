@@ -79,6 +79,22 @@ test('recording deletion requires confirmation and cancel does not delete', asyn
   const confirm = page.getByRole('dialog', { name: 'Delete recording confirmation' });
   await expect(confirm).toBeVisible();
   await expect(confirm.getByText('Free practice')).toBeVisible();
+  const modalColors = await confirm.evaluate((node) => {
+    const selectors = ['.delete-confirm-modal','.delete-confirm-actions','.delete-confirm-cancel','.delete-confirm-action'];
+    return selectors.map((selector) => {
+      const element = node.querySelector(selector);
+      const style = getComputedStyle(element);
+      return { selector, background: style.backgroundColor, foreground: style.color, cursor: style.cursor };
+    });
+  });
+  for (const color of modalColors) {
+    const channels = color.background.match(/[0-9]+/g).slice(0,3).map(Number);
+    expect(Math.max(...channels), color.selector).toBeLessThan(205);
+    expect(color.cursor === 'pointer' || color.selector.includes('modal') || color.selector.includes('actions')).toBe(true);
+  }
+  expect(modalColors[2].foreground).not.toBe(modalColors[2].background);
+  expect(modalColors[3].foreground).not.toBe(modalColors[3].background);
+
   await confirm.getByRole('button', { name: 'Cancel' }).click();
   await expect(confirm).toHaveCount(0);
   expect(deleted).toBe(false);
@@ -162,4 +178,14 @@ test('all actionable areas display pointer cursor, including icons, modal tabs a
       .getByRole('dialog', { name: 'Delete recording confirmation' })
       .getByRole('button', { name: 'Delete permanently' }),
   );
+});
+
+test('sidebar omits redundant WORKSPACE label and retains navigation categories', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#recordings');
+  const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
+  await expect(sidebar.locator('.sidebar-workspace-label')).toHaveCount(0);
+  await expect(sidebar.getByText('Practice', { exact: true })).toBeVisible();
+  await expect(sidebar.getByText('Learn', { exact: true })).toBeVisible();
+  await expect(sidebar.getByText('Your activity', { exact: true })).toBeVisible();
 });
