@@ -41,7 +41,7 @@ export function cropRect(width, height, ratio) {
  */
 export function normalizedCropRect(width, height, selection) {
   if (!selection) return cropRect(width, height, null);
-  const finite = (v, fallback) => Number.isFinite(Number(v)) ? Number(v) : fallback;
+  const finite = (v, fallback) => (Number.isFinite(Number(v)) ? Number(v) : fallback);
   const x = Math.max(0, Math.min(0.99, finite(selection.x, 0)));
   const y = Math.max(0, Math.min(0.99, finite(selection.y, 0)));
   const w = Math.max(0.01, Math.min(1 - x, finite(selection.width, 1)));
@@ -148,9 +148,10 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
     } else {
       const originalRatio =
         options.crop === 'original' ? null : CROP_RATIOS.find((r) => r.id === options.crop)?.ratio;
-      const crop = options.crop === 'free'
-        ? normalizedCropRect(video.videoWidth, video.videoHeight, options.cropSelection)
-        : cropRect(video.videoWidth, video.videoHeight, originalRatio);
+      const crop =
+        options.crop === 'free'
+          ? normalizedCropRect(video.videoWidth, video.videoHeight, options.cropSelection)
+          : cropRect(video.videoWidth, video.videoHeight, originalRatio);
       if (!crop.width || !crop.height) throw new Error('The video dimensions are invalid.');
       const canvas = document.createElement('canvas');
       const shrink = Math.min(1, 1280 / crop.width, 720 / crop.height);
