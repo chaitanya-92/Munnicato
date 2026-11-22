@@ -60,16 +60,18 @@ export default function StudioView({
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={
-                'badge badge-sm border ' +
-                (phase === 'recording'
-                  ? 'badge-error'
-                  : phase === 'review'
-                    ? 'badge-primary badge-outline'
-                    : phase === 'ready'
-                      ? 'badge-success badge-outline'
-                      : 'badge-ghost')
-              }>
+              <span
+                className={
+                  'badge badge-sm border ' +
+                  (phase === 'recording'
+                    ? 'badge-error'
+                    : phase === 'review'
+                      ? 'badge-primary badge-outline'
+                      : phase === 'ready'
+                        ? 'badge-success badge-outline'
+                        : 'badge-ghost')
+                }
+              >
                 {phase === 'idle'
                   ? 'Camera off'
                   : phase === 'ready'
@@ -120,15 +122,30 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap gap-3 items-center justify-between pt-3 pb-2">
             <div className="flex flex-wrap items-center gap-2">
-              <button type="button" className="btn btn-primary btn-sm" onClick={start} disabled={phase !== 'ready' || saving}>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={start}
+                disabled={phase !== 'ready' || saving}
+              >
                 <span className="text-[10px]">●</span> Start recording
               </button>
-              <button type="button" className="btn btn-outline btn-sm" onClick={finish} disabled={phase !== 'recording'}>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={finish}
+                disabled={phase !== 'recording'}
+              >
                 <Square size={14} /> Stop recording
               </button>
               {phase === 'review' && (
                 <>
-                  <button type="button" className="btn btn-outline btn-sm" onClick={retake} disabled={saving}>
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={retake}
+                    disabled={saving}
+                  >
                     <RotateCcw size={14} /> Retake
                   </button>
                   <button
@@ -145,8 +162,16 @@ export default function StudioView({
                     className="btn btn-primary btn-sm"
                     onClick={save}
                   >
-                    {saving ? <span className="loading loading-spinner loading-xs" /> : <CloudUpload size={15} />}
-                    {saving ? 'Uploading…' : exportKind === 'audio' ? 'Save audio to Drive' : 'Save video to Drive'}
+                    {saving ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : (
+                      <CloudUpload size={15} />
+                    )}
+                    {saving
+                      ? 'Uploading…'
+                      : exportKind === 'audio'
+                        ? 'Save audio to Drive'
+                        : 'Save video to Drive'}
                   </button>
                 </>
               )}
