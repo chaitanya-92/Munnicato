@@ -11,7 +11,12 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MODES, metrics, safeReport } from './coach.js';
 import { findOrCreateFolder } from './drive-library.js';
-import { firestoreLibrary, firestoreLearning, firestoreStories, firebaseConfigured } from './firestore.js';
+import {
+  firestoreLibrary,
+  firestoreLearning,
+  firestoreStories,
+  firebaseConfigured,
+} from './firestore.js';
 
 const app = express(),
   port = +(process.env.PORT || 3000),
@@ -154,7 +159,9 @@ app.post('/api/logout', (req, res) =>
     res.json({ ok: true });
   }),
 );
-const validDate = (date) => typeof date === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+const validDate = (date) =>
+  typeof date === 'string' &&
+  /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
   !Number.isNaN(new Date(date + 'T12:00:00Z').getTime()) &&
   new Date(date + 'T12:00:00Z').toISOString().startsWith(date);
 
@@ -162,13 +169,19 @@ app.get('/api/daily-learning/:date', guard, async (req, res, next) => {
   if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date' });
   try {
     res.json(await firestoreLearning.get(req.session.user.id, req.params.date));
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 app.put('/api/daily-learning/:date', guard, async (req, res, next) => {
   if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date' });
   const words = req.body?.practicedWords;
-  if (!Array.isArray(words) || words.length > 10 || words.some((word) => typeof word !== 'string' || word.length > 40) ||
-      typeof req.body?.questionPracticed !== 'boolean') {
+  if (
+    !Array.isArray(words) ||
+    words.length > 10 ||
+    words.some((word) => typeof word !== 'string' || word.length > 40) ||
+    typeof req.body?.questionPracticed !== 'boolean'
+  ) {
     return res.status(400).json({ error: 'Invalid daily practice status' });
   }
   try {
@@ -178,22 +191,34 @@ app.put('/api/daily-learning/:date', guard, async (req, res, next) => {
     };
     await firestoreLearning.save(req.session.user.id, req.params.date, clean);
     res.json({ date: req.params.date, ...clean });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 const storyId = (value) => typeof value === 'string' && /^[0-9a-f-]{36}$/i.test(value);
 const cleanStory = (body = {}) => ({
-  title: String(body.title || '').trim().slice(0, 100),
+  title: String(body.title || '')
+    .trim()
+    .slice(0, 100),
   who: String(body.who || '').slice(0, 500),
   what: String(body.what || '').slice(0, 2000),
   where: String(body.where || '').slice(0, 500),
   when: String(body.when || '').slice(0, 300),
   meaning: String(body.meaning || '').slice(0, 2000),
-  tags: Array.isArray(body.tags) ? body.tags.filter((tag) => typeof tag === 'string').slice(0, 8).map((tag) => tag.slice(0, 35)) : [],
+  tags: Array.isArray(body.tags)
+    ? body.tags
+        .filter((tag) => typeof tag === 'string')
+        .slice(0, 8)
+        .map((tag) => tag.slice(0, 35))
+    : [],
 });
 app.get('/api/stories', guard, async (req, res, next) => {
-  try { res.json(await firestoreStories.list(req.session.user.id)); }
-  catch (error) { next(error); }
+  try {
+    res.json(await firestoreStories.list(req.session.user.id));
+  } catch (error) {
+    next(error);
+  }
 });
 app.put('/api/stories/:id', guard, async (req, res, next) => {
   if (!storyId(req.params.id)) return res.status(400).json({ error: 'Invalid story ID' });
@@ -202,14 +227,18 @@ app.put('/api/stories/:id', guard, async (req, res, next) => {
   try {
     await firestoreStories.save(req.session.user.id, req.params.id, data);
     res.json({ id: req.params.id, ...data });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 app.delete('/api/stories/:id', guard, async (req, res, next) => {
   if (!storyId(req.params.id)) return res.status(400).json({ error: 'Invalid story ID' });
   try {
     await firestoreStories.remove(req.session.user.id, req.params.id);
     res.json({ ok: true });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get('/api/recordings', guard, async (req, res, next) => {

@@ -50,7 +50,9 @@ function userDocument(userId) {
 export const firestoreLearning = {
   async get(userId, date) {
     const snapshot = await userDocument(userId).collection('dailyLearning').doc(date).get();
-    return snapshot.exists ? snapshot.data() : { date, practicedWords: [], questionPracticed: false };
+    return snapshot.exists
+      ? snapshot.data()
+      : { date, practicedWords: [], questionPracticed: false };
   },
   async save(userId, date, data) {
     await userDocument(userId).collection('dailyLearning').doc(date).set(
@@ -67,14 +69,21 @@ export const firestoreLearning = {
 
 export const firestoreStories = {
   async list(userId) {
-    const snapshot = await userDocument(userId).collection('storyBank').orderBy('updatedAt', 'desc').limit(100).get();
+    const snapshot = await userDocument(userId)
+      .collection('storyBank')
+      .orderBy('updatedAt', 'desc')
+      .limit(100)
+      .get();
     return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
   },
   async save(userId, id, data) {
-    await userDocument(userId).collection('storyBank').doc(id).set({
-      ...data,
-      updatedAt: new Date().toISOString(),
-    });
+    await userDocument(userId)
+      .collection('storyBank')
+      .doc(id)
+      .set({
+        ...data,
+        updatedAt: new Date().toISOString(),
+      });
   },
   async remove(userId, id) {
     await userDocument(userId).collection('storyBank').doc(id).delete();
