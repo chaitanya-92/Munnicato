@@ -2303,7 +2303,6 @@ html body [role='button']:not([aria-disabled='true']) svg {
   cursor: pointer;
 }
 
-
 /* Unified navigation chrome: header and sidebar use one surface and no seams. */
 .workspace-shell .workspace-topbar,
 .workspace-shell .sidebar-desktop,
@@ -2313,10 +2312,18 @@ html body [role='button']:not([aria-disabled='true']) svg {
   border: 0 !important;
   box-shadow: none !important;
 }
-.workspace-shell .workspace-topbar { color: #f0f1f5; }
-.workspace-shell .sidebar-desktop .sidebar-nav-item.is-active { color: #ffd5e6; }
-.workspace-shell .sidebar-desktop .sidebar-nav-item:hover:not(.is-active) { background: #242830; }
-.workspace-shell #home { background: #15181e; }
+.workspace-shell .workspace-topbar {
+  color: #f0f1f5;
+}
+.workspace-shell .sidebar-desktop .sidebar-nav-item.is-active {
+  color: #ffd5e6;
+}
+.workspace-shell .sidebar-desktop .sidebar-nav-item:hover:not(.is-active) {
+  background: #242830;
+}
+.workspace-shell #home {
+  background: #15181e;
+}
 
 /* Insights progress rows: no white backgrounds, transparent labels, or unreadable gray. */
 .workspace-shell .insights-page .insights-session-row {
@@ -2326,7 +2333,9 @@ html body [role='button']:not([aria-disabled='true']) svg {
   min-height: 46px;
   gap: 12px;
   font-weight: 520;
-  transition: background-color 160ms ease, border-color 160ms ease;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
 }
 .workspace-shell .insights-page .insights-session-row.is-complete {
   background: #21352e !important;
@@ -2337,8 +2346,12 @@ html body [role='button']:not([aria-disabled='true']) svg {
   font-weight: 600;
   font-size: 12px;
 }
-.workspace-shell .insights-page .insights-session-status.is-todo { color: #adb5c2 !important; }
-.workspace-shell .insights-page .insights-session-status.is-done { color: #73dda9 !important; }
+.workspace-shell .insights-page .insights-session-status.is-todo {
+  color: #adb5c2 !important;
+}
+.workspace-shell .insights-page .insights-session-status.is-done {
+  color: #73dda9 !important;
+}
 .workspace-shell .insights-page .insights-empty-state {
   color: #c3cad6;
   background: #282d37 !important;
@@ -2359,10 +2372,20 @@ html body [role='button']:not([aria-disabled='true']) svg {
 }
 
 /* Palette safety net for legacy utility colors on dark page surfaces. */
-.workspace-shell .bg-pink-50 { background-color: #332633 !important; }
-.workspace-shell .bg-white { background-color: #222630 !important; }
+.workspace-shell .bg-pink-50 {
+  background-color: #332633 !important;
+}
+.workspace-shell .bg-white {
+  background-color: #222630 !important;
+}
 .workspace-shell .text-gray-400,
-.workspace-shell .text-gray-500 { color: #b4bdca !important; }
+.workspace-shell .text-gray-500 {
+  color: #b4bdca !important;
+}
 .workspace-shell .text-gray-600,
-.workspace-shell .text-gray-700 { color: #d7dce6 !important; }
-.workspace-shell .border-gray-200 { border-color: #3a414e !important; }
+.workspace-shell .text-gray-700 {
+  color: #d7dce6 !important;
+}
+.workspace-shell .border-gray-200 {
+  border-color: #3a414e !important;
+}
