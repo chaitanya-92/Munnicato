@@ -161,7 +161,7 @@ app.post('/api/logout', (req, res) =>
 );
 const validDate = (date) =>
   typeof date === 'string' &&
-  /^\\d{4}-\\d{2}-\\d{2}$/.test(date) &&
+  /^\d{4}-\d{2}-\d{2}$/.test(date) &&
   !Number.isNaN(new Date(date + 'T12:00:00Z').getTime()) &&
   new Date(date + 'T12:00:00Z').toISOString().startsWith(date);
 
