@@ -101,9 +101,10 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
     await waitFor(video, 'loadedmetadata', 'Unable to read the original video.');
     // Chrome sometimes reports Infinity for WebM recordings without duration metadata.
     // The actual recorded length is passed from the Studio as a fallback.
-    const total = Number.isFinite(video.duration) && video.duration > 0
-      ? video.duration
-      : Number(options.duration);
+    const total =
+      Number.isFinite(video.duration) && video.duration > 0
+        ? video.duration
+        : Number(options.duration);
     if (!Number.isFinite(total) || total <= 0)
       throw new Error('The original video has no valid duration.');
 
