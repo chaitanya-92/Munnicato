@@ -19,6 +19,7 @@ import {
 } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
 import { detectRecordingMime, recordingExtension } from './media-validation.js';
+import { classifyFirestoreError } from './firestore-errors.js';
 
 const app = express(),
   port = +(process.env.PORT || 3000),
@@ -460,6 +461,16 @@ if (existsSync(dist)) {
 }
 
 app.use((err, req, res, next) => {
+  const firestore = classifyFirestoreError(err);
+  if (firestore) {
+    // Log the stable category, not service-account contents or SDK payloads.
+    console.error('[Firestore]', firestore.code, 'Check Firebase project/database setup.');
+    if (res.headersSent) return next(err);
+    return res.status(firestore.status).json({
+      error: firestore.error,
+      code: firestore.code,
+    });
+  }
   console.error(err.message);
   if (res.headersSent) return next(err);
   res
