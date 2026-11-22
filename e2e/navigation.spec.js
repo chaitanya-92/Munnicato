@@ -195,7 +195,7 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
     });
   await expect(sidebar.getByRole('button', { name: /Recordings/i })).toBeVisible();
   await expect.poll(checkNavFits).toBe(true);
-  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(sidebar.getByRole('button', { name: 'Recordings' })).toBeVisible();
   await expect.poll(checkNavFits).toBe(true);
   await sidebar.getByRole('button', { name: 'Recordings' }).click();
@@ -256,7 +256,7 @@ test('all seven navigation destinations remain visible and centered in collapsed
     'page',
   );
 
-  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect
     .poll(() => sidebar.evaluate((node) => Math.round(node.getBoundingClientRect().width)))
     .toBe(64);
@@ -281,7 +281,7 @@ test('all seven navigation destinations remain visible and centered in collapsed
   }
   await sidebar.getByRole('button', { name: 'Coach' }).click();
   await expect(page.getByRole('heading', { name: 'Personal Coach' })).toBeVisible();
-  await sidebar.getByRole('button', { name: 'Expand sidebar' }).click();
+  await page.locator('.workspace-topbar').getByRole('button', { name: 'Expand sidebar' }).click();
   await expect(sidebar.getByRole('button', { name: /Coach/i })).toHaveAttribute(
     'aria-current',
     'page',
@@ -299,7 +299,7 @@ test('sidebar has no internal vertical scroll at regular desktop height', async 
   }));
   expect(expanded.scrollHeight).toBeLessThanOrEqual(expanded.clientHeight);
   expect(expanded.navOverflow).toBe('hidden');
-  await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+  await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
   const collapsed = await sidebar.evaluate((node) => ({
     scrollHeight: node.scrollHeight,
     clientHeight: node.clientHeight,
@@ -315,7 +315,7 @@ test('desktop navbar joins the sidebar with no top gap and brand lives inside si
     await page.goto('/#vocabulary');
     const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
     if (collapsed) {
-      await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+      await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
       await expect
         .poll(() => sidebar.evaluate((node) => Math.round(node.getBoundingClientRect().width)))
         .toBe(64);
@@ -325,15 +325,17 @@ test('desktop navbar joins the sidebar with no top gap and brand lives inside si
     const bounds = await page.evaluate(() => {
       const sidebar = document.querySelector('.sidebar-desktop').getBoundingClientRect();
       const topbar = document.querySelector('.workspace-topbar').getBoundingClientRect();
-      const toggle = document.querySelector('.sidebar-edge-toggle').getBoundingClientRect();
+      const toggle = document.querySelector('.topbar-sidebar-toggle').getBoundingClientRect();
       const main = document.querySelector('#home').getBoundingClientRect();
       return { sidebar, topbar, toggle, main };
     });
     expect(Math.abs(bounds.sidebar.top - bounds.topbar.top)).toBeLessThanOrEqual(1);
     expect(Math.abs(bounds.sidebar.right - bounds.topbar.left)).toBeLessThanOrEqual(1);
     expect(Math.abs(bounds.sidebar.right - bounds.main.left)).toBeLessThanOrEqual(1);
-    expect(bounds.toggle.left).toBeLessThan(bounds.sidebar.right);
-    expect(bounds.toggle.right).toBeGreaterThan(bounds.sidebar.right);
+    expect(bounds.toggle.left).toBeGreaterThanOrEqual(bounds.sidebar.right);
+    expect(bounds.toggle.right).toBeLessThan(bounds.topbar.right);
+    expect(bounds.toggle.top).toBeGreaterThanOrEqual(bounds.topbar.top);
+    expect(bounds.toggle.bottom).toBeLessThanOrEqual(bounds.topbar.bottom);
     expect(bounds.sidebar.width).toBe(collapsed ? 64 : 240);
   }
 });
@@ -352,4 +354,45 @@ test('mobile navbar retains logo and navigation without desktop sidebar gap', as
   expect(layout.headerLeft).toBe(0);
   expect(layout.mainLeft).toBe(0);
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
+});
+
+test('desktop chrome places a compact header toggle immediately outside sidebar, with matching dark surfaces', async ({ page }) => {
+  for (const collapsed of [false, true]) {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/#coach');
+    if (collapsed) {
+      await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
+      await expect.poll(() => page.locator('.sidebar-desktop').evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(64);
+    }
+    const dimensions = await page.evaluate(() => {
+      const aside = document.querySelector('.sidebar-desktop').getBoundingClientRect();
+      const header = document.querySelector('.workspace-topbar').getBoundingClientRect();
+      const toggle = document.querySelector('.topbar-sidebar-toggle').getBoundingClientRect();
+      const asideBg = getComputedStyle(document.querySelector('.sidebar-desktop')).backgroundColor;
+      const headerBg = getComputedStyle(document.querySelector('.workspace-topbar')).backgroundColor;
+      return {
+        apart: Math.abs(header.left - aside.right),
+        top: Math.abs(header.top - aside.top),
+        buttonInset: toggle.left - header.left,
+        buttonHeight: toggle.height,
+        asideBg, headerBg,
+      };
+    });
+    expect(dimensions.apart).toBeLessThanOrEqual(1);
+    expect(dimensions.top).toBeLessThanOrEqual(1);
+    expect(dimensions.buttonInset).toBeGreaterThanOrEqual(8);
+    expect(dimensions.buttonInset).toBeLessThanOrEqual(20);
+    expect(dimensions.buttonHeight).toBe(32);
+    expect(dimensions.asideBg).toBe(dimensions.headerBg);
+    await expect(page.locator('.workspace-topbar .topbar-breadcrumb-page')).toHaveText('Coach');
+  }
+});
+
+test('favicon points to actual Munnicato branding asset', async ({ page }) => {
+  await page.goto('/#studio');
+  const icon = page.locator('link[rel="icon"]');
+  await expect(icon).toHaveAttribute('href', '/favicon.svg');
+  const response = await page.request.get('/favicon.svg');
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain('<svg');
 });
