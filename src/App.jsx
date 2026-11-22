@@ -29,13 +29,18 @@ import InsightsView from './views/InsightsView.jsx';
 import RecordingsView from './views/RecordingsView.jsx';
 import VoiceRecorderView from './views/VoiceRecorderView.jsx';
 import VideoEditor from './components/VideoEditor.jsx';
+import Sidebar from './components/Sidebar.jsx';
+import CoachView from './views/CoachView.jsx';
+import { isView } from './config/navigation.js';
 export default function App() {
   const [view, setView] = useState(() => {
       const v = window.location.hash.slice(1);
-      return ['studio', 'voice', 'insights', 'recordings'].includes(v) ? v : 'studio';
+      return isView(v) ? v : 'studio';
     }),
     [pendingDelete, setPendingDelete] = useState(null),
     [voiceBusy, setVoiceBusy] = useState(false),
+    [sidebarCollapsed, setSidebarCollapsed] = useState(false),
+    [mobileNavOpen, setMobileNavOpen] = useState(false),
     [search, setSearch] = useState(''),
     [aiConsent, setAiConsent] = useState(false),
     [status, setStatus] = useState(null),
@@ -83,7 +88,7 @@ export default function App() {
   useEffect(() => {
     const change = () => {
       const value = window.location.hash.slice(1);
-      const next = ['studio', 'voice', 'insights', 'recordings'].includes(value) ? value : 'studio';
+      const next = isView(value) ? value : 'studio';
       const { phase: currentPhase, voiceBusy: currentVoiceBusy } = pendingRef.current;
       const hasUnsavedVideo = next !== 'studio' && ['recording', 'review'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
@@ -357,31 +362,22 @@ export default function App() {
     avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
   return (
     <div data-theme="munnicato" className="workspace-shell min-h-screen">
-      <Header status={status} logout={logout} view={view} navigate={navigate} />
-      <main id="home" className="max-w-7xl mx-auto px-3 md:px-5 pb-3">
-        <div
-          className="tabs tabs-box bg-base-200 sm:hidden mt-4 w-full grid grid-cols-4"
-          role="tablist"
-          aria-label="App sections"
-        >
-          {[
-            ['studio', 'Studio'],
-            ['voice', 'Voice'],
-            ['insights', 'Insights'],
-            ['recordings', 'Recordings'],
-          ].map(([id, name]) => (
-            <button
-              type="button"
-              role="tab"
-              aria-selected={view === id}
-              key={id}
-              className={'tab ' + (view === id ? 'tab-active' : '')}
-              onClick={() => navigate(id)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+      <Header
+        status={status}
+        logout={logout}
+        navigate={navigate}
+        openSidebar={() => setMobileNavOpen(true)}
+      />
+      <div className="flex min-h-[calc(100vh-68px)]">
+        <Sidebar
+          view={view}
+          navigate={navigate}
+          collapsed={sidebarCollapsed}
+          toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
+          mobileOpen={mobileNavOpen}
+          setMobileOpen={setMobileNavOpen}
+        />
+      <main id="home" className="flex-1 min-w-0 w-full px-3 md:px-6 pb-4">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
@@ -393,6 +389,7 @@ export default function App() {
             {view === 'studio' && (
               <StudioView
                 status={status}
+                topic={topic}
                 phase={phase}
                 videoBlob={videoBlob}
                 videoUrl={videoUrl}
@@ -432,6 +429,17 @@ export default function App() {
                 }}
               />
             )}
+            {view === 'coach' && (
+              <CoachView
+                records={records}
+                onReview={(record) => setSelected(record)}
+                onPractice={(exercise) => {
+                  setMode(exercise.mode);
+                  setTopic(exercise.prompt);
+                  navigate('studio');
+                }}
+              />
+            )}
             {view === 'insights' && <InsightsView records={records} todays={todays} avg={avg} />}
             {view === 'recordings' && (
               <RecordingsView
@@ -450,6 +458,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      </div>
       {(error || message) && (
         <div className="toast toast-end toast-top z-[120]">
           <div
