@@ -75,7 +75,9 @@ function SidebarHeader({ collapsed, toggleCollapsed }) {
       }
     >
       {!collapsed && (
-        <span className="px-1 text-[10px] font-bold uppercase tracking-[0.13em] text-base-content/55">Workspace</span>
+        <span className="px-1 text-[10px] font-bold uppercase tracking-[0.13em] text-base-content/55">
+          Workspace
+        </span>
       )}
       <button
         type="button"
