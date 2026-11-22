@@ -13,7 +13,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
   const [uploadError, setUploadError] = useState('');
 
   useEffect(() => {
-    onPendingChange(phase === 'recording' || phase === 'review' || saving);
+    onPendingChange(['starting', 'recording', 'processing', 'review'].includes(phase) || saving);
   }, [phase, saving, onPendingChange]);
 
   useEffect(() => () => onPendingChange(false), [onPendingChange]);
@@ -62,7 +62,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
           <span
             className={'badge badge-sm ' + (phase === 'recording' ? 'badge-error' : 'badge-ghost')}
           >
-            {phase === 'recording' ? 'Recording' : phase === 'review' ? 'Review' : 'Ready'}
+            {phase === 'starting' ? 'Opening mic' : phase === 'recording' ? 'Recording' : phase === 'processing' ? 'Finalizing' : phase === 'review' ? 'Review' : 'Microphone off'}
           </span>
         </div>
 
@@ -78,6 +78,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
           <p className="text-xs text-base-content/60">
             {phase === 'recording'
               ? 'Capturing your voice · maximum 5 minutes'
+              : phase === 'starting'
+                ? 'Waiting for microphone permission…'
+                : phase === 'processing'
+                  ? 'Finalizing your audio…'
               : phase === 'review'
                 ? 'Listen to your recording before saving'
                 : 'Microphone only · no camera permission required'}
@@ -88,6 +92,12 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
+          {(phase === 'starting' || phase === 'processing') && (
+            <div className="flex items-center gap-2 text-xs text-base-content/60" role="status">
+              <span className="loading loading-spinner loading-sm" />
+              {phase === 'starting' ? 'Opening microphone…' : 'Finalizing audio…'}
+            </div>
+          )}
           {phase === 'idle' && (
             <button type="button" onClick={start} className="btn btn-primary">
               <Mic size={16} /> Start voice recording
