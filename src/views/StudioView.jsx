@@ -131,7 +131,12 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="tooltip tooltip-bottom" data-tip={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}>
+              <span
+                className="tooltip tooltip-bottom"
+                data-tip={
+                  phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'
+                }
+              >
                 <button
                   type="button"
                   className="studio-record-button studio-record-start"
