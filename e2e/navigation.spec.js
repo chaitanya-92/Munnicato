@@ -606,11 +606,16 @@ test('enabled click targets really receive pointer hits across workspace routes'
   }
 });
 
-
 test('real pointer-hand SVG appears on hover across all workspace pages', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const route of [
-    'studio', 'voice', 'coach', 'vocabulary', 'questions', 'insights', 'recordings',
+    'studio',
+    'voice',
+    'coach',
+    'vocabulary',
+    'questions',
+    'insights',
+    'recordings',
   ]) {
     await page.goto('/#' + route);
     const button = page.locator('.sidebar-desktop .sidebar-nav-item').first();
@@ -619,15 +624,16 @@ test('real pointer-hand SVG appears on hover across all workspace pages', async 
     const hand = page.getByTestId('pointer-hand');
     await expect(hand, 'No visible hand over sidebar on #' + route).toHaveClass(/is-visible/);
     await expect(page.locator('html')).toHaveAttribute('data-munnicato-pointer-hand', 'true');
-    const state = await hand.evaluate(node => ({
+    const state = await hand.evaluate((node) => ({
       opacity: getComputedStyle(node).opacity,
       visibility: getComputedStyle(node).visibility,
       pointerEvents: getComputedStyle(node).pointerEvents,
     }));
     expect(state).toEqual({ opacity: '1', visibility: 'visible', pointerEvents: 'none' });
     await page.mouse.move(1100, 820);
-    await expect(hand, 'Hand did not disappear over plain canvas on #' + route)
-      .not.toHaveClass(/is-visible/);
+    await expect(hand, 'Hand did not disappear over plain canvas on #' + route).not.toHaveClass(
+      /is-visible/,
+    );
     await expect(page.locator('html')).not.toHaveAttribute('data-munnicato-pointer-hand', 'true');
   }
 });
