@@ -5,8 +5,9 @@ import useVoiceRecorder from '../hooks/useVoiceRecorder.js';
 import { request } from '../lib/api.js';
 import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
+import RecorderStatus from '../components/RecorderStatus.jsx';
 
-export default function VoiceRecorderView({ connected, onSaved, onPendingChange }) {
+export default function VoiceRecorderView({ connected, onSaved, onPendingChange, practice }) {
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset } = useVoiceRecorder();
   const [saving, setSaving] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
@@ -30,9 +31,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
     const isMp4 = audioBlob.type.includes('mp4');
     const form = new FormData();
     form.append('voice', audioBlob, isMp4 ? 'voice.m4a' : 'voice.webm');
-    form.append('title', 'Voice recording');
-    form.append('mode', 'free');
-    form.append('prompt', 'Audio-only speaking practice');
+    form.append('title', practice?.label || 'Voice recording');
+    form.append('mode', practice?.mode || 'free');
+    form.append('prompt', practice?.prompt || 'Audio-only speaking practice');
     form.append('duration', String(Math.max(1, elapsed)));
     form.append('aiConsent', String(aiConsent));
 
@@ -59,20 +60,14 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
               Record audio without using your camera. Save privately to Google Drive.
             </p>
           </div>
-          <span
-            className={'badge badge-sm ' + (phase === 'recording' ? 'badge-error' : 'badge-ghost')}
-          >
-            {phase === 'starting'
-              ? 'Opening mic'
-              : phase === 'recording'
-                ? 'Recording'
-                : phase === 'processing'
-                  ? 'Finalizing'
-                  : phase === 'review'
-                    ? 'Review'
-                    : 'Microphone off'}
-          </span>
+          <RecorderStatus phase={phase} kind="audio" />
         </div>
+
+        {practice?.prompt && (
+          <div className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs text-base-content/75">
+            <span className="font-semibold">Practice focus:</span> {practice.prompt}
+          </div>
+        )}
 
         <div className="voice-stage rounded-xl flex flex-col items-center justify-center gap-4 py-12 px-4">
           <div
