@@ -1,3 +1,4 @@
+import React from 'react';
 import { Video, Mic, TrendingUp, Library, ArrowRight, LogOut } from 'lucide-react';
 import Logo from './Logo.jsx';
 function Header({ status, logout, view, navigate }) {
