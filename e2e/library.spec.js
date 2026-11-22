@@ -6,6 +6,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
 
+  let deleteRequests = 0;
   const id = '15c0e011-3551-4ab6-aece-6dc2b0a9451e';
   const item = {
     id,
@@ -52,6 +53,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   );
   await page.route('**/api/recordings/' + id, (route) => {
     if (route.request().method() === 'DELETE') {
+      deleteRequests += 1;
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -80,6 +82,8 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await dialog.getByRole('button', { name: 'Delete recording' }).click();
   await expect(page.getByText('Delete this recording?')).toBeVisible();
   await page.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect.poll(() => deleteRequests).toBe(1);
+  await expect(page.getByText('Recording deleted from Drive and library.')).toBeVisible();
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search recordings' }).fill('');
   await expect(page.getByText('Your recording library is ready')).toBeVisible();
