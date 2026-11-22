@@ -2,19 +2,19 @@
 @plugin "daisyui" { themes: false; }
 @plugin "daisyui/theme" {
  name:"munnicato";default:true;prefersdark:false;color-scheme:light;
- --color-base-100:#ffffff;--color-base-200:#faf8f9;--color-base-300:#f2edf0;--color-base-content:#29262d;
+ --color-base-100:#ffffff;--color-base-200:#f8f8f9;--color-base-300:#eceaec;--color-base-content:#29262d;
  --color-primary:#c43b78;--color-primary-content:#ffffff;
- --color-secondary:#eee0e7;--color-secondary-content:#6a3450;
+ --color-secondary:#f5e9ee;--color-secondary-content:#5c3549;
  --color-accent:#a83567;--color-accent-content:#ffffff;
  --color-neutral:#302b32;--color-neutral-content:#ffffff;
  --color-info:#40749d;--color-success:#287451;--color-warning:#a96b28;--color-error:#b93a52;
  --radius-selector:.55rem;--radius-field:.55rem;--radius-box:.75rem;
 }
-:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#faf9fa;color:#29262d;-webkit-font-smoothing:antialiased}
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#ffffff;color:#29262d;-webkit-font-smoothing:antialiased}
 html{scroll-behavior:smooth}
 body{margin:0;min-height:100vh}
 button{cursor:pointer}
-.workspace-shell{background:linear-gradient(180deg,#fff 0,#faf9fa 490px,#faf9fa 100%)}
+.workspace-shell{background:#ffffff}
 .brand-mark{height:34px;width:34px;display:grid;place-items:center;background:#c43b78;color:white;border-radius:9px}
 .nav-link{display:inline-flex;align-items:center;padding:9px 14px;border-radius:8px;transition:background .15s,color .15s}
 .nav-link:hover{background:#f9f2f5;color:#9c2c5d}
@@ -43,10 +43,13 @@ button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible
 @media(prefers-reduced-motion:reduce){.btn,.nav-link{transition:none}}
 
 /* Studio is a focused, viewport-friendly workspace rather than a landing page. */
-#studio .studio-preview{height:min(52vh,480px);min-height:250px;max-height:480px;aspect-ratio:auto}
+#studio .studio-preview{height:min(61vh,530px);min-height:250px;max-height:530px;aspect-ratio:16/9}
 #studio .btn{font-size:.75rem}
 #studio .dropdown summary.btn{min-height:34px;height:34px;padding-inline:10px}
 #studio .textarea{min-height:52px}
-#studio .card{box-shadow:0 1px 5px rgb(41 38 45 / .035)}
+#studio .card{box-shadow:0 1px 5px rgb(41 38 45 / .025)}
+#studio .studio-toolbar .dropdown[open]{z-index:90}
+#studio .studio-toolbar .dropdown-content{top:auto;bottom:calc(100% + 6px);margin-top:0;transform-origin:bottom right}
 @media(max-width:1023px){#studio .studio-preview{height:auto;min-height:0;aspect-ratio:16/9;max-height:none}}
-@media(max-height:760px) and (min-width:1024px){#studio .studio-preview{height:44vh;min-height:220px}}
+@media(max-height:760px) and (min-width:1024px){#studio .studio-preview{height:51vh;min-height:220px}}
+@media(max-width:640px){#studio .studio-toolbar{align-items:stretch}#studio .studio-toolbar>div{width:100%;justify-content:center}#studio .studio-toolbar>div:last-child{justify-content:space-between}}
