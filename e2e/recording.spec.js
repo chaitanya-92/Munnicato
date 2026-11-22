@@ -59,7 +59,7 @@ test('voice recording finishes and can be discarded without leaving the site', a
   await expect(page.getByText('Recording', { exact: true })).toBeVisible({ timeout: 15000 });
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'Stop recording' }).click();
-  await expect(page.getByText('Review', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText('Review audio', { exact: true })).toBeVisible({ timeout: 15000 });
   await expect(page.locator('audio[controls]')).toBeVisible();
   await page.getByRole('button', { name: 'Discard and retry' }).click();
   await expect(page.getByRole('button', { name: 'Start voice recording' })).toBeVisible();
