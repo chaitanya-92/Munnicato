@@ -1,0 +1,89 @@
+import React, { useEffect, useRef } from 'react';
+
+/**
+ * React-controlled daisyUI modal.
+ * Avoids imperative HTMLDialogElement.showModal() top-layer ghosts in StrictMode.
+ * Supports nested confirmation dialogs, Escape, backdrop close and focus trapping.
+ */
+const modalStack = [];
+
+export default function AppModal({
+  children,
+  onClose,
+  locked = false,
+  label,
+  className = '',
+}) {
+  const innerRef = useRef(null);
+  const closeRef = useRef(onClose);
+  const lockedRef = useRef(locked);
+  const tokenRef = useRef(Symbol('munnicato-modal'));
+  closeRef.current = onClose;
+  lockedRef.current = locked;
+
+  useEffect(() => {
+    const token = tokenRef.current;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    modalStack.push(token);
+
+    const focusable = () => Array.from(
+      innerRef.current?.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) || [],
+    ).filter((element) => element.getClientRects().length);
+    focusable()[0]?.focus();
+
+    const onKeyDown = (event) => {
+      if (modalStack[modalStack.length - 1] !== token) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!lockedRef.current) closeRef.current?.();
+      }
+      if (event.key !== 'Tab') return;
+      const elements = focusable();
+      if (!elements.length) {
+        event.preventDefault();
+        innerRef.current?.focus();
+        return;
+      }
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      const index = modalStack.lastIndexOf(token);
+      if (index >= 0) modalStack.splice(index, 1);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
+
+  return (
+    <div className="modal modal-open z-[100]" role="dialog" aria-modal="true" aria-label={label}>
+      <div ref={innerRef} tabIndex={-1} className={'modal-box ' + className}>
+        {children}
+      </div>
+      <button
+        type="button"
+        className="modal-backdrop"
+        disabled={locked}
+        onClick={() => { if (!locked) onClose?.(); }}
+        aria-label={'Close ' + label}
+      >
+        Close
+      </button>
+    </div>
+  );
+}
