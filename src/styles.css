@@ -2579,7 +2579,9 @@ body,
   min-height: 290px;
   max-width: none !important;
 }
-.recordings-overview-card .card-body { padding: 22px; }
+.recordings-overview-card .card-body {
+  padding: 22px;
+}
 .recordings-overview-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2594,10 +2596,19 @@ body,
   border: 1px solid #394251;
   border-radius: 10px;
 }
-.recordings-overview-metrics strong { font-size: 20px; font-weight: 700; color: #fff; }
-.recordings-overview-metrics span { font-size: 11px; color: #b6bdc9; }
+.recordings-overview-metrics strong {
+  font-size: 20px;
+  font-weight: 700;
+  color: #fff;
+}
+.recordings-overview-metrics span {
+  font-size: 11px;
+  color: #b6bdc9;
+}
 @media (max-width: 560px) {
-  .recordings-overview-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recordings-overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .recording-media.is-compact .recording-media-reload {
