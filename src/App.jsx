@@ -80,9 +80,7 @@ export default function App() {
   useEffect(() => {
     const change = () => {
       const value = window.location.hash.slice(1);
-      const next = ['studio', 'voice', 'insights', 'recordings'].includes(value)
-        ? value
-        : 'studio';
+      const next = ['studio', 'voice', 'insights', 'recordings'].includes(value) ? value : 'studio';
       const { phase: currentPhase, voiceBusy: currentVoiceBusy } = pendingRef.current;
       const hasUnsavedVideo = next !== 'studio' && ['recording', 'review'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
