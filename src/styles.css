@@ -296,6 +296,37 @@ textarea:focus-visible {
   border: 1px solid #efd4df;
   color: #bf3a77;
 }
+/* Dedicated destructive recording control: high contrast, no dark daisyUI ring. */
+.voice-stop-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid #b82d58;
+  border-radius: 9px;
+  background: #bd345f;
+  color: #ffffff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  box-shadow: 0 2px 5px rgb(134 33 69 / 10%);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+.voice-stop-button:hover { background: #a82950; border-color: #a82950; }
+.voice-stop-button:active { background: #942345; }
+.voice-stop-button:focus { outline: none; }
+.voice-stop-button:focus-visible {
+  outline: 2px solid #d85b89;
+  outline-offset: 3px;
+}
+.voice-stop-button:disabled { opacity: .55; cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) {
+  .voice-stop-button { transition: none; }
+}
+
 .voice-mic.is-recording {
   animation: voice-pulse 1.35s ease-in-out infinite;
 }
