@@ -12,7 +12,7 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
   );
 
   return (
-    <section className="max-w-5xl mx-auto pt-5 space-y-5 pb-8" aria-label="Communication coach">
+    <section className="max-w-5xl mx-auto pt-4 space-y-4 pb-7" aria-label="Communication coach">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-lg font-semibold">Personal Coach</h1>
@@ -23,7 +23,7 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         <span className="badge badge-primary badge-outline">Personalized practice</span>
       </header>
 
-      <article className="card bg-base-100 border border-base-300 p-4 md:p-5 gap-3">
+      <article className="card bg-base-100 border border-base-300 p-4 gap-3">
         <div className="text-xs text-primary font-semibold flex items-center gap-2">
           <Target size={16} /> CURRENT IMPROVEMENT FOCUS
         </div>
@@ -50,13 +50,13 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         </div>
       </article>
 
-      <section className="card bg-base-100 border border-base-300 p-4 md:p-5 space-y-3">
+      <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
         <div>
           <h2 className="font-semibold text-sm flex gap-2 items-center">
             <BookOpen size={17} /> Exercise library
           </h2>
           <p className="text-xs text-base-content/55 mt-1">
-            Choose an exercise and open it in Studio.
+            Choose an exercise, then record video or voice.
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5" aria-label="Filter exercises by skill">
