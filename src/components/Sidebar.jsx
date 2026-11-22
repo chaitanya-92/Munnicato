@@ -39,9 +39,16 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
                     if (result !== false) onNavigated?.();
                   }}
                 >
-                  <Icon size={19} strokeWidth={1.9} className="sidebar-nav-icon" aria-hidden="true" />
+                  <Icon
+                    size={19}
+                    strokeWidth={1.9}
+                    className="sidebar-nav-icon"
+                    aria-hidden="true"
+                  />
                   {!collapsed && <span className="sidebar-nav-label">{label}</span>}
-                  {active && !collapsed && <span className="sidebar-active-dot" aria-hidden="true" />}
+                  {active && !collapsed && (
+                    <span className="sidebar-active-dot" aria-hidden="true" />
+                  )}
                 </button>
               );
             })}
@@ -100,7 +107,9 @@ export default function Sidebar({
     if (!mobileOpen) return undefined;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.body.style.overflow = previousOverflow; };
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [mobileOpen]);
 
   return (
@@ -134,7 +143,11 @@ export default function Sidebar({
                 <X size={19} />
               </button>
             </div>
-            <NavigationLinks view={view} navigate={navigate} onNavigated={() => setMobileOpen(false)} />
+            <NavigationLinks
+              view={view}
+              navigate={navigate}
+              onNavigated={() => setMobileOpen(false)}
+            />
           </aside>
         </div>
       )}
