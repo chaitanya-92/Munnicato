@@ -137,7 +137,13 @@ export default function StudioView({
                 <>
                   <span
                     className="tooltip tooltip-bottom"
-                    data-tip={phase === 'recording' ? 'Already recording' : phase === 'ready' ? 'Start recording' : 'Enable camera first'}
+                    data-tip={
+                      phase === 'recording'
+                        ? 'Already recording'
+                        : phase === 'ready'
+                          ? 'Start recording'
+                          : 'Enable camera first'
+                    }
                   >
                     <button
                       type="button"
