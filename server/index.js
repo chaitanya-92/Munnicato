@@ -15,6 +15,8 @@ import {firestoreLibrary,firebaseConfigured} from './firestore.js';
 
 const app=express(),port=+(process.env.PORT||3000),base=(process.env.BASE_URL||'http://localhost:3000').replace(/\/$/,'');
 const prod=process.env.NODE_ENV==='production';
+const frontend=(process.env.FRONTEND_URL||(prod?base:'http://localhost:5173')).replace(/\/$/,'');
+const home=(code)=>frontend+'/?'+new URLSearchParams({auth_error:code}).toString();
 if(prod&&(!process.env.SESSION_SECRET||process.env.SESSION_SECRET.length<32))throw Error('Production needs a 32+ character SESSION_SECRET');
 app.disable('x-powered-by');app.set('trust proxy',1);app.use(express.json({limit:'128kb'}));
 const sessionSecret=process.env.SESSION_SECRET||'local-dev-secret-change-me-before-deployment';
@@ -29,9 +31,38 @@ const oauth=()=>new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID,process.env.
 const client=req=>{const c=oauth();c.setCredentials(req.session.tokens);c.on('tokens',x=>{req.session.tokens={...req.session.tokens,...x};req.session.save(()=>{})});return c};
 const guard=(req,res,next)=>!req.session.user||!req.session.tokens?res.status(401).json({error:'Connect Google Drive first'}):!approved(req.session.user.email)?res.status(403).json({error:'This Google account is not approved for Munnicato'}):!firebaseConfigured()?res.status(503).json({error:'Set up Firebase Firestore credentials in the backend .env first'}):next();
 const out=r=>({id:r.id,title:r.title,mode:r.mode,prompt:r.prompt,duration:r.duration,createdAt:r.created_at||r.createdAt,mime:r.mime,driveUrl:'https://drive.google.com/file/d/'+(r.drive_file_id||r.driveFileId)+'/view',analysis:r.analysis,transcript:r.transcript,metrics:r.metrics,analysisError:r.analysis_error||r.analysisError});
-app.get('/api/status',(req,res)=>res.json({connected:!!req.session.user,user:req.session.user||null,oauthConfigured:configured(),aiConfigured:!!process.env.OPENAI_API_KEY,persistent:firebaseConfigured(),storage:'firestore',modes:MODES}));
-app.get('/auth/google',(req,res)=>{if(!configured())return res.status(503).send('Configure Google OAuth first');req.session.oauthState=crypto.randomBytes(24).toString('hex');req.session.save(()=>res.redirect(oauth().generateAuthUrl({access_type:'offline',prompt:'consent',scope:['openid','email','profile','https://www.googleapis.com/auth/drive.file'],state:req.session.oauthState})))});
-app.get('/auth/google/callback',async(req,res)=>{try{if(!req.query.state||req.query.state!==req.session.oauthState)return res.sendStatus(403);const c=oauth(),{tokens}=await c.getToken(String(req.query.code||''));c.setCredentials(tokens);const info=(await google.oauth2({version:'v2',auth:c}).userinfo.get()).data;if(info.verified_email!==true||!approved(info.email))return res.status(403).type('text/plain').send('This Google account is not approved for Munnicato. Ask the app owner to add it to ALLOWED_GOOGLE_EMAILS.');req.session.regenerate(err=>{if(err)return res.sendStatus(500);req.session.tokens=tokens;req.session.user={id:String(info.id),name:info.given_name||info.name||'Speaker',email:info.email,picture:info.picture};req.session.save(()=>res.redirect('/'))})}catch(e){console.error(e.message);res.redirect('/?error=login_failed')}});
+app.get('/api/status',(req,res)=>{const valid=!!(req.session.user&&req.session.tokens&&approved(req.session.user.email));res.set('Cache-Control','no-store');res.json({connected:valid,user:valid?req.session.user:null,oauthConfigured:configured(),aiConfigured:!!process.env.OPENAI_API_KEY,persistent:firebaseConfigured(),storage:'firestore',modes:MODES})});
+app.get('/auth/google',(req,res)=>{
+  if(!configured())return res.redirect(home('oauth_unconfigured'));
+  if(!approvedEmails.size)return res.redirect(home('no_approved_emails'));
+  req.session.oauthState=crypto.randomBytes(24).toString('hex');
+  req.session.save(err=>{
+    if(err)return res.redirect(home('session_error'));
+    res.redirect(oauth().generateAuthUrl({access_type:'offline',prompt:'consent',scope:['openid','email','profile','https://www.googleapis.com/auth/drive.file'],state:req.session.oauthState}));
+  });
+});
+app.get('/auth/google/callback',async(req,res)=>{
+  if(req.query.error)return res.redirect(home('google_denied'));
+  const expected=req.session.oauthState;
+  delete req.session.oauthState;
+  if(!expected||typeof req.query.state!=='string'||req.query.state!==expected)return res.redirect(home('invalid_state'));
+  try{
+    const c=oauth();
+    const {tokens}=await c.getToken(String(req.query.code||''));
+    c.setCredentials(tokens);
+    const info=(await google.oauth2({version:'v2',auth:c}).userinfo.get()).data;
+    if(info.verified_email!==true||!approved(info.email))return res.redirect(home('not_approved'));
+    req.session.regenerate(err=>{
+      if(err)return res.redirect(home('session_error'));
+      req.session.tokens=tokens;
+      req.session.user={id:String(info.id),name:info.given_name||info.name||'Speaker',email:info.email,picture:info.picture};
+      req.session.save(saveErr=>res.redirect(saveErr?home('session_error'):frontend+'/'));
+    });
+  }catch(e){
+    console.error('Google login failed:',e?.message||e);
+    res.redirect(home('login_failed'));
+  }
+});
 app.post('/api/logout',(req,res)=>req.session.destroy(()=>{res.clearCookie('munnicato.sid');res.json({ok:true})}));
 app.get('/api/recordings',guard,async(req,res,next)=>{try{res.json((await firestoreLibrary.recordings(req.session.user.id)).map(out))}catch(e){next(e)}});
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:125*1024*1024,files:2}});
