@@ -463,7 +463,16 @@ export default function App() {
                   }}
                 />
               )}
-              {view === 'insights' && <InsightsView records={records} todays={todays} avg={avg} />}
+              {view === 'insights' && <InsightsView
+                  records={records}
+                  todays={todays}
+                  avg={avg}
+                  onPractice={(exercise) => {
+                    setMode(exercise.mode);
+                    setTopic(exercise.prompt);
+                    navigate('studio');
+                  }}
+                />}
               {view === 'recordings' && (
                 <RecordingsView
                   records={records}
