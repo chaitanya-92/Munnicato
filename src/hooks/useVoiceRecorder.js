@@ -19,7 +19,7 @@ export default function useVoiceRecorder() {
 
   const stop = useCallback(() => {
     clearInterval(intervalRef.current);
-    setPhase((current) => current === 'recording' ? 'processing' : current);
+    setPhase((current) => (current === 'recording' ? 'processing' : current));
     if (recorderRef.current?.state === 'recording') {
       recorderRef.current.stop();
     }
@@ -117,21 +117,18 @@ export default function useVoiceRecorder() {
     [previewUrl],
   );
 
-  useEffect(
-    () => {
-      mountedRef.current = true;
-      return () => {
-        mountedRef.current = false;
-        requestRef.current += 1;
-        clearInterval(intervalRef.current);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestRef.current += 1;
+      clearInterval(intervalRef.current);
       if (recorderRef.current?.state === 'recording') {
         recorderRef.current.stop();
       }
-        streamRef.current?.getTracks().forEach((track) => track.stop());
-      };
-    },
-    [],
-  );
+      streamRef.current?.getTracks().forEach((track) => track.stop());
+    };
+  }, []);
 
   return { phase, elapsed, audioBlob, previewUrl, error, setError, start, stop, reset };
 }
