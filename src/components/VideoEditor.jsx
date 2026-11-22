@@ -27,13 +27,18 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
-  const sourceUrl = useRef(URL.createObjectURL(videoBlob));
+  const [previewUrl, setPreviewUrl] = useState(null);
 
   useEffect(() => {
-    dialogRef.current?.showModal();
+    const url = URL.createObjectURL(videoBlob);
+    setPreviewUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [videoBlob]);
+
+  useEffect(() => {
+    if (dialogRef.current && !dialogRef.current.open) dialogRef.current.showModal();
     return () => {
       if (dialogRef.current?.open) dialogRef.current.close();
-      URL.revokeObjectURL(sourceUrl.current);
     };
   }, []);
 
@@ -65,7 +70,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   };
 
   return (
-    <dialog ref={dialogRef} className="modal" onClose={canClose}>
+    <dialog ref={dialogRef} className="modal" onClose={canClose} onCancel={(event) => { if (processing) event.preventDefault(); }}>
       <div className="modal-box max-w-4xl max-h-[90vh] overflow-y-auto p-0">
         <div className="sticky top-0 z-10 bg-base-100 flex items-center justify-between gap-4 border-b border-base-300 px-5 py-3">
           <div>
@@ -90,7 +95,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
             <div className="bg-[#211b24] rounded-lg overflow-hidden flex justify-center items-center min-h-44 aspect-video">
               <video
                 ref={previewRef}
-                src={sourceUrl.current}
+                src={previewUrl || undefined}
                 controls
                 playsInline
                 preload="metadata"
