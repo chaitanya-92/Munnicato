@@ -27,12 +27,14 @@ import RecordingDetails from './components/RecordingDetails.jsx';
 import StudioView from './views/StudioView.jsx';
 import InsightsView from './views/InsightsView.jsx';
 import RecordingsView from './views/RecordingsView.jsx';
+import VoiceRecorderView from './views/VoiceRecorderView.jsx';
 export default function App() {
   const [view, setView] = useState(() => {
       const v = window.location.hash.slice(1);
-      return ['studio', 'insights', 'recordings'].includes(v) ? v : 'studio';
+      return ['studio', 'voice', 'insights', 'recordings'].includes(v) ? v : 'studio';
     }),
     [pendingDelete, setPendingDelete] = useState(null),
+    [voiceBusy, setVoiceBusy] = useState(false),
     [search, setSearch] = useState(''),
     [aiConsent, setAiConsent] = useState(false),
     [status, setStatus] = useState(null),
@@ -55,7 +57,7 @@ export default function App() {
     [micId, setMicId] = useState('');
   const prefersReduced = useReducedMotion();
   const navigate = (next, force = false) => {
-    if (next !== 'studio' && !force && (phase === 'recording' || phase === 'review')) {
+    if (!force && ((next !== 'studio' && (phase === 'recording' || phase === 'review')) || (next !== 'voice' && voiceBusy))) {
       setError('Save or discard your current recording before switching views.');
       return;
     }
@@ -72,7 +74,7 @@ export default function App() {
   useEffect(() => {
     const change = () => {
       const v = window.location.hash.slice(1);
-      const next = ['studio', 'insights', 'recordings'].includes(v) ? v : 'studio';
+      const next = ['studio', 'voice', 'insights', 'recordings'].includes(v) ? v : 'studio';
       setView(next);
     };
     window.addEventListener('hashchange', change);
@@ -297,12 +299,13 @@ export default function App() {
       <Header status={status} logout={logout} view={view} navigate={navigate} />
       <main id="home" className="max-w-7xl mx-auto px-3 md:px-5 pb-3">
         <div
-          className="tabs tabs-box bg-base-200 sm:hidden mt-4 w-full grid grid-cols-3"
+          className="tabs tabs-box bg-base-200 sm:hidden mt-4 w-full grid grid-cols-4"
           role="tablist"
           aria-label="App sections"
         >
           {[
             ['studio', 'Studio'],
+            ['voice', 'Voice'],
             ['insights', 'Insights'],
             ['recordings', 'Recordings'],
           ].map(([id, name]) => (
@@ -353,6 +356,18 @@ export default function App() {
                 mics={mics}
               />
             )}
+            {view === 'voice' && (
+              <VoiceRecorderView
+                connected={status?.connected}
+                onPendingChange={setVoiceBusy}
+                onSaved={(recording) => {
+                  setRecords((old) => [recording, ...old]);
+                  setMessage('Voice recording saved to Google Drive.');
+                  setSelected(recording);
+                  navigate('recordings', true);
+                }}
+              />
+            )}
             {view === 'insights' && <InsightsView records={records} todays={todays} avg={avg} />}
             {view === 'recordings' && (
               <RecordingsView
@@ -371,14 +386,7 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
 
-        {view !== 'studio' && (
-          <footer className="border-t border-pink-100 mt-8 pt-4 pb-3 flex flex-col sm:flex-row justify-between gap-4 items-center">
-            <Logo />
-            <p className="text-xs text-[#a18b9a]">
-              Made for voices in progress. One day at a time.
-            </p>
-          </footer>
-        )}
+
       </main>
       {(error || message) && (
         <div className="toast toast-end toast-top z-[120]">
