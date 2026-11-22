@@ -9,7 +9,7 @@ import { Readable } from 'node:stream';
 import crypto from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { MODES, metrics, safeReport } from './coach.js';
+import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
 import { findOrCreateFolder } from './drive-library.js';
 import {
   firestoreLibrary,
@@ -94,6 +94,9 @@ const out = (r) => ({
   transcript: r.transcript,
   metrics: r.metrics,
   analysisError: r.analysis_error || r.analysisError,
+  transcriptSegments: r.transcriptSegments || [],
+  findings: r.findings || [],
+  analysisVersion: r.analysisVersion || 1,
 });
 app.get('/api/status', (req, res) => {
   const valid = !!(req.session.user && req.session.tokens && approved(req.session.user.email));
@@ -318,6 +321,9 @@ app.post(
         driveFileId: fileId,
         createdAt: new Date().toISOString(),
         transcript: null,
+        transcriptSegments: [],
+        findings: [],
+        analysisVersion: 2,
         analysis: null,
         metrics: null,
         analysisError: null,
@@ -326,14 +332,19 @@ app.post(
         try {
           const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
           const ext = audio.mimetype.includes('mp4') ? 'm4a' : 'webm';
-          const text =
-            (
-              await ai.audio.transcriptions.create({
-                model: process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1',
-                file: await toFile(audio.buffer, 'audio.' + ext, { type: audio.mimetype }),
-              })
-            ).text || '';
+          const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
+          const transcription = await ai.audio.transcriptions.create({
+            model,
+            file: await toFile(audio.buffer, 'audio.' + ext, { type: audio.mimetype }),
+            ...(model === 'whisper-1' ? {
+              response_format: 'verbose_json',
+              timestamp_granularities: ['segment'],
+            } : {}),
+          });
+          const text = transcription.text || '';
           r.transcript = text;
+          r.transcriptSegments = transcriptSegments(transcription.segments);
+          r.findings = transcriptFindings(r.transcriptSegments);
           r.metrics = metrics(text, duration);
           if (text.trim()) {
             const response = await ai.chat.completions.create({
