@@ -6,6 +6,7 @@ import {
   VideoOff,
   RefreshCw,
   ShieldCheck,
+  Pencil,
 } from 'lucide-react';
 import DaisyDropdown from '../components/DaisyDropdown.jsx';
 import { clock } from '../lib/format.js';
@@ -15,6 +16,8 @@ export default function StudioView({
   phase,
   videoBlob,
   videoUrl,
+  audioUrl,
+  exportKind,
   stream,
   player,
   seconds,
@@ -26,6 +29,7 @@ export default function StudioView({
   retake,
   saving,
   save,
+  edit,
   aiConsent,
   setAiConsent,
   cameraId,
@@ -55,17 +59,43 @@ export default function StudioView({
                 Record and save to Google Drive · 5 minute sessions
               </p>
             </div>
-            <span
-              className={
-                'badge badge-sm border-0 ' +
-                (phase === 'recording' ? 'badge-error' : 'bg-pink-50 text-primary')
-              }
-            >
-              {phase === 'recording' ? '● Recording' : phase === 'review' ? 'Review' : 'Ready'}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={
+                'badge badge-sm border ' +
+                (phase === 'recording'
+                  ? 'badge-error'
+                  : phase === 'review'
+                    ? 'badge-primary badge-outline'
+                    : phase === 'ready'
+                      ? 'badge-success badge-outline'
+                      : 'badge-ghost')
+              }>
+                {phase === 'idle'
+                  ? 'Camera off'
+                  : phase === 'ready'
+                    ? 'Camera ready'
+                    : phase === 'recording'
+                      ? '● Recording'
+                      : 'Review recording'}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={phase === 'ready' ? release : openCamera}
+                disabled={phase === 'recording' || phase === 'review' || saving}
+              >
+                {phase === 'ready' ? <VideoOff size={14} /> : <Video size={14} />}
+                {phase === 'ready' ? 'Disable camera' : 'Enable camera'}
+              </button>
+            </div>
           </div>
           <div className="studio-preview rounded-lg overflow-hidden bg-[#29232b] flex items-center justify-center relative">
-            {phase === 'review' && videoBlob ? (
+            {phase === 'review' && exportKind === 'audio' && audioUrl ? (
+              <div className="text-center w-full max-w-md px-6">
+                <p className="text-white text-sm mb-4">Extracted audio preview</p>
+                <audio src={audioUrl} controls className="w-full" />
+              </div>
+            ) : phase === 'review' && videoBlob ? (
               <video src={videoUrl} controls playsInline className="h-full w-full" />
             ) : stream ? (
               <video
@@ -90,42 +120,33 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap gap-3 items-center justify-between pt-3 pb-2">
             <div className="flex flex-wrap items-center gap-2">
-              {phase === 'idle' && (
-                <button className="btn btn-primary btn-sm" onClick={openCamera}>
-                  <Video size={15} /> Enable camera
-                </button>
-              )}
-              {phase === 'ready' && (
-                <>
-                  <button className="btn btn-primary btn-sm" onClick={start}>
-                    <span className="text-[10px]">●</span> Start recording
-                  </button>
-                  <button className="btn btn-ghost btn-sm" onClick={release}>
-                    <VideoOff size={15} /> Turn off
-                  </button>
-                </>
-              )}
-              {phase === 'recording' && (
-                <button className="btn btn-error btn-sm" onClick={finish}>
-                  <Square size={14} /> Stop recording
-                </button>
-              )}
+              <button type="button" className="btn btn-primary btn-sm" onClick={start} disabled={phase !== 'ready' || saving}>
+                <span className="text-[10px]">●</span> Start recording
+              </button>
+              <button type="button" className="btn btn-outline btn-sm" onClick={finish} disabled={phase !== 'recording'}>
+                <Square size={14} /> Stop recording
+              </button>
               {phase === 'review' && (
                 <>
-                  <button className="btn btn-outline btn-sm border-base-300" onClick={retake}>
+                  <button type="button" className="btn btn-outline btn-sm" onClick={retake} disabled={saving}>
                     <RotateCcw size={14} /> Retake
                   </button>
                   <button
-                    disabled={!videoBlob || !status?.connected || saving}
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={edit}
+                    disabled={!videoBlob || exportKind === 'audio' || saving}
+                  >
+                    <Pencil size={14} /> Edit video
+                  </button>
+                  <button
+                    type="button"
+                    disabled={(!videoBlob && !audioUrl) || !status?.connected || saving}
                     className="btn btn-primary btn-sm"
                     onClick={save}
                   >
-                    {saving ? (
-                      <span className="loading loading-spinner loading-xs" />
-                    ) : (
-                      <CloudUpload size={15} />
-                    )}{' '}
-                    {saving ? 'Uploading…' : 'Save to Google Drive'}
+                    {saving ? <span className="loading loading-spinner loading-xs" /> : <CloudUpload size={15} />}
+                    {saving ? 'Uploading…' : exportKind === 'audio' ? 'Save audio to Drive' : 'Save video to Drive'}
                   </button>
                 </>
               )}
