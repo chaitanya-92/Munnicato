@@ -65,27 +65,29 @@ export default function StudioView({
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <RecorderStatus phase={phase} />
-              {(phase === 'idle' || phase === 'ready') && <button
-                type="button"
-                className="btn btn-outline btn-sm border-base-300 hover:border-primary/30"
-                onClick={phase === 'ready' ? release : openCamera}
-                disabled={
-                  cameraBusy ||
-                  phase === 'recording' ||
-                  phase === 'processing' ||
-                  phase === 'review' ||
-                  saving
-                }
-              >
-                {cameraBusy ? (
-                  <span className="loading loading-spinner loading-xs" />
-                ) : phase === 'ready' ? (
-                  <VideoOff size={14} />
-                ) : (
-                  <Video size={14} />
-                )}
-                {cameraBusy ? 'Opening…' : phase === 'ready' ? 'Disable camera' : 'Enable camera'}
-              </button>}
+              {(phase === 'idle' || phase === 'ready') && (
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm border-base-300 hover:border-primary/30"
+                  onClick={phase === 'ready' ? release : openCamera}
+                  disabled={
+                    cameraBusy ||
+                    phase === 'recording' ||
+                    phase === 'processing' ||
+                    phase === 'review' ||
+                    saving
+                  }
+                >
+                  {cameraBusy ? (
+                    <span className="loading loading-spinner loading-xs" />
+                  ) : phase === 'ready' ? (
+                    <VideoOff size={14} />
+                  ) : (
+                    <Video size={14} />
+                  )}
+                  {cameraBusy ? 'Opening…' : phase === 'ready' ? 'Disable camera' : 'Enable camera'}
+                </button>
+              )}
             </div>
           </div>
           {topic && (
@@ -134,13 +136,17 @@ export default function StudioView({
               {(phase === 'idle' || phase === 'ready') && (
                 <span
                   className="tooltip tooltip-bottom"
-                  data-tip={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}
+                  data-tip={
+                    phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'
+                  }
                 >
                   <button
                     type="button"
                     className="studio-record-button studio-record-start"
                     aria-label="Start recording"
-                    title={phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'}
+                    title={
+                      phase === 'ready' ? 'Start recording' : 'Enable camera to start recording'
+                    }
                     onClick={start}
                     disabled={phase !== 'ready' || cameraBusy || saving}
                   >
@@ -162,7 +168,10 @@ export default function StudioView({
                 </span>
               )}
               {phase === 'processing' && (
-                <span role="status" className="inline-flex items-center gap-2 text-xs text-base-content/70">
+                <span
+                  role="status"
+                  className="inline-flex items-center gap-2 text-xs text-base-content/70"
+                >
                   <span className="loading loading-spinner loading-sm" />
                   Finalizing recording…
                 </span>
@@ -205,59 +214,61 @@ export default function StudioView({
                 </>
               )}
             </div>
-            {(phase === 'idle' || phase === 'ready') && <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
-              <div className="w-40 max-w-full">
-                <DaisyDropdown
-                  label="Camera device"
-                  value={cameraId}
-                  disabled={
-                    phase === 'recording' ||
-                    phase === 'processing' ||
-                    phase === 'review' ||
-                    cameraBusy
-                  }
-                  onChange={setCameraId}
-                  options={[
-                    { value: '', label: 'Default camera' },
-                    ...cameras.map((d, i) => ({
-                      value: d.deviceId,
-                      label: d.label || 'Camera ' + (i + 1),
-                    })),
-                  ]}
-                />
+            {(phase === 'idle' || phase === 'ready') && (
+              <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+                <div className="w-40 max-w-full">
+                  <DaisyDropdown
+                    label="Camera device"
+                    value={cameraId}
+                    disabled={
+                      phase === 'recording' ||
+                      phase === 'processing' ||
+                      phase === 'review' ||
+                      cameraBusy
+                    }
+                    onChange={setCameraId}
+                    options={[
+                      { value: '', label: 'Default camera' },
+                      ...cameras.map((d, i) => ({
+                        value: d.deviceId,
+                        label: d.label || 'Camera ' + (i + 1),
+                      })),
+                    ]}
+                  />
+                </div>
+                <div className="w-44 max-w-full">
+                  <DaisyDropdown
+                    label="Microphone device"
+                    value={micId}
+                    disabled={
+                      phase === 'recording' ||
+                      phase === 'processing' ||
+                      phase === 'review' ||
+                      cameraBusy
+                    }
+                    onChange={setMicId}
+                    options={[
+                      { value: '', label: 'Default microphone' },
+                      ...mics.map((d, i) => ({
+                        value: d.deviceId,
+                        label: d.label || 'Microphone ' + (i + 1),
+                      })),
+                    ]}
+                  />
+                </div>
+                {stream && phase === 'ready' && (
+                  <button
+                    className="btn btn-ghost btn-sm btn-square"
+                    title="Apply selected camera and microphone"
+                    aria-label="Apply selected devices"
+                    onClick={openCamera}
+                    disabled={cameraBusy}
+                  >
+                    <RefreshCw size={15} />
+                  </button>
+                )}
               </div>
-              <div className="w-44 max-w-full">
-                <DaisyDropdown
-                  label="Microphone device"
-                  value={micId}
-                  disabled={
-                    phase === 'recording' ||
-                    phase === 'processing' ||
-                    phase === 'review' ||
-                    cameraBusy
-                  }
-                  onChange={setMicId}
-                  options={[
-                    { value: '', label: 'Default microphone' },
-                    ...mics.map((d, i) => ({
-                      value: d.deviceId,
-                      label: d.label || 'Microphone ' + (i + 1),
-                    })),
-                  ]}
-                />
-              </div>
-              {stream && phase === 'ready' && (
-                <button
-                  className="btn btn-ghost btn-sm btn-square"
-                  title="Apply selected camera and microphone"
-                  aria-label="Apply selected devices"
-                  onClick={openCamera}
-                  disabled={cameraBusy}
-                >
-                  <RefreshCw size={15} />
-                </button>
-              )}
-            </div>}
+            )}
           </div>
           {phase === 'review' && !status?.connected && (
             <div className="alert bg-base-200 border border-base-300 text-xs py-2 mt-2">
