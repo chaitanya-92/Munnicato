@@ -13,7 +13,10 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
   const [open, setOpen] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
   const [upward, setUpward] = useState(false);
-  const selectedIndex = Math.max(0, options.findIndex((option) => String(option.value) === String(value ?? '')));
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => String(option.value) === String(value ?? '')),
+  );
   const selected = options[selectedIndex] || { label: 'Select device' };
 
   useEffect(() => {
@@ -49,7 +52,13 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
     if (disabled || !options.length) return;
     const bounds = rootRef.current?.getBoundingClientRect();
     const estimatedHeight = Math.min(options.length * 40 + 12, 248);
-    setUpward(Boolean(bounds && window.innerHeight - bounds.bottom < estimatedHeight + 12 && bounds.top > estimatedHeight));
+    setUpward(
+      Boolean(
+        bounds &&
+        window.innerHeight - bounds.bottom < estimatedHeight + 12 &&
+        bounds.top > estimatedHeight,
+      ),
+    );
     setFocusIndex(selectedIndex);
     setOpen(true);
   };
@@ -90,7 +99,7 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
         aria-haspopup="listbox"
         className={'device-picker-trigger' + (open ? ' is-open' : '')}
         disabled={disabled}
-        onClick={() => open ? setOpen(false) : show()}
+        onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={(event) => {
           if (!open && ['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(event.key)) {
             event.preventDefault();
@@ -103,15 +112,25 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
       </button>
       {open && (
         <div className={'device-picker-popover' + (upward ? ' is-upward' : '')}>
-          <div id={id + '-options'} className="device-picker-options" role="listbox" aria-label={label}
-            onKeyDown={onListKeyDown}>
+          <div
+            id={id + '-options'}
+            className="device-picker-options"
+            role="listbox"
+            aria-label={label}
+            onKeyDown={onListKeyDown}
+          >
             {options.map((option, index) => (
               <button
                 type="button"
                 role="option"
                 key={String(option.value)}
-                ref={(node) => { optionRefs.current[index] = node; }}
-                className={'device-picker-option stack-enter' + (index === selectedIndex ? ' is-selected' : '')}
+                ref={(node) => {
+                  optionRefs.current[index] = node;
+                }}
+                className={
+                  'device-picker-option stack-enter' +
+                  (index === selectedIndex ? ' is-selected' : '')
+                }
                 style={{ '--stack-index': Math.min(index, 12) }}
                 aria-selected={index === selectedIndex}
                 tabIndex={focusIndex === index ? 0 : -1}
