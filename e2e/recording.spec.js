@@ -248,7 +248,9 @@ test('editor flips only footage, shows filter previews and allows moving a free 
     'aria-pressed',
     'true',
   );
-  await editor.getByLabel('Crop').selectOption('free');
+  await editor.getByRole('button', { name: 'Crop', exact: true }).click();
+  await expect(editor.getByRole('listbox', { name: 'Crop options' })).toBeVisible();
+  await editor.getByRole('option', { name: /Free crop/ }).click();
   const crop = editor.locator('.video-crop-selection');
   await expect(crop).toHaveClass(/is-free/);
   const before = await crop.evaluate((el) => el.style.left);
@@ -336,4 +338,52 @@ test('workspace renders a consistent dark theme without shell border seams', asy
       .slice(0, 3);
     expect(Math.max(...channels)).toBeLessThan(75);
   }
+});
+
+test('video editor fits within viewport with dark playback, filters and persistent save actions', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#studio');
+  const studio = page.locator('#studio');
+  await studio.getByRole('button', { name: 'Enable camera' }).click();
+  await expect(studio.getByRole('button', { name: 'Start recording' })).toBeEnabled();
+  await studio.getByRole('button', { name: 'Start recording' }).click();
+  await page.waitForTimeout(900);
+  await studio.getByRole('button', { name: 'Stop recording' }).click();
+  await studio.getByRole('button', { name: 'Edit video' }).click();
+  const editor = page.getByRole('dialog', { name: 'Video editor' });
+  await expect(editor.getByRole('button', { name: 'Save changes' })).toBeVisible();
+  const colors = await editor.evaluate((node) => {
+    const rgb = (selector) => getComputedStyle(node.querySelector(selector)).backgroundColor;
+    const bounds = node.querySelector('.video-editor-footer').getBoundingClientRect();
+    const playback = node.querySelector('.video-editor-playback').getBoundingClientRect();
+    return {
+      modal: rgb('.video-editor-modal'),
+      playback: rgb('.video-editor-playback'),
+      filter: rgb('.video-filter-card'),
+      footer: rgb('.video-editor-footer'),
+      footerBottom: bounds.bottom,
+      playbackBottom: playback.bottom,
+      viewport: window.innerHeight,
+    };
+  });
+  for (const property of ['modal', 'playback', 'filter', 'footer']) {
+    const channels = colors[property].match(/[0-9]+/g).slice(0, 3).map(Number);
+    expect(Math.max(...channels)).toBeLessThan(100);
+  }
+  expect(colors.footerBottom).toBeLessThanOrEqual(colors.viewport);
+  expect(colors.playbackBottom).toBeLessThan(colors.footerBottom);
+  const cropTrigger = editor.getByRole('button', { name: 'Crop', exact: true });
+  await cropTrigger.click();
+  const cropOptions = editor.getByRole('listbox', { name: 'Crop options' });
+  await expect(cropOptions.getByRole('option')).toHaveCount(5);
+  const animation = await cropOptions.getByRole('option').nth(1).evaluate(node => ({
+    name: getComputedStyle(node).animationName,
+    delay: getComputedStyle(node).animationDelay,
+    cursor: getComputedStyle(node).cursor,
+  }));
+  expect(animation.name).toContain('stack-row-arrive');
+  expect(animation.delay).not.toBe('0s');
+  expect(animation.cursor).toBe('pointer');
+  await page.keyboard.press('Escape');
+  await expect(cropOptions).toHaveCount(0);
 });
