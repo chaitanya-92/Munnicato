@@ -97,7 +97,7 @@ export default function App() {
     }
     setView(next);
     window.history.pushState(null, '', '#' + next);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo(0, 0);
     return true;
   };
   useEffect(() => {
@@ -126,6 +126,7 @@ export default function App() {
         setPhase('idle');
       }
       setView(next);
+      window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', change);
     window.addEventListener('popstate', change);
