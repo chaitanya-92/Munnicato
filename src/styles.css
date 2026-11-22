@@ -33,3 +33,11 @@ button{cursor:pointer}
 video{object-fit:contain}
 button:focus-visible,a:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #c43b78;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rec-dot{animation:none}}
+
+/* Keep all daisyUI dropdown menus above nearby cards and input rows. */
+.dropdown[open]{z-index:60;position:relative}
+.dropdown .dropdown-content{z-index:80;max-width:min(92vw,360px)}
+/* Avoid clipping the camera/mic menus within studio cards. */
+#studio .card,#studio aside{overflow:visible}
+/* Dashboard-style content transitions remain subtle. */
+@media(prefers-reduced-motion:reduce){.btn,.nav-link{transition:none}}
