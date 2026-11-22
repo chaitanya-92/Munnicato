@@ -2959,3 +2959,85 @@ html body :is(button:disabled, [aria-disabled='true'], select:disabled) {
   .recording-skeleton-line::after,
   .recording-skeleton-button::after { animation: none; }
 }
+
+
+/* Recording library loading state. Match the real card layout to avoid shifts
+   when a slow Google Drive / Firestore request finally resolves. */
+.recordings-loading {
+  width: 100%;
+  color: #b8c0cb;
+}
+.recordings-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+.recording-skeleton-card {
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #1e222a;
+  border: 1px solid #343b47;
+}
+.recording-skeleton-preview {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  background: #262b34;
+  border-bottom: 1px solid #343b47;
+}
+.recording-skeleton-play {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #383f4b;
+}
+.recording-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+}
+.recording-skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  background: #353c48;
+}
+.recording-skeleton-line.title { width: 62%; height: 17px; }
+.recording-skeleton-line.date { width: 45%; height: 11px; }
+.recording-skeleton-line.description { width: 82%; }
+.recording-skeleton-actions { display: flex; width: 100%; gap: 9px; margin-top: 8px; }
+.recording-skeleton-button { height: 32px; border-radius: 8px; background: #383f4b; }
+.recording-skeleton-button.primary { width: 112px; max-width: 50%; background: #513244; }
+.recording-skeleton-button.secondary { width: 70px; max-width: 30%; }
+.recording-skeleton-preview,
+.recording-skeleton-play,
+.recording-skeleton-line,
+.recording-skeleton-button {
+  background-image: linear-gradient(
+    105deg,
+    transparent 24%,
+    rgb(196 205 224 / 10%) 46%,
+    transparent 68%
+  );
+  background-size: 230% 100%;
+  animation: recording-skeleton-shimmer 1600ms ease-in-out infinite;
+}
+@keyframes recording-skeleton-shimmer {
+  0% { background-position: 220% 0; }
+  100% { background-position: -140% 0; }
+}
+@media (max-width: 1080px) {
+  .recordings-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .recordings-skeleton-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recording-skeleton-preview,
+  .recording-skeleton-play,
+  .recording-skeleton-line,
+  .recording-skeleton-button { animation: none; }
+}
