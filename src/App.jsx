@@ -28,6 +28,7 @@ import StudioView from './views/StudioView.jsx';
 import InsightsView from './views/InsightsView.jsx';
 import RecordingsView from './views/RecordingsView.jsx';
 import VoiceRecorderView from './views/VoiceRecorderView.jsx';
+import VideoEditor from './components/VideoEditor.jsx';
 export default function App() {
   const [view, setView] = useState(() => {
       const v = window.location.hash.slice(1);
@@ -46,6 +47,8 @@ export default function App() {
     [stream, setStream] = useState(null),
     [seconds, setSeconds] = useState(0),
     [videoBlob, setVideoBlob] = useState(null),
+    [exportKind, setExportKind] = useState('video'),
+    [editing, setEditing] = useState(false),
     [audioBlob, setAudioBlob] = useState(null),
     [selected, setSelected] = useState(null),
     [error, setError] = useState(''),
@@ -113,6 +116,8 @@ export default function App() {
     interval = useRef(),
     startAt = useRef(0);
   const videoUrl = useMemo(() => (videoBlob ? URL.createObjectURL(videoBlob) : null), [videoBlob]);
+  const audioUrl = useMemo(() => (exportKind === 'audio' && audioBlob ? URL.createObjectURL(audioBlob) : null), [audioBlob, exportKind]);
+  useEffect(() => () => { if (audioUrl) URL.revokeObjectURL(audioUrl); }, [audioUrl]);
   useEffect(
     () => () => {
       if (videoUrl) URL.revokeObjectURL(videoUrl);
@@ -208,6 +213,7 @@ export default function App() {
       audioParts.current = [];
       setVideoBlob(null);
       setAudioBlob(null);
+      setExportKind('video');
       const vm = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) =>
         MediaRecorder.isTypeSupported(t),
       );
@@ -254,21 +260,26 @@ export default function App() {
   const retake = () => {
     setVideoBlob(null);
     setAudioBlob(null);
+    setExportKind('video');
     setSeconds(0);
     setPhase(stream ? 'ready' : 'idle');
   };
   const save = async () => {
     if (!status?.connected) return setError('Connect your Google account first');
-    if (!videoBlob) return;
+    const isAudioOnly = exportKind === 'audio';
+    if (isAudioOnly ? !audioBlob : !videoBlob) return;
     setSaving(true);
     setError('');
     setMessage('Uploading to your Google Drive…');
     const fd = new FormData();
-    fd.append('video', videoBlob, videoBlob.type.includes('mp4') ? 'video.mp4' : 'video.webm');
-    if (audioBlob)
-      fd.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+    if (isAudioOnly) {
+      fd.append('voice', audioBlob, audioBlob.type.includes('mp4') ? 'voice.m4a' : 'voice.webm');
+    } else {
+      fd.append('video', videoBlob, videoBlob.type.includes('mp4') ? 'video.mp4' : 'video.webm');
+      if (audioBlob) fd.append('audio', audioBlob, audioBlob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+    }
     fd.append('mode', mode);
-    fd.append('title', chosen.name);
+    fd.append('title', isAudioOnly ? 'Extracted voice recording' : chosen.name);
     fd.append('prompt', topic || chosen.prompt);
     fd.append('duration', String(seconds || duration));
     fd.append('aiConsent', aiConsent ? 'true' : 'false');
@@ -276,7 +287,7 @@ export default function App() {
       const saved = await request('/api/recordings', { method: 'POST', body: fd });
       setRecords((r) => [saved, ...r]);
       setSelected(saved);
-      setMessage('Saved to Google Drive.');
+      setMessage(isAudioOnly ? 'Audio saved to Google Drive.' : 'Video saved to Google Drive.');
       retake();
       release();
       navigate('recordings', true);
@@ -287,6 +298,21 @@ export default function App() {
       setSaving(false);
     }
   };
+  const applyVideoEdit = ({ blob, audioBlob: editedAudio, kind, duration: editedDuration }) => {
+    if (kind === 'audio') {
+      setVideoBlob(null);
+      setAudioBlob(blob);
+      setExportKind('audio');
+    } else {
+      setVideoBlob(blob);
+      setAudioBlob(editedAudio);
+      setExportKind('video');
+    }
+    setSeconds(Math.max(1, Math.round(editedDuration)));
+    setEditing(false);
+    setMessage(kind === 'audio' ? 'Extracted audio is ready to save.' : 'Edited video is ready to save.');
+  };
+
   const remove = async (r) => {
     try {
       await request('/api/recordings/' + r.id, { method: 'DELETE' });
@@ -355,6 +381,8 @@ export default function App() {
                 phase={phase}
                 videoBlob={videoBlob}
                 videoUrl={videoUrl}
+                audioUrl={audioUrl}
+                exportKind={exportKind}
                 stream={stream}
                 player={player}
                 seconds={seconds}
@@ -366,6 +394,7 @@ export default function App() {
                 retake={retake}
                 saving={saving}
                 save={save}
+                edit={() => setEditing(true)}
                 aiConsent={aiConsent}
                 setAiConsent={setAiConsent}
                 cameraId={cameraId}
@@ -426,6 +455,13 @@ export default function App() {
             </button>
           </div>
         </div>
+      )}
+      {editing && videoBlob && (
+        <VideoEditor
+          videoBlob={videoBlob}
+          onClose={() => setEditing(false)}
+          onApply={applyVideoEdit}
+        />
       )}
       {selected && (
         <RecordingDetails
