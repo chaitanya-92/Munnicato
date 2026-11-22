@@ -2882,3 +2882,80 @@ html body :is(button:disabled, [aria-disabled='true'], select:disabled) {
   color: #fff;
   border-color: #687589;
 }
+
+
+/* Library loading placeholders match the finished recording cards. */
+.recordings-loading { width: 100%; }
+.recordings-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 12px;
+}
+.recording-skeleton-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #353c48;
+  border-radius: 12px;
+  background: #1e222a;
+}
+.recording-skeleton-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #272c36;
+  overflow: hidden;
+}
+.recording-skeleton-play {
+  position: absolute;
+  bottom: 16px;
+  left: 14px;
+  width: 28%;
+  height: 9px;
+  border-radius: 6px;
+  background: #444b57;
+}
+.recording-skeleton-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+.recording-skeleton-line,
+.recording-skeleton-button {
+  position: relative;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #353c47;
+}
+.recording-skeleton-line { height: 12px; }
+.recording-skeleton-line.title { width: 53%; height: 17px; }
+.recording-skeleton-line.date { width: 42%; }
+.recording-skeleton-line.description { width: 79%; }
+.recording-skeleton-actions { display: flex; gap: 8px; margin-top: 4px; }
+.recording-skeleton-button { height: 32px; }
+.recording-skeleton-button.primary { width: 132px; background: #503348; }
+.recording-skeleton-button.secondary { width: 68px; }
+.recording-skeleton-preview::after,
+.recording-skeleton-line::after,
+.recording-skeleton-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(95deg, transparent, rgb(255 255 255 / 7%), transparent);
+  animation: recording-skeleton-shimmer 1.45s ease-in-out infinite;
+}
+@keyframes recording-skeleton-shimmer {
+  to { transform: translateX(100%); }
+}
+@media (min-width: 640px) {
+  .recordings-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .recordings-skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .recording-skeleton-preview::after,
+  .recording-skeleton-line::after,
+  .recording-skeleton-button::after { animation: none; }
+}
