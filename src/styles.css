@@ -2846,3 +2846,33 @@ html body :is(button:disabled, [aria-disabled='true'], select:disabled) {
     transition: none;
   }
 }
+
+
+/* Theme the rest of the portalled dialogs as well; .workspace-shell scoped
+   overrides cannot reach AppModal because it is attached to document.body. */
+[data-theme='munnicato'] .modal-box {
+  color: #ecedf2;
+}
+[data-theme='munnicato'] .modal-box:not(.delete-confirm-modal):not(.video-editor-modal):not(.recording-details-modal) {
+  background-color: #1d2129;
+  border: 1px solid #353c48;
+}
+[data-theme='munnicato'] .modal-box .btn.btn-error:not(.delete-confirm-action) {
+  background: #a73550;
+  border-color: #c34c66;
+  color: #fff;
+}
+[data-theme='munnicato'] .modal-box .btn.btn-error:not(.delete-confirm-action):hover:not(:disabled) {
+  background: #c04560;
+  border-color: #ec7d91;
+}
+[data-theme='munnicato'] .modal-box .btn.btn-outline:not(.btn-primary):not(.btn-error):not(:disabled) {
+  background: #2b303a;
+  color: #e9edf4;
+  border-color: #4c5360;
+}
+[data-theme='munnicato'] .modal-box .btn.btn-outline:not(.btn-primary):not(.btn-error):hover:not(:disabled) {
+  background: #39414e;
+  color: #fff;
+  border-color: #687589;
+}
