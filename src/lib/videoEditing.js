@@ -49,6 +49,19 @@ export function normalizedCropRect(width, height, selection) {
   return { x: x * width, y: y * height, width: w * width, height: h * height };
 }
 
+/**
+ * Free-crop coordinates are selected on the *displayed* (possibly flipped)
+ * preview. Mirror the rectangle back into source coordinates for export.
+ */
+export function sourceSelection(selection, flipX = false, flipY = false) {
+  if (!selection) return null;
+  return {
+    ...selection,
+    x: flipX ? 1 - selection.x - selection.width : selection.x,
+    y: flipY ? 1 - selection.y - selection.height : selection.y,
+  };
+}
+
 function waitFor(element, event, onError) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(fail, 10000);
@@ -150,7 +163,11 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
         options.crop === 'original' ? null : CROP_RATIOS.find((r) => r.id === options.crop)?.ratio;
       const crop =
         options.crop === 'free'
-          ? normalizedCropRect(video.videoWidth, video.videoHeight, options.cropSelection)
+          ? normalizedCropRect(
+              video.videoWidth,
+              video.videoHeight,
+              sourceSelection(options.cropSelection, options.flipX, options.flipY),
+            )
           : cropRect(video.videoWidth, video.videoHeight, originalRatio);
       if (!crop.width || !crop.height) throw new Error('The video dimensions are invalid.');
       const canvas = document.createElement('canvas');
