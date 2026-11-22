@@ -42,6 +42,45 @@ function collection(userId) {
   return database().collection('users').doc(userId).collection('recordings');
 }
 
+function userDocument(userId) {
+  if (!userId || typeof userId !== 'string') throw new Error('Missing user ID');
+  return database().collection('users').doc(userId);
+}
+
+export const firestoreLearning = {
+  async get(userId, date) {
+    const snapshot = await userDocument(userId).collection('dailyLearning').doc(date).get();
+    return snapshot.exists ? snapshot.data() : { date, practicedWords: [], questionPracticed: false };
+  },
+  async save(userId, date, data) {
+    await userDocument(userId).collection('dailyLearning').doc(date).set(
+      {
+        date,
+        practicedWords: data.practicedWords,
+        questionPracticed: data.questionPracticed,
+        updatedAt: new Date().toISOString(),
+      },
+      { merge: true },
+    );
+  },
+};
+
+export const firestoreStories = {
+  async list(userId) {
+    const snapshot = await userDocument(userId).collection('storyBank').orderBy('updatedAt', 'desc').limit(100).get();
+    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  },
+  async save(userId, id, data) {
+    await userDocument(userId).collection('storyBank').doc(id).set({
+      ...data,
+      updatedAt: new Date().toISOString(),
+    });
+  },
+  async remove(userId, id) {
+    await userDocument(userId).collection('storyBank').doc(id).delete();
+  },
+};
+
 export const firestoreLibrary = {
   async recordings(userId) {
     const snap = await collection(userId).orderBy('createdAt', 'desc').limit(500).get();
