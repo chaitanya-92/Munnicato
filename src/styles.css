@@ -352,3 +352,29 @@ textarea:focus-visible {
     justify-self: end;
   }
 }
+
+/* The navigation rail has a single fixed viewport height. Never allow daisyUI
+   menu defaults to add horizontal overflow or squeeze the icon target. */
+.workspace-shell { min-width: 0; }
+.workspace-shell main { min-width: 0; overflow-wrap: anywhere; }
+.sidebar-desktop { isolation: isolate; }
+.sidebar-navigation { overflow-x: hidden; overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain; }
+.sidebar-navigation::-webkit-scrollbar { display: none; }
+.sidebar-navigation .menu { width: 100%; padding: 0; }
+.sidebar-navigation .menu > li { width: 100%; }
+.sidebar-navigation .sidebar-nav-item { width: 100%; max-width: 100%; min-width: 0; }
+.sidebar-desktop.w-16 .sidebar-navigation { padding-inline: 0.5rem; }
+.sidebar-desktop.w-16 .sidebar-nav-item { padding-inline: 0 !important; }
+.sidebar-desktop.w-16 .sidebar-nav-item svg { margin-inline: auto; }
+.sidebar-desktop.w-16 .sidebar-navigation .menu { gap: 0.25rem; }
+.sidebar-desktop.w-16 .sidebar-navigation > div { margin-top: 0.5rem; }
+@media (min-width: 768px) and (max-height: 760px) {
+  .sidebar-navigation { padding-block: 0.5rem; }
+  .sidebar-navigation > div { margin-top: 0.35rem !important; }
+  .sidebar-navigation .sidebar-nav-item { min-height: 2.25rem; }
+  .sidebar-navigation p { padding-bottom: 0.25rem; }
+}
+@media (max-width: 767px) {
+  .workspace-shell main { width: 100%; }
+  .sidebar-navigation { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+}
