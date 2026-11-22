@@ -12,9 +12,9 @@ function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   return (
     <nav aria-label="Main navigation" className="sidebar-navigation min-h-0 flex-1 px-3 py-3">
       {NAV_GROUPS.map((group, index) => (
-        <div key={group.label} className={index ? 'mt-3' : ''}>
+        <div key={group.label} className={index ? 'mt-4' : ''}>
           {!collapsed && (
-            <p className="px-3 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-base-content/45">
+            <p className="sidebar-group-label px-3 pb-2 pt-1 text-[10px] font-bold uppercase tracking-[0.13em] text-base-content/45">
               {group.label}
             </p>
           )}
@@ -75,7 +75,7 @@ function SidebarHeader({ collapsed, toggleCollapsed }) {
       }
     >
       {!collapsed && (
-        <span className="px-1 text-[11px] font-semibold text-base-content/65">Navigation</span>
+        <span className="px-1 text-[10px] font-bold uppercase tracking-[0.13em] text-base-content/55">Workspace</span>
       )}
       <button
         type="button"
