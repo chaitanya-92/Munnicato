@@ -400,7 +400,7 @@ test('desktop chrome places a compact header toggle immediately outside sidebar,
     expect(dimensions.buttonInset).toBeGreaterThanOrEqual(8);
     expect(dimensions.buttonInset).toBeLessThanOrEqual(20);
     expect(dimensions.buttonHeight).toBe(32);
-    expect(dimensions.asideBg).toBe(dimensions.headerBg);
+    expect(dimensions.asideBg).not.toBe(dimensions.headerBg);
     await expect(page.locator('.workspace-topbar .topbar-breadcrumb-page')).toHaveText('Coach');
   }
 });
@@ -412,4 +412,51 @@ test('favicon points to actual Munnicato branding asset', async ({ page }) => {
   const response = await page.request.get('/favicon.svg');
   expect(response.ok()).toBe(true);
   expect(await response.text()).toContain('<svg');
+});
+
+test('desktop studio preview and controls fit in one browser viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1525, height: 900 });
+  await page.goto('/#studio');
+  const fit = await page.evaluate(() => {
+    const preview = document.querySelector('#studio .studio-preview').getBoundingClientRect();
+    const actions = document.querySelector('#studio .studio-toolbar').getBoundingClientRect();
+    const root = document.querySelector('#studio').getBoundingClientRect();
+    return { previewWidth: preview.width, previewBottom: preview.bottom,
+      actionsBottom: actions.bottom, rootBottom: root.bottom, viewport: innerHeight };
+  });
+  expect(fit.previewWidth).toBeLessThanOrEqual(790);
+  expect(fit.actionsBottom).toBeLessThan(fit.viewport - 25);
+  expect(fit.rootBottom).toBeLessThanOrEqual(fit.viewport + 4);
+});
+
+test('header and sidebar are differentiated by surface tone without dividing borders', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/#vocabulary');
+  const layout = await page.evaluate(() => {
+    const head = getComputedStyle(document.querySelector('.workspace-topbar'));
+    const side = getComputedStyle(document.querySelector('.sidebar-desktop'));
+    return { headColor: head.backgroundColor, sideColor: side.backgroundColor,
+      borderTop: head.borderBottomWidth, borderSide: side.borderRightWidth };
+  });
+  expect(layout.headColor).not.toBe(layout.sideColor);
+  expect(layout.borderTop).toBe('0px');
+  expect(layout.borderSide).toBe('0px');
+});
+
+test('connected account uses a discreet Drive status beside clickable profile', async ({ page }) => {
+  await page.route('**/api/status', route => route.fulfill({
+    status: 200, contentType: 'application/json',
+    body: JSON.stringify({ connected: true, oauthConfigured: true,
+      user: { name: 'Test User', email: 'test@example.com' } }),
+  }));
+  await page.route('**/api/recordings', route => route.fulfill({
+    status: 200, contentType: 'application/json', body: '[]',
+  }));
+  await page.goto('/#studio');
+  await expect(page.locator('.header-connection-indicator')).toBeVisible();
+  await expect(page.locator('.workspace-topbar .badge-success')).toHaveCount(0);
+  const profile = page.getByRole('button', { name: 'Open profile' });
+  expect(await profile.evaluate(el => getComputedStyle(el).cursor)).toBe('pointer');
+  await profile.click();
+  await expect(page.getByRole('menu', { name: 'Profile' })).toBeVisible();
 });
