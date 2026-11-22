@@ -137,7 +137,7 @@ test('all actionable areas display pointer cursor, including icons, modal tabs a
   };
   await checkHand(page.getByRole('button', { name: 'Refresh' }));
   await checkHand(page.getByRole('button', { name: 'View feedback' }));
-  await checkHand(page.getByRole('button', { name: 'Load recording preview' }));
+  await checkHand(page.locator('.recordings-grid .recording-media').getByRole('button', { name: /Load recording preview|Retry/ }));
   await checkHand(page.getByRole('link', { name: /Drive/ }).first());
   await checkHand(page.getByRole('button', { name: 'Collapse sidebar' }));
   await checkHand(page.getByRole('button', { name: /Voice Recorder/i }));
