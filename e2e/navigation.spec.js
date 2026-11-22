@@ -304,7 +304,10 @@ test('desktop navbar joins the sidebar with no top gap and brand lives inside si
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#vocabulary');
     const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
-    if (collapsed) await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+    if (collapsed) {
+      await sidebar.getByRole('button', { name: 'Collapse sidebar' }).click();
+      await expect.poll(() => sidebar.evaluate(node => Math.round(node.getBoundingClientRect().width))).toBe(64);
+    }
     await expect(sidebar.getByRole('button', { name: 'Munnicato home' })).toBeVisible();
     await expect(page.locator('.workspace-topbar .logo-link')).toBeHidden();
     const bounds = await page.evaluate(() => {
