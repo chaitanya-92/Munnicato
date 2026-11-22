@@ -196,7 +196,7 @@ export default function App() {
           }
         } catch (e) {
           if (isCurrent()) {
-            setRecords([]);
+            // A failed Refresh should not erase recordings already fetched.
             setLibraryError(
               'Your recordings could not be loaded. Check storage configuration or retry.',
             );
