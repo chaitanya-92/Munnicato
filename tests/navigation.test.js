@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import config from '../vite.config.js';
 import { NAV_ITEMS, isView } from '../src/config/navigation.js';
+import React from 'react';
+import { renderToString } from 'react-dom/server';
+import { createServer } from 'vite';
 
 test('Vite uses the automatic React JSX runtime in every component', () => {
   assert.equal(config.esbuild.jsx, 'automatic');
@@ -14,4 +17,41 @@ test('sidebar entries are unique and have real routes', () => {
   assert.equal(new Set(values).size, values.length);
   for (const entry of NAV_ITEMS) assert.equal(isView(entry.id), true);
   assert.equal(isView('unknown'), false);
+});
+
+test('Header and sidebar render without a missing React global', async () => {
+  const server = await createServer({
+    configFile: false,
+    esbuild: { jsx: 'automatic', jsxImportSource: 'react' },
+    server: { middlewareMode: true, hmr: false },
+  });
+  try {
+    const [{ default: Header }, { default: Sidebar }] = await Promise.all([
+      server.ssrLoadModule('/src/components/Header.jsx'),
+      server.ssrLoadModule('/src/components/Sidebar.jsx'),
+    ]);
+    const header = renderToString(
+      React.createElement(Header, {
+        status: { connected: false, oauthConfigured: true },
+        logout: () => {},
+        navigate: () => {},
+        openSidebar: () => {},
+      }),
+    );
+    const sidebar = renderToString(
+      React.createElement(Sidebar, {
+        view: 'studio',
+        navigate: () => {},
+        collapsed: false,
+        toggleCollapsed: () => {},
+        mobileOpen: false,
+        setMobileOpen: () => {},
+      }),
+    );
+    assert.match(header, /Munnicato/);
+    assert.match(sidebar, /Voice Recorder/);
+    assert.match(sidebar, /Coach/);
+  } finally {
+    await server.close();
+  }
 });
