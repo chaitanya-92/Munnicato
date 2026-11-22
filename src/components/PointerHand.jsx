@@ -81,6 +81,11 @@ export default function PointerHand() {
     const onScroll = () => {
       if (lastX >= 0) refresh(lastX, lastY);
     };
+    // pointerleave fires for *every descendant* while in capture phase.
+    // Only hide when leaving the document, never between button children.
+    const onLeave = (event) => {
+      if (event.target === root || event.target === document.body) hide();
+    };
     const onVisibility = () => {
       if (document.hidden) hide();
     };
@@ -88,7 +93,7 @@ export default function PointerHand() {
     // Capture to work inside modals, dropdowns, and React portals alike.
     document.addEventListener('pointermove', onPointer, true);
     document.addEventListener('pointerover', onPointer, true);
-    document.addEventListener('pointerleave', hide, true);
+    document.addEventListener('pointerleave', onLeave, true);
     window.addEventListener('blur', hide);
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('scroll', onScroll, true);
@@ -96,7 +101,7 @@ export default function PointerHand() {
     return () => {
       document.removeEventListener('pointermove', onPointer, true);
       document.removeEventListener('pointerover', onPointer, true);
-      document.removeEventListener('pointerleave', hide, true);
+      document.removeEventListener('pointerleave', onLeave, true);
       window.removeEventListener('blur', hide);
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('scroll', onScroll, true);
