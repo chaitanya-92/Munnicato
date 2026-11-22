@@ -62,7 +62,15 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
           <span
             className={'badge badge-sm ' + (phase === 'recording' ? 'badge-error' : 'badge-ghost')}
           >
-            {phase === 'starting' ? 'Opening mic' : phase === 'recording' ? 'Recording' : phase === 'processing' ? 'Finalizing' : phase === 'review' ? 'Review' : 'Microphone off'}
+            {phase === 'starting'
+              ? 'Opening mic'
+              : phase === 'recording'
+                ? 'Recording'
+                : phase === 'processing'
+                  ? 'Finalizing'
+                  : phase === 'review'
+                    ? 'Review'
+                    : 'Microphone off'}
           </span>
         </div>
 
@@ -82,9 +90,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange 
                 ? 'Waiting for microphone permission…'
                 : phase === 'processing'
                   ? 'Finalizing your audio…'
-              : phase === 'review'
-                ? 'Listen to your recording before saving'
-                : 'Microphone only · no camera permission required'}
+                  : phase === 'review'
+                    ? 'Listen to your recording before saving'
+                    : 'Microphone only · no camera permission required'}
           </p>
           {phase === 'review' && previewUrl && (
             <audio className="w-full max-w-lg" src={previewUrl} controls preload="metadata" />

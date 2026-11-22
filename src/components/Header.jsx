@@ -34,20 +34,29 @@ function Header({ status, logout, navigate, openSidebar }) {
                 className="w-8 h-8 rounded-lg"
               />
             )}
-            <button type="button" className="btn btn-ghost btn-sm btn-square" onClick={logout} title="Sign out" aria-label="Sign out">
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm btn-square"
+              onClick={logout}
+              title="Sign out"
+              aria-label="Sign out"
+            >
               <LogOut size={16} />
             </button>
           </div>
+        ) : status && !status.oauthConfigured ? (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled
+            title="Google OAuth is not configured"
+          >
+            Sign in <ArrowRight size={15} />
+          </button>
         ) : (
-          status && !status.oauthConfigured ? (
-            <button type="button" className="btn btn-primary btn-sm" disabled title="Google OAuth is not configured">
-              Sign in <ArrowRight size={15} />
-            </button>
-          ) : (
-            <a href="/auth/google" className="btn btn-primary btn-sm">
-              Sign in <ArrowRight size={15} />
-            </a>
-          )
+          <a href="/auth/google" className="btn btn-primary btn-sm">
+            Sign in <ArrowRight size={15} />
+          </a>
         )}
       </div>
     </header>
