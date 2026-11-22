@@ -17,27 +17,48 @@ export default function VocabularyView({ connected, onPractice }) {
   const { words } = useMemo(() => dailyLearning(date), [date]);
   const [practiceSentence, setPracticeSentence] = useState('');
 
-  const completed = words.filter((word) => state.practicedWords.includes(word.word.toLowerCase())).length;
+  const completed = words.filter((word) =>
+    state.practicedWords.includes(word.word.toLowerCase()),
+  ).length;
 
   return (
     <section className="max-w-5xl mx-auto pt-5 pb-8 space-y-4" aria-label="Daily vocabulary">
       <header className="flex justify-between items-center gap-3 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold">Daily Vocabulary</h1>
-          <p className="text-xs text-base-content/55 mt-1">Three useful words a day. Understand, say, and use them naturally.</p>
+          <p className="text-xs text-base-content/55 mt-1">
+            Three useful words a day. Understand, say, and use them naturally.
+          </p>
         </div>
-        <span className="badge badge-primary badge-outline">{date} · {completed}/3 practiced</span>
+        <span className="badge badge-primary badge-outline">
+          {date} · {completed}/3 practiced
+        </span>
       </header>
-      {!connected && <p className="alert text-xs bg-base-200 border border-base-300">Sign in to save your daily vocabulary progress to Firestore.</p>}
-      {error && <p role="alert" className="alert alert-error text-sm">{error}</p>}
+      {!connected && (
+        <p className="alert text-xs bg-base-200 border border-base-300">
+          Sign in to save your daily vocabulary progress to Firestore.
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="alert alert-error text-sm">
+          {error}
+        </p>
+      )}
       <div className="grid md:grid-cols-3 gap-3">
         {words.map((word) => {
           const done = state.practicedWords.includes(word.word.toLowerCase());
           return (
-            <article key={word.word} className="card bg-base-100 border border-base-300 p-4 space-y-3">
+            <article
+              key={word.word}
+              className="card bg-base-100 border border-base-300 p-4 space-y-3"
+            >
               <div className="flex items-center justify-between gap-2">
                 <BookOpen size={17} className="text-primary" />
-                <span className={'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')}>
+                <span
+                  className={
+                    'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')
+                  }
+                >
                   {done ? 'Practiced' : 'Today'}
                 </span>
               </div>
@@ -48,16 +69,28 @@ export default function VocabularyView({ connected, onPractice }) {
               <div className="rounded-lg bg-base-200 p-3 text-sm italic">“{word.example}”</div>
               <p className="text-xs text-base-content/65">{word.prompt}</p>
               <div className="flex gap-2 flex-wrap mt-auto">
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => speak(word.word)} aria-label={'Hear ' + word.word}>
-                  <Volume2 size={15}/> Hear
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => speak(word.word)}
+                  aria-label={'Hear ' + word.word}
+                >
+                  <Volume2 size={15} /> Hear
                 </button>
                 <button
                   type="button"
                   disabled={saving || loading || !connected}
-                  onClick={() => save({ practicedWords: done ? state.practicedWords.filter((w) => w !== word.word.toLowerCase()) : [...state.practicedWords, word.word.toLowerCase()] })}
+                  onClick={() =>
+                    save({
+                      practicedWords: done
+                        ? state.practicedWords.filter((w) => w !== word.word.toLowerCase())
+                        : [...state.practicedWords, word.word.toLowerCase()],
+                    })
+                  }
                   className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
                 >
-                  <Check size={14}/>{done ? 'Undo' : 'Mark practiced'}
+                  <Check size={14} />
+                  {done ? 'Undo' : 'Mark practiced'}
                 </button>
               </div>
             </article>
@@ -66,7 +99,9 @@ export default function VocabularyView({ connected, onPractice }) {
       </div>
       <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
         <h2 className="font-semibold text-sm">Make your own sentence</h2>
-        <p className="text-xs text-base-content/60">Use at least one of today’s words in a clear sentence, then speak it aloud.</p>
+        <p className="text-xs text-base-content/60">
+          Use at least one of today’s words in a clear sentence, then speak it aloud.
+        </p>
         <textarea
           className="textarea textarea-bordered w-full text-sm"
           rows={2}
@@ -80,16 +115,23 @@ export default function VocabularyView({ connected, onPractice }) {
             type="button"
             className="btn btn-primary btn-sm"
             disabled={!practiceSentence.trim()}
-            onClick={() => onPractice({
-              mode: 'free',
-              prompt: 'Say this sentence naturally, then explain it in your own words: ' + practiceSentence.trim(),
-            })}
+            onClick={() =>
+              onPractice({
+                mode: 'free',
+                prompt:
+                  'Say this sentence naturally, then explain it in your own words: ' +
+                  practiceSentence.trim(),
+              })
+            }
           >
-            <Mic size={15}/> Practice in Studio
+            <Mic size={15} /> Practice in Studio
           </button>
         </div>
       </section>
-      <p className="text-[11px] text-base-content/45">Daily words are curated and repeat on a rotation for spaced review. Completion means practiced, not verified mastery.</p>
+      <p className="text-[11px] text-base-content/45">
+        Daily words are curated and repeat on a rotation for spaced review. Completion means
+        practiced, not verified mastery.
+      </p>
     </section>
   );
 }

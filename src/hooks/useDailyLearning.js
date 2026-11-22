@@ -19,10 +19,18 @@ export default function useDailyLearning(connected) {
     }
     setLoading(true);
     request('/api/daily-learning/' + date)
-      .then((value) => { if (active) setState(value); })
-      .catch((cause) => { if (active) setError(cause.message || 'Could not load daily practice.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
+      .then((value) => {
+        if (active) setState(value);
+      })
+      .catch((cause) => {
+        if (active) setError(cause.message || 'Could not load daily practice.');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [connected, date]);
 
   async function save(changes) {
