@@ -84,6 +84,10 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await page.getByRole('button', { name: 'Delete permanently' }).click();
   await expect.poll(() => deleteRequests).toBe(1);
   await expect(page.getByText('Recording deleted from Drive and library.')).toBeVisible();
+  console.log('MODAL_REACT_STATE', JSON.stringify(await page.locator('[data-theme="munnicato"]').evaluate((node) => ({
+    selected: node.getAttribute('data-debug-selected'),
+    pending: node.getAttribute('data-debug-pending'),
+  }))));
   console.log(
     'DIALOG_STATE_AFTER_DELETE',
     JSON.stringify(
