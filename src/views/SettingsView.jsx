@@ -51,6 +51,8 @@ export default function SettingsView({
   saving,
   error,
   status,
+  sidebarCollapsed,
+  onSidebarCollapsed,
   onChange,
   onPreview,
   onSignOut,
@@ -251,6 +253,17 @@ export default function SettingsView({
           and you can dismiss or switch them off at any time. Motion is reduced when your device
           requests it.
         </p>
+      </div>
+
+      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-3">
+        <h2 className="font-semibold text-base">Workspace appearance</h2>
+        <SettingToggle
+          label="Compact desktop sidebar"
+          description="Use an icon-only sidebar to give your recording workspace more room. Saved in this browser session."
+          checked={sidebarCollapsed}
+          onChange={onSidebarCollapsed}
+          icon={LayoutPanelTop}
+        />
       </div>
 
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
