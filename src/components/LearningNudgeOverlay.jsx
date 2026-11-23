@@ -6,12 +6,12 @@ import {
   Lightbulb,
   MessageCircleQuestion,
   Settings2,
-  Sparkles,
+  Quote,
   X,
 } from 'lucide-react';
 import { activeLearningCards, LEARNING_CARDS } from '../config/learningNudges.js';
 
-const ICONS = { words: BookOpen, phrases: Sparkles, questions: MessageCircleQuestion };
+const ICONS = { words: BookOpen, phrases: Quote, questions: MessageCircleQuestion };
 
 export default function LearningNudgeOverlay({
   settings,
