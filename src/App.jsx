@@ -566,6 +566,7 @@ export default function App() {
         : await request('/api/recordings', { method: 'POST', body: fd });
       setRecords((r) => [saved, ...r]);
       setSelected(saved);
+      setSpeakingTopic(null);
       setMessage(isAudioOnly ? 'Audio saved to Google Drive.' : 'Video saved to Google Drive.');
       retake();
       release();
@@ -769,6 +770,8 @@ export default function App() {
                   setRecords((old) => [recording, ...old]);
                   setMessage('Voice recording saved to Google Drive.');
                   setSelected(recording);
+                  setSpeakingTopic(null);
+                  setVoicePractice(null);
                   navigate('recordings', true);
                 }}
               />
@@ -788,6 +791,8 @@ export default function App() {
                 saving={learningSettingsSaving}
                 error={learningSettingsError}
                 status={status}
+                sidebarCollapsed={sidebarCollapsed}
+                onSidebarCollapsed={setSidebarCollapsed}
                 onChange={updateLearningSettings}
                 onPreview={() => setPreviewNudgeVersion((value) => value + 1)}
                 onSignOut={logout}
