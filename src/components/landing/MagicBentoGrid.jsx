@@ -66,7 +66,7 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
         <motion.button
           key={heading}
           type="button"
-          className={'ml-bento-card ml-bento-card-' + (index + 1) + (index === 0 || index === 3 || index === 4 ? ' ml-bento-wide' : '')}
+          className={'ml-bento-card ml-bento-card-' + (index + 1) + (index === 0 || index === 5 ? ' ml-bento-wide' : '')}
           onClick={() => onOpenDestination(destinations[index])}
           onPointerMove={updateLight}
           onPointerLeave={(event) => {
