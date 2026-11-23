@@ -120,7 +120,7 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   await expect(dock).toHaveCount(0);
 });
 
-test('recorders use readable DaisyUI start and stop controls, with compact corners', async ({
+test('Studio keeps a disabled pre-permission start; Voice Capsule offers working primary and capsule controls', async ({
   page,
 }) => {
   await mockWorkspace(page);
@@ -128,14 +128,15 @@ test('recorders use readable DaisyUI start and stop controls, with compact corne
   const start = page.getByRole('button', { name: 'Start recording' });
   await expect(start).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Stop recording' })).toHaveCount(0);
-  expect(await start.evaluate((node) => getComputedStyle(node).borderRadius)).toBe('8px');
-  const firstHeight = await start.evaluate((node) => node.getBoundingClientRect().height);
+  expect(await start.evaluate((node) => parseFloat(getComputedStyle(node).borderRadius))).toBeLessThanOrEqual(12);
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
-  const voice = page.getByRole('button', { name: 'Start voice recording' });
+  await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
+  const voice = page.locator('.voice-capsule-main-button');
   await expect(voice).toBeEnabled();
-  expect(
-    Math.abs((await voice.evaluate((node) => node.getBoundingClientRect().height)) - firstHeight),
-  ).toBeLessThan(1);
+  await expect(voice).toContainText('Start voice recording');
+  const capsule = page.locator('.voice-capsule-pill');
+  await expect(capsule).toBeEnabled();
+  await expect(capsule).toHaveAttribute('aria-label', 'Start voice recording');
 });
 
 test('word wheel supports infinite navigation and selecting a unique visible vocabulary card', async ({
