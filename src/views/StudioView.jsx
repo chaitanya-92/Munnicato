@@ -592,6 +592,7 @@ export default function StudioView({
             deviceTriggerRef={devicesButtonRef}
             aiTriggerRef={consentButtonRef}
             onClose={() => setPanelKind(null)}
+            onChangeKind={setPanelKind}
             cameraId={cameraId}
             setCameraId={setCameraId}
             cameras={cameras}
