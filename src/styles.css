@@ -684,6 +684,11 @@ textarea:focus-visible {
   width: 100%;
   min-width: 0;
   margin: 0;
+  /* Keep the navbar visible and accurately aligned with fixed notifications
+     even after shorter pages cause the browser to adjust its scroll offset. */
+  position: sticky;
+  top: 0;
+  z-index: 110;
 }
 .workspace-shell #home {
   grid-column: 2;
