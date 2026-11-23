@@ -278,6 +278,24 @@ app.put('/api/daily-learning/:date', guard, async (req, res, next) => {
 
 // Question Academy: source-of-truth is the existing daily skills + these
 // account-scoped imports and submissions. Auth, size and ownership enforced.
+// Reuse the existing dailyLearning document for account-wide stable selection.
+// A transaction preserves the first selection for an entire calendar day.
+app.post('/api/daily-learning/:date/academy-queue', guard, async (req, res, next) => {
+  if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date.' });
+  const ids = req.body?.questionIds;
+  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 6 ||
+      ids.some((id) => typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{2,79}$/i.test(id)) ||
+      new Set(ids).size !== ids.length)
+    return res.status(400).json({ error: 'Provide one to six unique question IDs.' });
+  try {
+    const questionIds = await firestoreLearning.pinAcademyQueue(
+      req.session.user.id, req.params.date, ids,
+    );
+    res.set('Cache-Control', 'no-store').json({ date: req.params.date, questionIds });
+  } catch (error) {
+    next(error);
+  }
+});
 const academyId = (value) =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,79}$/i.test(value);
 const academyString = (value, max = 400) => String(value ?? '').trim().slice(0, max);
