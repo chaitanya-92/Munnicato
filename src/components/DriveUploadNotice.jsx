@@ -91,7 +91,10 @@ export default function DriveUploadNotice({
             Reconnect Google Drive <ExternalLink size={14} />
           </a>
         )}
-        {issue.helpUrl && (action === 'admin_setup' || action === 'manage_storage') && (
+        {issue.helpUrl &&
+          (action === 'admin_setup' ||
+            action === 'manage_storage' ||
+            issue.code === 'DRIVE_UPLOAD_INIT_FAILED') && (
           <a
             className="drive-upload-notice-button"
             href={issue.helpUrl}
@@ -100,7 +103,9 @@ export default function DriveUploadNotice({
           >
             {action === 'admin_setup'
               ? 'Open Drive API enablement (app owner)'
-              : 'Manage Google storage'}
+              : issue.code === 'DRIVE_UPLOAD_INIT_FAILED'
+                ? 'App owner: check Drive API settings'
+                : 'Manage Google storage'}
             <ExternalLink size={14} />
           </a>
         )}
