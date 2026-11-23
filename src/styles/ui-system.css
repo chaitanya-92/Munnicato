@@ -1,0 +1,419 @@
+/* Shared DaisyUI app shell, compact typography, accessible motion and a true
+   light palette. Loaded after older feature CSS so navigation/theme stays
+   consistent across every route and portal. */
+html { font-size: 15px; }
+body { font-size: 0.875rem; }
+.workspace-shell {
+  color: var(--color-base-content);
+  background: var(--color-base-200);
+  font-size: 0.875rem;
+}
+.workspace-shell :where(button, input, select, textarea) { font-family: inherit; }
+.workspace-shell .btn { font-size: 0.81rem; }
+.workspace-shell .badge { font-size: 0.7rem; }
+.workspace-shell .menu :where(li) > :where(button, a) { font-size: 0.8rem; }
+.workspace-shell :where(.text-base) { font-size: 0.925rem; }
+.workspace-shell :where(.text-lg) { font-size: 1.125rem; }
+.workspace-shell :where(.text-xl) { font-size: 1.32rem; }
+.workspace-shell :where(.text-2xl) { font-size: 1.58rem; }
+
+/* Official DaisyUI navbar/dropdown framework; legacy color-only overrides
+   are neutralized here so the same component works in both themes. */
+.workspace-topbar.navbar {
+  min-height: 62px;
+  height: 62px;
+  background: var(--color-base-100) !important;
+  border-bottom: 1px solid var(--color-base-300) !important;
+  color: var(--color-base-content);
+  padding-inline: 12px 20px;
+  overflow: visible;
+}
+.workspace-topbar .navbar-start { flex: 1 1 auto; }
+.workspace-topbar .navbar-end { flex: 0 0 auto; width: auto; justify-content: flex-end; }
+.workspace-topbar .topbar-breadcrumb-page,
+.workspace-topbar .topbar-breadcrumb-root { color: var(--color-base-content); }
+.workspace-topbar .topbar-breadcrumb-root { opacity: 0.62; }
+.workspace-topbar .topbar-breadcrumb-divider { opacity: 0.5; }
+.workspace-topbar .profile-trigger {
+  min-height: 36px; height: 36px; padding: 3px 5px;
+  color: var(--color-base-content); border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.workspace-topbar .profile-trigger:hover,
+.workspace-topbar .profile-trigger[aria-expanded='true'] {
+  background: var(--color-base-200);
+  border-color: var(--color-base-300);
+}
+.profile-chevron { transition: transform 180ms ease; }
+.profile-chevron.is-open { transform: rotate(180deg); }
+.workspace-topbar .profile-menu { position: relative; z-index: 72; }
+.workspace-topbar .profile-popover.dropdown-content {
+  position: absolute;
+  top: calc(100% + 9px);
+  right: 0;
+  z-index: 80;
+  display: block;
+  width: min(292px, calc(100vw - 22px));
+  max-height: min(65dvh, 440px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 9px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 12px;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 21%);
+  scrollbar-width: thin;
+}
+.workspace-topbar .profile-identity,
+.workspace-topbar .profile-account-status {
+  padding: 10px;
+  color: var(--color-base-content);
+}
+.workspace-topbar .profile-identity-icon {
+  background: color-mix(in srgb, var(--color-primary) 14%, var(--color-base-100));
+  color: var(--color-primary);
+}
+.workspace-topbar .profile-account-status {
+  border-top: 1px solid var(--color-base-300);
+  font-size: 0.74rem;
+}
+.workspace-topbar .profile-menu-action {
+  display: flex; align-items: center; gap: 9px;
+  width: 100%; min-height: 37px;
+  border-radius: 8px;
+  padding: 8px 10px;
+  text-align: left;
+  background: transparent;
+  color: var(--color-base-content);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.workspace-topbar .profile-menu-action:hover,
+.workspace-topbar .profile-menu-action:focus-visible {
+  background: var(--color-base-200);
+  color: var(--color-primary);
+}
+.workspace-topbar .profile-menu-action.text-error { color: var(--color-error); }
+.dropdown-reveal-item {
+  animation: menu-plate-in 230ms cubic-bezier(.16,1,.3,1) backwards;
+  animation-delay: calc(var(--menu-index, 0) * 45ms);
+}
+@keyframes menu-plate-in {
+  from { opacity: 0; transform: translateY(-9px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* DaisyUI menu replaces legacy detached icon controls. */
+.workspace-shell .sidebar-desktop,
+.workspace-shell .sidebar-desktop.is-collapsed {
+  top: 62px;
+  height: calc(100dvh - 62px);
+  flex-shrink: 0;
+  background: var(--color-base-100) !important;
+  border-right: 1px solid var(--color-base-300) !important;
+  overflow: visible;
+}
+.sidebar-desktop .sidebar-header { border-color: var(--color-base-300); background: var(--color-base-100) !important; }
+.sidebar-desktop .sidebar-navigation {
+  overflow: visible;
+  gap: 11px;
+  padding-top: 13px;
+  padding-bottom: 12px;
+  padding-inline: 10px;
+}
+.sidebar-group-label {
+  margin-bottom: 5px;
+  color: color-mix(in srgb, var(--color-base-content) 54%, transparent);
+  font-size: .63rem;
+  letter-spacing: .1em;
+}
+.sidebar-group .menu.sidebar-group-items {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  padding: 0;
+}
+.sidebar-group .menu .sidebar-nav-entry {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  animation: menu-plate-in 240ms both;
+  animation-delay: calc(var(--nav-index, 0) * 35ms);
+}
+.sidebar-desktop .sidebar-navigation .sidebar-nav-item,
+.sidebar-mobile-panel .sidebar-navigation .sidebar-nav-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  height: 39px;
+  min-height: 39px;
+  padding: 0 11px;
+  gap: 10px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: color-mix(in srgb, var(--color-base-content) 72%, transparent);
+  font-size: 0.81rem;
+  font-weight: 500;
+  background: transparent;
+  cursor: pointer;
+}
+.sidebar-desktop .sidebar-navigation .sidebar-nav-item:hover,
+.sidebar-mobile-panel .sidebar-navigation .sidebar-nav-item:hover {
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+}
+.sidebar-desktop .sidebar-navigation .sidebar-nav-item.is-active,
+.sidebar-mobile-panel .sidebar-navigation .sidebar-nav-item.is-active {
+  background: color-mix(in srgb, var(--color-primary) 13%, var(--color-base-100));
+  border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-base-100));
+  color: var(--color-primary);
+  font-weight: 650;
+}
+.sidebar-active-dot { display: none !important; }
+.sidebar-nav-label { white-space: nowrap; }
+.sidebar-desktop.is-collapsed .sidebar-navigation { padding: 12px 8px; }
+.sidebar-desktop.is-collapsed .sidebar-navigation .sidebar-nav-item {
+  justify-content: center;
+  width: 46px;
+  height: 43px;
+  padding: 0;
+}
+.sidebar-desktop.is-collapsed .menu.sidebar-group-items { align-items: center; }
+.sidebar-desktop.is-collapsed .sidebar-nav-entry { width: 100%; }
+.sidebar-group .tooltip { --tt-bg: var(--color-neutral); --tt-fg: var(--color-neutral-content); }
+.sidebar-group .tooltip::before { z-index: 101; max-width: 220px; white-space: normal; font-size: 0.74rem; }
+.sidebar-group .tooltip::after { z-index: 102; }
+.sidebar-desktop .sidebar-group-divider { background: var(--color-base-300); }
+.sidebar-desktop .sidebar-brand strong { color: var(--color-base-content) !important; }
+@media (max-height: 690px) and (min-width: 768px) {
+  .sidebar-desktop .sidebar-navigation { overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; }
+}
+
+/* DaisyUI controlled drawer, hidden when closed so it cannot intercept clicks. */
+.sidebar-mobile-layer.drawer {
+  position: fixed; inset: 0;
+  z-index: 91;
+  display: grid;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  overflow: visible;
+}
+.sidebar-mobile-layer.drawer:not(:has(.drawer-toggle:checked)) { visibility: hidden; }
+.sidebar-mobile-layer.drawer:has(.drawer-toggle:checked) { visibility: visible; }
+.sidebar-mobile-layer .drawer-side { pointer-events: none; z-index: 92; }
+.sidebar-mobile-layer .drawer-toggle:checked ~ .drawer-side { pointer-events: auto; }
+.sidebar-mobile-layer .drawer-side > .drawer-overlay {
+  background: rgb(9 12 19 / 52%);
+  cursor: pointer;
+}
+.sidebar-mobile-panel {
+  width: min(86vw, 300px);
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  box-shadow: 10px 0 40px rgb(0 0 0 / 24%);
+}
+.sidebar-mobile-panel .sidebar-navigation { overflow: visible; gap: 11px; padding: 12px 13px; }
+.sidebar-mobile-panel .sidebar-mobile-header { background: var(--color-base-100); border-color: var(--color-base-300); }
+
+/* Both themes share the same daisyUI component language and readable density. */
+.settings-page .theme-chooser { display: flex; gap: 0; }
+.settings-page .theme-choice {
+  display: inline-flex;
+  justify-content: center; align-items: center; gap: 9px;
+  flex: 1 1 50%; min-height: 43px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  cursor: pointer;
+  font-size: .8rem;
+  font-weight: 600;
+}
+.settings-page .theme-choice:first-of-type { border-radius: 9px 0 0 9px; }
+.settings-page .theme-choice:last-of-type { border-radius: 0 9px 9px 0; }
+.settings-page .theme-choice.is-active {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100));
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.settings-page .theme-choice:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.settings-page .theme-choice .theme-controller { position: absolute; width: 1px; height: 1px; }
+
+/* Individual source-driven status messages use DaisyUI alert/progress states. */
+.workspace-shell .app-toast.alert {
+  align-items: flex-start;
+  border: 1px solid var(--color-base-300);
+  border-left: 3px solid var(--color-info);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+}
+.workspace-shell .app-toast.alert-success { border-left-color: var(--color-success); }
+.workspace-shell .app-toast.alert-error { border-left-color: var(--color-error); }
+.workspace-shell .library-warning.alert { border: 1px solid var(--color-warning); background: var(--color-base-100); color: var(--color-base-content); }
+.workspace-shell .progress { max-width: 100%; }
+
+/* Accessibility: animations are purely decorative and do not delay focus. */
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-reveal-item,
+  .sidebar-group .menu .sidebar-nav-entry { animation: none !important; }
+  .profile-chevron { transition: none; }
+}
+
+/* LIGHT: override older dark-only component declarations while retaining
+   DaisyUI base variables for all native components. */
+html[data-theme='munnicato-light'],
+html[data-theme='munnicato-light'] body,
+html[data-theme='munnicato-light'] #root,
+.workspace-shell[data-theme='munnicato-light'],
+.workspace-shell[data-theme='munnicato-light'] #home {
+  background: #f6f7fa !important;
+  color: #202631 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] {
+  --shell-bg: #ffffff;
+  --shell-border: #e5e9ef;
+  --shell-muted: #5b6574;
+  color-scheme: light;
+}
+.workspace-shell[data-theme='munnicato-light'] .workspace-topbar.navbar {
+  background: #ffffff !important;
+  color: #202631;
+  border-bottom: 1px solid #e5e9ef !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .sidebar-desktop,
+.workspace-shell[data-theme='munnicato-light'] .sidebar-desktop.is-collapsed,
+.workspace-shell[data-theme='munnicato-light'] .sidebar-header {
+  background: #ffffff !important;
+  color: #202631;
+  border-color: #e5e9ef !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .topbar-sidebar-toggle {
+  color: #515a68; background: #f3f5f8; border-color: #dfe4ec;
+}
+.workspace-shell[data-theme='munnicato-light'] .topbar-breadcrumb-page,
+.workspace-shell[data-theme='munnicato-light'] .topbar-breadcrumb-root { color: #252b38; }
+.workspace-shell[data-theme='munnicato-light'] .sidebar-nav-item,
+.workspace-shell[data-theme='munnicato-light'] .sidebar-group-label { color: #505a69; }
+.workspace-shell[data-theme='munnicato-light'] .card,
+.workspace-shell[data-theme='munnicato-light'] .settings-page > .card,
+.workspace-shell[data-theme='munnicato-light'] .recordings-page .recordings-grid > article.card,
+.workspace-shell[data-theme='munnicato-light'] .recordings-overview-card {
+  color: #26303e;
+  background: #ffffff !important;
+  border-color: #e1e6ed !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-toggle-row,
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-style-choice,
+.workspace-shell[data-theme='munnicato-light'] .settings-account-identity,
+.workspace-shell[data-theme='munnicato-light'] .settings-savebar {
+  color: #283243;
+  background: #f9fafc;
+  border-color: #e2e6ed;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-style-choice.is-selected {
+  background: #fff0f6; border-color: #bc6a90;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-switch-track {
+  background: #e8eaf0;
+  border-color: #acb5c2;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-switch.is-on .settings-switch-track {
+  background: #b73570; border-color: #b73570;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-switch:not(.is-on) .settings-switch-thumb { background: #ffffff; }
+.workspace-shell[data-theme='munnicato-light'] .settings-savebar { box-shadow: 0 12px 35px rgb(20 35 55 / 9%); }
+.workspace-shell[data-theme='munnicato-light'] .settings-savebar-copy strong { color: #253043; }
+.workspace-shell[data-theme='munnicato-light'] .settings-savebar-copy span { color: #5b6676; }
+.workspace-shell[data-theme='munnicato-light'] .recording-library-tabbar,
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-controls {
+  background: #f5f6f9;
+  border-color: #e2e6ee;
+}
+.workspace-shell[data-theme='munnicato-light'] .recording-library-tab { color: #455160; }
+.workspace-shell[data-theme='munnicato-light'] .recording-library-tab.is-active {
+  color: #ad326e; background: #fdeef5; border-color: #ebc5d8;
+}
+.workspace-shell[data-theme='munnicato-light'] .topics-daily-panel,
+.workspace-shell[data-theme='munnicato-light'] .topics-featured-card,
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card {
+  color: #283344;
+  background: linear-gradient(135deg, #fff7fa, #f9fafc) !important;
+  border-color: #e8d7e0;
+}
+.workspace-shell[data-theme='munnicato-light'] .topics-featured-card h3 { color: #283344; }
+.workspace-shell[data-theme='munnicato-light'] .learning-nudge-overlay {
+  color: #263041; background: #fff; border-color: #ecd2df;
+  box-shadow: 0 14px 35px rgb(17 30 48 / 15%);
+}
+.workspace-shell[data-theme='munnicato-light'] .learning-nudge-word { color: #243046; }
+.workspace-shell[data-theme='munnicato-light'] .learning-nudge-meaning { color: #4d5664; }
+.workspace-shell[data-theme='munnicato-light'] .learning-nudge-example { color: #623c51; background: #fff2f8; }
+.workspace-shell[data-theme='munnicato-light'] .learning-nudge-actions { border-color: #ede1e8; }
+.workspace-shell[data-theme='munnicato-light'] .learning-nudge-symbol { color: #bc4079; background: #ffe9f3; }
+[data-theme='munnicato-light'] .modal-box,
+[data-theme='munnicato-light'] .recording-details-modal,
+[data-theme='munnicato-light'] .recording-details-header {
+  color: #263242;
+  background: #ffffff !important;
+  border-color: #e3e7ee;
+}
+[data-theme='munnicato-light'] .recording-details-section,
+[data-theme='munnicato-light'] .recording-details-feedback,
+[data-theme='munnicato-light'] .recording-details-metric,
+[data-theme='munnicato-light'] .recording-feedback-list,
+[data-theme='munnicato-light'] .recording-review-tabs,
+[data-theme='munnicato-light'] .recording-review-empty {
+  color: #283444;
+  background: #f7f8fb;
+  border-color: #e3e8ee;
+}
+[data-theme='munnicato-light'] .recording-details-info h4,
+[data-theme='munnicato-light'] .recording-details-metric strong { color: #293448; }
+[data-theme='munnicato-light'] .recording-details-info p,
+[data-theme='munnicato-light'] .recording-details-metric span,
+[data-theme='munnicato-light'] .recording-details-feedback p { color: #566171; }
+[data-theme='munnicato-light'] .recording-details-notice {
+  color: #4c3a48;
+  background: #fff1f7;
+  border-color: #e9bfd3;
+}
+[data-theme='munnicato-light'] .recording-review-tabs .tab.tab-active {
+  color: #ae3169; background: #fbe5f0; border-color: #e2b8cb;
+}
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-player,
+[data-theme='munnicato-light'] .recording-audio-player {
+  background: linear-gradient(130deg, #fff0f6, #f6f8fc);
+  border-color: #e9d9e5;
+}
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-heading-text strong,
+[data-theme='munnicato-light'] .recording-audio-heading-text strong { color: #293247; }
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-heading-text small,
+[data-theme='munnicato-light'] .recording-audio-heading-text small { color: #5b6574; }
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-controls,
+[data-theme='munnicato-light'] .recording-audio-controls { background: #fff; border-color: #e0e5ee; }
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-time,
+[data-theme='munnicato-light'] .recording-audio-time { color: #4e596a; }
+.workspace-shell[data-theme='munnicato-light'] .recording-audio-speed,
+[data-theme='munnicato-light'] .recording-audio-speed { color: #4e2b44; background: #fbe8f1; border-color: #e3bfd1; }
+
+/* Tooltip and menu contrast use theme tokens; never hide the system cursor. */
+.workspace-shell .tooltip { --tt-bg: var(--color-neutral); --tt-fg: var(--color-neutral-content); }
+@media (max-width: 767px) {
+  .workspace-topbar.navbar { padding-inline: 10px 12px; }
+}
