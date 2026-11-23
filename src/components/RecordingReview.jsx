@@ -60,12 +60,15 @@ function Transcript({ record, onSeek }) {
           <HighlightFillers text={record.transcript} />
         </p>
       ) : (
-        <p className="text-sm text-base-content/60">
-          Transcript unavailable. Enable AI consent when saving a recording to request
-          transcription.
-        </p>
+        <div className="recording-review-empty" role="status">
+          <FileText size={24} className="text-primary" />
+          <strong>No transcript available</strong>
+          <p>Transcription was not saved for this session. For future voice recordings, enable AI analysis consent before saving, when the service is configured.</p>
+        </div>
       )}
-      <EvidenceList findings={record.findings} onSeek={onSeek} />
+      {Array.isArray(record.findings) && record.findings.length > 0 && (
+        <EvidenceList findings={record.findings} onSeek={onSeek} />
+      )}
       {segments.length === 0 && record.transcript && (
         <p className="text-xs text-base-content/50">
           This recording has no stored timestamps, so seeking by sentence is unavailable.
@@ -97,7 +100,7 @@ export default function RecordingReview({ record }) {
       <div
         role="tablist"
         aria-label="Recording review modes"
-        className="tabs tabs-box bg-base-200 flex-wrap h-auto p-1 gap-1"
+        className="recording-review-tabs tabs tabs-box bg-base-200 flex-wrap h-auto p-1 gap-1"
       >
         {MODES.filter(
           (item) =>
@@ -145,21 +148,30 @@ export default function RecordingReview({ record }) {
               mediaRef.current = element;
             }}
           />
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {[
-              ['Words/min', record.metrics?.wordsPerMinute],
-              ['Transcript fillers', record.metrics?.fillerCount],
-              ['Estimated pauses', record.audioAnalysis?.estimatedPauseCount],
-              ['Approx. pause seconds', record.audioAnalysis?.estimatedPauseSeconds],
-              ['Relative loudness variation', record.audioAnalysis?.relativeLoudnessVariation],
-              ['Pitch variation', null],
-            ].map(([label, value]) => (
-              <div className="bg-base-100 rounded-lg p-3" key={label}>
-                <strong>{value ?? 'Unavailable'}</strong>
-                <p className="text-[11px] text-base-content/60">{label}</p>
-              </div>
-            ))}
-          </div>
+          {[
+            ['Words/min', record.metrics?.wordsPerMinute],
+            ['Transcript fillers', record.metrics?.fillerCount],
+            ['Estimated pauses', record.audioAnalysis?.estimatedPauseCount],
+            ['Approx. pause seconds', record.audioAnalysis?.estimatedPauseSeconds],
+            ['Relative loudness variation', record.audioAnalysis?.relativeLoudnessVariation],
+          ].some(([, value]) => value != null) ? (
+            <div className="recording-details-metrics">
+              {[
+                ['Words/min', record.metrics?.wordsPerMinute],
+                ['Transcript fillers', record.metrics?.fillerCount],
+                ['Estimated pauses', record.audioAnalysis?.estimatedPauseCount],
+                ['Approx. pause seconds', record.audioAnalysis?.estimatedPauseSeconds],
+                ['Relative loudness variation', record.audioAnalysis?.relativeLoudnessVariation],
+              ].filter(([, value]) => value != null).map(([label, value]) => (
+                <div className="recording-details-metric" key={label}>
+                  <strong>{value}</strong>
+                  <span>{label}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-base-content/60">No automatic speaking metrics were saved for this recording. You can still listen and review it yourself.</p>
+          )}
           {record.audioAnalysis?.pauses?.length > 0 && (
             <div className="space-y-2">
               <p className="text-xs font-medium">Estimated silence intervals</p>
@@ -181,7 +193,7 @@ export default function RecordingReview({ record }) {
           )}
           <p className="text-[11px] text-base-content/50">
             Speaking rate and fillers are transcript-derived. Silence and loudness measurements use
-            a browser energy threshold, not a validated speech detector. Pitch remains unavailable.
+            a browser energy threshold, not a validated speech detector. No pitch estimate is shown.
           </p>
         </div>
       )}
