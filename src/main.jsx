@@ -20,6 +20,7 @@ import './styles/landing-refinement.css';
 import './styles/landing-premium.css';
 import './styles/studio-premium.css';
 import './styles/premium-interactions.css';
+import './styles/voice-capsule.css';
 
 const container = document.getElementById('root');
 
