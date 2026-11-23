@@ -86,28 +86,33 @@ export const firestoreQuestionAcademy = {
     const value = await ref.get();
     return { id: questionId, ...value.data() };
   },
-  async addAttempt(userId, questionId, response) {
+  async question(userId, questionId) {
+    const snap = await userDocument(userId).collection('questionLibrary').doc(questionId).get();
+    return snap.exists ? { id: snap.id, ...snap.data() } : null;
+  },
+  async addAttempt(userId, questionId, response, result) {
     const base = userDocument(userId).collection('questionProgress').doc(questionId);
     const attempt = base.collection('attempts').doc();
     const createdAt = new Date().toISOString();
+    const grading = {
+      correctness: result?.correctness ?? null,
+      referenceAnswer: result?.referenceAnswer ?? null,
+      explanation: result?.explanation ?? null,
+      verificationSource: result?.verificationSource ?? null,
+    };
     const transaction = database().batch();
-    transaction.create(attempt, {
-      response,
-      createdAt,
-      // Never claim "correct" without a verified key + grading service.
-      correctness: null,
-      feedback: null,
-    });
+    transaction.create(attempt, { response, createdAt, ...grading, feedback: null });
     transaction.set(base, {
       completed: true,
       attemptCount: FieldValue.increment(1),
       lastAttemptAt: createdAt,
+      lastCorrect: grading.correctness,
       updatedAt: createdAt,
       draft: '',
     }, { merge: true });
     await transaction.commit();
     const progress = await base.get();
-    return { attempt: { id: attempt.id, response, createdAt, correctness: null, feedback: null },
+    return { attempt: { id: attempt.id, response, createdAt, ...grading, feedback: null },
       progress: { id: questionId, ...progress.data() } };
   },
   async attempts(userId, questionId) {
