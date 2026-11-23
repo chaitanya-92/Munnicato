@@ -72,6 +72,7 @@ export default function SettingsView({
   onThemeChange,
   tooltipEnabled,
   savedTooltipEnabled,
+  browserPrefsDirty = false,
   onTooltipChange,
   focusTooltips = false,
   onTooltipSectionFocused,
@@ -94,7 +95,7 @@ export default function SettingsView({
   }, [focusTooltips, onTooltipSectionFocused]);
 
   const cloudDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
-  const dirty = cloudDirty || tooltipEnabled !== savedTooltipEnabled;
+  const dirty = cloudDirty || tooltipEnabled !== savedTooltipEnabled || browserPrefsDirty;
   return (
     <section
       className="settings-page max-w-4xl mx-auto pt-0 pb-0 mb-0 space-y-3"
@@ -437,55 +438,36 @@ export default function SettingsView({
           </button>
         )}
       </div>
-      <footer className="settings-save-dock" aria-label="Settings changes">
-        <div className="settings-save-status" role="status" aria-live="polite">
-          {loading || saving ? (
-            <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-          ) : error || dirty ? (
-            <AlertCircle
-              size={15}
-              aria-hidden="true"
-              className={error ? 'text-error' : 'text-warning'}
-            />
-          ) : (
-            <Check size={15} aria-hidden="true" className="text-success" />
-          )}
-          <span>
-            {loading
-              ? 'Loading preferences'
-              : saving
-                ? 'Saving preferences'
-                : error
-                  ? 'Save failed — retry'
-                  : dirty
-                    ? 'Unsaved changes'
-                    : 'All changes saved'}
+      {(dirty || saving) && (
+        <footer className="settings-save-dock" aria-label="Unsaved settings actions">
+          <span className="sr-only" role="status" aria-live="polite">
+            {saving ? 'Saving changes' : error ? 'Previous save failed; changes are unsaved' : 'Unsaved changes'}
           </span>
-        </div>
-        <div className="settings-save-actions" role="group" aria-label="Save learning settings">
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            disabled={loading || saving || !dirty}
-            onClick={onDiscard}
-          >
-            Discard changes
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm settings-save-button"
-            disabled={loading || saving || !dirty || (cloudDirty && !status?.connected)}
-            onClick={onSave}
-          >
-            {saving ? (
-              <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-            ) : (
-              <Check size={15} aria-hidden="true" />
-            )}
-            {saving ? 'Saving…' : 'Save settings'}
-          </button>
-        </div>
-      </footer>
+          <div className="settings-save-actions" role="group" aria-label="Save learning settings">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={loading || saving}
+              onClick={onDiscard}
+            >
+              Discard changes
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm settings-save-button"
+              disabled={loading || saving || (cloudDirty && !status?.connected)}
+              onClick={onSave}
+            >
+              {saving ? (
+                <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+              ) : (
+                <Check size={15} aria-hidden="true" />
+              )}
+              {saving ? 'Saving…' : 'Save settings'}
+            </button>
+          </div>
+        </footer>
+      )}
     </section>
   );
 }
