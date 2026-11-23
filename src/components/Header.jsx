@@ -215,11 +215,7 @@ export default function Header({
             </div>
           </>
         ) : status && !status.oauthConfigured ? (
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            disabled
-          >
+          <button type="button" className="btn btn-primary btn-sm" disabled>
             Sign in <ArrowRight size={15} />
           </button>
         ) : (
