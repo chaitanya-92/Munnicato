@@ -44,6 +44,9 @@ test('companion can be muted without disabling settings, while ticker remains a 
   await expect(capsule).toBeVisible({ timeout: 12000 });
   await capsule.getByRole('button', { name: 'Mute Learning Companion for 15 minutes' }).click();
   await expect(capsule).toHaveClass(/is-collapsed/);
+  await expect(capsule.getByText('Reminders muted · tap to review')).toBeVisible();
+  await capsule.getByRole('button', { name: 'Resume Learning Companion reminders' }).click();
+  await expect(capsule.getByRole('button', { name: 'Mute Learning Companion for 15 minutes' })).toBeVisible();
   await page.goto('/#settings');
   await expect(page.getByRole('switch', { name: 'Continuous learning pop-ups' })).toBeChecked();
 });
