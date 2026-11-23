@@ -697,3 +697,74 @@ html[data-theme='munnicato-light'] #root,
     transition: none;
   }
 }
+
+
+/* DaisyUI stack: decorative backplates are not focusable or announced. */
+.vocabulary-stack-grid { align-items: stretch; }
+.vocabulary-stack.stack {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 280px;
+  padding-bottom: 8px;
+  overflow: visible;
+  animation: card-deal-in 420ms cubic-bezier(.18,.9,.24,1) both;
+  animation-delay: calc(var(--card-index,0) * 100ms);
+}
+.vocabulary-stack > .vocabulary-stack-back {
+  grid-area: 1 / 1;
+  min-height: 100%;
+  width: 100%;
+  border: 1px solid var(--color-base-300);
+  border-radius: 13px;
+  background: var(--color-base-100);
+  pointer-events: none;
+}
+.vocabulary-stack-back-one {
+  transform: translate(4px,5px) rotate(.6deg);
+  opacity: .75;
+}
+.vocabulary-stack-back-two {
+  transform: translate(8px,9px) rotate(1.1deg);
+  opacity: .45;
+}
+.vocabulary-stack > .vocabulary-stack-card {
+  grid-area: 1 / 1;
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  min-height: 100%;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border-color: var(--color-base-300);
+  border-radius: 13px;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 7%);
+  transition: transform 220ms cubic-bezier(.18,.9,.24,1), box-shadow 220ms;
+}
+.vocabulary-stack:hover > .vocabulary-stack-card,
+.vocabulary-stack:focus-within > .vocabulary-stack-card {
+  transform: translateY(-3px) rotate(-.35deg);
+  box-shadow: 0 16px 30px rgb(0 0 0 / 12%);
+}
+@keyframes card-deal-in {
+  from { opacity: 0; transform: translateY(16px) rotate(1deg) scale(.975); }
+  to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+.recording-audio-mute.swap {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  border-radius: 8px;
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.recording-audio-mute.swap:hover { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.recording-audio-mute.swap:focus-within { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .vocabulary-stack.stack { animation: none; }
+  .vocabulary-stack > .vocabulary-stack-card { transition: none; }
+}
