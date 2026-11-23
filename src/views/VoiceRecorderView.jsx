@@ -24,7 +24,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   const save = async () => {
     if (!audioBlob || saving) return;
     if (!connected) {
-      setUploadIssue({ message: 'Sign in with an approved Google account to save voice recordings.', action: 'reconnect_google' });
+      setUploadIssue({
+        message: 'Sign in with an approved Google account to save voice recordings.',
+        action: 'reconnect_google',
+      });
       return;
     }
 
@@ -169,7 +172,11 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
             disabled={saving || !connected}
           />
         )}
-        {error && <div role="alert" className="alert alert-error text-sm">{error}</div>}
+        {error && (
+          <div role="alert" className="alert alert-error text-sm">
+            {error}
+          </div>
+        )}
         {!connected && (
           <div className="alert bg-base-200 border border-base-300 text-xs">
             <ShieldCheck size={16} /> Sign in to upload recordings to your Google Drive.
