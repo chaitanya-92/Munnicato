@@ -1,0 +1,256 @@
+/* Landing navigation + Video Studio privacy refinements.
+   Loaded last to keep changes isolated from the shared Motion and DaisyUI system. */
+
+/* Replace the oversized pill navbar with an editorial floating bar. */
+.ml-page .ml-floating-header .ml-header-inner {
+  grid-template-columns: minmax(160px, 1fr) auto minmax(160px, 1fr);
+  align-items: center;
+  column-gap: clamp(12px, 1.7vw, 28px);
+  width: min(1280px, calc(100% - 52px));
+  height: 65px;
+  padding-inline: clamp(19px, 2vw, 29px);
+  border-radius: 16px !important;
+}
+.ml-page .ml-floating-header.is-compact .ml-header-inner {
+  width: min(1150px, calc(100% - 62px));
+  height: 57px;
+  border-radius: 14px !important;
+}
+/* Preserve the established transparent-at-top -> glass-on-scroll behavior. */
+.ml-page .ml-floating-header:not(.is-compact) .ml-header-inner {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.ml-page .ml-floating-header.is-compact .ml-header-inner {
+  border: 1px solid rgba(233, 181, 213, .18);
+  background: rgba(21, 18, 28, .9);
+}
+.ml-page .ml-floating-header .ml-brand {
+  justify-self: start;
+  min-width: 0;
+}
+.ml-page .ml-floating-header .ml-nav.ml-pill-navigation {
+  justify-self: center;
+  justify-content: center;
+  align-items: stretch;
+  gap: clamp(4px, .8vw, 12px);
+  min-height: 42px;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn {
+  min-width: 0;
+  min-height: 42px;
+  height: 42px;
+  padding-inline: clamp(11px, 1.1vw, 16px) !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-size: 12px;
+  font-weight: 540;
+  letter-spacing: .005em;
+  color: #c2b8c6;
+  transition: color 160ms ease;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn:hover {
+  color: #f4dbe9;
+  background: transparent !important;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.is-current {
+  color: #fbedf4;
+  font-weight: 650;
+}
+/* The existing Motion LayoutGroup carries this line between links: no pill,
+   independent hover plate, or abrupt active-state re-render. */
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-indicator {
+  inset: auto 11px 3px !important;
+  width: auto;
+  height: 2px;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-active {
+  background: linear-gradient(90deg, #d77eae, #f2aed3) !important;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-hover {
+  inset: auto 11px 3px !important;
+  height: 1px;
+  background: rgba(224, 157, 197, .38) !important;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-content {
+  white-space: nowrap;
+  line-height: 1.15;
+}
+.ml-page .ml-floating-header .ml-header-cta {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  height: 40px;
+  padding-inline: 17px;
+  border-radius: 10px !important;
+  white-space: nowrap;
+}
+.ml-page .ml-floating-header.is-compact .ml-header-cta {
+  min-height: 37px;
+  height: 37px;
+}
+@media (max-width: 980px) {
+  .ml-page .ml-floating-header .ml-header-inner,
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    grid-template-columns: 1fr auto auto;
+    column-gap: 10px;
+    padding-inline: 18px;
+    width: min(100% - 28px, 760px);
+  }
+  .ml-page .ml-floating-header .ml-nav.ml-pill-navigation { display: none; }
+  .ml-page .ml-floating-header .ml-mobile-menu-toggle {
+    justify-self: end;
+    order: 2;
+  }
+  .ml-page .ml-floating-header .ml-header-cta {
+    order: 3;
+    min-height: 37px;
+    height: 37px;
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 650px) {
+  .ml-page .ml-floating-header .ml-header-inner,
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    height: 58px;
+    padding-inline: 13px;
+    border-radius: 12px !important;
+    column-gap: 7px;
+    width: calc(100% - 20px);
+  }
+  .ml-page .ml-floating-header .ml-header-cta {
+    padding-inline: 11px !important;
+    font-size: 11px !important;
+  }
+}
+
+/* Video Studio — a compact, deliberately hidden-by-default privacy preference
+   instead of a prominent full-width AI consent footer. */
+.workspace-shell #studio .studio-dock-consent.btn {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--studio-soft);
+  font-size: 11px;
+}
+.workspace-shell #studio .studio-dock-consent.btn:hover,
+.workspace-shell #studio .studio-dock-consent.is-open {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  color: var(--color-primary);
+}
+.workspace-shell #studio .studio-dock-consent .studio-consent-on {
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--color-success);
+}
+.workspace-shell #studio .studio-consent-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid var(--studio-line);
+  border-radius: 11px;
+  background: var(--studio-panel);
+  overflow: hidden;
+}
+.workspace-shell #studio .studio-consent-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.workspace-shell #studio .studio-consent-choice .checkbox {
+  flex: 0 0 auto;
+  cursor: pointer;
+}
+.workspace-shell #studio .studio-consent-choice > span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.workspace-shell #studio .studio-consent-choice strong {
+  font-size: 11.5px;
+  font-weight: 640;
+  color: var(--color-base-content);
+}
+.workspace-shell #studio .studio-consent-choice small {
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--studio-soft);
+}
+.workspace-shell #studio .studio-consent-close.btn {
+  flex: 0 0 auto;
+  width: 31px;
+  min-width: 31px;
+  height: 31px;
+  min-height: 31px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px !important;
+  color: var(--studio-soft);
+  background: transparent;
+  cursor: pointer;
+}
+.workspace-shell #studio .studio-consent-close:hover {
+  color: var(--color-base-content);
+  background: var(--studio-raised);
+}
+.workspace-shell #studio .studio-consent-close:focus-visible,
+.workspace-shell #studio .studio-dock-consent:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+@media (min-width: 1024px) and (min-height: 690px) {
+  /* Preserve one-screen Studio by default; an explicitly expanded preference
+     panel may scroll, exactly like the existing device setup panel. */
+  .workspace-shell:has(#studio .studio-consent-panel) {
+    height: auto !important;
+    min-height: 100dvh;
+    overflow: visible !important;
+  }
+  .workspace-shell:has(#studio .studio-consent-panel) #home {
+    height: auto !important;
+    min-height: calc(100dvh - 64px);
+    overflow: visible !important;
+    padding-bottom: 24px !important;
+  }
+}
+@media (max-width: 1270px) {
+  .workspace-shell #studio .studio-dock-consent.btn > span:not(.studio-consent-on) { display: none; }
+}
+@media (max-width: 640px) {
+  .workspace-shell #studio .studio-dock-consent.btn {
+    min-width: 37px;
+    width: 37px;
+    justify-content: center;
+    padding-inline: 0;
+  }
+  .workspace-shell #studio .studio-dock-consent .studio-consent-on { display: none; }
+  .workspace-shell #studio .studio-consent-panel {
+    align-items: flex-start;
+    padding: 12px;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn {transition: none;}
+}
