@@ -87,7 +87,9 @@ test('Device options open and close, and AI consent is explicitly opt-in', async
   await page.getByRole('button', { name: 'Close AI feedback preferences' }).click();
   await expect(consent).toHaveCount(0);
   await privacy.click();
-  await expect(page.getByRole('checkbox', { name: /Allow AI transcription and feedback/i })).toBeChecked();
+  await expect(
+    page.getByRole('checkbox', { name: /Allow AI transcription and feedback/i }),
+  ).toBeChecked();
   await privacy.click();
   const devices = page.getByRole('button', { name: 'Devices' });
   await devices.click();

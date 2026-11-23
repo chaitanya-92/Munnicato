@@ -544,7 +544,11 @@ export default function StudioView({
               <button
                 type="button"
                 ref={consentButtonRef}
-                className={'btn btn-ghost studio-dock-consent' + (consentOpen ? ' is-open' : '') + (aiConsent ? ' is-enabled' : '')}
+                className={
+                  'btn btn-ghost studio-dock-consent' +
+                  (consentOpen ? ' is-open' : '') +
+                  (aiConsent ? ' is-enabled' : '')
+                }
                 aria-label="AI feedback options"
                 aria-describedby="studio-ai-feedback-state"
                 aria-expanded={consentOpen}
@@ -555,7 +559,11 @@ export default function StudioView({
               >
                 <ShieldCheck size={17} aria-hidden="true" />
                 <span>AI feedback</span>
-                {aiConsent && <span className="studio-consent-on" aria-label="Enabled">On</span>}
+                {aiConsent && (
+                  <span className="studio-consent-on" aria-label="Enabled">
+                    On
+                  </span>
+                )}
               </button>
               <span id="studio-ai-feedback-state" className="sr-only">
                 AI feedback {aiConsent ? 'enabled' : 'disabled'}
@@ -663,8 +671,8 @@ export default function StudioView({
                   <span>
                     <strong>Allow AI transcription and feedback</strong>
                     <small>
-                      Off by default. Audio is shared with the configured AI provider only
-                      if you enable this option and choose to save the session.
+                      Off by default. Audio is shared with the configured AI provider only if you
+                      enable this option and choose to save the session.
                     </small>
                   </span>
                 </label>
@@ -712,8 +720,6 @@ export default function StudioView({
               Save to Google Drive.
             </div>
           )}
-
-
         </div>
 
         <AnimatePresence initial={false} mode="popLayout">

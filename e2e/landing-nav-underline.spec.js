@@ -13,7 +13,9 @@ async function mockLanding(page) {
   );
 }
 
-test('desktop navbar uses aligned editorial links and a sliding underline, not a filled pill', async ({ page }) => {
+test('desktop navbar uses aligned editorial links and a sliding underline, not a filled pill', async ({
+  page,
+}) => {
   await mockLanding(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#welcome');
@@ -21,7 +23,9 @@ test('desktop navbar uses aligned editorial links and a sliding underline, not a
   const frame = page.locator('.ml-floating-header .ml-header-inner');
   const nav = page.getByRole('navigation', { name: 'Website navigation' });
   await expect(nav).toBeVisible();
-  const roundness = await frame.evaluate((node) => parseFloat(getComputedStyle(node).borderTopLeftRadius));
+  const roundness = await frame.evaluate((node) =>
+    parseFloat(getComputedStyle(node).borderTopLeftRadius),
+  );
   expect(roundness).toBeLessThanOrEqual(18);
 
   const positions = await nav.locator('button').evaluateAll((buttons) =>
@@ -45,25 +49,36 @@ test('desktop navbar uses aligned editorial links and a sliding underline, not a
     const indicator = node.getBoundingClientRect();
     const button = node.parentElement.getBoundingClientRect();
     const css = getComputedStyle(node);
-    return { height: indicator.height, lowerGap: button.bottom - indicator.bottom, border: css.borderTopWidth };
+    return {
+      height: indicator.height,
+      lowerGap: button.bottom - indicator.bottom,
+      border: css.borderTopWidth,
+    };
   });
   expect(appearance.height).toBeLessThanOrEqual(3);
   expect(appearance.lowerGap).toBeLessThanOrEqual(7);
   expect(appearance.border).toBe('0px');
 });
 
-for (const viewport of [{ width: 820, height: 900 }, { width: 390, height: 844 }]) {
-test('compact navigation remains usable at ' + viewport.width + 'px', async ({ page }) => {
-  await mockLanding(page);
-  await page.setViewportSize(viewport);
-  await page.goto('/#welcome');
-  const menu = page.getByRole('button', { name: 'Open navigation menu' });
-  await expect(menu).toBeVisible();
-  await menu.click();
-  const links = page.getByRole('navigation', { name: 'Mobile website navigation' });
-  await expect(links).toBeVisible();
-  await links.getByRole('button', { name: 'FAQ' }).click();
-  await expect(page.getByRole('navigation', { name: 'Mobile website navigation' })).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
-});
+for (const viewport of [
+  { width: 820, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test('compact navigation remains usable at ' + viewport.width + 'px', async ({ page }) => {
+    await mockLanding(page);
+    await page.setViewportSize(viewport);
+    await page.goto('/#welcome');
+    const menu = page.getByRole('button', { name: 'Open navigation menu' });
+    await expect(menu).toBeVisible();
+    await menu.click();
+    const links = page.getByRole('navigation', { name: 'Mobile website navigation' });
+    await expect(links).toBeVisible();
+    await links.getByRole('button', { name: 'FAQ' }).click();
+    await expect(page.getByRole('navigation', { name: 'Mobile website navigation' })).toHaveCount(
+      0,
+    );
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(2);
+  });
 }

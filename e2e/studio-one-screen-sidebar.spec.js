@@ -60,8 +60,9 @@ for (const viewport of [
         mainOverflow: getComputedStyle(document.querySelector('#home')).overflowY,
         documentHeight: document.scrollingElement.scrollHeight,
         viewportHeight: innerHeight,
-        captureBottom: document.querySelector('#studio .studio-capture-dock').getBoundingClientRect()
-          .bottom,
+        captureBottom: document
+          .querySelector('#studio .studio-capture-dock')
+          .getBoundingClientRect().bottom,
         guideBottom: document.querySelector('#studio .studio-session-guide').getBoundingClientRect()
           .bottom,
         topbarBottom: document.querySelector('.workspace-topbar').getBoundingClientRect().bottom,
