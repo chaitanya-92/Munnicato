@@ -43,8 +43,24 @@ export default function DriveUploadNotice({
         <div className="drive-upload-notice-detail">
           <CloudCog size={16} aria-hidden="true" />
           <span>
-            The app owner must enable the Google Drive API in the Google Cloud project of
-            Munnicato’s OAuth client. Your users should not have to enable it individually.
+            Munnicato's Google Cloud project administrator must enable the Drive API once.
+            Invited users do not need to enable it in their own Google Cloud projects.
+            {issue.helpUrl && (
+              <>
+                {' '}<a
+                  className="drive-upload-inline-link"
+                  href={issue.helpUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open the exact API settings page <ExternalLink size={13} aria-hidden="true" />
+                </a>.
+              </>
+            )}
+            {' '}On that page, select <strong>Enable</strong> if available.
+            If you only see <strong>Try this API</strong>, check
+            <strong> APIs &amp; Services → Enabled APIs &amp; services</strong> for the project
+            before changing anything.
           </span>
         </div>
       )}
@@ -81,7 +97,7 @@ export default function DriveUploadNotice({
             rel="noopener noreferrer"
           >
             {action === 'admin_setup'
-              ? 'Google Cloud API settings (app owner)'
+              ? 'Open Drive API enablement (app owner)'
               : 'Manage Google storage'}
             <ExternalLink size={14} />
           </a>
