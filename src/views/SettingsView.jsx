@@ -318,12 +318,19 @@ export default function SettingsView({
         <h2 className="font-semibold text-base">Workspace appearance</h2>
         <fieldset className="space-y-2" aria-label="Color theme">
           <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
-          <div className="join w-full max-w-sm theme-chooser" role="radiogroup" aria-label="Color theme">
+          <div
+            className="join w-full max-w-sm theme-chooser"
+            role="radiogroup"
+            aria-label="Color theme"
+          >
             {[
               { value: 'munnicato', label: 'Dark', icon: Moon },
               { value: 'munnicato-light', label: 'Light', icon: Sun },
             ].map(({ value, label, icon: Icon }) => (
-              <label key={value} className={'join-item theme-choice ' + (theme === value ? 'is-active' : '')}>
+              <label
+                key={value}
+                className={'join-item theme-choice ' + (theme === value ? 'is-active' : '')}
+              >
                 <input
                   type="radio"
                   className="theme-controller sr-only"
@@ -339,7 +346,8 @@ export default function SettingsView({
             ))}
           </div>
           <p className="text-xs text-base-content/55">
-            Theme applies immediately and is remembered in this browser. It does not call the settings API.
+            Theme applies immediately and is remembered in this browser. It does not call the
+            settings API.
           </p>
         </fieldset>
         <div className="divider my-0" aria-hidden="true" />
