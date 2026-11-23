@@ -17,11 +17,13 @@ export default function LearningNudgeOverlay({
   settings,
   paused = false,
   previewVersion = 0,
+  previewSettings = null,
   onDisable,
   onOpenSettings,
   onOpenLearning,
 }) {
   const [card, setCard] = useState(null);
+  const [previewing, setPreviewing] = useState(false);
   const lastId = useRef('');
   const unseenIds = useRef([]);
   const pauseRef = useRef(false);
@@ -31,9 +33,12 @@ export default function LearningNudgeOverlay({
   );
 
   const nextCard = useCallback(
-    (allowFallback = false) => {
-      const available = eligible.length
-        ? eligible
+    (allowFallback = false, usePreview = false) => {
+      const chosen = usePreview && previewSettings
+        ? activeLearningCards(previewSettings)
+        : eligible;
+      const available = chosen.length
+        ? chosen
         : allowFallback
           ? LEARNING_CARDS.filter((item) => item.kind === 'words')
           : [];
@@ -57,9 +62,10 @@ export default function LearningNudgeOverlay({
       const next = available.find((item) => item.id === nextId);
       if (!next) return;
       lastId.current = next.id;
+      setPreviewing(usePreview);
       setCard(next);
     },
-    [eligible],
+    [eligible, previewSettings],
   );
 
   useEffect(() => {
@@ -79,14 +85,15 @@ export default function LearningNudgeOverlay({
   }, [settings.enabled, settings.intervalSeconds, paused, nextCard]);
 
   useEffect(() => {
-    if (previewVersion > 0 && !paused) nextCard(true);
+    if (previewVersion > 0 && !paused) nextCard(true, true);
   }, [previewVersion]);
 
   useEffect(() => {
     if (!card) return undefined;
-    const timer = window.setTimeout(() => setCard(null), settings.displaySeconds * 1000);
+    const seconds = previewing && previewSettings ? previewSettings.displaySeconds : settings.displaySeconds;
+    const timer = window.setTimeout(() => setCard(null), seconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [card, settings.displaySeconds]);
+  }, [card, settings.displaySeconds, previewing, previewSettings]);
 
   useEffect(() => {
     const clearHidden = () => {
@@ -97,12 +104,13 @@ export default function LearningNudgeOverlay({
   }, []);
 
   if (!card || paused) return null;
+  const displayed = previewing && previewSettings ? previewSettings : settings;
   const Icon = ICONS[card.kind] || Lightbulb;
   const learnPage = card.kind === 'questions' ? 'questions' : 'vocabulary';
   return (
     <aside
       className={
-        'learning-nudge-overlay ' + (settings.presentation === 'ticker' ? 'is-ticker' : 'is-card')
+        'learning-nudge-overlay ' + (displayed.presentation === 'ticker' ? 'is-ticker' : 'is-card')
       }
       aria-label={'Learning reminder: ' + card.type}
       aria-live="off"
@@ -157,9 +165,9 @@ export default function LearningNudgeOverlay({
         </button>
       </div>
       <div
-        key={card.id + settings.displaySeconds}
+        key={card.id + displayed.displaySeconds}
         className="learning-nudge-timeline"
-        style={{ animationDuration: settings.displaySeconds + 's' }}
+        style={{ animationDuration: displayed.displaySeconds + 's' }}
         aria-hidden="true"
       />
     </aside>
