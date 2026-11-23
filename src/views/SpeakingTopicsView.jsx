@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AnimatePresence,
@@ -228,7 +228,7 @@ function SurpriseDeck({ onSurprise, disabled, nonce, reduced }) {
   );
 }
 
-function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFocus, reduced, focusOpen }) {
+function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFocus, reduced, focusOpen, focusButtonRef }) {
   if (!current) {
     return (
       <div className="atlas-canvas atlas-canvas-empty">
@@ -277,7 +277,7 @@ function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFo
           <button className="btn btn-primary atlas-practice-btn" type="button" onClick={() => onPractice(current)}>
             Start speaking <ArrowRight size={16} aria-hidden="true" />
           </button>
-          <button className="atlas-focus-btn" type="button" onClick={onFocus}>
+          <button className="atlas-focus-btn" ref={focusButtonRef} type="button" onClick={onFocus}>
             <Focus size={16} aria-hidden="true" /> Focus view
           </button>
           <button
@@ -388,7 +388,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
   const [favorites, setFavorites] = useState(() => readFavorites(userId));
   const [focusOpen, setFocusOpen] = useState(false);
   const [deckNonce, setDeckNonce] = useState(0);
-  const returnFocus = useRef(null);
+  const focusTriggerRef = useRef(null);
   const searchRef = useRef(null);
   const indexRef = useRef(null);
   const currentItemRef = useRef(null);
@@ -443,14 +443,13 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
     setDeckNonce((value) => value + 1);
     selectTopic(random);
   };
-  const openFocus = () => {
-    returnFocus.current = document.activeElement;
-    setFocusOpen(true);
-  };
-  const closeFocus = () => {
+  const openFocus = () => setFocusOpen(true);
+  const closeFocus = useCallback(() => {
     setFocusOpen(false);
-    requestAnimationFrame(() => returnFocus.current?.focus?.());
-  };
+    // Focused canvas remounts after the shared-layout morph. Restore keyboard
+    // focus to the new trigger, not to the detached old DOM node.
+    requestAnimationFrame(() => focusTriggerRef.current?.focus());
+  }, []);
 
   useEffect(() => {
     if (!current || !indexRef.current) return;
@@ -459,7 +458,8 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
     const viewport = indexRef.current;
     const row = currentItemRef.current;
     if (!row) return;
-    const top = row.offsetTop - viewport.offsetTop;
+    const top = row.getBoundingClientRect().top -
+      viewport.getBoundingClientRect().top + viewport.scrollTop;
     const bottom = top + row.offsetHeight;
     if (top < viewport.scrollTop) {
       viewport.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
@@ -535,6 +535,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             onFocus={openFocus}
             reduced={reduced}
             focusOpen={focusOpen}
+            focusButtonRef={focusTriggerRef}
           />
 
           <aside className="atlas-index" aria-label="Conversation index">
