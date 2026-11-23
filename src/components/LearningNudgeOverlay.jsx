@@ -175,6 +175,13 @@ export default function LearningNudgeOverlay({
     setMuteUntil(Date.now() + MUTE_MS);
     collapse();
   };
+  const navigateFromCompanion = (target) => {
+    setExpanded(false);
+    expandedFromUserRef.current = false;
+    if (isTicker) setTickerVisible(false);
+    if (target === 'settings') onOpenSettings();
+    else onOpenLearning(target);
+  };
 
   useEffect(() => {
     if (!expanded) return undefined;
@@ -299,7 +306,7 @@ export default function LearningNudgeOverlay({
               </motion.div>
             </AnimatePresence>
             <div className="learning-companion-actions">
-              <button type="button" className="learning-companion-primary" onClick={() => onOpenLearning(learnPage)}>
+              <button type="button" className="learning-companion-primary" onClick={() => navigateFromCompanion(learnPage)}>
                 Practice this <ArrowRight size={15} aria-hidden="true" />
               </button>
               <div className="learning-companion-history">
@@ -313,7 +320,7 @@ export default function LearningNudgeOverlay({
               </div>
             </div>
             <div className="learning-companion-secondary">
-              <button type="button" className="learning-nudge-link" onClick={onOpenSettings}><Settings2 size={14} /> Settings</button>
+              <button type="button" className="learning-nudge-link" onClick={() => navigateFromCompanion('settings')}><Settings2 size={14} /> Settings</button>
               <button type="button" className="learning-nudge-link" onClick={temporaryMute}><Clock3 size={14} /> Mute 15 min</button>
               <button type="button" className="learning-nudge-link is-stop" onClick={onDisable}><BellOff size={14} /> Turn off</button>
             </div>
