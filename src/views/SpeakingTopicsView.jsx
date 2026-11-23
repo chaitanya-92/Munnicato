@@ -7,11 +7,8 @@ import {
   useReducedMotion,
 } from 'motion/react';
 import {
-  ArrowDown,
-  ArrowLeft,
   ArrowRight,
   Bookmark,
-  Check,
   ChevronDown,
   ChevronUp,
   Clock3,
@@ -56,6 +53,7 @@ function wrapIndex(index, length) {
 function ConversationArc({ topics, currentId, onSelect, reduced }) {
   const [offsetY, setOffsetY] = useState(0);
   const drag = useRef(null);
+  const captured = useRef(false);
   const suppressClickUntil = useRef(0);
   const lastWheel = useRef(0);
   const selected = Math.max(0, topics.findIndex((topic) => topic.id === currentId));
@@ -87,6 +85,7 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
       suppressClickUntil.current = Date.now() + 250;
     }
     drag.current = null;
+    captured.current = false;
     setOffsetY(0);
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
@@ -127,15 +126,23 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
         onPointerDown={(event) => {
           if (event.button !== 0 || total < 2) return;
           drag.current = { startY: event.clientY, startedAt: Date.now() };
-          event.currentTarget.setPointerCapture(event.pointerId);
+          captured.current = false;
         }}
         onPointerMove={(event) => {
           if (!drag.current) return;
-          setOffsetY(Math.max(-110, Math.min(110, event.clientY - drag.current.startY)));
+          const delta = event.clientY - drag.current.startY;
+          // Capture only after a real drag begins; ordinary topic clicks still
+          // reach their buttons and are never swallowed by the listbox.
+          if (Math.abs(delta) > 8 && !captured.current) {
+            captured.current = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+          if (captured.current) setOffsetY(Math.max(-110, Math.min(110, delta)));
         }}
         onPointerUp={endDrag}
         onPointerCancel={() => {
           drag.current = null;
+          captured.current = false;
           setOffsetY(0);
         }}
         onWheel={(event) => {
@@ -447,7 +454,21 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
 
   useEffect(() => {
     if (!current || !indexRef.current) return;
-    currentItemRef.current?.scrollIntoView?.({ behavior: reduced ? 'instant' : 'smooth', block: 'nearest' });
+    // Limit automatic selection scrolling to the list viewport. Calling
+    // scrollIntoView here also scrolls the outer workspace unexpectedly.
+    const viewport = indexRef.current;
+    const row = currentItemRef.current;
+    if (!row) return;
+    const top = row.offsetTop - viewport.offsetTop;
+    const bottom = top + row.offsetHeight;
+    if (top < viewport.scrollTop) {
+      viewport.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+    } else if (bottom > viewport.scrollTop + viewport.clientHeight) {
+      viewport.scrollTo({
+        top: bottom - viewport.clientHeight,
+        behavior: reduced ? 'instant' : 'smooth',
+      });
+    }
   }, [current?.id, reduced]);
 
   return (
@@ -592,8 +613,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             onPractice={onPractice}
             onClose={closeFocus}
             reduced={reduced}
-            closeRef={returnFocus}
-          />
+           />
         )}
       </section>
     </LayoutGroup>
