@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -55,10 +55,14 @@ export default function QuestionFocusWorkspace({
     return () => window.clearTimeout(timer);
   }, [answer, onDraftChange, question.id]);
 
-  const close = () => {
-    if (!submission) onDraftBlur(question.id, answer);
+  const answerRef = useRef(answer);
+  const submissionRef = useRef(submission);
+  answerRef.current = answer;
+  submissionRef.current = submission;
+  const close = useCallback(() => {
+    if (!submissionRef.current) onDraftBlur(question.id, answerRef.current);
     onClose();
-  };
+  }, [onClose, onDraftBlur, question.id]);
 
   useEffect(() => {
     const old = document.body.style.overflow;
@@ -91,7 +95,7 @@ export default function QuestionFocusWorkspace({
       document.body.style.overflow = old;
       document.removeEventListener('keydown', onKey);
     };
-  }, [onClose, onDraftBlur, answer, submission, question.id]);
+  }, [close]);
 
   useEffect(() => {
     let alive = true;
