@@ -128,7 +128,7 @@ export default function SettingsView({
           label="Continuous learning pop-ups"
           description="Show a different bite-sized learning card automatically at your chosen frequency. Off by default."
           checked={settings.enabled}
-          disabled={loading}
+          disabled={loading || saving}
           onChange={(value) => onChange({ enabled: value })}
           icon={settings.enabled ? Bell : BellOff}
         />
@@ -140,7 +140,7 @@ export default function SettingsView({
             label="Vocabulary words"
             description="A new word, its meaning and a real sentence using it."
             checked={settings.words}
-            disabled={loading || (settings.enabled && settings.words && typesSelected.length === 1)}
+            disabled={loading || saving || (settings.enabled && settings.words && typesSelected.length === 1)}
             onChange={(value) => onChange({ words: value })}
             icon={BookOpen}
           />
@@ -149,7 +149,7 @@ export default function SettingsView({
             description="Natural expressions with their meaning and an example."
             checked={settings.phrases}
             disabled={
-              loading || (settings.enabled && settings.phrases && typesSelected.length === 1)
+              loading || saving || (settings.enabled && settings.phrases && typesSelected.length === 1)
             }
             onChange={(value) => onChange({ phrases: value })}
             icon={Type}
@@ -159,7 +159,7 @@ export default function SettingsView({
             description="Useful question structures and examples for conversations."
             checked={settings.questions}
             disabled={
-              loading || (settings.enabled && settings.questions && typesSelected.length === 1)
+              loading || saving || (settings.enabled && settings.questions && typesSelected.length === 1)
             }
             onChange={(value) => onChange({ questions: value })}
             icon={MessageCircleQuestion}
@@ -173,7 +173,7 @@ export default function SettingsView({
             <select
               className="select select-bordered w-full"
               aria-label="Popup frequency"
-              disabled={loading}
+              disabled={loading || saving}
               value={settings.intervalSeconds}
               onChange={(event) => onChange({ intervalSeconds: Number(event.target.value) })}
             >
@@ -193,7 +193,7 @@ export default function SettingsView({
             <select
               className="select select-bordered w-full"
               aria-label="Popup duration"
-              disabled={loading}
+              disabled={loading || saving}
               value={settings.displaySeconds}
               onChange={(event) => onChange({ displaySeconds: Number(event.target.value) })}
             >
@@ -225,7 +225,7 @@ export default function SettingsView({
               <button
                 key={item.id}
                 type="button"
-                disabled={loading}
+                disabled={loading || saving}
                 aria-pressed={settings.presentation === item.id}
                 onClick={() => onChange({ presentation: item.id })}
                 className={
@@ -243,7 +243,7 @@ export default function SettingsView({
           label="Pause during recordings"
           description="Keep practice distraction-free while recording, reviewing a take or uploading media."
           checked={settings.pauseDuringRecording}
-          disabled={loading}
+          disabled={loading || saving}
           onChange={(value) => onChange({ pauseDuringRecording: value })}
           icon={Mic2}
         />
@@ -251,7 +251,7 @@ export default function SettingsView({
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            disabled={loading}
+            disabled={loading || saving}
             onClick={() => onPreview(settings)}
           >
             <Sparkles size={15} /> Show sample pop-up
