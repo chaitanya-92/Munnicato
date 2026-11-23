@@ -344,10 +344,10 @@ export default function SettingsView({
                     onChange={() => onThemeChange(value)}
                     aria-label={label + ' theme'}
                   />
-                  <span className="motion-pill-content">
-                    <Icon size={16} aria-hidden="true" />
-                    <span>{label}</span>
+                  <span className="motion-pill-content" aria-hidden="true">
+                    <Icon size={16} />
                   </span>
+                  {label}
                 </label>
               ))}
             </div>
