@@ -1,5 +1,5 @@
 import { createStore } from 'redux';
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { isView } from '../config/navigation.js';
 
 export const THEMES = ['munnicato', 'munnicato-light'];
@@ -60,7 +60,7 @@ export function useUiSelector(selector) {
 }
 
 export function useUiSetter(action) {
-  return (next) => {
+  return useCallback((next) => {
     const key = {
       setTheme: 'theme',
       setView: 'view',
@@ -69,7 +69,7 @@ export function useUiSetter(action) {
     }[action];
     const value = typeof next === 'function' ? next(uiStore.getState()[key]) : next;
     uiStore.dispatch(uiActions[action](value));
-  };
+  }, [action]);
 }
 
 if (typeof window !== 'undefined') {
