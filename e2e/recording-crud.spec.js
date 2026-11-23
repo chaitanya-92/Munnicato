@@ -18,40 +18,60 @@ const original = {
 async function setupLibrary(page, { failDelete = false, failEdit = false } = {}) {
   let recordings = [{ ...original }];
   const requests = { edits: [], deletes: [] };
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({
-      connected: true, oauthConfigured: true,
-      user: { name: 'Approved tester', email: 'approved@example.com' },
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { name: 'Approved tester', email: 'approved@example.com' },
+      }),
     }),
-  }));
-  await page.route('**/api/drive/readiness', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: '{"ready":true}',
-  }));
+  );
+  await page.route('**/api/drive/readiness', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '{"ready":true}',
+    }),
+  );
   await page.route(/\/api\/recordings(?:\/[^/?]+)?$/, (route) => {
     const { method } = route.request();
     const url = new URL(route.request().url());
     if (method === 'GET' && url.pathname === '/api/recordings') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(recordings) });
+      return route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(recordings),
+      });
     }
     if (method === 'PATCH') {
       const fields = route.request().postDataJSON();
       requests.edits.push(fields);
-      if (failEdit) return route.fulfill({
-        status: 503, contentType: 'application/json',
-        body: '{"error":"Could not save recording details."}',
-      });
-      recordings = recordings.map((r) => r.id === original.id ? { ...r, ...fields, updatedAt: new Date().toISOString() } : r);
+      if (failEdit)
+        return route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: '{"error":"Could not save recording details."}',
+        });
+      recordings = recordings.map((r) =>
+        r.id === original.id ? { ...r, ...fields, updatedAt: new Date().toISOString() } : r,
+      );
       return route.fulfill({
-        status: 200, contentType: 'application/json', body: JSON.stringify(recordings[0]),
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify(recordings[0]),
       });
     }
     if (method === 'DELETE') {
       requests.deletes.push(url.pathname);
-      if (failDelete) return route.fulfill({
-        status: 503, contentType: 'application/json',
-        body: '{"error":"Google Drive is temporarily unavailable."}',
-      });
+      if (failDelete)
+        return route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: '{"error":"Google Drive is temporarily unavailable."}',
+        });
       recordings = [];
       return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
     }
@@ -114,7 +134,9 @@ test('unsaved metadata changes require explicit confirmation before discard', as
   expect(requests.edits).toHaveLength(0);
 });
 
-test('delete is protected by confirmation; cancel keeps recording, confirm removes it', async ({ page }) => {
+test('delete is protected by confirmation; cancel keeps recording, confirm removes it', async ({
+  page,
+}) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
@@ -132,7 +154,9 @@ test('delete is protected by confirmation; cancel keeps recording, confirm remov
   expect(requests.deletes).toEqual(['/api/recordings/' + original.id]);
 });
 
-test('failed update and deletion keep the recording and display retryable errors', async ({ page }) => {
+test('failed update and deletion keep the recording and display retryable errors', async ({
+  page,
+}) => {
   await setupLibrary(page, { failDelete: true, failEdit: true });
   await page.goto('/#recordings');
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
@@ -142,8 +166,10 @@ test('failed update and deletion keep the recording and display retryable errors
   await expect(editor.getByRole('alert')).toContainText('Could not save recording details.');
   await expect(editor.getByLabel('Recording title')).toHaveValue('Do not lose this');
   await editor.getByRole('button', { name: 'Close editing' }).click();
-  await page.getByRole('dialog', { name: 'Discard unsaved changes' })
-    .getByRole('button', { name: 'Discard changes' }).click();
+  await page
+    .getByRole('dialog', { name: 'Discard unsaved changes' })
+    .getByRole('button', { name: 'Discard changes' })
+    .click();
 
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete recording confirmation' });
