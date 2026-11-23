@@ -253,9 +253,8 @@ function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFo
   if (focusOpen) return <div className="atlas-canvas-placeholder" aria-hidden="true" />;
   return (
     <motion.article
-      key={current.id}
       className="atlas-canvas"
-      layoutId={'atlas-focus-' + current.id}
+      layoutId="atlas-focus-canvas"
       transition={reduced ? NO_MOTION : SPRING}
       aria-label="Selected conversation"
     >
@@ -354,7 +353,7 @@ function FocusOverlay({ current, saved, onSaved, onPractice, onClose, reduced, c
         role="dialog"
         aria-modal="true"
         aria-label="Focused conversation"
-        layoutId={'atlas-focus-' + current.id}
+        layoutId="atlas-focus-canvas"
         transition={reduced ? NO_MOTION : SPRING}
       >
         <div className="atlas-focus-top">
