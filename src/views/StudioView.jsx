@@ -282,7 +282,6 @@ export default function StudioView({
                 {stream && (phase === 'ready' || phase === 'recording') && (
                   <button
                     className="btn btn-ghost btn-sm btn-square"
-                    title="Apply selected camera and microphone"
                     aria-label="Apply selected devices"
                     onClick={openCamera}
                     disabled={cameraBusy || phase !== 'ready'}
