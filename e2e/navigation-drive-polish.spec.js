@@ -1,33 +1,62 @@
 import { test, expect } from '@playwright/test';
 
 async function mockSession(page, getCount) {
-  await page.route('**/api/status', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ connected: true, oauthConfigured: true,
-      user: { id: 'navigation-check', name: 'Demo User', email: 'demo@test.invalid' } }),
-  }));
-  await page.route('**/api/settings', route => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({
-      enabled: false, words: true, phrases: true, questions: true,
-      intervalSeconds: 45, displaySeconds: 12, presentation: 'card',
-      pauseDuringRecording: true,
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { id: 'navigation-check', name: 'Demo User', email: 'demo@test.invalid' },
+      }),
     }),
-  }));
-  await page.route('**/api/recordings', route => route.fulfill({
-    status: 200, contentType: 'application/json', body: '[]',
-  }));
-  await page.route('**/api/stories', route => route.fulfill({
-    status: 200, contentType: 'application/json', body: '[]',
-  }));
-  await page.route('**/api/drive/readiness', route => {
+  );
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        enabled: false,
+        words: true,
+        phrases: true,
+        questions: true,
+        intervalSeconds: 45,
+        displaySeconds: 12,
+        presentation: 'card',
+        pauseDuringRecording: true,
+      }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    }),
+  );
+  await page.route('**/api/stories', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    }),
+  );
+  await page.route('**/api/drive/readiness', (route) => {
     getCount.increment();
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' });
   });
 }
 
-test('opening recorder pages never automatically checks Drive; settings check is opt-in', async ({ page }) => {
-  const count = { value: 0, increment() { this.value++; } };
+test('opening recorder pages never automatically checks Drive; settings check is opt-in', async ({
+  page,
+}) => {
+  const count = {
+    value: 0,
+    increment() {
+      this.value++;
+    },
+  };
   await mockSession(page, count);
   await page.goto('/#studio');
   await expect(page.getByText('Camera preview')).toBeVisible();
@@ -51,16 +80,26 @@ test('opening recorder pages never automatically checks Drive; settings check is
   expect(count.value).toBe(1);
 });
 
-test('brand stays aligned with navbar and collapsed tooltip contains label only', async ({ page }) => {
-  const count = { value: 0, increment() { this.value++; } };
+test('brand stays aligned with navbar and collapsed tooltip contains label only', async ({
+  page,
+}) => {
+  const count = {
+    value: 0,
+    increment() {
+      this.value++;
+    },
+  };
   await mockSession(page, count);
   await page.goto('/#coach');
   const brand = page.locator('.sidebar-desktop .sidebar-header');
   const navbar = page.locator('.workspace-topbar.navbar');
   await expect(brand).toBeVisible();
   await expect(navbar).toBeVisible();
-  const offset = await brand.evaluate(el =>
-    Math.abs(el.getBoundingClientRect().top - document.querySelector('.workspace-topbar.navbar').getBoundingClientRect().top)
+  const offset = await brand.evaluate((el) =>
+    Math.abs(
+      el.getBoundingClientRect().top -
+        document.querySelector('.workspace-topbar.navbar').getBoundingClientRect().top,
+    ),
   );
   expect(offset).toBeLessThan(4);
 
@@ -76,13 +115,20 @@ test('brand stays aligned with navbar and collapsed tooltip contains label only'
   expect(count.value).toBe(0);
 });
 
-test('reduced-motion preference disables cascade animation on repeating DaisyUI cards', async ({ page }) => {
-  const count = { value: 0, increment() { this.value++; } };
+test('reduced-motion preference disables cascade animation on repeating DaisyUI cards', async ({
+  page,
+}) => {
+  const count = {
+    value: 0,
+    increment() {
+      this.value++;
+    },
+  };
   await mockSession(page, count);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#coach');
   const card = page.locator('.exercise-card').first();
   await expect(card).toBeVisible();
   await expect(card).toHaveClass(/card/);
-  expect(await card.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+  expect(await card.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 });
