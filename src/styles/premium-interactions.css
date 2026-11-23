@@ -508,3 +508,35 @@
   background:transparent;
 }
 .ml-page .ml-hero-orb {display:none!important;}
+
+
+/* Recording mode choices are immediate actions, not persistent tabs:
+   a travelling hover affordance is more truthful than a false selected state. */
+.modal .recording-choice.motion-card-option {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-color:var(--color-base-300);
+  background:var(--color-base-100);
+  transition:border-color .22s ease;
+}
+.modal .recording-choice.motion-card-option > :not(.motion-pill-indicator) {position:relative;z-index:2;}
+.modal .recording-choice.motion-card-option .motion-pill-hover {
+  inset:0;
+  border-radius:11px!important;
+  background:color-mix(in srgb,var(--color-primary) 7%,var(--color-base-100));
+  border-color:color-mix(in srgb,var(--color-primary) 25%,transparent);
+}
+.modal .recording-choice.motion-card-option:hover {border-color:color-mix(in srgb,var(--color-primary) 32%,transparent);}
+.workspace-shell .settings-toggle-row .toggle {
+  transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.workspace-shell .settings-toggle-row .toggle:focus-visible {outline:2px solid var(--color-primary);outline-offset:3px;}
+.ml-page .ml-faq-item .collapse-title {transition:color .2s ease;}
+.ml-page .ml-faq-item[open] .collapse-title {color:#f4cbdf;}
+.ml-page .ml-faq-item[open] {border-color:rgba(223,164,207,.25);}
+@media (prefers-reduced-motion:reduce) {
+  .workspace-shell .settings-toggle-row .toggle,
+  .ml-page .ml-faq-item .collapse-title,
+  .modal .recording-choice.motion-card-option {transition:none!important;}
+}
