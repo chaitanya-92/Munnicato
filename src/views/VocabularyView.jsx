@@ -5,6 +5,7 @@ import { BookOpen, Mic, Check, Volume2, Shuffle, ArrowRight, Headphones, Layers3
 const VocabularyInfiniteMenu = React.lazy(() => import('../components/reactbits/VocabularyInfiniteMenu.jsx'));
 import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
+import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
 import { WORDS } from '../config/dailyLearning.js';
 import {
   readVocabularyDeck,
@@ -68,6 +69,7 @@ export default function VocabularyView({ connected, onPractice }) {
     readPreference('munnicato-pronunciation-delivery', 'natural'),
   );
   const [pronunciationError, setPronunciationError] = useState('');
+  const [changingWord, setChangingWord] = useState(null);
 
   useEffect(() => setDeck(readVocabularyDeck(date)), [date]);
   useEffect(() => {
@@ -93,8 +95,20 @@ export default function VocabularyView({ connected, onPractice }) {
     [deck],
   );
   const completed = words.filter(({ word }) =>
-    state.practicedWords.includes(word.toLowerCase()),
+    isWordPracticed(state.practicedWords, word),
   ).length;
+
+  const changePractice = async (word, alreadyPracticed) => {
+    if (loading || saving || changingWord || !connected) return;
+    setChangingWord(word);
+    try {
+      await save({
+        practicedWords: updateWordPractice(state.practicedWords, word, !alreadyPracticed),
+      });
+    } finally {
+      setChangingWord(null);
+    }
+  };
 
   const updateDeck = (next) => {
     if (next === deck) return;
@@ -246,7 +260,7 @@ export default function VocabularyView({ connected, onPractice }) {
       )}
       <div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
         {words.map((word, index) => {
-          const done = state.practicedWords.includes(word.word.toLowerCase());
+          const done = isWordPracticed(state.practicedWords, word.word);
           return (
             <div key={index} className="vocabulary-stack" style={{ '--card-index': index }}>
               <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
@@ -285,14 +299,9 @@ export default function VocabularyView({ connected, onPractice }) {
                   </button>
                   <button
                     type="button"
-                    disabled={saving || loading || !connected}
-                    onClick={() =>
-                      save({
-                        practicedWords: done
-                          ? state.practicedWords.filter((name) => name !== word.word.toLowerCase())
-                          : [...state.practicedWords, word.word.toLowerCase()],
-                      })
-                    }
+                    disabled={saving || loading || Boolean(changingWord) || !connected}
+                    onClick={() => changePractice(word.word, done)}
+                    aria-label={(done ? 'Undo practice for ' : 'Mark practiced ') + word.word}
                     className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
                   >
                     <Check size={14} aria-hidden="true" />
