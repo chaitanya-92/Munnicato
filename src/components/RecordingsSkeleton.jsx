@@ -19,15 +19,18 @@ function RecordingSkeletonCard() {
   );
 }
 
-export default function RecordingsSkeleton() {
+export default function RecordingsSkeleton({ mediaType = 'video' }) {
   return (
     <div
       className="recordings-loading"
       role="status"
-      aria-label="Loading your recordings"
+      aria-label={"Loading your " + (mediaType === "audio" ? "voice" : "video") + " recordings"}
       aria-live="polite"
     >
-      <span className="sr-only">Loading your recordings from Google Drive.</span>
+      <div className="flex items-center gap-2 text-xs text-base-content/60 mb-3">
+        <span className="loading loading-dots loading-sm text-primary" aria-hidden="true" />
+        Loading {mediaType === 'audio' ? 'audio sessions' : 'video sessions'}…
+      </div>
       <div className="recordings-skeleton-grid">
         {Array.from({ length: 3 }, (_, index) => (
           <RecordingSkeletonCard key={index} />
