@@ -52,12 +52,13 @@ export function AnimatedNavGroup({
   role = 'navigation',
   selectionMode = 'current',
   rounded = true,
+  namespace,
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
   const Tag = role === 'navigation' ? 'nav' : 'div';
   return (
-    <LayoutGroup id={'navgroup-' + instance}>
+    <LayoutGroup id={namespace || 'navgroup-' + instance}>
       <Tag
         className={'motion-pill-group ' + className}
         aria-label={ariaLabel}
