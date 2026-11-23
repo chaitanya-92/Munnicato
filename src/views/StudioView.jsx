@@ -204,12 +204,13 @@ export default function StudioView({
   }, []);
 
   useEffect(() => {
-    // Transient settings never remain open over a live capture or upload.
-    if (isLive || phase === 'processing' || saving ||
-      (panelKind === 'devices' && !showDevices)) {
-      setPanelKind(null);
-    }
-  }, [isLive, phase, saving, showDevices, panelKind]);
+    // Close when capture or upload *begins*. An intentional AI preference
+    // opened later during recording remains available for the save decision.
+    if (isLive || phase === 'processing' || saving) setPanelKind(null);
+  }, [isLive, phase, saving]);
+  useEffect(() => {
+    if (!showDevices) setPanelKind((old) => old === 'devices' ? null : old);
+  }, [showDevices]);
 
   const toggleFullscreen = async () => {
     if (!fullscreenSupported || !previewRef.current) return;
