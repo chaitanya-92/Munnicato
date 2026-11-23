@@ -15,12 +15,14 @@ function initialState() {
   };
   const savedTheme = safeRead('localStorage', 'munnicato-theme');
   const sidebar = safeRead('sessionStorage', 'munnicato-sidebar');
+  const tooltips = safeRead('localStorage', 'munnicato-tooltips');
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
   return {
     theme: THEMES.includes(savedTheme) ? savedTheme : 'munnicato',
     view: isView(hash) ? hash : 'studio',
     sidebarCollapsed: sidebar === 'collapsed',
     mobileNavOpen: false,
+    tooltipEnabled: tooltips !== 'off',
   };
 }
 
@@ -34,6 +36,8 @@ export function uiReducer(state = initialState(), action) {
       return { ...state, sidebarCollapsed: Boolean(action.value) };
     case 'ui/mobile-navigation':
       return { ...state, mobileNavOpen: Boolean(action.value) };
+    case 'ui/tooltip-preference':
+      return { ...state, tooltipEnabled: Boolean(action.value) };
     default:
       return state;
   }
@@ -46,6 +50,7 @@ export const uiActions = {
   setView: (value) => ({ type: 'ui/view', value }),
   setSidebarCollapsed: (value) => ({ type: 'ui/sidebar', value }),
   setMobileNavOpen: (value) => ({ type: 'ui/mobile-navigation', value }),
+  setTooltipEnabled: (value) => ({ type: 'ui/tooltip-preference', value }),
 };
 
 // React 19 built-in external-store subscription avoids an additional React
@@ -66,6 +71,7 @@ export function useUiSetter(action) {
         setView: 'view',
         setSidebarCollapsed: 'sidebarCollapsed',
         setMobileNavOpen: 'mobileNavOpen',
+        setTooltipEnabled: 'tooltipEnabled',
       }[action];
       const value = typeof next === 'function' ? next(uiStore.getState()[key]) : next;
       uiStore.dispatch(uiActions[action](value));
@@ -83,6 +89,11 @@ if (typeof window !== 'undefined') {
         window.localStorage.setItem('munnicato-theme', next.theme);
       } catch {}
       document.documentElement.setAttribute('data-theme', next.theme);
+    }
+    if (next.tooltipEnabled !== previous.tooltipEnabled) {
+      try {
+        window.localStorage.setItem('munnicato-tooltips', next.tooltipEnabled ? 'on' : 'off');
+      } catch {}
     }
     if (next.sidebarCollapsed !== previous.sidebarCollapsed) {
       try {
