@@ -56,6 +56,7 @@ export default function App() {
     [error, setError] = useState(''),
     [message, setMessage] = useState(''),
     [saving, setSaving] = useState(false),
+    [uploadFailure, setUploadFailure] = useState(null),
     [cameras, setCameras] = useState([]),
     [mics, setMics] = useState([]),
     [cameraId, setCameraId] = useState(''),
@@ -415,6 +416,7 @@ export default function App() {
     }
   };
   const retake = () => {
+    setUploadFailure(null);
     setVideoBlob(null);
     setAudioBlob(null);
     setExportKind('video');
@@ -426,6 +428,7 @@ export default function App() {
     const isAudioOnly = exportKind === 'audio';
     if (isAudioOnly ? !audioBlob : !videoBlob) return;
     setSaving(true);
+    setUploadFailure(null);
     setError('');
     setMessage('Uploading to your Google Drive…');
     const fd = new FormData();
@@ -467,7 +470,12 @@ export default function App() {
       release();
       navigate('recordings', true);
     } catch (e) {
-      setError(e.message);
+      setUploadFailure({
+        message: e.message || 'Could not save this recording. Please retry.',
+        code: e.code || null,
+        action: e.action || 'retry',
+        helpUrl: e.helpUrl || null,
+      });
       setMessage('');
     } finally {
       setSaving(false);
@@ -611,6 +619,7 @@ export default function App() {
                 retake={retake}
                 saving={saving}
                 save={save}
+                uploadFailure={uploadFailure}
                 edit={() => setEditing(true)}
                 aiConsent={aiConsent}
                 setAiConsent={setAiConsent}
