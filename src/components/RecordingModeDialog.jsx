@@ -29,7 +29,7 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
               ? 'Choose video or voice. Your speaking topic will follow you into the recorder.'
               : exercise?.prompt
                 ? 'Choose video or voice. Your selected exercise will carry over.'
-              : 'Choose video or voice to start a new recording.'}
+                : 'Choose video or voice to start a new recording.'}
           </p>
         </div>
         <button

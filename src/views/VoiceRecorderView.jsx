@@ -93,7 +93,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         <DriveAccessStatus connected={connected} />
         {(topicTitle || practice?.prompt) && (
           <div className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs text-base-content/75">
-            <span className="font-semibold">{topicTitle ? 'Your five-minute speaking topic:' : 'Practice focus:'}</span>{' '}
+            <span className="font-semibold">
+              {topicTitle ? 'Your five-minute speaking topic:' : 'Practice focus:'}
+            </span>{' '}
             {topicTitle || practice.prompt}
           </div>
         )}

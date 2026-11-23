@@ -27,7 +27,9 @@ function RecordingDetails({ record, close, remove, edit }) {
         <div className="flex justify-between gap-3 flex-wrap">
           <div>
             {record.topic ? (
-              <p className="text-sm font-semibold"><span className="text-primary">Speaking topic:</span> {record.topic}</p>
+              <p className="text-sm font-semibold">
+                <span className="text-primary">Speaking topic:</span> {record.topic}
+              </p>
             ) : (
               <p className="text-sm font-semibold">{record.prompt}</p>
             )}
