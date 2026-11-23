@@ -245,7 +245,7 @@ export default function CoachView({ records = [], connected, onPractice, onPract
                     initial={reduced?false:{opacity:0,y:10}} animate={{opacity:1,y:0}}
                     exit={reduced?{opacity:0}:{opacity:0,scale:.97}}
                     transition={reduced?{duration:0}:SPRING}
-                    className="coaching-exercise-card">
+                    className="card exercise-card coaching-exercise-card">
                     <div className="coaching-exercise-card-top">
                       <span className="coaching-exercise-icon"><Icon size={20}/></span>
                       <span className="coaching-exercise-category">{exercise.skill}</span>
