@@ -85,7 +85,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
         </span>
       </header>
 
-      <article className="topics-daily-panel">
+      <article className="topics-daily-panel ui-reveal">
         <div className="flex items-start gap-3 min-w-0">
           <span className="topics-daily-symbol">
             <Lightbulb size={20} />
@@ -152,7 +152,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
           </div>
         </div>
         {current ? (
-          <div className="topics-featured-card" key={current.id}>
+          <div className="topics-featured-card ui-reveal" key={current.id}>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="badge badge-primary badge-outline">{current.category}</span>
               <span className="badge badge-ghost">{current.difficulty}</span>
@@ -229,11 +229,11 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
           {favorites.length} saved on this device
         </span>
       </div>
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3 ui-cascade">
         {available.slice(0, 18).map((topic) => (
           <article
             key={topic.id}
-            className={'topics-browse-card ' + (current?.id === topic.id ? 'is-selected' : '')}
+            className={'topics-browse-card card ' + (current?.id === topic.id ? 'is-selected' : '')}
           >
             <div className="flex items-start justify-between gap-2">
               <span className="text-[11px] text-primary font-semibold">
