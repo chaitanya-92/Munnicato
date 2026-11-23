@@ -21,6 +21,7 @@ import './styles/landing-premium.css';
 import './styles/studio-premium.css';
 import './styles/premium-interactions.css';
 import './styles/voice-capsule.css';
+import './styles/studio-one-screen.css';
 
 const container = document.getElementById('root');
 
