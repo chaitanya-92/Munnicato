@@ -21,6 +21,7 @@ export default function Header({
   openSidebar,
   collapsed,
   toggleCollapsed,
+  navigationMode = 'sidebar',
   view,
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
@@ -78,7 +79,7 @@ export default function Header({
           <Logo />
         </button>
         <div className="topbar-location hidden min-w-0 items-center gap-3 md:flex">
-          <button
+          {navigationMode === 'sidebar' && <button
             type="button"
             className="topbar-sidebar-toggle"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
@@ -87,8 +88,8 @@ export default function Header({
             onClick={toggleCollapsed}
           >
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          </button>
-          <span className="topbar-breadcrumb-root">Munnicato</span>
+          </button>}
+          <button type="button" className="topbar-breadcrumb-root topbar-brand-home" onClick={() => navigate('welcome')} aria-label="Open Munnicato landing page">Munnicato</button>
           <span className="topbar-breadcrumb-divider" aria-hidden="true">
             /
           </span>
