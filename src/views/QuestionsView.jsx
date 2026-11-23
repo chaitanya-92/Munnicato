@@ -30,7 +30,7 @@ export default function QuestionsView({ connected, onPractice }) {
           {error}
         </p>
       )}
-      <article className="card bg-base-100 border border-base-300 p-4 md:p-6 space-y-4">
+      <article className="card bg-base-100 border border-base-300 p-4 md:p-6 space-y-4 ui-reveal">
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-primary/10 text-primary p-2">
             <MessageCircleQuestion size={20} />
