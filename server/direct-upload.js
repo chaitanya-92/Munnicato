@@ -184,7 +184,9 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         !sessionUrl ||
         !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/i.test(sessionUrl)
       ) {
-        const unavailable = new Error('Drive session endpoint did not return the expected Location header');
+        const unavailable = new Error(
+          'Drive session endpoint did not return the expected Location header',
+        );
         unavailable.code = 'DRIVE_SESSION_MISSING';
         throw unavailable;
       }
@@ -206,8 +208,13 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
       const issue = classifyDriveUploadError(error, stage);
       // Stage, HTTP status and recognized reason are safe; never log raw
       // OAuth errors or resumable session URLs.
-      console.error('[Drive upload] stage=%s http=%s reason=%s issue=%s',
-        stage, httpStatus || 'n/a', reason || 'unspecified', issue.code);
+      console.error(
+        '[Drive upload] stage=%s http=%s reason=%s issue=%s',
+        stage,
+        httpStatus || 'n/a',
+        reason || 'unspecified',
+        issue.code,
+      );
       if (stage === 'save_pending' && error?.code === 5) return next(error);
       res.status(issue.status).set('Cache-Control', 'no-store').json(issue);
     }
