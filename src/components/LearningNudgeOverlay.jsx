@@ -39,6 +39,12 @@ export default function LearningNudgeOverlay({
   const lastIdRef = useRef('');
   const lastPreviewRef = useRef(0);
   const inputPaused = useRef(false);
+  const pointerHeldRef = useRef(false);
+  const focusHeldRef = useRef(false);
+  const expandedFromUserRef = useRef(false);
+  const collapseControlRef = useRef(null);
+  const openControlRef = useRef(null);
+  const restoreOpenFocusRef = useRef(false);
   const presentation = previewing && previewSettings ? previewSettings.presentation : settings.presentation;
   const displaySeconds = previewing && previewSettings
     ? previewSettings.displaySeconds
@@ -141,6 +147,7 @@ export default function LearningNudgeOverlay({
 
   const show = () => {
     if (!active) return;
+    expandedFromUserRef.current = true;
     setSelected(0);
     setExpanded(true);
     setTickerVisible(true);
@@ -148,6 +155,8 @@ export default function LearningNudgeOverlay({
     setRemaining(cardTimer);
   };
   const collapse = () => {
+    if (expandedFromUserRef.current) restoreOpenFocusRef.current = true;
+    expandedFromUserRef.current = false;
     setExpanded(false);
     if (isTicker) setTickerVisible(false);
   };
@@ -176,16 +185,31 @@ export default function LearningNudgeOverlay({
     return () => document.removeEventListener('keydown', onKey);
   }, [expanded, isTicker]);
 
+  // Only user-triggered expansion may move keyboard focus; automatic
+  // reminders and Settings previews never do.
+  useEffect(() => {
+    if (expanded && expandedFromUserRef.current) {
+      expandedFromUserRef.current = false;
+      requestAnimationFrame(() => collapseControlRef.current?.focus());
+    } else if (!expanded && restoreOpenFocusRef.current) {
+      restoreOpenFocusRef.current = false;
+      requestAnimationFrame(() => openControlRef.current?.focus());
+    }
+  }, [expanded]);
+
   if (!visible || !active || (isTicker && !tickerVisible)) return null;
   const Icon = ICONS[active.kind] || BookOpen;
   const learnPage = active.kind === 'questions' ? 'questions' : 'vocabulary';
-  const pausedByHover = (next) => {
-    inputPaused.current = next;
-    setHeld(next);
+  const interaction = (kind, next) => {
+    if (kind === 'pointer') pointerHeldRef.current = next;
+    else focusHeldRef.current = next;
+    const nowHeld = pointerHeldRef.current || focusHeldRef.current;
+    inputPaused.current = nowHeld;
+    setHeld(nowHeld);
   };
-  const onFocusIn = () => pausedByHover(true);
+  const onFocusIn = () => interaction('focus', true);
   const onFocusOut = (event) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) pausedByHover(false);
+    if (!event.currentTarget.contains(event.relatedTarget)) interaction('focus', false);
   };
 
   return (
@@ -202,8 +226,8 @@ export default function LearningNudgeOverlay({
         initial={reduced ? false : { opacity: 0, y: 15, scale: 0.97 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={reduced ? { duration: 0 } : SPRING}
-        onMouseEnter={() => pausedByHover(true)}
-        onMouseLeave={() => pausedByHover(false)}
+        onMouseEnter={() => interaction('pointer', true)}
+        onMouseLeave={() => interaction('pointer', false)}
         onFocusCapture={onFocusIn}
         onBlurCapture={onFocusOut}
       >
@@ -215,6 +239,7 @@ export default function LearningNudgeOverlay({
             <button
               type="button"
               className="learning-companion-open"
+              ref={openControlRef}
               aria-label="Open Learning Companion"
               aria-expanded="false"
               onClick={show}
@@ -250,7 +275,7 @@ export default function LearningNudgeOverlay({
               </div>
               <div className="learning-companion-top-actions">
                 {!isTicker && (
-                  <button type="button" title="Collapse" aria-label="Collapse Learning Companion" onClick={collapse}>
+                  <button type="button" ref={collapseControlRef} title="Collapse" aria-label="Collapse Learning Companion" onClick={collapse}>
                     <ChevronDown size={17} />
                   </button>
                 )}
