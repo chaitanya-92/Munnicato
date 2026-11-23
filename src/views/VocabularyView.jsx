@@ -50,7 +50,7 @@ export default function VocabularyView({ connected, onPractice }) {
           return (
             <div
               key={word.word}
-              className="stack vocabulary-stack"
+              className="vocabulary-stack"
               style={{ '--card-index': index }}
             >
               <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
