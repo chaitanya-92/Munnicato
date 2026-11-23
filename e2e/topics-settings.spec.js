@@ -99,7 +99,7 @@ test('account settings can enable, preview and disable recurring learning cards'
 
   await page.goto('/#settings');
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
-  const toggle = page.getByRole('checkbox', { name: 'Continuous learning pop-ups' });
+  const toggle = page.getByRole('switch', { name: 'Continuous learning pop-ups' });
   await expect(toggle).not.toBeChecked();
   await toggle.check();
   await page.getByRole('combobox', { name: 'Popup frequency' }).selectOption('20');
