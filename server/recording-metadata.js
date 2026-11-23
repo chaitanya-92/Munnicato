@@ -20,7 +20,8 @@ export function validateRecordingMetadata(input) {
     if (typeof input.title !== 'string') throw new Error('Title must be text.');
     const title = input.title.trim();
     if (!title) throw new Error('Recording title is required.');
-    if (title.length > MAX_TITLE) throw new Error('Recording title must be 80 characters or fewer.');
+    if (title.length > MAX_TITLE)
+      throw new Error('Recording title must be 80 characters or fewer.');
     result.title = title;
   }
   if (Object.hasOwn(input, 'notes')) {
