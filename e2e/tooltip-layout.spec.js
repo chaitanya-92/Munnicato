@@ -160,3 +160,56 @@ test('Settings action dock stays at bottom while toast stays below navbar', asyn
     .evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(alpha).not.toMatch(/rgba\\([^)]*,\\s*0(?:\\.\\d+)?\\s*\\)$/);
 });
+
+
+test('theme and navigation changes expose only two actions; discard restores preview', async ({ page }) => {
+  await mockApp(page);
+  await page.goto('/#settings');
+  const actions = page.locator('.settings-save-dock');
+  await expect(actions).toHaveCount(0);
+
+  // Browser UI settings preview immediately but are tracked for discard.
+  await page.getByRole('radio', { name: 'Light theme' }).check({ force: true });
+  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato-light');
+  await expect(actions).toBeVisible();
+  await expect(actions.getByRole('button')).toHaveCount(2);
+  await actions.getByRole('button', { name: 'Discard changes' }).click();
+  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato');
+  await expect(actions).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Floating dock' }).click();
+  await expect(page.locator('.workspace-shell')).toHaveClass(/shell-dock/);
+  await expect(actions.getByRole('button')).toHaveCount(2);
+  await actions.getByRole('button', { name: 'Save settings' }).click();
+  await expect(actions).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.workspace-shell')).toHaveClass(/shell-dock/);
+});
+
+test('tooltip at viewport edge is clamped and never blocks the mouse', async ({ page }) => {
+  await mockApp(page);
+  await page.goto('/#studio');
+  await page.evaluate(() => {
+    const btn = document.createElement('button');
+    btn.id = 'edge-tooltip-test';
+    btn.textContent = 'Help';
+    btn.className = 'tooltip tooltip-top';
+    btn.dataset.tip = 'A short help label';
+    btn.style.cssText = 'position:fixed;right:0;top:72px;width:34px;height:30px;z-index:99;background:#ddd;color:#111;';
+    document.querySelector('.workspace-shell').appendChild(btn);
+  });
+  await page.locator('#edge-tooltip-test').hover();
+  const tip = page.getByRole('tooltip');
+  await expect(tip).toBeVisible();
+  const metrics = await tip.evaluate((node) => {
+    const rect = node.getBoundingClientRect();
+    return {
+      left:rect.left, right:rect.right, top:rect.top,
+      viewportWidth:window.innerWidth, pointerEvents:getComputedStyle(node).pointerEvents,
+    };
+  });
+  expect(metrics.left).toBeGreaterThanOrEqual(0);
+  expect(metrics.right).toBeLessThanOrEqual(metrics.viewportWidth);
+  expect(metrics.top).toBeGreaterThanOrEqual(0);
+  expect(metrics.pointerEvents).toBe('none');
+});
