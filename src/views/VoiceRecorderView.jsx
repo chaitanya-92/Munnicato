@@ -7,12 +7,13 @@ import { uploadRecordingDirect } from '../lib/directUpload.js';
 import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import RecorderStatus from '../components/RecorderStatus.jsx';
+import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 
 export default function VoiceRecorderView({ connected, onSaved, onPendingChange, practice }) {
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset } = useVoiceRecorder();
   const [saving, setSaving] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
-  const [uploadError, setUploadError] = useState('');
+  const [uploadIssue, setUploadIssue] = useState(null);
 
   useEffect(() => {
     onPendingChange(['starting', 'recording', 'processing', 'review'].includes(phase) || saving);
@@ -23,12 +24,12 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   const save = async () => {
     if (!audioBlob || saving) return;
     if (!connected) {
-      setUploadError('Sign in with an approved Google account to save voice recordings.');
+      setUploadIssue({ message: 'Sign in with an approved Google account to save voice recordings.', action: 'reconnect_google' });
       return;
     }
 
     setSaving(true);
-    setUploadError('');
+    setUploadIssue(null);
     const isMp4 = audioBlob.type.includes('mp4');
     const form = new FormData();
     form.append('voice', audioBlob, isMp4 ? 'voice.m4a' : 'voice.webm');
@@ -56,7 +57,12 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
       reset();
       onSaved(recording);
     } catch (cause) {
-      setUploadError(cause.message || 'Upload failed. Please retry.');
+      setUploadIssue({
+        message: cause.message || 'Upload failed. Please retry.',
+        code: cause.code || null,
+        action: cause.action || 'retry',
+        helpUrl: cause.helpUrl || null,
+      });
     } finally {
       setSaving(false);
     }
@@ -154,11 +160,16 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
           />
           <span>Allow optional AI transcription and feedback on this recording.</span>
         </label>
-        {(error || uploadError) && (
-          <div role="alert" className="alert alert-error text-sm">
-            {error || uploadError}
-          </div>
+        {uploadIssue && (
+          <DriveUploadNotice
+            issue={uploadIssue}
+            localUrl={previewUrl}
+            kind="audio"
+            onRetry={save}
+            disabled={saving || !connected}
+          />
         )}
+        {error && <div role="alert" className="alert alert-error text-sm">{error}</div>}
         {!connected && (
           <div className="alert bg-base-200 border border-base-300 text-xs">
             <ShieldCheck size={16} /> Sign in to upload recordings to your Google Drive.
