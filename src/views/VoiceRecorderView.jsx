@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { CloudUpload, Mic, RotateCcw, Square, AudioLines, ShieldCheck } from 'lucide-react';
 import useVoiceRecorder from '../hooks/useVoiceRecorder.js';
 import { request } from '../lib/api.js';
+import { uploadRecordingDirect } from '../lib/directUpload.js';
 import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import RecorderStatus from '../components/RecorderStatus.jsx';
@@ -40,7 +41,18 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
     try {
       const measurement = await measureAudioBlob(audioBlob);
       if (measurement) form.append('audioAnalysis', JSON.stringify(measurement));
-      const recording = await request('/api/recordings', { method: 'POST', body: form });
+      const recording = import.meta.env.PROD
+        ? await uploadRecordingDirect({
+            blob: audioBlob,
+            kind: 'audio',
+            title: practice?.label || 'Voice recording',
+            mode: practice?.mode || 'free',
+            prompt: practice?.prompt || 'Audio-only speaking practice',
+            duration: Math.max(1, elapsed),
+            aiConsent,
+            audioAnalysis: measurement,
+          })
+        : await request('/api/recordings', { method: 'POST', body: form });
       reset();
       onSaved(recording);
     } catch (cause) {
