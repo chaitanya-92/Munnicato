@@ -102,7 +102,8 @@ test('account settings can enable, preview and disable recurring learning cards'
   const toggle = page.getByRole('switch', { name: 'Continuous learning pop-ups' });
   await expect(toggle).not.toBeChecked();
   await toggle.check();
-  await page.getByRole('combobox', { name: 'Popup frequency' }).selectOption('20');
+  await page.getByRole('combobox', { name: 'Popup frequency' }).click();
+  await page.getByRole('option', { name: '20 seconds' }).click();
   await page.getByRole('button', { name: 'Bottom ticker' }).click();
   // Local changes must not trigger any API writes until explicit Save.
   expect(saved).toHaveLength(0);
