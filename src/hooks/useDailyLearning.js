@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { request } from '../lib/api.js';
 import { localDateKey } from '../config/dailyLearning.js';
 
@@ -8,6 +8,7 @@ export default function useDailyLearning(connected) {
   const [state, setState] = useState({ date, practicedWords: [], questionPracticed: false });
   const [loading, setLoading] = useState(Boolean(connected));
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -38,6 +39,9 @@ export default function useDailyLearning(connected) {
       setError('Sign in with an approved account to save daily progress.');
       return false;
     }
+    // Ignore overlapping requests: a fast second card click must not overwrite a pending update.
+    if (inFlight.current) return false;
+    inFlight.current = true;
     setSaving(true);
     setError('');
     try {
@@ -52,6 +56,7 @@ export default function useDailyLearning(connected) {
       setError(cause.message || 'Could not save practice.');
       return false;
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   }
