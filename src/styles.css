@@ -3437,7 +3437,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   overflow-wrap: anywhere;
 }
 
-
 /* Per-recording media skeleton: never expose the browser's native spinner or
    empty 0:00 controls until the first video frame is actually decoded. */
 .recording-media.is-pending .recording-video,
