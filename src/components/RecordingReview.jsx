@@ -63,7 +63,10 @@ function Transcript({ record, onSeek }) {
         <div className="recording-review-empty" role="status">
           <FileText size={24} className="text-primary" />
           <strong>No transcript available</strong>
-          <p>Transcription was not saved for this session. For future voice recordings, enable AI analysis consent before saving, when the service is configured.</p>
+          <p>
+            Transcription was not saved for this session. For future voice recordings, enable AI
+            analysis consent before saving, when the service is configured.
+          </p>
         </div>
       )}
       {Array.isArray(record.findings) && record.findings.length > 0 && (
@@ -162,15 +165,20 @@ export default function RecordingReview({ record }) {
                 ['Estimated pauses', record.audioAnalysis?.estimatedPauseCount],
                 ['Approx. pause seconds', record.audioAnalysis?.estimatedPauseSeconds],
                 ['Relative loudness variation', record.audioAnalysis?.relativeLoudnessVariation],
-              ].filter(([, value]) => value != null).map(([label, value]) => (
-                <div className="recording-details-metric" key={label}>
-                  <strong>{value}</strong>
-                  <span>{label}</span>
-                </div>
-              ))}
+              ]
+                .filter(([, value]) => value != null)
+                .map(([label, value]) => (
+                  <div className="recording-details-metric" key={label}>
+                    <strong>{value}</strong>
+                    <span>{label}</span>
+                  </div>
+                ))}
             </div>
           ) : (
-            <p className="text-xs text-base-content/60">No automatic speaking metrics were saved for this recording. You can still listen and review it yourself.</p>
+            <p className="text-xs text-base-content/60">
+              No automatic speaking metrics were saved for this recording. You can still listen and
+              review it yourself.
+            </p>
           )}
           {record.audioAnalysis?.pauses?.length > 0 && (
             <div className="space-y-2">
