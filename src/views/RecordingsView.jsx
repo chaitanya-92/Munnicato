@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
+import { AnimatedTabs } from '../components/motion/PremiumMotion.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
 import CountUp from '../components/reactbits/CountUp.jsx';
 import { totalScore, clock } from '../lib/format.js';
@@ -106,26 +107,19 @@ export default function RecordingsView({
           )}
         </div>
       </div>
-      <div className="recording-library-tabbar" role="tablist" aria-label="Recording library type">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={!audioPage}
-          className={'recording-library-tab ' + (!audioPage ? 'is-active' : '')}
-          onClick={() => navigate('recordings')}
-        >
-          <Video size={16} /> Video recordings
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={audioPage}
-          className={'recording-library-tab ' + (audioPage ? 'is-active' : '')}
-          onClick={() => navigate('audio-recordings')}
-        >
-          <Mic2 size={16} /> Audio recordings
-        </button>
-      </div>
+      <AnimatedTabs
+        namespace="recording-library"
+        className="recording-library-tabbar"
+        itemClassName="recording-library-tab"
+        ariaLabel="Recording library type"
+        items={[
+          { value: 'recordings', label: 'Video recordings', icon: Video },
+          { value: 'audio-recordings', label: 'Audio recordings', icon: Mic2 },
+        ]}
+        value={audioPage ? 'audio-recordings' : 'recordings'}
+        onChange={navigate}
+        rounded={false}
+      />
       {loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
       ) : filteredRecords.length ? (
