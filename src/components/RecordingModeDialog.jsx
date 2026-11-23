@@ -25,8 +25,10 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
         <div>
           <h2 className="text-base font-semibold">How would you like to practice?</h2>
           <p className="mt-1 text-xs text-base-content/55">
-            {exercise?.prompt
-              ? 'Choose video or voice. Your selected exercise will carry over.'
+            {exercise?.speakingTopic
+              ? 'Choose video or voice. Your speaking topic will follow you into the recorder.'
+              : exercise?.prompt
+                ? 'Choose video or voice. Your selected exercise will carry over.'
               : 'Choose video or voice to start a new recording.'}
           </p>
         </div>
@@ -39,6 +41,12 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
           <X size={17} />
         </button>
       </header>
+      {exercise?.speakingTopic && (
+        <p className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm leading-5">
+          <span className="font-semibold text-primary">Five-minute topic:</span>{' '}
+          {exercise.speakingTopic.title}
+        </p>
+      )}
       {exercise?.prompt && (
         <p className="mb-4 rounded-lg border border-base-300 bg-base-200 p-3 text-xs leading-5 text-base-content/75">
           <span className="font-semibold">Exercise:</span> {exercise.prompt}
