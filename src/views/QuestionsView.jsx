@@ -345,7 +345,7 @@ export default function QuestionsView({ connected, userId = 'guest', onPractice,
         {tab === 'Grammar Book' && (
           <div className="academy-context-strip">
             <BookOpen size={19}/><div><strong>Grammar foundations</strong>
-              <p>Starter WH-question, tense and subject–verb exercises are available. No external Grammar Book source or verified keys have been imported yet.</p>
+              <p>Original tense and subject–verb exercises from the Unified Questionnaire are ready to practise. Verified answer keys and any separate Grammar Book lesson materials must be supplied before automatic grading.</p>
             </div>
           </div>
         )}
