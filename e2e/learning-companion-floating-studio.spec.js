@@ -58,7 +58,9 @@ test('learning suggestion arrives as a collapsed, persistent companion and expan
   await expect(companion).toHaveClass(/is-collapsed/);
   await expect(page.locator('.learning-nudge-overlay')).toHaveCount(1);
 });
-test('manual Settings preview works when reminders are off and fully disappears on collapse', async ({ page }) => {
+test('manual Settings preview works when reminders are off and fully disappears on collapse', async ({
+  page,
+}) => {
   await account(page, { ...prefs, enabled: false });
   await page.goto('/#settings');
   await expect(page.getByRole('switch', { name: 'Continuous learning pop-ups' })).not.toBeChecked();
