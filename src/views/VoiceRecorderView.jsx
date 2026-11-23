@@ -78,7 +78,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
 
   return (
     <section className="max-w-3xl mx-auto pt-5 md:pt-8" aria-label="Voice Recorder">
-      <div className="card bg-base-100 border border-base-300 p-5 md:p-8 gap-5">
+      <div className="card bg-base-100 border border-base-300 p-5 md:p-8 gap-5 ui-reveal">
         <div className="flex items-center justify-between gap-4">
           <div>
             <h1 className="text-base font-semibold">Voice Recorder</h1>
