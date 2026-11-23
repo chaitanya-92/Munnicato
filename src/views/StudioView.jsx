@@ -137,14 +137,20 @@ export default function StudioView({
   // Closing the guide is a layout preference, not a change to practice/recording state.
   // Session storage retains it when navigating away and returning during this browser session.
   const [guideOpen, setGuideOpen] = useState(() => {
-    try { return window.sessionStorage.getItem('munnicato-studio-guide') !== 'closed'; }
-    catch { return true; }
+    try {
+      return window.sessionStorage.getItem('munnicato-studio-guide') !== 'closed';
+    } catch {
+      return true;
+    }
   });
   const changeGuide = (open) => {
     if (!open) restoreGuideFocusRef.current = true;
     setGuideOpen(open);
-    try { window.sessionStorage.setItem('munnicato-studio-guide', open ? 'open' : 'closed'); }
-    catch { /* Browsers with storage restrictions still allow in-memory dismissal. */ }
+    try {
+      window.sessionStorage.setItem('munnicato-studio-guide', open ? 'open' : 'closed');
+    } catch {
+      /* Browsers with storage restrictions still allow in-memory dismissal. */
+    }
   };
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
@@ -215,7 +221,9 @@ export default function StudioView({
       className="studio-workspace studio-premium w-full ui-reveal"
       aria-labelledby="studio-page-title"
     >
-      <h1 id="studio-page-title" className="sr-only">Video Studio</h1>
+      <h1 id="studio-page-title" className="sr-only">
+        Video Studio
+      </h1>
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -227,7 +235,10 @@ export default function StudioView({
         </div>
       )}
 
-      <div className={'studio-workspace-grid' + (guideOpen ? '' : ' is-guide-closed')} data-guide-open={guideOpen}>
+      <div
+        className={'studio-workspace-grid' + (guideOpen ? '' : ' is-guide-closed')}
+        data-guide-open={guideOpen}
+      >
         <div className="studio-capture-column">
           <div className="studio-preview-shell">
             <div className="studio-preview-topline">
@@ -657,7 +668,6 @@ export default function StudioView({
           </label>
         </div>
 
-
         <AnimatePresence initial={false} mode="popLayout">
           {guideOpen && (
             <motion.aside
@@ -670,75 +680,76 @@ export default function StudioView({
               exit={reduced ? { opacity: 0 } : { opacity: 0, x: 12 }}
               transition={{ duration: reduced ? 0 : 0.2, ease: 'easeOut' }}
             >
-          <div className="studio-guide-heading">
-            <span className="studio-guide-icon">
-              <Lightbulb size={18} />
-            </span>
-            <div>
-              <span className="studio-overline">SESSION GUIDE</span>
-              <h2>Your speaking focus</h2>
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-square studio-guide-close"
-              onClick={() => changeGuide(false)}
-              aria-label="Close session guide"
-              title="Close session guide"
-            >
-              <X size={17} aria-hidden="true" />
-            </button>
-          </div>
-          <div className="studio-guide-topic">
-            <span className="studio-guide-eyebrow">
-              {speakingTopic
-                ? 'SELECTED SPEAKING TOPIC'
-                : topic || practiceMode?.id !== 'free'
-                  ? 'COACHING EXERCISE'
-                  : 'FREE PRACTICE'}
-            </span>
-            <h3>{guideTitle}</h3>
-            <p>{guidePrompt}</p>
-          </div>
-          <div className="studio-guide-duration">
-            <Clock3 size={16} />
-            <span>Practice target</span>
-            <strong>{clock(duration)}</strong>
-          </div>
-          <div className="studio-guide-divider" />
-          <div className="studio-guide-steps-heading">YOUR PRACTICE FLOW</div>
-          <ol className="studio-guide-steps">
-            {guideStages.map(({ title, subtitle, icon: Icon }, index) => (
-              <li
-                key={title}
-                className={
-                  'studio-guide-step' +
-                  (stageIndex === index ? ' is-current' : '') +
-                  (stageIndex > index ? ' is-complete' : '')
-                }
-              >
-                <span className="studio-guide-step-icon">
-                  {stageIndex > index ? <CheckCircle2 size={16} /> : <Icon size={16} />}
+              <div className="studio-guide-heading">
+                <span className="studio-guide-icon">
+                  <Lightbulb size={18} />
                 </span>
-                <span>
-                  <strong>{title}</strong>
-                  <small>{subtitle}</small>
+                <div>
+                  <span className="studio-overline">SESSION GUIDE</span>
+                  <h2>Your speaking focus</h2>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm btn-square studio-guide-close"
+                  onClick={() => changeGuide(false)}
+                  aria-label="Close session guide"
+                  title="Close session guide"
+                >
+                  <X size={17} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="studio-guide-topic">
+                <span className="studio-guide-eyebrow">
+                  {speakingTopic
+                    ? 'SELECTED SPEAKING TOPIC'
+                    : topic || practiceMode?.id !== 'free'
+                      ? 'COACHING EXERCISE'
+                      : 'FREE PRACTICE'}
                 </span>
-                {stageIndex === index && (
-                  <ChevronRight size={15} className="studio-guide-step-pointer" />
-                )}
-              </li>
-            ))}
-          </ol>
-          <div className="studio-guide-tip">
-            <AudioLines size={15} />
-            <p>
-              Focus on one improvement at a time. Small, deliberate repetitions build confidence.
-            </p>
-          </div>
-          <div className="studio-guide-privacy">
-            <ShieldCheck size={15} />
-            <span>Private by design · Save only when ready</span>
-          </div>
+                <h3>{guideTitle}</h3>
+                <p>{guidePrompt}</p>
+              </div>
+              <div className="studio-guide-duration">
+                <Clock3 size={16} />
+                <span>Practice target</span>
+                <strong>{clock(duration)}</strong>
+              </div>
+              <div className="studio-guide-divider" />
+              <div className="studio-guide-steps-heading">YOUR PRACTICE FLOW</div>
+              <ol className="studio-guide-steps">
+                {guideStages.map(({ title, subtitle, icon: Icon }, index) => (
+                  <li
+                    key={title}
+                    className={
+                      'studio-guide-step' +
+                      (stageIndex === index ? ' is-current' : '') +
+                      (stageIndex > index ? ' is-complete' : '')
+                    }
+                  >
+                    <span className="studio-guide-step-icon">
+                      {stageIndex > index ? <CheckCircle2 size={16} /> : <Icon size={16} />}
+                    </span>
+                    <span>
+                      <strong>{title}</strong>
+                      <small>{subtitle}</small>
+                    </span>
+                    {stageIndex === index && (
+                      <ChevronRight size={15} className="studio-guide-step-pointer" />
+                    )}
+                  </li>
+                ))}
+              </ol>
+              <div className="studio-guide-tip">
+                <AudioLines size={15} />
+                <p>
+                  Focus on one improvement at a time. Small, deliberate repetitions build
+                  confidence.
+                </p>
+              </div>
+              <div className="studio-guide-privacy">
+                <ShieldCheck size={15} />
+                <span>Private by design · Save only when ready</span>
+              </div>
             </motion.aside>
           )}
         </AnimatePresence>

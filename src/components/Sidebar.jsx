@@ -24,7 +24,9 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
       >
         {NAV_GROUPS.map((group, groupIndex) => (
           <section className="sidebar-group" key={group.label} aria-label={group.label}>
-            <p className="sidebar-group-label" aria-hidden={collapsed}>{group.label}</p>
+            <p className="sidebar-group-label" aria-hidden={collapsed}>
+              {group.label}
+            </p>
             <span className="sidebar-group-divider" aria-hidden="true" />
             <ul className="menu sidebar-group-items p-0 gap-1" aria-label={group.label}>
               {group.items.map((id, itemIndex) => {
@@ -65,7 +67,9 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                           className="sidebar-nav-icon"
                           aria-hidden="true"
                         />
-                        <span className="sidebar-nav-label" aria-hidden={collapsed}>{label}</span>
+                        <span className="sidebar-nav-label" aria-hidden={collapsed}>
+                          {label}
+                        </span>
                       </span>
                     </button>
                   </li>
