@@ -1,0 +1,118 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
+
+/** Accessible, controlled daisyUI dropdown with only local value changes.
+ * Opening a long menu locks page scrolling; its option list scrolls independently.
+ * The component deliberately never contacts an API.
+ */
+export default function DaisySelect({
+  label,
+  value,
+  options,
+  onChange,
+  disabled = false,
+  className = '',
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const triggerRef = useRef(null);
+  const optionRefs = useRef([]);
+  const listId = useId();
+  const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const selected = options.find((option) => option.value === value);
+
+  useEffect(() => {
+    if (!open || disabled) return undefined;
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onPointerDown = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        setOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    requestAnimationFrame(() => optionRefs.current[activeIndex]?.focus());
+    return () => {
+      document.body.style.overflow = before;
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, disabled, activeIndex]);
+
+  const choose = (next) => {
+    if (next !== value) onChange(next);
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  const optionKeyDown = (event, index) => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const direction = event.key === 'ArrowDown' ? 1 : -1;
+      const next = (index + direction + options.length) % options.length;
+      optionRefs.current[next]?.focus();
+      optionRefs.current[next]?.scrollIntoView({ block: 'nearest' });
+    }
+    if (event.key === 'Home') {
+      event.preventDefault();
+      optionRefs.current[0]?.focus();
+    }
+    if (event.key === 'End') {
+      event.preventDefault();
+      optionRefs.current[options.length - 1]?.focus();
+    }
+    if (event.key === 'Tab') setOpen(false);
+  };
+
+  return (
+    <div ref={rootRef} className={'dropdown dropdown-bottom w-full daisy-select ' + (open ? 'dropdown-open ' : '') + className}>
+      <button
+        ref={triggerRef}
+        type="button"
+        role="combobox"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-haspopup="listbox"
+        disabled={disabled}
+        className="select select-bordered daisy-select-trigger w-full"
+        onClick={() => setOpen((value) => !value)}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === ' ') {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <span className="truncate">{selected?.label ?? String(value)}</span>
+        <ChevronDown size={14} className={'shrink-0 daisy-select-chevron ' + (open ? 'is-open' : '')} aria-hidden="true" />
+      </button>
+      {open && !disabled && (
+        <ul id={listId} className="dropdown-content menu menu-sm daisy-select-list" role="listbox" aria-label={label}>
+          {options.map((option, index) => (
+            <li key={option.value} className="dropdown-reveal-item" style={{ '--menu-index': Math.min(index, 10) }}>
+              <button
+                ref={(node) => { optionRefs.current[index] = node; }}
+                type="button"
+                role="option"
+                aria-selected={value === option.value}
+                onKeyDown={(event) => optionKeyDown(event, index)}
+                onClick={() => choose(option.value)}
+                className={'daisy-select-option ' + (value === option.value ? 'is-selected' : '')}
+              >
+                <span>{option.label}</span>
+                {value === option.value && <Check size={14} aria-hidden="true" className="ml-auto text-primary" />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
