@@ -128,7 +128,9 @@ test('Studio keeps a disabled pre-permission start; Voice Capsule offers working
   const start = page.getByRole('button', { name: 'Start recording' });
   await expect(start).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Stop recording' })).toHaveCount(0);
-  expect(await start.evaluate((node) => parseFloat(getComputedStyle(node).borderRadius))).toBeLessThanOrEqual(12);
+  expect(
+    await start.evaluate((node) => parseFloat(getComputedStyle(node).borderRadius)),
+  ).toBeLessThanOrEqual(12);
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
   await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
   const voice = page.locator('.voice-capsule-main-button');

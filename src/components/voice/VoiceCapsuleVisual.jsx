@@ -29,11 +29,17 @@ export function VoiceCapsulePill({ phase, onStart, onStop }) {
         height: recording ? 86 : 152,
         borderRadius: recording ? 43 : 46,
       }}
-      transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }}
+      transition={
+        reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }
+      }
       whileTap={reduced ? undefined : { scale: 0.97 }}
     >
       <motion.span className="voice-capsule-pill-content" layout="position">
-        {recording ? <Square size={21} fill="currentColor" aria-hidden="true" /> : <Mic2 size={34} strokeWidth={1.6} aria-hidden="true" />}
+        {recording ? (
+          <Square size={21} fill="currentColor" aria-hidden="true" />
+        ) : (
+          <Mic2 size={34} strokeWidth={1.6} aria-hidden="true" />
+        )}
         {recording && <span className="voice-capsule-pill-caption">STOP</span>}
       </motion.span>
     </motion.button>
@@ -72,12 +78,17 @@ export function LiveVoiceWave({ stream, active }) {
         const hzStep = context.sampleRate / analyser.fftSize;
         for (let i = 0; i < bars.length; i += 1) {
           // Real speech spectrum from 90 Hz to ~4 kHz, distributed on a log scale.
-          const position = i < LIVE_BARS / 2
-            ? (LIVE_BARS / 2 - i - 1) / (LIVE_BARS / 2)
-            : (i - LIVE_BARS / 2) / (LIVE_BARS / 2);
+          const position =
+            i < LIVE_BARS / 2
+              ? (LIVE_BARS / 2 - i - 1) / (LIVE_BARS / 2)
+              : (i - LIVE_BARS / 2) / (LIVE_BARS / 2);
           const frequency = 100 * Math.pow(36, position);
           const bin = Math.max(1, Math.min(frequencies.length - 1, Math.round(frequency / hzStep)));
-          const energy = (frequencies[bin - 1] + frequencies[bin] + frequencies[Math.min(frequencies.length - 1, bin + 1)]) / (3 * 255);
+          const energy =
+            (frequencies[bin - 1] +
+              frequencies[bin] +
+              frequencies[Math.min(frequencies.length - 1, bin + 1)]) /
+            (3 * 255);
           const height = Math.round(2 + Math.pow(Math.max(0, energy - 0.035), 0.85) * 76);
           bars[i].style.height = height + 'px';
         }
@@ -94,12 +105,18 @@ export function LiveVoiceWave({ stream, active }) {
       source?.disconnect();
       analyser?.disconnect();
       context?.close().catch(() => {});
-      bars.forEach((bar) => { bar.style.height = '2px'; });
+      bars.forEach((bar) => {
+        bar.style.height = '2px';
+      });
     };
   }, [stream, active]);
 
   return (
-    <div className={'voice-capsule-live-wave' + (active ? ' is-active' : '')} ref={barWrap} aria-hidden="true">
+    <div
+      className={'voice-capsule-live-wave' + (active ? ' is-active' : '')}
+      ref={barWrap}
+      aria-hidden="true"
+    >
       {Array.from({ length: LIVE_BARS }, (_, index) => (
         <span key={index} className="voice-capsule-live-bar" />
       ))}
@@ -144,11 +161,12 @@ export function useRecordedPeaks(audioBlob) {
           return Math.max(0, Math.min(1, peak));
         });
         const highest = Math.max(...values, 0.001);
-        if (!cancelled) setResult({
-          peaks: values.map((peak) => peak / highest),
-          duration: decoded.duration || 0,
-          decodeFailed: false,
-        });
+        if (!cancelled)
+          setResult({
+            peaks: values.map((peak) => peak / highest),
+            duration: decoded.duration || 0,
+            decodeFailed: false,
+          });
       } catch {
         if (!cancelled) setResult({ peaks: null, duration: 0, decodeFailed: true });
       } finally {
@@ -156,7 +174,9 @@ export function useRecordedPeaks(audioBlob) {
       }
     };
     decode();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [audioBlob]);
   return result;
 }
@@ -183,18 +203,52 @@ export function StatusMark({ status = 'idle', label }) {
   const success = status === 'success';
   const error = status === 'error';
   return (
-    <span className={'voice-capsule-status-mark is-' + status} role="status" aria-label={label || status}>
-      <motion.svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <span
+      className={'voice-capsule-status-mark is-' + status}
+      role="status"
+      aria-label={label || status}
+    >
+      <motion.svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
         <motion.circle
-          cx="12" cy="12" r="9"
+          cx="12"
+          cy="12"
+          r="9"
           strokeDasharray={busy ? '24 35' : '57 0'}
           animate={busy && !reduced ? { rotate: 360 } : { rotate: 0 }}
-          transition={busy && !reduced ? { duration: 1.2, ease: 'linear', repeat: Infinity } : { duration: 0.2 }}
+          transition={
+            busy && !reduced
+              ? { duration: 1.2, ease: 'linear', repeat: Infinity }
+              : { duration: 0.2 }
+          }
           style={{ transformOrigin: '12px 12px' }}
         />
-        {success && <motion.path d="m7 12 3.5 3.5L17 9" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.24 }} />}
-        {error && <><path d="M12 7v6" /><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none" /></>}
-        {!busy && !success && !error && <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />}
+        {success && (
+          <motion.path
+            d="m7 12 3.5 3.5L17 9"
+            initial={reduced ? false : { pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.24 }}
+          />
+        )}
+        {error && (
+          <>
+            <path d="M12 7v6" />
+            <circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none" />
+          </>
+        )}
+        {!busy && !success && !error && (
+          <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none" />
+        )}
       </motion.svg>
       {label && <span>{label}</span>}
     </span>

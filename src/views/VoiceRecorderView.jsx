@@ -54,26 +54,34 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   const busy = processing || saving;
   const duration = mediaDuration || analyzedDuration || elapsed || 0;
   const seekMax = Math.max(duration, 1);
-  const workflowStatus = uploadSucceeded ? 'success' : uploadIssue ? 'error' : busy ? 'processing' : 'idle';
+  const workflowStatus = uploadSucceeded
+    ? 'success'
+    : uploadIssue
+      ? 'error'
+      : busy
+        ? 'processing'
+        : 'idle';
   const statusText = uploadSucceeded
     ? 'Saved to Google Drive'
     : saving
       ? 'Saving to Google Drive…'
-    : uploadIssue
-      ? 'Upload needs attention'
-      : processing
-        ? 'Finalizing audio…'
-        : recording
-          ? 'Recording live'
-          : starting
-            ? 'Requesting microphone…'
-            : review
-              ? 'Local recording · not yet saved'
-              : 'Ready to record';
+      : uploadIssue
+        ? 'Upload needs attention'
+        : processing
+          ? 'Finalizing audio…'
+          : recording
+            ? 'Recording live'
+            : starting
+              ? 'Requesting microphone…'
+              : review
+                ? 'Local recording · not yet saved'
+                : 'Ready to record';
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -188,7 +196,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
       <FadeContent className="voice-capsule-shell">
         <header className="voice-capsule-header">
           <div className="voice-capsule-header-title">
-            <span className="voice-capsule-header-icon"><AudioLines size={23} strokeWidth={1.7} aria-hidden="true" /></span>
+            <span className="voice-capsule-header-icon">
+              <AudioLines size={23} strokeWidth={1.7} aria-hidden="true" />
+            </span>
             <div>
               <p className="voice-capsule-kicker">MUNNICATO / AUDIO STUDIO</p>
               <h1>Voice Capsule Studio</h1>
@@ -206,7 +216,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                 </>
               )}
             </span>
-            <span className="voice-capsule-time-chip"><Clock3 size={15} aria-hidden="true" /> Five-minute session</span>
+            <span className="voice-capsule-time-chip">
+              <Clock3 size={15} aria-hidden="true" /> Five-minute session
+            </span>
           </div>
         </header>
 
@@ -228,42 +240,71 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
                 transition={{ duration: reduced ? 0 : 0.22 }}
               >
-                <div className="voice-capsule-meter" aria-label={recording ? 'Microphone waveform responds to live audio' : 'Microphone waveform inactive'}>
+                <div
+                  className="voice-capsule-meter"
+                  aria-label={
+                    recording
+                      ? 'Microphone waveform responds to live audio'
+                      : 'Microphone waveform inactive'
+                  }
+                >
                   <LiveVoiceWave stream={stream} active={recording} />
                   <div className="voice-capsule-control-center">
-                    <VoiceCapsulePill
-                      phase={phase}
-                      onStart={start}
-                      onStop={stop}
-                    />
+                    <VoiceCapsulePill phase={phase} onStart={start} onStop={stop} />
                   </div>
                 </div>
                 <div className="voice-capsule-timing">
-                  <strong className="voice-capsule-timer" aria-label={'Elapsed ' + clock(elapsed)}>{clock(elapsed)}</strong>
+                  <strong className="voice-capsule-timer" aria-label={'Elapsed ' + clock(elapsed)}>
+                    {clock(elapsed)}
+                  </strong>
                   <p>
-                    {starting ? 'Waiting for microphone permission' :
-                      processing ? 'Preparing your local recording' :
-                        recording ? 'Recording in progress · maximum ' + clock(maxSeconds) :
-                          'Ready when you are · up to ' + clock(maxSeconds)}
+                    {starting
+                      ? 'Waiting for microphone permission'
+                      : processing
+                        ? 'Preparing your local recording'
+                        : recording
+                          ? 'Recording in progress · maximum ' + clock(maxSeconds)
+                          : 'Ready when you are · up to ' + clock(maxSeconds)}
                   </p>
                 </div>
-                <div className="voice-capsule-progress" role="progressbar" aria-label="Session elapsed" aria-valuenow={Math.min(elapsed, maxSeconds)} aria-valuemin={0} aria-valuemax={maxSeconds}>
-                  <motion.span animate={{ width: (Math.min(elapsed, maxSeconds) / maxSeconds * 100) + '%' }} transition={{ duration: reduced ? 0 : 0.2 }} />
+                <div
+                  className="voice-capsule-progress"
+                  role="progressbar"
+                  aria-label="Session elapsed"
+                  aria-valuenow={Math.min(elapsed, maxSeconds)}
+                  aria-valuemin={0}
+                  aria-valuemax={maxSeconds}
+                >
+                  <motion.span
+                    animate={{ width: (Math.min(elapsed, maxSeconds) / maxSeconds) * 100 + '%' }}
+                    transition={{ duration: reduced ? 0 : 0.2 }}
+                  />
                 </div>
                 <div className="voice-capsule-actions">
                   {phase === 'idle' && (
-                    <button type="button" className="btn btn-primary voice-capsule-main-button" onClick={start}>
+                    <button
+                      type="button"
+                      className="btn btn-primary voice-capsule-main-button"
+                      onClick={start}
+                    >
                       <Mic2 size={18} aria-hidden="true" /> Start voice recording
                     </button>
                   )}
                   {recording && (
-                    <button type="button" className="btn btn-error voice-capsule-main-button is-stop" onClick={stop}>
+                    <button
+                      type="button"
+                      className="btn btn-error voice-capsule-main-button is-stop"
+                      onClick={stop}
+                    >
                       <Square size={16} fill="currentColor" aria-hidden="true" /> Stop recording
                     </button>
                   )}
                   {(starting || processing) && (
                     <div className="voice-capsule-progress-label" role="status">
-                      <StatusMark status="processing" label={starting ? 'Opening your microphone…' : 'Finalizing your audio…'} />
+                      <StatusMark
+                        status="processing"
+                        label={starting ? 'Opening your microphone…' : 'Finalizing your audio…'}
+                      />
                     </div>
                   )}
                 </div>
@@ -278,12 +319,27 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                 transition={{ duration: reduced ? 0 : 0.22 }}
               >
                 <div className="voice-capsule-review-heading">
-                  <span className="voice-capsule-review-icon"><Headphones size={21} aria-hidden="true" /></span>
-                  <div><span className="voice-capsule-review-eyebrow">LOCAL TAKE READY</span><h2>Listen before you save.</h2></div>
+                  <span className="voice-capsule-review-icon">
+                    <Headphones size={21} aria-hidden="true" />
+                  </span>
+                  <div>
+                    <span className="voice-capsule-review-eyebrow">LOCAL TAKE READY</span>
+                    <h2>Listen before you save.</h2>
+                  </div>
                 </div>
                 <div className="voice-capsule-review-player">
-                  <button type="button" className="btn voice-capsule-play" onClick={togglePlayback} aria-label={isPlaying ? 'Pause playback' : 'Play recording'} disabled={!previewUrl}>
-                    {isPlaying ? <Pause size={20} fill="currentColor" aria-hidden="true" /> : <Play size={20} fill="currentColor" aria-hidden="true" />}
+                  <button
+                    type="button"
+                    className="btn voice-capsule-play"
+                    onClick={togglePlayback}
+                    aria-label={isPlaying ? 'Pause playback' : 'Play recording'}
+                    disabled={!previewUrl}
+                  >
+                    {isPlaying ? (
+                      <Pause size={20} fill="currentColor" aria-hidden="true" />
+                    ) : (
+                      <Play size={20} fill="currentColor" aria-hidden="true" />
+                    )}
                   </button>
                   <div className="voice-capsule-review-track">
                     <div className="voice-capsule-peaks" aria-hidden="true">
@@ -295,7 +351,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                         />
                       )) || (
                         <div className="voice-capsule-peaks-loading">
-                          {decodeFailed ? 'Waveform preview unavailable. Playback still works.' : 'Reading the recorded waveform…'}
+                          {decodeFailed
+                            ? 'Waveform preview unavailable. Playback still works.'
+                            : 'Reading the recorded waveform…'}
                         </div>
                       )}
                     </div>
@@ -310,7 +368,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                       disabled={!previewUrl}
                       className="voice-capsule-seek"
                     />
-                    <div className="voice-capsule-timeline-times"><span>{clock(Math.floor(playhead))}</span><span>{clock(Math.ceil(duration))}</span></div>
+                    <div className="voice-capsule-timeline-times">
+                      <span>{clock(Math.floor(playhead))}</span>
+                      <span>{clock(Math.ceil(duration))}</span>
+                    </div>
                   </div>
                   <audio
                     ref={audioRef}
@@ -333,15 +394,45 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                 {(decodeFailed || playbackError) && (
                   <div className="voice-capsule-fallback" role="status">
                     {playbackError && <p>{playbackError}</p>}
-                    <audio src={previewUrl || undefined} controls preload="metadata" aria-label="Browser audio player fallback" />
+                    <audio
+                      src={previewUrl || undefined}
+                      controls
+                      preload="metadata"
+                      aria-label="Browser audio player fallback"
+                    />
                   </div>
                 )}
-                <div className="voice-capsule-local-caption"><ShieldCheck size={15} aria-hidden="true" /> Stored locally until you choose to upload.</div>
+                <div className="voice-capsule-local-caption">
+                  <ShieldCheck size={15} aria-hidden="true" /> Stored locally until you choose to
+                  upload.
+                </div>
                 <div className="voice-capsule-review-actions">
-                  <button type="button" className="btn btn-outline voice-capsule-retake" disabled={saving || uploadSucceeded} onClick={retake}><RotateCcw size={16} aria-hidden="true" /> Retake</button>
-                  <button type="button" className="btn btn-primary voice-capsule-save" disabled={saving || uploadSucceeded || !connected || !audioBlob} onClick={save}>
-                    {saving ? <span className="loading loading-spinner loading-xs" /> : uploadSucceeded ? <CheckCircle2 size={17} aria-hidden="true" /> : <CloudUpload size={17} aria-hidden="true" />}
-                    {uploadSucceeded ? 'Saved to Google Drive' : saving ? 'Uploading…' : 'Save to Google Drive'}
+                  <button
+                    type="button"
+                    className="btn btn-outline voice-capsule-retake"
+                    disabled={saving || uploadSucceeded}
+                    onClick={retake}
+                  >
+                    <RotateCcw size={16} aria-hidden="true" /> Retake
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary voice-capsule-save"
+                    disabled={saving || uploadSucceeded || !connected || !audioBlob}
+                    onClick={save}
+                  >
+                    {saving ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : uploadSucceeded ? (
+                      <CheckCircle2 size={17} aria-hidden="true" />
+                    ) : (
+                      <CloudUpload size={17} aria-hidden="true" />
+                    )}
+                    {uploadSucceeded
+                      ? 'Saved to Google Drive'
+                      : saving
+                        ? 'Uploading…'
+                        : 'Save to Google Drive'}
                   </button>
                 </div>
               </motion.div>
@@ -357,25 +448,43 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
               checked={aiConsent}
               onChange={(event) => setAiConsent(event.target.checked)}
             />
-            <span><strong>Optional AI transcription & feedback</strong><small>Allow audio analysis when you save this recording.</small></span>
+            <span>
+              <strong>Optional AI transcription & feedback</strong>
+              <small>Allow audio analysis when you save this recording.</small>
+            </span>
           </label>
-          <span className="voice-capsule-privacy"><ShieldCheck size={15} aria-hidden="true" /> Private until you save</span>
+          <span className="voice-capsule-privacy">
+            <ShieldCheck size={15} aria-hidden="true" /> Private until you save
+          </span>
         </footer>
 
         {error && (
           <div role="alert" className="alert alert-error voice-capsule-alert">
             <AlertCircle size={18} aria-hidden="true" />
             <span>{error}</span>
-            {phase === 'idle' && <button className="btn btn-sm btn-outline" type="button" onClick={start}>Retry microphone</button>}
+            {phase === 'idle' && (
+              <button className="btn btn-sm btn-outline" type="button" onClick={start}>
+                Retry microphone
+              </button>
+            )}
           </div>
         )}
         {uploadIssue && review && (
-          <DriveUploadNotice issue={uploadIssue} localUrl={previewUrl} kind="audio" onRetry={save} disabled={saving || !connected} />
+          <DriveUploadNotice
+            issue={uploadIssue}
+            localUrl={previewUrl}
+            kind="audio"
+            onRetry={save}
+            disabled={saving || !connected}
+          />
         )}
         {!connected && (
           <div className="alert voice-capsule-alert voice-capsule-signin">
             <ShieldCheck size={17} aria-hidden="true" />
-            <span>Sign in with an approved Google account to save recordings to your private Drive. You can still record and review locally.</span>
+            <span>
+              Sign in with an approved Google account to save recordings to your private Drive. You
+              can still record and review locally.
+            </span>
           </div>
         )}
       </FadeContent>

@@ -136,5 +136,17 @@ export default function useVoiceRecorder() {
     };
   }, []);
 
-  return { phase, elapsed, audioBlob, previewUrl, error, setError, start, stop, reset, stream, maxSeconds: MAX_SECONDS };
+  return {
+    phase,
+    elapsed,
+    audioBlob,
+    previewUrl,
+    error,
+    setError,
+    start,
+    stop,
+    reset,
+    stream,
+    maxSeconds: MAX_SECONDS,
+  };
 }
