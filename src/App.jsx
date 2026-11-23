@@ -48,6 +48,7 @@ export default function App() {
     [learningSettingsSaving, setLearningSettingsSaving] = useState(false),
     [learningSettingsError, setLearningSettingsError] = useState(''),
     [previewNudgeVersion, setPreviewNudgeVersion] = useState(0),
+    [learningPreviewSettings, setLearningPreviewSettings] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
     [voiceBusy, setVoiceBusy] = useState(false),
     [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -731,9 +732,6 @@ export default function App() {
         collapsed={sidebarCollapsed}
         toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
         view={view}
-        nudgesEnabled={learningSettings.enabled}
-        settingsLoading={learningSettingsLoading}
-        toggleNudges={() => navigate('settings')}
       />
       <Sidebar
         view={view}
@@ -832,7 +830,7 @@ export default function App() {
                   setLearningDraft({ ...learningSettings });
                   setLearningSettingsError('');
                 }}
-                onPreview={() => setPreviewNudgeVersion((value) => value + 1)}
+                onPreview={(draft) => { setLearningPreviewSettings({ ...draft }); setPreviewNudgeVersion((value) => value + 1); }}
                 onSignOut={logout}
               />
             )}
@@ -901,6 +899,7 @@ export default function App() {
             (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
         }
         previewVersion={previewNudgeVersion}
+        previewSettings={learningPreviewSettings}
         onDisable={() => {
           setNudgeSuppressed(true);
           setLearningDraft((current) => ({ ...current, enabled: false }));
