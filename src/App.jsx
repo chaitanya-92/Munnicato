@@ -22,7 +22,6 @@ import VoiceRecorderView from './views/VoiceRecorderView.jsx';
 import VideoEditor from './components/VideoEditor.jsx';
 import RecordingModeDialog from './components/RecordingModeDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
-import PointerHand from './components/PointerHand.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 import CoachView from './views/CoachView.jsx';
 import VocabularyView from './views/VocabularyView.jsx';
@@ -932,7 +931,6 @@ export default function App() {
           error={deleteError}
         />
       )}
-      <PointerHand />
     </div>
   );
 }
