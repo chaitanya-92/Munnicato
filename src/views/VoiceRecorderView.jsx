@@ -15,6 +15,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   const [saving, setSaving] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
   const [uploadIssue, setUploadIssue] = useState(null);
+  const topicTitle = practice?.speakingTopic?.title || '';
+  const sessionTitle = topicTitle ? topicTitle.slice(0, 80) : practice?.label || 'Voice recording';
+  const sessionPrompt = topicTitle ? '' : practice?.prompt || 'Audio-only speaking practice';
 
   useEffect(() => {
     onPendingChange(['starting', 'recording', 'processing', 'review'].includes(phase) || saving);
@@ -37,9 +40,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
     const isMp4 = audioBlob.type.includes('mp4');
     const form = new FormData();
     form.append('voice', audioBlob, isMp4 ? 'voice.m4a' : 'voice.webm');
-    form.append('title', practice?.label || 'Voice recording');
+    form.append('title', sessionTitle);
     form.append('mode', practice?.mode || 'free');
-    form.append('prompt', practice?.prompt || 'Audio-only speaking practice');
+    form.append('prompt', sessionPrompt);
+    if (topicTitle) form.append('topic', topicTitle);
     form.append('duration', String(Math.max(1, elapsed)));
     form.append('aiConsent', String(aiConsent));
 
@@ -50,9 +54,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         ? await uploadRecordingDirect({
             blob: audioBlob,
             kind: 'audio',
-            title: practice?.label || 'Voice recording',
+            title: sessionTitle,
             mode: practice?.mode || 'free',
-            prompt: practice?.prompt || 'Audio-only speaking practice',
+            prompt: sessionPrompt,
+            topic: topicTitle,
             duration: Math.max(1, elapsed),
             aiConsent,
             audioAnalysis: measurement,
@@ -86,9 +91,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         </div>
 
         <DriveAccessStatus connected={connected} />
-        {practice?.prompt && (
+        {(topicTitle || practice?.prompt) && (
           <div className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs text-base-content/75">
-            <span className="font-semibold">Practice focus:</span> {practice.prompt}
+            <span className="font-semibold">{topicTitle ? 'Your five-minute speaking topic:' : 'Practice focus:'}</span>{' '}
+            {topicTitle || practice.prompt}
           </div>
         )}
 
