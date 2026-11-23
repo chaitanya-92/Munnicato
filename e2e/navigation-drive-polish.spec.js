@@ -80,7 +80,7 @@ test('opening recorder pages never automatically checks Drive; settings check is
   expect(count.value).toBe(1);
 });
 
-test('brand stays aligned with navbar and collapsed tooltip contains label only', async ({
+test('brand stays aligned with navbar and collapsed buttons have concise accessible names', async ({
   page,
 }) => {
   const count = {
@@ -110,7 +110,9 @@ test('brand stays aligned with navbar and collapsed tooltip contains label only'
   const help = page.locator('.sidebar-desktop .sidebar-nav-entry').filter({
     has: page.getByRole('button', { name: 'Better Questions' }),
   });
-  await expect(help).toHaveAttribute('data-tip', 'Better Questions');
+  await expect(help).not.toHaveAttribute('data-tip', 'Better Questions');
+  await expect(help).not.toHaveClass(/tooltip/);
+  await expect(help.getByRole('button', { name: 'Better Questions' })).toBeVisible();
   await expect(page.locator('.sidebar-desktop .sidebar-header')).toBeVisible();
   expect(count.value).toBe(0);
 });
