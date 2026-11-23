@@ -6,6 +6,7 @@ const VocabularyInfiniteMenu = React.lazy(() => import('../components/reactbits/
 import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
+import { isGoogleEnglishVoice, recommendedGoogleVoice } from '../lib/googleVoices.js';
 import { WORDS } from '../config/dailyLearning.js';
 import {
   readVocabularyDeck,
@@ -39,23 +40,6 @@ function storePreference(key, value) {
     // Browser-only enhancement, never an API request.
   }
 }
-/** Offer only Google-provided English voices. Never silently use macOS novelty voices. */
-export function isGoogleEnglishVoice(voice) {
-  return Boolean(
-    voice &&
-      /^en(?:[-_]|$)/i.test(voice.lang || '') &&
-      /\bgoogle\b/i.test(voice.name || ''),
-  );
-}
-function recommendedVoice(voices) {
-  return (
-    voices.find((voice) => /^Google US English$/i.test(voice.name)) ||
-    voices.find((voice) => voice.lang.toLowerCase() === 'en-us') ||
-    voices[0] ||
-    null
-  );
-}
-
 export default function VocabularyView({ connected, onPractice }) {
   const { date, state, saving, loading, error, save } = useDailyLearning(connected);
   const [deck, setDeck] = useState(() => readVocabularyDeck(date));
@@ -141,7 +125,7 @@ export default function VocabularyView({ connected, onPractice }) {
     synth.cancel();
     const utterance = new window.SpeechSynthesisUtterance(text);
     const selected =
-      voices.find((voice) => voice.voiceURI === voiceUri) || recommendedVoice(voices);
+      voices.find((voice) => voice.voiceURI === voiceUri) || recommendedGoogleVoice(voices);
     if (!selected) {
       setPronunciationError('No Google English voice is available in this browser.');
       return;
@@ -227,6 +211,7 @@ export default function VocabularyView({ connected, onPractice }) {
                 storePreference('munnicato-pronunciation-voice', value);
               }}
               options={voiceOptions}
+              disabled={!voices.length}
             />
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
@@ -242,6 +227,11 @@ export default function VocabularyView({ connected, onPractice }) {
             />
           </label>
         </div>
+        {!voices.length && (
+          <p role="status" className="text-xs text-base-content/60 mt-2">
+            Google English voices are not available from this browser yet; pronunciation will be enabled when one is found.
+          </p>
+        )}
         {pronunciationError && (
           <p role="alert" className="text-xs text-error mt-2">
             {pronunciationError}
