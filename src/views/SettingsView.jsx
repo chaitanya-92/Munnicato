@@ -321,6 +321,12 @@ export default function SettingsView({
                   onPointerEnter={(event) => {
                     if (event.pointerType !== 'touch') setThemeHover(value);
                   }}
+                  // Text, icon, and the label surface all choose the same
+                  // theme directly. Relying solely on a visually-hidden radio
+                  // input's synthetic change event can delay pointer selection.
+                  onClick={(event) => {
+                    if (event.target.tagName !== 'INPUT' && theme !== value) onThemeChange(value);
+                  }}
                   onFocus={() => setThemeHover(value)}
                   onBlur={() => setThemeHover(null)}
                 >
