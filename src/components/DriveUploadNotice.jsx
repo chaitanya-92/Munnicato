@@ -19,6 +19,7 @@ export default function DriveUploadNotice({
   kind = 'video',
   onRetry,
   disabled = false,
+  preflight = false,
 }) {
   if (!issue?.message) return null;
 
@@ -30,7 +31,7 @@ export default function DriveUploadNotice({
     <section className="drive-upload-notice" role="alert" aria-label="Google Drive upload problem">
       <div className="drive-upload-notice-heading">
         <ShieldAlert size={18} aria-hidden="true" />
-        <strong>Recording not saved to Google Drive</strong>
+        <strong>{preflight ? 'Google Drive connection needs attention' : 'Recording not saved to Google Drive'}</strong>
       </div>
       <p>{issue.message}</p>
 
@@ -46,8 +47,9 @@ export default function DriveUploadNotice({
 
       {needsReauth && (
         <p className="drive-upload-notice-hint">
-          Reconnecting opens Google in a separate tab, keeping this unsaved recording in place.
-          Approve the Drive file permission, return here, then retry saving.
+          Reconnecting opens Google in another tab, so this page stays open.
+          Approve Munnicato’s Drive file permission, then return and
+          {preflight ? ' recheck access.' : ' retry saving.'}
         </p>
       )}
 
@@ -91,10 +93,12 @@ export default function DriveUploadNotice({
           </button>
         )}
       </div>
-      <div className="drive-upload-notice-caption">
-        <AlertTriangle size={14} />
-        Do not discard or retake until the recording is saved or downloaded.
-      </div>
+      {!preflight && (
+        <div className="drive-upload-notice-caption">
+          <AlertTriangle size={14} />
+          Do not discard or retake until the recording is saved or downloaded.
+        </div>
+      )}
     </section>
   );
 }
