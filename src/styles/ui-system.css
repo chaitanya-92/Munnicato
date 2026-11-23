@@ -295,6 +295,9 @@ body {
   pointer-events: none;
   overflow: visible;
 }
+@media (min-width: 768px) {
+  .sidebar-mobile-layer.drawer { display: none !important; }
+}
 .sidebar-mobile-layer.drawer:not(:has(.drawer-toggle:checked)) {
   visibility: hidden;
 }
