@@ -227,36 +227,20 @@ export function ParticleChart() {
         </span>
         <span className="muni-demo-label">INTERACTIVE</span>
       </div>
-      <div
-        className="muni-particle-visual"
-        role="img"
-        aria-label={'Illustrative constellation for ' + particleModes[active].title + ' practice'}
-      >
-        <svg viewBox="0 0 460 255" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <defs>
-            <linearGradient id="muni-particle-line" x1="0" x2="1">
-              <stop offset="0" stopColor="#a6a2fe" />
-              <stop offset="1" stopColor="#ef83b6" />
-            </linearGradient>
-          </defs>
-          {particleSeeds.map((dot, i) => (
-            <circle
-              key={i}
-              cx={dot.x * 4.5}
-              cy={dot.y * 2.45}
-              r={dot.size * (i % 7 === active ? 1.25 : 0.64)}
-              fill={i % 3 === active ? '#eb8fbf' : '#8a8ce1'}
-              opacity={dot.a * (i % 3 === active ? 1 : 0.55)}
-            />
+      <div className="muni-particle-visual muni-dimensions-visual" role="group" aria-label="Illustrative speaking dimensions">
+        <div className="muni-dimension-list">
+          {[
+            { icon: Mic2, title: 'Voice', caption: 'Pacing and pauses' },
+            { icon: SlidersHorizontal, title: 'Message', caption: 'Clarity and structure' },
+            { icon: Target, title: 'Presence', caption: 'Connection and intent' },
+          ].map(({ icon: Icon, title, caption }, i) => (
+            <div className={'muni-dimension-row' + (active === i ? ' is-current' : '')} key={title}>
+              <span className="muni-dimension-icon"><Icon size={15} aria-hidden="true" /></span>
+              <span className="muni-dimension-copy"><strong>{title}</strong><small>{caption}</small></span>
+              <span className="muni-dimension-marker" aria-hidden="true" />
+            </div>
           ))}
-          <path
-            d="M 52 200 C 96 102 128 164 183 88 S 302 164 365 78 S 420 109 444 50"
-            fill="none"
-            stroke="url(#muni-particle-line)"
-            strokeWidth="1.2"
-            strokeOpacity=".7"
-          />
-        </svg>
+        </div>
         <div className="muni-particle-description">
           <strong>{particleModes[active].title}</strong>
           <p>{particleModes[active].description}</p>
