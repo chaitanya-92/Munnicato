@@ -2969,7 +2969,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   }
 }
 
-
 /* Public entrance for invited users; all actual workspace pages remain gated. */
 .private-access-shell {
   display: flex;
@@ -3014,7 +3013,7 @@ html body :is(button:disabled, [aria-disabled='true']) * {
 }
 .private-access-eyebrow {
   font-size: 10px;
-  letter-spacing: .15em;
+  letter-spacing: 0.15em;
   color: #e49abb;
   font-weight: 750;
 }
@@ -3023,7 +3022,7 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   line-height: 1.18;
   font-weight: 750;
   margin: 14px 0;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
 }
 .private-access-description {
   color: #bac0cd;
@@ -3043,10 +3042,15 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   border: 1px solid #d5598d;
   color: #fff;
   font-weight: 680;
-  transition: background-color 160ms, transform 160ms;
+  transition:
+    background-color 160ms,
+    transform 160ms;
   cursor: pointer !important;
 }
-.private-access-signin:hover { background: #a92d65; transform: translateY(-1px); }
+.private-access-signin:hover {
+  background: #a92d65;
+  transform: translateY(-1px);
+}
 .private-access-check {
   margin: 26px 0;
   display: flex;
@@ -3076,5 +3080,8 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   line-height: 1.6;
 }
 @media (prefers-reduced-motion: reduce) {
-  .private-access-signin { transition: none; transform: none !important; }
+  .private-access-signin {
+    transition: none;
+    transform: none !important;
+  }
 }
