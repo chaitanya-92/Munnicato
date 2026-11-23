@@ -10,12 +10,7 @@ export const CONTENT_EASE = { duration: 0.22, ease: [0.2, 0.75, 0.25, 1] };
  * layout IDs let the hover surface travel without changing selection.
  * The enclosing LayoutGroup MUST have a distinct id for each independent group.
  */
-export function SlidingIndicator({
-  active = false,
-  hovered = false,
-  className = '',
-  rounded = true,
-}) {
+export function SlidingIndicator({ active = false, hovered = false, className = '', rounded = true }) {
   const reduce = useReducedMotion();
   return (
     <>
@@ -58,6 +53,7 @@ export function AnimatedNavGroup({
   selectionMode = 'current',
   rounded = true,
   namespace,
+  currentKind = 'page',
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
@@ -78,15 +74,29 @@ export function AnimatedNavGroup({
               type="button"
               className={'motion-pill-item ' + itemClassName + (selected ? ' is-current' : '')}
               disabled={disabled}
-              aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
+              aria-current={selectionMode === 'current' && selected ? currentKind : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
-              aria-selected={role === 'tablist' ? selected : undefined}
-              aria-pressed={
-                role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined
-              }
-              onPointerEnter={(event) => {
-                if (event.pointerType !== 'touch') setHovered(key);
+              tabIndex={role === 'tablist' ? (selected || (!items.some((item) => item.value === value) && key === items[0]?.value) ? 0 : -1) : undefined}
+              onKeyDown={(event) => {
+                if (role !== 'tablist') return;
+                const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+                if (!keys.includes(event.key)) return;
+                const enabled = items.filter((item) => !item.disabled);
+                const index = enabled.findIndex((item) => item.value === key);
+                if (index < 0 || !enabled.length) return;
+                event.preventDefault();
+                const nextIndex = event.key === 'Home' ? 0
+                  : event.key === 'End' ? enabled.length - 1
+                  : (index + (event.key === 'ArrowRight' ? 1 : -1) + enabled.length) % enabled.length;
+                const next = enabled[nextIndex];
+                const tabs = event.currentTarget.parentElement?.querySelectorAll('[role="tab"]');
+                const targetIndex = items.findIndex((item) => item.value === next.value);
+                tabs?.[targetIndex]?.focus();
+                onChange(next.value);
               }}
+              aria-selected={role === 'tablist' ? selected : undefined}
+              aria-pressed={role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined}
+              onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(key); }}
               onFocus={() => setHovered(key)}
               onBlur={() => setHovered(null)}
               onClick={() => onChange(key)}

@@ -205,12 +205,6 @@ export function Globe() {
   );
 }
 
-const particleSeeds = Array.from({ length: 58 }, (_, i) => ({
-  x: 8 + ((i * 47 + Math.floor(i / 7) * 19) % 84),
-  y: 10 + ((i * 29 + Math.floor(i / 5) * 13) % 80),
-  size: 3 + ((i * 11) % 9),
-  a: 0.28 + (i % 5) * 0.12,
-}));
 const particleModes = [
   { title: 'Voice', description: 'Articulation, vocal pacing and intentional pauses' },
   { title: 'Message', description: 'Structuring thoughts and telling clearer stories' },
@@ -227,11 +221,7 @@ export function ParticleChart() {
         </span>
         <span className="muni-demo-label">INTERACTIVE</span>
       </div>
-      <div
-        className="muni-particle-visual muni-dimensions-visual"
-        role="group"
-        aria-label="Illustrative speaking dimensions"
-      >
+      <div className="muni-particle-visual muni-dimensions-visual" role="group" aria-label="Illustrative speaking dimensions">
         <div className="muni-dimension-list">
           {[
             { icon: Mic2, title: 'Voice', caption: 'Pacing and pauses' },
@@ -239,13 +229,8 @@ export function ParticleChart() {
             { icon: Target, title: 'Presence', caption: 'Connection and intent' },
           ].map(({ icon: Icon, title, caption }, i) => (
             <div className={'muni-dimension-row' + (active === i ? ' is-current' : '')} key={title}>
-              <span className="muni-dimension-icon">
-                <Icon size={15} aria-hidden="true" />
-              </span>
-              <span className="muni-dimension-copy">
-                <strong>{title}</strong>
-                <small>{caption}</small>
-              </span>
+              <span className="muni-dimension-icon"><Icon size={15} aria-hidden="true" /></span>
+              <span className="muni-dimension-copy"><strong>{title}</strong><small>{caption}</small></span>
               <span className="muni-dimension-marker" aria-hidden="true" />
             </div>
           ))}
@@ -308,15 +293,9 @@ export function SimpleGraph() {
           className="join ml-graph-timeframe"
           ariaLabel="Graph demonstration timeframe"
           itemClassName="btn btn-xs join-item"
-          items={[
-            { value: '7', label: '7 days' },
-            { value: '14', label: '14 days' },
-          ]}
+          items={[{ value: '7', label: '7 days' }, { value: '14', label: '14 days' }]}
           value={period}
-          onChange={(next) => {
-            setPeriod(next);
-            setHighlight(null);
-          }}
+          onChange={(next) => { setPeriod(next); setHighlight(null); }}
           rounded={false}
         />
       </div>

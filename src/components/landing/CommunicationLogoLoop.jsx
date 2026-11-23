@@ -7,7 +7,7 @@ import {
   Lightbulb,
   MessagesSquare,
   Mic2,
-  Sparkles,
+  Speech,
 } from 'lucide-react';
 
 // Product capabilities, not third-party company logos or endorsements.
@@ -20,7 +20,7 @@ const skills = [
   { label: 'Speaking topics', icon: Lightbulb },
   { label: 'Focused coaching', icon: Brain },
   { label: 'Listen & reflect', icon: Headphones },
-  { label: 'Expressive delivery', icon: Sparkles },
+  { label: 'Expressive delivery', icon: Speech },
 ];
 
 export default function CommunicationLogoLoop() {

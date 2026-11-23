@@ -212,14 +212,20 @@ export default function LandingPage({
     const update = () => {
       raf = 0;
       const y = window.scrollY + 185;
+      // The visible section order differs from the navbar order. Choose the
+      // closest already-passed anchor by document position, not array order.
       let current = null;
+      let nearestTop = -Infinity;
       for (const item of landingLinks) {
         const section = document.getElementById(item.value);
-        if (section && section.getBoundingClientRect().top + window.scrollY <= y) {
+        if (!section) continue;
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        if (top <= y && top > nearestTop) {
+          nearestTop = top;
           current = item.value;
         }
       }
-      setActiveSection((prev) => (prev === current ? prev : current));
+      setActiveSection((prev) => prev === current ? prev : current);
     };
     const schedule = () => {
       if (!raf) raf = window.requestAnimationFrame(update);
@@ -259,6 +265,7 @@ export default function LandingPage({
             items={landingLinks}
             value={activeSection}
             onChange={scrollTo}
+            currentKind="location"
             itemClassName="btn btn-ghost btn-sm"
           />
           <button
@@ -298,8 +305,6 @@ export default function LandingPage({
 
       <main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
-          <div className="ml-hero-orb ml-orb-one" aria-hidden="true" />
-          <div className="ml-hero-orb ml-orb-two" aria-hidden="true" />
           <div className="ml-hero-inner">
             <AnimatedContent className="ml-hero-text" delay={0.08}>
               <div className="ml-eyebrow">
@@ -359,12 +364,8 @@ export default function LandingPage({
                 aria-label="Munnicato voice studio illustration, ready to practice, with an animated voice orb and a record reflect improve sequence"
               >
                 <div className="ml-voice-canvas-header">
-                  <span className="ml-voice-canvas-brand">
-                    <AudioLines size={15} /> MUNNICATO VOICE STUDIO
-                  </span>
-                  <span className="ml-voice-canvas-ready">
-                    <i /> SESSION READY
-                  </span>
+                  <span className="ml-voice-canvas-brand"><AudioLines size={15} /> MUNNICATO VOICE STUDIO</span>
+                  <span className="ml-voice-canvas-ready"><i /> SESSION READY</span>
                 </div>
                 <div className="ml-voice-canvas-core">
                   <div className="ml-window-strands ml-voice-orb" aria-hidden="true">
@@ -380,45 +381,24 @@ export default function LandingPage({
                         clickPulse={false}
                         maxDevicePixelRatio={1.25}
                       />
-                    ) : (
-                      <Mic2 size={46} strokeWidth={1.4} />
-                    )}
+                    ) : <Mic2 size={46} strokeWidth={1.4} />}
                   </div>
                   <strong>Make every word matter.</strong>
                   <p>Practice with intention. Speak with presence.</p>
                   <div className="ml-voice-wave" aria-hidden="true">
                     {Array.from({ length: 39 }, (_, index) => (
-                      <i
-                        key={index}
-                        style={{ height: 7 + ((index * 13 + (index % 6) * 11) % 31) + 'px' }}
-                      />
+                      <i key={index} style={{ height: 7 + ((index * 13 + (index % 6) * 11) % 31) + 'px' }} />
                     ))}
                   </div>
                 </div>
                 <div className="ml-voice-canvas-footer">
-                  <span>
-                    <Clock3 size={14} /> Five-minute sessions
-                  </span>
-                  <span>
-                    <ShieldCheck size={14} /> Private by design
-                  </span>
+                  <span><Clock3 size={14} /> Five-minute sessions</span>
+                  <span><ShieldCheck size={14} /> Private by design</span>
                 </div>
                 <div className="ml-voice-journey" aria-label="Practice journey">
-                  <span>
-                    <Mic2 size={15} />
-                    <strong>Record</strong>
-                    <small>Find your voice</small>
-                  </span>
-                  <span>
-                    <Headphones size={15} />
-                    <strong>Reflect</strong>
-                    <small>Hear your delivery</small>
-                  </span>
-                  <span>
-                    <TrendingUp size={15} />
-                    <strong>Improve</strong>
-                    <small>Grow with practice</small>
-                  </span>
+                  <span><Mic2 size={15} /><strong>Record</strong><small>Find your voice</small></span>
+                  <span><Headphones size={15} /><strong>Reflect</strong><small>Hear your delivery</small></span>
+                  <span><TrendingUp size={15} /><strong>Improve</strong><small>Grow with practice</small></span>
                 </div>
               </motion.div>
             </div>

@@ -3,14 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, AudioLines, Mic2, Play, Target } from 'lucide-react';
 
 const destinations = ['studio', 'voice', 'coach', 'vocabulary', 'topics', 'insights'];
-const featureLabels = [
-  'ON CAMERA',
-  'VOICE PRACTICE',
-  'GUIDED COACHING',
-  'LANGUAGE',
-  'CONVERSATIONS',
-  'PROGRESS',
-];
+const featureLabels = ['ON CAMERA', 'VOICE PRACTICE', 'GUIDED COACHING', 'LANGUAGE', 'CONVERSATIONS', 'PROGRESS'];
 
 function BentoVisual({ index }) {
   switch (index) {
@@ -105,12 +98,6 @@ function BentoVisual({ index }) {
 
 export default function MagicBentoGrid({ items, onOpenDestination }) {
   const reduced = useReducedMotion();
-  const updateLight = (event) => {
-    if (event.pointerType === 'touch') return;
-    const rectangle = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty('--ml-spot-x', event.clientX - rectangle.left + 'px');
-    event.currentTarget.style.setProperty('--ml-spot-y', event.clientY - rectangle.top + 'px');
-  };
   return (
     <div className="ml-bento-grid" aria-label="Munnicato platform features">
       {items.map(({ icon: Icon, heading, text }, index) => (
@@ -123,12 +110,6 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
             (index === 0 || index === 5 ? ' ml-bento-wide' : '')
           }
           onClick={() => onOpenDestination(destinations[index])}
-          onPointerMove={updateLight}
-          onPointerLeave={(event) => {
-            event.currentTarget.style.removeProperty('--ml-spot-x');
-            event.currentTarget.style.removeProperty('--ml-spot-y');
-          }}
-          whileHover={undefined}
           whileTap={reduced ? undefined : { scale: 0.992 }}
           initial={reduced ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

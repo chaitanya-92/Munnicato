@@ -882,7 +882,7 @@ export default function App() {
         )}
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={view}
+            key={['recordings', 'audio-recordings'].includes(view) ? 'recording-libraries' : view}
             className="workspace-page-frame"
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}

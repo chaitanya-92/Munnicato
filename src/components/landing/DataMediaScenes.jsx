@@ -10,7 +10,7 @@ import {
   Pause,
   Play,
   SkipForward,
-  Sparkles,
+  BookOpen,
   Square,
   Volume2,
 } from 'lucide-react';
@@ -192,7 +192,7 @@ export function StoryPlayer() {
     <div className="muni-media-panel muni-story-player">
       <div className="muni-panel-topline">
         <span>
-          <Sparkles size={14} /> STORY PLAYER
+          <BookOpen size={14} /> STORY PLAYER
         </span>
         <span className="muni-demo-label">TRY IT</span>
       </div>

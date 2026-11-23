@@ -4,7 +4,7 @@ import {
   TrendingUp,
   Library,
   ListMusic,
-  GraduationCap,
+  Target,
   BookOpen,
   MessageCircleQuestion,
   Lightbulb,
@@ -14,7 +14,7 @@ import {
 export const NAV_ITEMS = [
   { id: 'studio', label: 'Studio', icon: Video, description: 'Video practice' },
   { id: 'voice', label: 'Voice Recorder', icon: Mic, description: 'Audio-only practice' },
-  { id: 'coach', label: 'Coach', icon: GraduationCap, description: 'Exercises and guidance' },
+  { id: 'coach', label: 'Coach', icon: Target, description: 'Exercises and guidance' },
   { id: 'topics', label: 'Speaking Topics', icon: Lightbulb, description: 'Random 5-minute talks' },
   {
     id: 'vocabulary',
