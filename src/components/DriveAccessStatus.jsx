@@ -1,59 +1,69 @@
-import React, { useEffect, useState } from 'react';
-import { LoaderCircle } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { CloudCheck, RefreshCw, ShieldCheck } from 'lucide-react';
 import { request } from '../lib/api.js';
 import DriveUploadNotice from './DriveUploadNotice.jsx';
 
 /**
- * Verifies Drive permissions before the user records anything.
- * This does not alter OAuth tokens or upload files. Approval remains on Google.
+ * Optional, explicitly user-initiated Drive health check.
+ * Never call readiness just because someone visits Studio/Voice/Settings.
+ * The real upload endpoint already validates permission when saving.
  */
 export default function DriveAccessStatus({ connected }) {
-  const [check, setCheck] = useState(0);
-  const [state, setState] = useState({ checking: false, issue: null });
+  const inFlight = useRef(false);
+  const [state, setState] = useState({ checking: false, checked: false, issue: null });
 
-  useEffect(() => {
-    if (!connected) {
-      setState({ checking: false, issue: null });
-      return undefined;
-    }
-    let active = true;
-    setState({ checking: true, issue: null });
-    request('/api/drive/readiness')
-      .then(() => {
-        if (active) setState({ checking: false, issue: null });
-      })
-      .catch((error) => {
-        if (!active) return;
-        setState({
-          checking: false,
-          issue: {
-            message: error.message || 'Google Drive access could not be verified.',
-            code: error.code || null,
-            action: error.action || (error.httpStatus === 401 ? 'reconnect_google' : 'retry'),
-            helpUrl: error.helpUrl || null,
-          },
-        });
+  const checkAccess = async () => {
+    if (!connected || inFlight.current) return;
+    inFlight.current = true;
+    setState({ checking: true, checked: false, issue: null });
+    try {
+      await request('/api/drive/readiness');
+      setState({ checking: false, checked: true, issue: null });
+    } catch (error) {
+      setState({
+        checking: false,
+        checked: true,
+        issue: {
+          message: error.message || 'Google Drive access could not be verified.',
+          code: error.code || null,
+          action: error.action || (error.httpStatus === 401 ? 'reconnect_google' : 'retry'),
+          helpUrl: error.helpUrl || null,
+        },
       });
-    return () => {
-      active = false;
-    };
-  }, [connected, check]);
+    } finally {
+      inFlight.current = false;
+    }
+  };
 
   if (!connected) return null;
-  if (state.checking) {
-    return (
-      <div className="drive-access-check" role="status">
-        <LoaderCircle size={15} className="animate-spin" />
-        Checking Google Drive upload permissions…
-      </div>
-    );
-  }
-  if (!state.issue) return null;
   return (
-    <DriveUploadNotice
-      issue={state.issue}
-      preflight
-      onRetry={() => setCheck((current) => current + 1)}
-    />
+    <div className="space-y-2" aria-label="Google Drive access verification">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          className="btn btn-outline btn-sm"
+          onClick={checkAccess}
+          disabled={state.checking}
+        >
+          {state.checking
+            ? <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+            : <RefreshCw size={14} aria-hidden="true" />}
+          {state.checking ? 'Checking Drive…' : state.checked ? 'Check Drive again' : 'Check Drive access'}
+        </button>
+        {state.checked && !state.issue && !state.checking && (
+          <span className="badge badge-success badge-outline gap-1" role="status">
+            <CloudCheck size={13} aria-hidden="true" /> Drive ready
+          </span>
+        )}
+        {!state.checked && (
+          <span className="text-xs text-base-content/55 flex items-center gap-1">
+            <ShieldCheck size={13} aria-hidden="true" /> Only checks when clicked
+          </span>
+        )}
+      </div>
+      {state.issue && (
+        <DriveUploadNotice issue={state.issue} preflight onRetry={checkAccess} />
+      )}
+    </div>
   );
 }
