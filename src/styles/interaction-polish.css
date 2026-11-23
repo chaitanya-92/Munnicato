@@ -1,0 +1,137 @@
+/* Consistent navigation, motion and DaisyUI details across Munnicato. */
+/* The sidebar shares the FIRST grid row with the navbar. A previous top:62px
+   override pushed the brand underneath the navbar on desktop. */
+@media (min-width: 768px) {
+  .workspace-shell .sidebar-desktop,
+  .workspace-shell .sidebar-desktop.is-collapsed {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 0 !important;
+    height: 100dvh !important;
+    min-height: 100dvh;
+  }
+  .workspace-shell .sidebar-desktop .sidebar-header {
+    flex: 0 0 64px;
+    height: 64px !important;
+    min-height: 64px !important;
+    display: flex;
+    align-items: center;
+    padding: 0 17px !important;
+    border-bottom: 1px solid var(--color-base-300) !important;
+  }
+  .workspace-shell .sidebar-desktop.is-collapsed .sidebar-header {
+    justify-content: center;
+    padding: 0 !important;
+  }
+}
+.workspace-shell .sidebar-brand,
+.workspace-shell .sidebar-brand .brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+}
+.workspace-shell .sidebar-brand {
+  gap: 0;
+  height: 44px;
+  margin: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+.workspace-shell .sidebar-brand .brand-mark {
+  display: inline-grid;
+  flex: 0 0 35px;
+  place-items: center;
+  height: 35px;
+  width: 35px;
+  border-radius: 10px;
+}
+.workspace-shell .sidebar-brand .brand-wordmark {
+  font-size: 1.19rem;
+  font-weight: 680;
+  letter-spacing: -.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.workspace-shell .sidebar-brand .brand-wordmark > .text-primary { margin-left: 0; }
+.workspace-shell .sidebar-navigation { padding-top: 13px; }
+.workspace-shell .sidebar-desktop.is-collapsed .sidebar-navigation { padding-top: 13px; }
+
+/* Collapsed icon tooltips contain only the destination label; no verbose
+   descriptions that cover cards or navigation. Toggle itself has no tooltip. */
+.workspace-shell .sidebar-desktop.is-collapsed .sidebar-nav-entry.tooltip::before {
+  width: max-content;
+  min-width: 0;
+  max-width: 146px;
+  white-space: nowrap;
+  line-height: 1.2;
+  padding: 7px 9px;
+  font-size: .71rem;
+  font-weight: 500;
+  border-radius: 7px;
+  text-align: left;
+  pointer-events: none;
+}
+.workspace-shell .sidebar-desktop.is-collapsed .sidebar-nav-entry.tooltip::after {
+  pointer-events: none;
+}
+.workspace-shell .topbar-sidebar-toggle::before,
+.workspace-shell .topbar-sidebar-toggle::after { display: none !important; }
+
+/* Shared sequential "plate" reveal for card/list collections. React mounts
+   or filters items: no timers, no API requests and no changes to click targets.
+   Do not attach to live media elements or the recording preview itself. */
+.ui-cascade > *,
+.ui-reveal {
+  --ui-step: 0;
+  animation: ui-plate-enter 300ms cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--ui-step, 0) * 42ms);
+}
+.ui-cascade > :nth-child(1) { --ui-step: 0; }
+.ui-cascade > :nth-child(2) { --ui-step: 1; }
+.ui-cascade > :nth-child(3) { --ui-step: 2; }
+.ui-cascade > :nth-child(4) { --ui-step: 3; }
+.ui-cascade > :nth-child(5) { --ui-step: 4; }
+.ui-cascade > :nth-child(6) { --ui-step: 5; }
+.ui-cascade > :nth-child(7) { --ui-step: 6; }
+.ui-cascade > :nth-child(8) { --ui-step: 7; }
+.ui-cascade > :nth-child(9) { --ui-step: 8; }
+.ui-cascade > :nth-child(10) { --ui-step: 9; }
+.ui-cascade > :nth-child(11) { --ui-step: 10; }
+.ui-cascade > :nth-child(12) { --ui-step: 11; }
+.ui-cascade > :nth-child(n+13) { --ui-step: 12; }
+@keyframes ui-plate-enter {
+  from { opacity: 0; transform: translateY(8px) scale(.992); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.workspace-shell .ui-cascade > .card,
+.workspace-shell .ui-cascade > .topics-browse-card,
+.workspace-shell .ui-cascade > .recording-details-metric {
+  will-change: auto;
+}
+/* DaisyUI cards for repeated reading/practice content. */
+.workspace-shell .exercise-card,
+.workspace-shell .story-bank-card {
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  color: var(--color-base-content);
+  border-radius: var(--radius-box);
+  min-width: 0;
+}
+.workspace-shell .exercise-card:hover,
+.workspace-shell .story-bank-card:hover {
+  border-color: color-mix(in srgb, var(--color-primary) 30%, var(--color-base-300));
+}
+.workspace-shell .topics-browse-card.card {
+  min-width: 0;
+}
+.workspace-shell .settings-page .settings-toggle-row {
+  transition: border-color 160ms, background-color 160ms;
+}
+.workspace-shell .settings-page .settings-toggle-row:hover:not(.is-disabled) {
+  border-color: color-mix(in srgb, var(--color-primary) 35%, var(--color-base-300));
+}
+/* Avoid scrollbars or visual jumps while content enters. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-cascade > *,
+  .ui-reveal { animation: none !important; transition: none !important; }
+}
