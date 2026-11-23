@@ -131,12 +131,12 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
             </div>
           )}
           {phase === 'idle' && (
-            <button type="button" onClick={start} className="btn btn-primary">
-              <Mic size={16} /> Start voice recording
+            <button type="button" onClick={start} className="btn btn-primary btn-sm voice-record-main">
+              <Mic size={16} aria-hidden="true" /> Start voice recording
             </button>
           )}
           {phase === 'recording' && (
-            <button type="button" onClick={stop} className="voice-stop-button">
+            <button type="button" onClick={stop} className="btn btn-error btn-sm voice-record-main">
               <Square size={15} /> Stop recording
             </button>
           )}
