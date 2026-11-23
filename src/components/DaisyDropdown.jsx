@@ -7,7 +7,7 @@ import { Check, ChevronDown } from 'lucide-react';
  * Accessible custom device picker. Menu items enter in a staggered stack,
  * while keyboard users can select with arrows, Home, End and Enter.
  */
-export default function DaisyDropdown({ value, options = [], onChange, disabled = false, label }) {
+export default function DaisyDropdown({ value, options = [], onChange, disabled = false, label, upward = false }) {
   const id = useId();
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -58,7 +58,9 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
     if (disabled || !options.length) return;
     const bounds = rootRef.current?.getBoundingClientRect();
     // Always open downward; shrink the scrollable list to the space below.
-    setAvailableBelow(bounds ? Math.max(28, window.innerHeight - bounds.bottom - 10) : 248);
+    setAvailableBelow(
+      bounds ? Math.max(60, upward ? bounds.top - 10 : window.innerHeight - bounds.bottom - 10) : 248,
+    );
     setFocusIndex(selectedIndex);
     setOpen(true);
   };
@@ -111,7 +113,7 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
         <ChevronDown size={15} aria-hidden="true" className="device-picker-chevron" />
       </button>
       {open && (
-        <div className="device-picker-popover dropdown-content">
+        <div className={'device-picker-popover dropdown-content' + (upward ? ' is-upward' : '')}>
           <div
             id={id + '-options'}
             className="device-picker-options menu menu-sm"

@@ -25,7 +25,7 @@ import {
   Video,
   VideoOff,
 } from 'lucide-react';
-import DaisyDropdown from '../components/DaisyDropdown.jsx';
+import StudioFloatingControlPanel from '../components/StudioFloatingControlPanel.jsx';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import { clock } from '../lib/format.js';
 
@@ -133,11 +133,10 @@ export default function StudioView({
   const meterRef = useRef(null);
   const guideReopenRef = useRef(null);
   const consentButtonRef = useRef(null);
+  const devicesButtonRef = useRef(null);
   const restoreGuideFocusRef = useRef(false);
-  const [devicesOpen, setDevicesOpen] = useState(false);
-  // Consent remains opt-in and available in every capture/review phase, but
-  // the large footer panel no longer occupies the camera-first workspace.
-  const [consentOpen, setConsentOpen] = useState(false);
+  // Only one anchored Studio preference surface may be open at any time.
+  const [panelKind, setPanelKind] = useState(null);
   // Closing the guide is a layout preference, not a change to practice/recording state.
   // Session storage retains it when navigating away and returning during this browser session.
   const [guideOpen, setGuideOpen] = useState(() => {
@@ -205,7 +204,12 @@ export default function StudioView({
   }, []);
 
   useEffect(() => {
-    if (!showDevices) setDevicesOpen(false);
+    // Close when capture or upload *begins*. An intentional AI preference
+    // opened later during recording remains available for the save decision.
+    if (isLive || phase === 'processing' || saving) setPanelKind(null);
+  }, [isLive, phase, saving]);
+  useEffect(() => {
+    if (!showDevices) setPanelKind((old) => old === 'devices' ? null : old);
   }, [showDevices]);
 
   const toggleFullscreen = async () => {
@@ -532,10 +536,11 @@ export default function StudioView({
               {showDevices && (
                 <button
                   type="button"
-                  className={'btn btn-ghost studio-dock-settings' + (devicesOpen ? ' is-open' : '')}
-                  onClick={() => setDevicesOpen((old) => !old)}
-                  aria-expanded={devicesOpen}
-                  aria-controls="studio-device-panel"
+                  ref={devicesButtonRef}
+                  className={'btn btn-ghost studio-dock-settings' + (panelKind === 'devices' ? ' is-open' : '')}
+                  onClick={() => setPanelKind((old) => old === 'devices' ? null : 'devices')}
+                  aria-expanded={panelKind === 'devices'}
+                  aria-controls="studio-floating-controls"
                   disabled={cameraBusy}
                 >
                   <Settings2 size={17} /> <span>Devices</span>
@@ -546,15 +551,15 @@ export default function StudioView({
                 ref={consentButtonRef}
                 className={
                   'btn btn-ghost studio-dock-consent' +
-                  (consentOpen ? ' is-open' : '') +
+                  (panelKind === 'consent' ? ' is-open' : '') +
                   (aiConsent ? ' is-enabled' : '')
                 }
                 aria-label="AI feedback options"
                 aria-describedby="studio-ai-feedback-state"
-                aria-expanded={consentOpen}
-                aria-controls="studio-consent-panel"
+                aria-expanded={panelKind === 'consent'}
+                aria-controls="studio-floating-controls"
                 disabled={saving}
-                onClick={() => setConsentOpen((open) => !open)}
+                onClick={() => setPanelKind((old) => old === 'consent' ? null : 'consent')}
                 title="Optional AI transcription and feedback"
               >
                 <ShieldCheck size={17} aria-hidden="true" />
@@ -583,113 +588,25 @@ export default function StudioView({
             </div>
           </div>
 
-          <AnimatePresence initial={false}>
-            {showDevices && devicesOpen && (
-              <motion.div
-                id="studio-device-panel"
-                className="studio-device-panel"
-                initial={reduced ? false : { opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={reduced ? undefined : { opacity: 0, height: 0 }}
-                transition={{ duration: reduced ? 0 : 0.23 }}
-              >
-                <div className="studio-device-intro">
-                  <Settings2 size={17} />
-                  <div>
-                    <strong>Recording devices</strong>
-                    <span>Choose your camera and microphone, then apply any changes.</span>
-                  </div>
-                </div>
-                <div className="studio-device-fields">
-                  <div className="studio-device-field">
-                    <label>Camera input</label>
-                    <DaisyDropdown
-                      label="Camera device"
-                      value={cameraId}
-                      disabled={cameraBusy}
-                      onChange={setCameraId}
-                      options={[
-                        { value: '', label: 'Default camera' },
-                        ...cameras.map((d, i) => ({
-                          value: d.deviceId,
-                          label: d.label || 'Camera ' + (i + 1),
-                        })),
-                      ]}
-                    />
-                  </div>
-                  <div className="studio-device-field">
-                    <label>Microphone input</label>
-                    <DaisyDropdown
-                      label="Microphone device"
-                      value={micId}
-                      disabled={cameraBusy}
-                      onChange={setMicId}
-                      options={[
-                        { value: '', label: 'Default microphone' },
-                        ...mics.map((d, i) => ({
-                          value: d.deviceId,
-                          label: d.label || 'Microphone ' + (i + 1),
-                        })),
-                      ]}
-                    />
-                  </div>
-                  {phase === 'ready' && (
-                    <button
-                      type="button"
-                      className="btn btn-outline studio-apply-devices"
-                      onClick={openCamera}
-                      disabled={cameraBusy}
-                    >
-                      <RefreshCw size={15} /> Apply devices
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          <AnimatePresence initial={false}>
-            {consentOpen && (
-              <motion.div
-                id="studio-consent-panel"
-                className="studio-consent-panel"
-                role="group"
-                aria-label="AI feedback preferences"
-                initial={reduced ? false : { opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-                transition={{ duration: reduced ? 0 : 0.22 }}
-              >
-                <label className="studio-consent-choice">
-                  <input
-                    type="checkbox"
-                    className="checkbox checkbox-primary checkbox-sm"
-                    checked={aiConsent}
-                    onChange={(event) => setAiConsent(event.target.checked)}
-                    disabled={saving}
-                  />
-                  <span>
-                    <strong>Allow AI transcription and feedback</strong>
-                    <small>
-                      Off by default. Audio is shared with the configured AI provider only if you
-                      enable this option and choose to save the session.
-                    </small>
-                  </span>
-                </label>
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-sm studio-consent-close"
-                  onClick={() => {
-                    setConsentOpen(false);
-                    consentButtonRef.current?.focus();
-                  }}
-                  aria-label="Close AI feedback preferences"
-                >
-                  <X size={15} aria-hidden="true" />
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <StudioFloatingControlPanel
+            kind={panelKind}
+            deviceTriggerRef={devicesButtonRef}
+            aiTriggerRef={consentButtonRef}
+            onClose={() => setPanelKind(null)}
+            onChangeKind={setPanelKind}
+            cameraId={cameraId}
+            setCameraId={setCameraId}
+            cameras={cameras}
+            micId={micId}
+            setMicId={setMicId}
+            mics={mics}
+            cameraBusy={cameraBusy}
+            phase={phase}
+            onApplyDevices={openCamera}
+            aiConsent={aiConsent}
+            setAiConsent={setAiConsent}
+            saving={saving}
+          />
 
           {fullscreenError && (
             <p className="studio-inline-message text-warning" role="alert">
