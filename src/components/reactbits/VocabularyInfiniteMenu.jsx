@@ -5,7 +5,7 @@
  * intended for galleries, since vocabulary items are plain text.
  */
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowLeft, ArrowRight, BookOpen, Volume2, X } from 'lucide-react';
 
 export default function VocabularyInfiniteMenu({ words, onChoose, onHear, onClose }) {
@@ -86,12 +86,11 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onHear, onClos
           <ArrowRight size={17} aria-hidden="true" />
         </button>
       </div>
-      <AnimatePresence mode="wait" initial={false}>
+
         <motion.div
           key={current.word}
           initial={reduced ? false : { opacity: 0, y: 5 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? undefined : { opacity: 0, y: -5 }}
           transition={{ duration: 0.16 }}
           className="reactbits-infinite-detail"
         >
@@ -107,7 +106,7 @@ export default function VocabularyInfiniteMenu({ words, onChoose, onHear, onClos
             </button>
           </div>
         </motion.div>
-      </AnimatePresence>
+
     </section>
   );
 }
