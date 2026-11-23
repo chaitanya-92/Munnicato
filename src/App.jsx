@@ -30,12 +30,17 @@ import SpeakingTopicsView from './views/SpeakingTopicsView.jsx';
 import SettingsView from './views/SettingsView.jsx';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import { isView } from './config/navigation.js';
+import { useUiSelector, useUiSetter } from './store/uiStore.js';
 export default function App() {
-  const [view, setView] = useState(() => {
-      const v = window.location.hash.slice(1);
-      return isView(v) ? v : 'studio';
-    }),
-    [pendingDelete, setPendingDelete] = useState(null),
+  const view = useUiSelector((state) => state.view);
+  const setView = useUiSetter('setView');
+  const theme = useUiSelector((state) => state.theme);
+  const setTheme = useUiSetter('setTheme');
+  const sidebarCollapsed = useUiSelector((state) => state.sidebarCollapsed);
+  const setSidebarCollapsed = useUiSetter('setSidebarCollapsed');
+  const mobileNavOpen = useUiSelector((state) => state.mobileNavOpen);
+  const setMobileNavOpen = useUiSetter('setMobileNavOpen');
+  const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
     [deleteError, setDeleteError] = useState(''),
@@ -51,10 +56,6 @@ export default function App() {
     [learningPreviewSettings, setLearningPreviewSettings] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
     [voiceBusy, setVoiceBusy] = useState(false),
-    [sidebarCollapsed, setSidebarCollapsed] = useState(
-      () => sessionStorage.getItem('munnicato-sidebar') === 'collapsed',
-    ),
-    [mobileNavOpen, setMobileNavOpen] = useState(false),
     [search, setSearch] = useState(''),
     [aiConsent, setAiConsent] = useState(false),
     [status, setStatus] = useState(null),
@@ -92,9 +93,6 @@ export default function App() {
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings);
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
-  useEffect(() => {
-    sessionStorage.setItem('munnicato-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded');
-  }, [sidebarCollapsed]);
 
   useEffect(() => {
     const requestId = ++settingsLoadId.current;
@@ -747,7 +745,7 @@ export default function App() {
   }
   return (
     <div
-      data-theme="munnicato"
+      data-theme={theme}
       className={'workspace-shell min-h-screen' + (sidebarCollapsed ? ' shell-collapsed' : '')}
     >
       <Header
@@ -850,6 +848,8 @@ export default function App() {
                 status={status}
                 sidebarCollapsed={sidebarCollapsed}
                 onSidebarCollapsed={setSidebarCollapsed}
+                theme={theme}
+                onThemeChange={setTheme}
                 onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}
                 onSave={() => saveLearningSettings(learningDraft)}
                 onDiscard={() => {
