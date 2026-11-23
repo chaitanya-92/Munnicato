@@ -34,20 +34,29 @@ function SettingToggle({ label, description, checked, onChange, disabled = false
         <strong className="block text-sm">{label}</strong>
         <span className="block text-xs text-base-content/60 mt-1 leading-5">{description}</span>
       </span>
-      <input
-        type="checkbox"
-        className="toggle toggle-primary shrink-0"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        aria-label={label}
-      />
+      <span className={'settings-switch ' + (checked ? 'is-on' : '')}>
+        <input
+          type="checkbox"
+          role="switch"
+          className="settings-switch-input"
+          checked={checked}
+          disabled={disabled}
+          onChange={(event) => onChange(event.target.checked)}
+          aria-label={label}
+        />
+        <span className="settings-switch-track" aria-hidden="true">
+          <span className="settings-switch-thumb" />
+        </span>
+      </span>
     </label>
   );
 }
 
 export default function SettingsView({
   settings,
+  savedSettings,
+  onSave,
+  onDiscard,
   loading,
   saving,
   error,
@@ -59,6 +68,7 @@ export default function SettingsView({
   onSignOut,
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
+  const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   return (
     <section className="settings-page max-w-4xl mx-auto pt-5 pb-10 space-y-4" aria-label="Settings">
       <header className="flex flex-wrap justify-between items-start gap-3">
@@ -75,10 +85,12 @@ export default function SettingsView({
           role="status"
         >
           {loading ? (
-            <span className="loading loading-spinner loading-xs" />
+            <span className="loading loading-bars loading-sm" />
           ) : saving ? (
             <span className="loading loading-spinner loading-xs" />
           ) : error ? (
+            <AlertCircle size={15} className="text-warning" />
+          ) : dirty ? (
             <AlertCircle size={15} className="text-warning" />
           ) : (
             <Check size={15} className="text-success" />
@@ -88,13 +100,15 @@ export default function SettingsView({
             : saving
               ? 'Saving preferences…'
               : error
-                ? 'Sync unavailable'
-                : 'Preferences saved'}
+                ? 'Save failed'
+                : dirty
+                  ? 'Unsaved changes'
+                  : 'All changes saved'}
         </span>
       </header>
       {error && (
         <div className="settings-sync-error" role="alert">
-          {error} Your current choices remain visible, but may need to be saved again.
+          {error} Your changes are still local until you successfully save them.
         </div>
       )}
 
@@ -238,7 +252,7 @@ export default function SettingsView({
             type="button"
             className="btn btn-primary btn-sm"
             disabled={loading}
-            onClick={onPreview}
+            onClick={() => onPreview(settings)}
           >
             <Sparkles size={15} /> Show sample pop-up
           </button>
@@ -267,6 +281,20 @@ export default function SettingsView({
           onChange={onSidebarCollapsed}
           icon={LayoutPanelTop}
         />
+      </div>
+
+      <div className="settings-savebar" role="group" aria-label="Save learning settings">
+        <div className="settings-savebar-copy">
+          <strong>{dirty ? 'You have unsaved changes' : 'Preferences are up to date'}</strong>
+          <span>{dirty ? 'Changes will not be applied to your account until you select Save settings.' : 'Change any preference above to edit your learning experience.'}</span>
+        </div>
+        <div className="settings-footer-actions">
+          <button type="button" className="btn btn-outline btn-sm" disabled={loading || saving || !dirty} onClick={onDiscard}>Discard changes</button>
+          <button type="button" className="btn btn-primary btn-sm settings-save-button" disabled={loading || saving || !dirty || !status?.connected} onClick={onSave}>
+            {saving ? <span className="loading loading-spinner loading-xs" /> : <Check size={15} />}
+            {saving ? 'Saving…' : 'Save settings'}
+          </button>
+        </div>
       </div>
 
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
