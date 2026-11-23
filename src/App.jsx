@@ -840,7 +840,11 @@ export default function App() {
                 loadingRecords={loadingRecords}
                 setSelected={setSelected}
                 navigate={navigate}
-                onCreate={() => view === 'audio-recordings' ? navigate('voice') : setPracticeChoice({ mode: 'free', prompt: '' })}
+                onCreate={() =>
+                  view === 'audio-recordings'
+                    ? navigate('voice')
+                    : setPracticeChoice({ mode: 'free', prompt: '' })
+                }
                 onEdit={editSavedRecording}
                 onDelete={confirmDelete}
               />
