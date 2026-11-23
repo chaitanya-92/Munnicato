@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { PRACTICE_MODES } from './config/practice.js';
+import { DEFAULT_LEARNING_SETTINGS, normalizeLearningSettings, validateLearningSettings } from './config/learningNudges.js';
 import { request } from './lib/api.js';
 import { uploadRecordingDirect } from './lib/directUpload.js';
 import { totalScore } from './lib/format.js';
@@ -22,6 +23,9 @@ import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 import CoachView from './views/CoachView.jsx';
 import VocabularyView from './views/VocabularyView.jsx';
 import QuestionsView from './views/QuestionsView.jsx';
+import SpeakingTopicsView from './views/SpeakingTopicsView.jsx';
+import SettingsView from './views/SettingsView.jsx';
+import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import { isView } from './config/navigation.js';
 export default function App() {
   const [view, setView] = useState(() => {
@@ -33,6 +37,12 @@ export default function App() {
     [deleting, setDeleting] = useState(false),
     [deleteError, setDeleteError] = useState(''),
     [practiceChoice, setPracticeChoice] = useState(null),
+    [speakingTopic, setSpeakingTopic] = useState(null),
+    [learningSettings, setLearningSettings] = useState(() => ({ ...DEFAULT_LEARNING_SETTINGS })),
+    [learningSettingsLoading, setLearningSettingsLoading] = useState(true),
+    [learningSettingsSaving, setLearningSettingsSaving] = useState(false),
+    [learningSettingsError, setLearningSettingsError] = useState(''),
+    [previewNudgeVersion, setPreviewNudgeVersion] = useState(0),
     [voicePractice, setVoicePractice] = useState(null),
     [voiceBusy, setVoiceBusy] = useState(false),
     [sidebarCollapsed, setSidebarCollapsed] = useState(
@@ -69,11 +79,83 @@ export default function App() {
   const cameraGeneration = useRef(0);
   const libraryRequestId = useRef(0);
   const recordingActive = useRef(false);
+  const settingsLoadId = useRef(0);
+  const settingsWriteId = useRef(0);
+  const settingsQueue = useRef(Promise.resolve());
+  const settingsAccountRef = useRef(null);
+  settingsAccountRef.current = status?.connected ? status?.user?.id : null;
   pendingRef.current = { phase, voiceBusy, saving, editing };
   const prefersReduced = useReducedMotion();
   useEffect(() => {
     sessionStorage.setItem('munnicato-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded');
   }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    const requestId = ++settingsLoadId.current;
+    const userId = status?.connected ? status?.user?.id : null;
+    if (!status) return undefined;
+    if (!userId) {
+      setLearningSettings({ ...DEFAULT_LEARNING_SETTINGS });
+      setLearningSettingsLoading(false);
+      setLearningSettingsError('');
+      return undefined;
+    }
+    setLearningSettingsLoading(true);
+    setLearningSettingsError('');
+    request('/api/settings')
+      .then((saved) => {
+        if (requestId !== settingsLoadId.current) return;
+        setLearningSettings(normalizeLearningSettings(saved));
+      })
+      .catch((cause) => {
+        if (requestId !== settingsLoadId.current) return;
+        setLearningSettings({ ...DEFAULT_LEARNING_SETTINGS });
+        setLearningSettingsError('Could not load preferences: ' + cause.message);
+      })
+      .finally(() => {
+        if (requestId === settingsLoadId.current) setLearningSettingsLoading(false);
+      });
+    return () => { settingsLoadId.current += 1; };
+  }, [status?.connected, status?.user?.id]);
+
+  const updateLearningSettings = (changes) => {
+    if (learningSettingsLoading || !status?.connected) return;
+    let next;
+    try {
+      next = validateLearningSettings({ ...learningSettings, ...changes });
+    } catch (cause) {
+      setLearningSettingsError(cause.message);
+      return;
+    }
+    setLearningSettings(next);
+    setLearningSettingsError('');
+    setLearningSettingsSaving(true);
+    const userId = status.user.id;
+    const requestId = ++settingsWriteId.current;
+    // Serialize writes so rapid toggles never save an older snapshot last.
+    settingsQueue.current = settingsQueue.current
+      .catch(() => {})
+      .then(async () => {
+        if (settingsAccountRef.current !== userId) return;
+        const saved = await request('/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(next),
+        });
+        if (settingsAccountRef.current === userId && requestId === settingsWriteId.current) {
+          setLearningSettings(normalizeLearningSettings(saved));
+          setLearningSettingsError('');
+        }
+      })
+      .catch((cause) => {
+        if (settingsAccountRef.current === userId && requestId === settingsWriteId.current) {
+          setLearningSettingsError('Unable to save preferences: ' + cause.message);
+        }
+      })
+      .finally(() => {
+        if (requestId === settingsWriteId.current) setLearningSettingsSaving(false);
+      });
+  };
   // Messages dismiss automatically; errors stay slightly longer to be readable.
   // Clearing the old timer on each change prevents a previous toast from
   // dismissing a newer notification.
@@ -446,9 +528,18 @@ export default function App() {
           audioBlob.type.includes('mp4') ? 'speech.m4a' : 'speech.webm',
         );
     }
+    const topicTitle = speakingTopic?.title || '';
+    const sessionTitle = topicTitle
+      ? topicTitle.slice(0, 80)
+      : isAudioOnly
+        ? 'Extracted voice recording'
+        : chosen.name;
+    const sessionPrompt = topicTitle ? '' : topic || chosen.prompt;
     fd.append('mode', mode);
-    fd.append('title', isAudioOnly ? 'Extracted voice recording' : chosen.name);
-    fd.append('prompt', topic || chosen.prompt);
+    fd.append('title', sessionTitle);
+    fd.append('prompt', sessionPrompt);
+    if (topicTitle) fd.append('topic', topicTitle);
+
     fd.append('duration', String(seconds || duration));
     fd.append('aiConsent', aiConsent ? 'true' : 'false');
     try {
@@ -458,8 +549,9 @@ export default function App() {
         ? await uploadRecordingDirect({
             blob: isAudioOnly ? audioBlob : videoBlob,
             kind: isAudioOnly ? 'audio' : 'video',
-            title: isAudioOnly ? 'Extracted voice recording' : chosen.name,
-            prompt: topic || chosen.prompt,
+            title: sessionTitle,
+            prompt: sessionPrompt,
+            topic: topicTitle,
             mode,
             duration: seconds || duration,
             aiConsent,
@@ -563,14 +655,16 @@ export default function App() {
     const exercise = practiceChoice;
     const target = mediaType === 'audio' ? 'voice' : 'studio';
     if (navigate(target) === false) return;
-    setMode(exercise.mode || 'free');
-    setTopic(exercise.prompt || '');
+    const selectedTopic = exercise.speakingTopic || null;
+    setMode(selectedTopic ? 'free' : exercise.mode || 'free');
+    setTopic(selectedTopic ? '' : exercise.prompt || '');
+    setSpeakingTopic(selectedTopic);
     setVoicePractice(mediaType === 'audio' ? exercise : null);
     setPracticeChoice(null);
   };
   const [visibleCount, setVisibleCount] = useState(12);
   const filteredRecords = records.filter((r) =>
-    [r.title, r.notes, r.prompt, r.mode, r.kind]
+    [r.title, r.notes, r.prompt, r.topic, r.mode, r.kind]
       .filter(Boolean)
       .join(' ')
       .toLowerCase()
@@ -598,6 +692,9 @@ export default function App() {
         collapsed={sidebarCollapsed}
         toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
         view={view}
+        nudgesEnabled={learningSettings.enabled}
+        settingsLoading={learningSettingsLoading}
+        toggleNudges={() => updateLearningSettings({ enabled: !learningSettings.enabled })}
       />
       <Sidebar
         view={view}
@@ -628,6 +725,7 @@ export default function App() {
                 status={status}
                 cameraBusy={cameraBusy}
                 topic={topic}
+                speakingTopic={speakingTopic}
                 phase={phase}
                 videoBlob={videoBlob}
                 videoUrl={videoUrl}
@@ -667,6 +765,26 @@ export default function App() {
                   setSelected(recording);
                   navigate('recordings', true);
                 }}
+              />
+            )}
+            {view === 'topics' && (
+              <SpeakingTopicsView
+                userId={status?.user?.id || 'guest'}
+                onPractice={(picked) =>
+                  setPracticeChoice({ mode: 'free', speakingTopic: picked, label: picked.title })
+                }
+              />
+            )}
+            {view === 'settings' && (
+              <SettingsView
+                settings={learningSettings}
+                loading={learningSettingsLoading}
+                saving={learningSettingsSaving}
+                error={learningSettingsError}
+                status={status}
+                onChange={updateLearningSettings}
+                onPreview={() => setPreviewNudgeVersion((value) => value + 1)}
+                onSignOut={logout}
               />
             )}
             {view === 'coach' && (
@@ -712,6 +830,20 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <LearningNudgeOverlay
+        settings={learningSettings}
+        paused={
+          !status?.connected ||
+          learningSettingsLoading ||
+          Boolean(practiceChoice || selected || pendingDelete || editingRecord || editing || mobileNavOpen) ||
+          (learningSettings.pauseDuringRecording &&
+            (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
+        }
+        previewVersion={previewNudgeVersion}
+        onDisable={() => updateLearningSettings({ enabled: false })}
+        onOpenSettings={() => navigate('settings')}
+        onOpenLearning={(target) => navigate(target)}
+      />
       {(error || message) && (
         <div
           className="app-toast-container"
