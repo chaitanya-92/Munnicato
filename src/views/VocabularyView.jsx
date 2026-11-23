@@ -38,15 +38,19 @@ function storePreference(key, value) {
     // Browser-only enhancement, never an API request.
   }
 }
+/** Offer only Google-provided English voices. Never silently use macOS novelty voices. */
+export function isGoogleEnglishVoice(voice) {
+  return Boolean(
+    voice &&
+      /^en(?:[-_]|$)/i.test(voice.lang || '') &&
+      /\bgoogle\b/i.test(voice.name || ''),
+  );
+}
 function recommendedVoice(voices) {
-  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
-  const naturalNames =
-    /natural|enhanced|premium|samantha|alex|daniel|karen|jenny|aria|google us english|google uk english/i;
   return (
-    english.find((voice) => naturalNames.test(voice.name)) ||
-    english.find((voice) => voice.localService && voice.lang === 'en-US') ||
-    english.find((voice) => voice.lang === 'en-US') ||
-    english[0] ||
+    voices.find((voice) => /^Google US English$/i.test(voice.name)) ||
+    voices.find((voice) => voice.lang.toLowerCase() === 'en-us') ||
+    voices[0] ||
     null
   );
 }
@@ -72,7 +76,7 @@ export default function VocabularyView({ connected, onPractice }) {
     const refresh = () => {
       const english = synth
         .getVoices()
-        .filter((voice) => voice.lang.toLowerCase().startsWith('en'))
+        .filter(isGoogleEnglishVoice)
         .sort((a, b) => a.name.localeCompare(b.name));
       setVoices(english);
     };
@@ -110,6 +114,10 @@ export default function VocabularyView({ connected, onPractice }) {
   };
 
   const speak = (text) => {
+    if (!voices.length) {
+      setPronunciationError('No Google English voice is available. Try Chrome with Google speech voices enabled.');
+      return;
+    }
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       setPronunciationError('Speech playback is not supported by this browser.');
       return;
@@ -120,12 +128,12 @@ export default function VocabularyView({ connected, onPractice }) {
     const utterance = new window.SpeechSynthesisUtterance(text);
     const selected =
       voices.find((voice) => voice.voiceURI === voiceUri) || recommendedVoice(voices);
-    if (selected) {
-      utterance.voice = selected;
-      utterance.lang = selected.lang;
-    } else {
-      utterance.lang = 'en-US';
+    if (!selected) {
+      setPronunciationError('No Google English voice is available in this browser.');
+      return;
     }
+    utterance.voice = selected;
+    utterance.lang = selected.lang;
     const profile = DELIVERY[delivery] || DELIVERY.natural;
     utterance.rate = profile.rate;
     utterance.pitch = profile.pitch;
@@ -139,7 +147,7 @@ export default function VocabularyView({ connected, onPractice }) {
   };
 
   const voiceOptions = [
-    { value: 'auto', label: 'Recommended voice' },
+    { value: 'auto', label: voices.length ? 'Recommended Google voice' : 'No Google voices available' },
     ...voices.map((voice) => ({
       value: voice.voiceURI,
       label: voice.name + ' · ' + voice.lang,
@@ -187,7 +195,7 @@ export default function VocabularyView({ connected, onPractice }) {
           <Headphones size={16} className="text-primary" aria-hidden="true" />
           Pronunciation
           <span className="text-base-content/60 font-normal">
-            Uses voices installed in your browser
+            Google English voices only · availability varies by browser
           </span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 mt-3">
@@ -268,8 +276,8 @@ export default function VocabularyView({ connected, onPractice }) {
                 <div className="flex gap-2 flex-wrap mt-auto">
                   <button
                     type="button"
-                    className="btn btn-outline btn-sm tooltip tooltip-top"
-                    data-tip={'Hear ' + word.word}
+                    className="btn btn-outline btn-sm"
+                    disabled={!voices.length}
                     onClick={() => speak(word.word)}
                     aria-label={'Hear ' + word.word}
                   >
