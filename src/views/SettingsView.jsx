@@ -366,8 +366,8 @@ export default function SettingsView({
             icon={tooltipEnabled ? Eye : EyeOff}
           />
           <p className="text-xs text-base-content/55">
-            Your choice is saved in this browser only when you press Save settings.
-            No Google Drive or settings API request is needed for tooltip-only changes.
+            Your choice is saved in this browser only when you press Save settings. No Google Drive
+            or settings API request is needed for tooltip-only changes.
           </p>
         </div>
       </div>
