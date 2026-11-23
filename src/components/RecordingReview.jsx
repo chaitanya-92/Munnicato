@@ -44,7 +44,6 @@ function Transcript({ record, onSeek }) {
               key={segment.id ?? index}
               onClick={() => onSeek(segment.start)}
               className="flex gap-3 text-left p-2 rounded-lg hover:bg-base-200 w-full text-sm"
-              title={'Play from ' + clock(Math.floor(segment.start))}
             >
               <span className="font-mono text-xs text-primary shrink-0 pt-0.5">
                 {clock(Math.floor(segment.start))}
