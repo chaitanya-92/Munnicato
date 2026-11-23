@@ -510,8 +510,8 @@ export default function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(changes),
     });
-    setRecords((items) => items.map((item) => item.id === record.id ? updated : item));
-    setSelected((current) => current?.id === record.id ? updated : current);
+    setRecords((items) => items.map((item) => (item.id === record.id ? updated : item)));
+    setSelected((current) => (current?.id === record.id ? updated : current));
     setEditingRecord(null);
     setMessage('Recording details saved.');
   };
