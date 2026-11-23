@@ -9,14 +9,12 @@ import {
   CircleDot,
   Clock3,
   CloudUpload,
-  Expand,
   Headphones,
   Lightbulb,
   Maximize2,
   Mic2,
   Minimize2,
   Pencil,
-  Play,
   RefreshCw,
   RotateCcw,
   Settings2,
@@ -143,7 +141,7 @@ export default function StudioView({
   const busy = cameraBusy || saving || phase === 'processing';
   const hasMic = Boolean(stream?.getAudioTracks().some((track) => track.readyState === 'live'));
   const hasLevel = useMicrophoneLevel(stream, ['ready', 'recording'].includes(phase), meterRef);
-  const guideTitle = speakingTopic?.title || (topic ? practiceMode?.name || 'Coaching practice' : practiceMode?.id !== 'free' ? practiceMode?.name : 'Free practice') || 'Free practice';
+  const guideTitle = speakingTopic?.title || (topic ? (practiceMode?.id === 'free' ? 'Coaching practice' : practiceMode?.name || 'Coaching practice') : practiceMode?.name || 'Free practice');
   const guidePrompt = speakingTopic?.title
     ? 'Use this topic as your starting point. Speak in your own words.'
     : topic || practiceMode?.prompt || 'Choose any topic that matters to you.';
@@ -199,7 +197,7 @@ export default function StudioView({
         <div className="studio-capture-column">
           <div className="studio-preview-shell">
             <div className="studio-preview-topline">
-              <span className="studio-preview-label"><Video size={14} /> CAMERA STUDIO</span>
+              <span className="studio-preview-label"><Video size={14} /> Camera preview</span>
               <span className="studio-preview-local">
                 {inReview ? 'LOCAL RECORDING · NOT YET SAVED' : phase === 'ready' ? 'CAMERA CONNECTED' : isLive ? 'RECORDING IN PROGRESS' : phase === 'processing' ? 'FINALIZING SESSION' : 'PRIVATE PREVIEW'}
               </span>
