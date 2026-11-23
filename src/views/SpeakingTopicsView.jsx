@@ -296,10 +296,9 @@ function ConversationCanvas({
           <Clock3 size={14} aria-hidden="true" /> 05 MIN
         </span>
       </div>
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={current.id}
-          className="atlas-canvas-body"
+      <motion.div
+        key={current.id}
+        className="atlas-canvas-body"
           initial={reduced ? false : { opacity: 0, y: 9 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
@@ -316,8 +315,7 @@ function ConversationCanvas({
             Take a position, tell a story, or explore both sides. Your perspective is the starting
             point.
           </p>
-        </motion.div>
-      </AnimatePresence>
+      </motion.div>
       <div className="atlas-canvas-bottom">
         <div className="atlas-canvas-rule" aria-hidden="true">
           <span />
