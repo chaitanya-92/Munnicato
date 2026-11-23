@@ -90,6 +90,20 @@ export const firestoreStories = {
   },
 };
 
+/** Account-scoped app preferences. Originals remain private in their own Drive. */
+export const firestorePreferences = {
+  async getLearning(userId) {
+    const snapshot = await userDocument(userId).collection('preferences').doc('learning').get();
+    return snapshot.exists ? snapshot.data() : {};
+  },
+  async saveLearning(userId, settings) {
+    await userDocument(userId)
+      .collection('preferences')
+      .doc('learning')
+      .set({ ...settings, updatedAt: new Date().toISOString() });
+  },
+};
+
 export const firestoreLibrary = {
   async recordings(userId) {
     const snap = await collection(userId).orderBy('createdAt', 'desc').limit(500).get();
