@@ -6,6 +6,7 @@ import { findOrCreateFolder } from './drive-library.js';
 import { recordingExtension } from './media-validation.js';
 import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
 import { normalizeAudioAnalysis } from './audio.js';
+import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 
 export const MAX_DIRECT_UPLOAD_BYTES = 125 * 1024 * 1024;
 const ALLOWED_MIMES = new Set([
@@ -152,6 +153,7 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
     } catch (error) {
       return res.status(400).json({ error: error.message });
     }
+    let stage = 'create_folders';
     try {
       const id = crypto.randomUUID();
       const drive = google.drive({ version: 'v3', auth: oauthClient(req) });
@@ -165,6 +167,7 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         recordingExtension(options.mime);
       // Google records the Origin when creating a resumable session. The
       // browser can then upload directly, avoiding the Vercel body limit.
+      stage = 'start_resumable';
       const response = await oauthClient(req).request({
         url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,parents',
         method: 'POST',
@@ -181,8 +184,11 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         !sessionUrl ||
         !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/i.test(sessionUrl)
       ) {
-        throw new Error('Google Drive did not return a resumable upload session');
+        const unavailable = new Error('Drive session endpoint did not return the expected Location header');
+        unavailable.code = 'DRIVE_SESSION_MISSING';
+        throw unavailable;
       }
+      stage = 'save_pending';
       await pendingUploads(req.session.user.id)
         .doc(id)
         .create({
@@ -196,12 +202,14 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
       res.set('Cache-Control', 'no-store');
       res.json({ uploadId: id, sessionUrl });
     } catch (error) {
-      console.error('Drive upload initialization failed:', error?.code || error?.name || 'unknown');
-      next(
-        new Error(
-          'Could not prepare a secure Google Drive upload. Check Drive permissions and retry.',
-        ),
-      );
+      const { httpStatus, reason } = driveErrorDetails(error);
+      const issue = classifyDriveUploadError(error, stage);
+      // Stage, HTTP status and recognized reason are safe; never log raw
+      // OAuth errors or resumable session URLs.
+      console.error('[Drive upload] stage=%s http=%s reason=%s issue=%s',
+        stage, httpStatus || 'n/a', reason || 'unspecified', issue.code);
+      if (stage === 'save_pending' && error?.code === 5) return next(error);
+      res.status(issue.status).set('Cache-Control', 'no-store').json(issue);
     }
   });
 
