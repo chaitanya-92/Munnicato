@@ -46,7 +46,7 @@ test('interactive speaking pipeline illustrates a clear consent-aware fork', asy
     'aria-pressed',
     'true',
   );
-  await expect(section.locator('.ml-pipeline-detail')).toContainText('only with consent');
+  await expect(section.locator('.ml-pipeline-detail')).toContainText('configured and you opt in');
   await expect(section.locator('.ml-pipeline-detail')).toContainText('Otherwise, continue');
 
   await section.getByRole('button', { name: /Reflect yourself/i }).click();
