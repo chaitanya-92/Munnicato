@@ -163,7 +163,7 @@ export default function RecordingMedia({
           key={url + ':' + attempt}
           ref={mediaRef}
           src={activated ? url : undefined}
-          preload="none"
+          preload={activated ? "auto" : "none"}
           controls={false}
           controlsList="nodownload noplaybackrate noremoteplayback"
           disableRemotePlayback
