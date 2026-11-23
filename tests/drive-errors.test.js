@@ -89,6 +89,20 @@ describe('Google Drive upload error classification', () => {
     );
   });
 
+  it('offers a project-specific diagnostic link for otherwise unknown Drive failures', () => {
+    const result = classifyDriveUploadError(
+      googleError(502, 'unexpectedError'),
+      'start_resumable',
+      'munnicato-781ae',
+    );
+    assert.equal(result.code, 'DRIVE_UPLOAD_INIT_FAILED');
+    assert.equal(result.action, 'retry');
+    assert.equal(
+      result.helpUrl,
+      'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
+    );
+  });
+
   it('uses a distinct safe error for failure to persist the upload session', () => {
     assert.equal(
       classifyDriveUploadError(new Error('some private info'), 'save_pending').code,
