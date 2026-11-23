@@ -17,7 +17,7 @@ test('Question Academy keeps every original daily communication question skill',
 test('every supplied Unified Questionnaire seed and original MCQ option is preserved', () => {
   assert.equal(UNIFIED_QUESTIONNAIRE_QUESTIONS.length, 55);
   const counts = Object.fromEntries(['a','b','c','c-starters','d','e','f'].map((section) => [
-    section, UNIFIED_QUESTIONNAIRE_QUESTIONS.filter((q)=>section === 'c' ? /^unified-c-\\d{2}$/.test(q.id) : q.id.startsWith('unified-'+section+'-')).length,
+    section, UNIFIED_QUESTIONNAIRE_QUESTIONS.filter((q)=>section === 'c' ? /^unified-c-[0-9]{2}$/.test(q.id) : q.id.startsWith('unified-'+section+'-')).length,
   ]));
   assert.deepEqual(counts, {a:10,b:6,c:6,'c-starters':6,d:10,e:10,f:7});
   assert.equal(UNIFIED_QUESTIONNAIRE_QUESTIONS[0].text,'What do you think about this?');
