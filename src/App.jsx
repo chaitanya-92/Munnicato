@@ -359,7 +359,9 @@ export default function App() {
         await load();
         return;
       }
-      setLibraryError('Unable to refresh recordings. Your previously loaded sessions are still available.');
+      setLibraryError(
+        'Unable to refresh recordings. Your previously loaded sessions are still available.',
+      );
     } finally {
       if (requestId === libraryRequestId.current) setLoadingRecords(false);
     }
