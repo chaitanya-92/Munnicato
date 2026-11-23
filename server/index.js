@@ -22,6 +22,7 @@ import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { classifyFirestoreError } from './firestore-errors.js';
 import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
+import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 
 const onVercel = Boolean(process.env.VERCEL);
 const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
@@ -119,6 +120,22 @@ const out = (r) => ({
   analysisVersion: r.analysisVersion || 1,
   audioAnalysis: r.audioAnalysis || null,
 });
+app.get('/api/drive/readiness', guard, async (req, res) => {
+  try {
+    // This read-only probe checks the *user's OAuth Drive grant and the
+    // project-level Drive API*, before recording a large media file.
+    const drive = google.drive({ version: 'v3', auth: client(req) });
+    await drive.files.list({ pageSize: 1, fields: 'nextPageToken,files(id)' });
+    res.set('Cache-Control', 'no-store').json({ ready: true });
+  } catch (error) {
+    const problem = classifyDriveUploadError(error, 'readiness');
+    const info = driveErrorDetails(error);
+    console.error('[Drive readiness] http=%s reason=%s issue=%s',
+      info.httpStatus || 'n/a', info.reason || 'unspecified', problem.code);
+    res.status(problem.status).set('Cache-Control', 'no-store').json(problem);
+  }
+});
+
 app.get('/api/status', (req, res) => {
   const valid = !!(req.session.user && req.session.tokens && approved(req.session.user.email));
   res.set('Cache-Control', 'no-store');
