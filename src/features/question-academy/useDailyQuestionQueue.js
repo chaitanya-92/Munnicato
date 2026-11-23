@@ -26,7 +26,6 @@ export default function useDailyQuestionQueue({
 
   useEffect(() => {
     if (!loaded || queue.key === key) return undefined;
-    let active = true;
     const generationId = ++generation.current;
     const allIds = new Set(questions.map((item) => item.id));
     const available = (values) => Array.isArray(values)
@@ -46,16 +45,15 @@ export default function useDailyQuestionQueue({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ questionIds: initial }),
       }).then((value) => {
-        if (!active || generation.current !== generationId) return;
+        if (generation.current !== generationId) return;
         const pinned = available(value.questionIds);
         if (!pinned.length) return;
         setQueue({ key, ids: pinned });
         cacheIds(key, pinned);
       }).catch((cause) => {
-        if (active) onError(cause.message || 'Could not sync today’s question queue.');
+        if (generation.current === generationId) onError(cause.message || 'Could not sync today’s question queue.');
       });
     }
-    return () => { active = false; };
   }, [loaded, queue.key, key, connected, date, questions, progress, todayQuestion,
     remoteIds, onError]);
 
