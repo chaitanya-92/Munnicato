@@ -65,6 +65,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
   const reducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [rotationKey, setRotationKey] = useState(0);
   const current = stages[step];
   const Icon = current.icon;
   const autoplay = inView && !paused && !reducedMotion;
@@ -73,11 +74,13 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
     if (!autoplay) return undefined;
     const interval = window.setInterval(() => setStep((old) => (old + 1) % stages.length), 4500);
     return () => window.clearInterval(interval);
-  }, [autoplay]);
+  }, [autoplay, rotationKey]);
 
+  // Manual selection restarts the autoplay interval instead of permanently pausing it.
+  // Only the dedicated Pause control disables automatic stage rotation.
   const selectStep = (index) => {
     setStep(index);
-    setPaused(true);
+    setRotationKey((version) => version + 1);
   };
 
   return (
