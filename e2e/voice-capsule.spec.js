@@ -167,7 +167,7 @@ test('Drive upload error preserves the local recording and succeeds on retry', a
   await page.getByRole('button', { name: 'Stop recording', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Listen before you save.' })).toBeVisible();
   await page.getByRole('button', { name: 'Save to Google Drive' }).click();
-  await expect(page.getByRole('region', { name: 'Google Drive upload problem' })).toBeVisible();
+  await expect(page.getByRole('alert', { name: 'Google Drive upload problem' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Download a backup' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible();
   expect(uploads).toBe(1);
