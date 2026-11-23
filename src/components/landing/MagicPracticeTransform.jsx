@@ -77,7 +77,9 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
 
   const selectStep = (index) => {
     setStep(index);
-    setPaused(true);
+    // Selecting a tab jumps to that stage, then auto-rotation continues.
+    // Only the explicit Pause button pauses the demo.
+    setPaused(false);
   };
 
   return (
