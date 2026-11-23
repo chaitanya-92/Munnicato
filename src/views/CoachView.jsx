@@ -114,7 +114,10 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         </div>
         <div className="grid md:grid-cols-2 gap-2 ui-cascade">
           {exercises.map((exercise) => (
-            <article key={exercise.id} className="card exercise-card p-3 flex flex-row items-start gap-3">
+            <article
+              key={exercise.id}
+              className="card exercise-card p-3 flex flex-row items-start gap-3"
+            >
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm">{exercise.label}</p>
                 <p className="text-[11px] text-primary my-1">{exercise.skill}</p>
