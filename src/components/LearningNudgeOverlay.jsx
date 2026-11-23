@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowLeft, ArrowRight, BellOff, BookOpen, ChevronDown, ChevronLeft,
+  ArrowRight, BellOff, BookOpen, ChevronDown, ChevronUp, ChevronLeft,
   ChevronRight, Clock3, MessageCircleQuestion, Quote, Settings2, X,
 } from 'lucide-react';
 import { activeLearningCards, LEARNING_CARDS } from '../config/learningNudges.js';
@@ -38,7 +38,6 @@ export default function LearningNudgeOverlay({
   const deckRef = useRef([]);
   const lastIdRef = useRef('');
   const lastPreviewRef = useRef(0);
-  const rootRef = useRef(null);
   const inputPaused = useRef(false);
   const presentation = previewing && previewSettings ? previewSettings.presentation : settings.presentation;
   const displaySeconds = previewing && previewSettings
