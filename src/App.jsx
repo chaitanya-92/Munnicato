@@ -42,6 +42,8 @@ export default function App() {
     [practiceChoice, setPracticeChoice] = useState(null),
     [speakingTopic, setSpeakingTopic] = useState(null),
     [learningSettings, setLearningSettings] = useState(() => ({ ...DEFAULT_LEARNING_SETTINGS })),
+    [learningDraft, setLearningDraft] = useState(() => ({ ...DEFAULT_LEARNING_SETTINGS })),
+    [nudgeSuppressed, setNudgeSuppressed] = useState(false),
     [learningSettingsLoading, setLearningSettingsLoading] = useState(true),
     [learningSettingsSaving, setLearningSettingsSaving] = useState(false),
     [learningSettingsError, setLearningSettingsError] = useState(''),
@@ -83,11 +85,10 @@ export default function App() {
   const libraryRequestId = useRef(0);
   const recordingActive = useRef(false);
   const settingsLoadId = useRef(0);
-  const settingsWriteId = useRef(0);
-  const settingsQueue = useRef(Promise.resolve());
   const settingsAccountRef = useRef(null);
   settingsAccountRef.current = status?.connected ? status?.user?.id : null;
-  pendingRef.current = { phase, voiceBusy, saving, editing };
+  const unsavedLearningSettings = JSON.stringify(learningDraft) !== JSON.stringify(learningSettings);
+  pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
   useEffect(() => {
     sessionStorage.setItem('munnicato-sidebar', sidebarCollapsed ? 'collapsed' : 'expanded');
@@ -99,6 +100,8 @@ export default function App() {
     if (!status) return undefined;
     if (!userId) {
       setLearningSettings({ ...DEFAULT_LEARNING_SETTINGS });
+      setLearningDraft({ ...DEFAULT_LEARNING_SETTINGS });
+      setNudgeSuppressed(false);
       setLearningSettingsLoading(false);
       setLearningSettingsError('');
       return undefined;
@@ -108,11 +111,15 @@ export default function App() {
     request('/api/settings')
       .then((saved) => {
         if (requestId !== settingsLoadId.current) return;
-        setLearningSettings(normalizeLearningSettings(saved));
+        const normalized = normalizeLearningSettings(saved);
+        setLearningSettings(normalized);
+        setLearningDraft(normalized);
+        setNudgeSuppressed(false);
       })
       .catch((cause) => {
         if (requestId !== settingsLoadId.current) return;
         setLearningSettings({ ...DEFAULT_LEARNING_SETTINGS });
+        setLearningDraft({ ...DEFAULT_LEARNING_SETTINGS });
         setLearningSettingsError('Could not load preferences: ' + cause.message);
       })
       .finally(() => {
@@ -123,44 +130,43 @@ export default function App() {
     };
   }, [status?.connected, status?.user?.id]);
 
-  const updateLearningSettings = (changes) => {
-    if (learningSettingsLoading || !status?.connected) return;
-    let next;
+  // Draft changes are local. Only the Save settings button sends a PUT.
+  const saveLearningSettings = async (draft) => {
+    if (!status?.connected || learningSettingsLoading || learningSettingsSaving) return false;
+    let validated;
     try {
-      next = validateLearningSettings({ ...learningSettings, ...changes });
+      validated = validateLearningSettings(draft);
     } catch (cause) {
       setLearningSettingsError(cause.message);
-      return;
+      return false;
     }
-    setLearningSettings(next);
-    setLearningSettingsError('');
-    setLearningSettingsSaving(true);
+    if (JSON.stringify(validated) === JSON.stringify(learningSettings)) return true;
     const userId = status.user.id;
-    const requestId = ++settingsWriteId.current;
-    // Serialize writes so rapid toggles never save an older snapshot last.
-    settingsQueue.current = settingsQueue.current
-      .catch(() => {})
-      .then(async () => {
-        if (settingsAccountRef.current !== userId) return;
-        const saved = await request('/api/settings', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(next),
-        });
-        if (settingsAccountRef.current === userId && requestId === settingsWriteId.current) {
-          setLearningSettings(normalizeLearningSettings(saved));
-          setLearningSettingsError('');
-        }
-      })
-      .catch((cause) => {
-        if (settingsAccountRef.current === userId && requestId === settingsWriteId.current) {
-          setLearningSettingsError('Unable to save preferences: ' + cause.message);
-        }
-      })
-      .finally(() => {
-        if (requestId === settingsWriteId.current) setLearningSettingsSaving(false);
+    setLearningSettingsSaving(true);
+    setLearningSettingsError('');
+    try {
+      const saved = await request('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(validated),
       });
+      if (settingsAccountRef.current !== userId) return false;
+      const normalized = normalizeLearningSettings(saved);
+      setLearningSettings(normalized);
+      setLearningDraft(normalized);
+      setNudgeSuppressed(false);
+      setMessage('Settings saved successfully.');
+      return true;
+    } catch (cause) {
+      if (settingsAccountRef.current === userId) {
+        setLearningSettingsError('Unable to save settings: ' + cause.message);
+      }
+      return false;
+    } finally {
+      if (settingsAccountRef.current === userId) setLearningSettingsSaving(false);
+    }
   };
+
   // Messages dismiss automatically; errors stay slightly longer to be readable.
   // Clearing the old timer on each change prevents a previous toast from
   // dismissing a newer notification.
@@ -188,6 +194,10 @@ export default function App() {
   }, [phase, voiceBusy, saving, editing]);
   const navigate = (next, force = false) => {
     if (next === view) return true;
+    if (!force && view === 'settings' && unsavedLearningSettings) {
+      setError('Save or discard your settings changes before leaving Settings.');
+      return false;
+    }
     if (
       !force &&
       ((next !== 'studio' &&
@@ -220,13 +230,14 @@ export default function App() {
         voiceBusy: currentVoiceBusy,
         saving: currentSaving,
         editing: currentEditing,
+        unsavedLearningSettings: currentUnsavedSettings,
       } = pendingRef.current;
       const hasUnsavedVideo =
         next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
-      if (hasUnsavedVideo || hasUnsavedVoice || currentSaving || currentEditing) {
-        window.history.replaceState(null, '', '#' + (currentVoiceBusy ? 'voice' : 'studio'));
-        setError('Save or discard your current recording before switching views.');
+      if ((currentUnsavedSettings && next !== 'settings') || hasUnsavedVideo || hasUnsavedVoice || currentSaving || currentEditing) {
+        window.history.replaceState(null, '', '#' + (currentUnsavedSettings ? 'settings' : currentVoiceBusy ? 'voice' : 'studio'));
+        setError(currentUnsavedSettings ? 'Save or discard settings changes before navigating.' : 'Save or discard your current recording before switching views.');
         return;
       }
       if (next !== 'studio') {
@@ -707,7 +718,7 @@ export default function App() {
         view={view}
         nudgesEnabled={learningSettings.enabled}
         settingsLoading={learningSettingsLoading}
-        toggleNudges={() => updateLearningSettings({ enabled: !learningSettings.enabled })}
+        toggleNudges={() => navigate('settings')}
       />
       <Sidebar
         view={view}
@@ -792,14 +803,17 @@ export default function App() {
             )}
             {view === 'settings' && (
               <SettingsView
-                settings={learningSettings}
+                settings={learningDraft}
+                savedSettings={learningSettings}
                 loading={learningSettingsLoading}
                 saving={learningSettingsSaving}
                 error={learningSettingsError}
                 status={status}
                 sidebarCollapsed={sidebarCollapsed}
                 onSidebarCollapsed={setSidebarCollapsed}
-                onChange={updateLearningSettings}
+                onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}
+                onSave={() => saveLearningSettings(learningDraft)}
+                onDiscard={() => { setLearningDraft({ ...learningSettings }); setLearningSettingsError(''); }}
                 onPreview={() => setPreviewNudgeVersion((value) => value + 1)}
                 onSignOut={logout}
               />
@@ -853,7 +867,7 @@ export default function App() {
         </AnimatePresence>
       </main>
       <LearningNudgeOverlay
-        settings={learningSettings}
+        settings={{ ...learningSettings, enabled: learningSettings.enabled && !nudgeSuppressed }}
         paused={
           !status?.connected ||
           learningSettingsLoading ||
@@ -869,7 +883,7 @@ export default function App() {
             (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
         }
         previewVersion={previewNudgeVersion}
-        onDisable={() => updateLearningSettings({ enabled: false })}
+        onDisable={() => { setNudgeSuppressed(true); setLearningDraft((current) => ({ ...current, enabled: false })); setMessage('Learning pop-ups paused. Save your preference in Settings to turn them off permanently.'); navigate('settings'); }}
         onOpenSettings={() => navigate('settings')}
         onOpenLearning={(target) => navigate(target)}
       />
