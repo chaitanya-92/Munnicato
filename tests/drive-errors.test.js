@@ -1,6 +1,10 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyDriveUploadError, driveErrorDetails, googleDriveApiSetupUrl } from '../server/drive-errors.js';
+import {
+  classifyDriveUploadError,
+  driveErrorDetails,
+  googleDriveApiSetupUrl,
+} from '../server/drive-errors.js';
 
 function googleError(status, reason, message = 'Google rejected this API call') {
   return {
