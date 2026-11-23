@@ -523,6 +523,8 @@ app.get(
       );
       res.status(response.status === 206 ? 206 : 200);
       res.set('Content-Type', r.mime || 'video/webm');
+      res.set('Content-Disposition', 'inline');
+      res.set('X-Content-Type-Options', 'nosniff');
       res.set('Cache-Control', 'private,no-store');
       for (const key of ['content-length', 'content-range', 'accept-ranges'])
         if (response.headers[key]) res.set(key, response.headers[key]);
