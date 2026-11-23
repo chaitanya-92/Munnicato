@@ -98,7 +98,9 @@ export default function StudioView({
           {speakingTopic && (
             <div className="topic-recording-banner mb-3">
               <div>
-                <p className="text-[11px] font-semibold text-primary uppercase tracking-wide">Your five-minute speaking topic</p>
+                <p className="text-[11px] font-semibold text-primary uppercase tracking-wide">
+                  Your five-minute speaking topic
+                </p>
                 <p className="text-sm font-semibold mt-1">{speakingTopic.title}</p>
               </div>
               <span className="badge badge-primary badge-outline whitespace-nowrap">5 min</span>

@@ -2,7 +2,11 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { PRACTICE_MODES } from './config/practice.js';
-import { DEFAULT_LEARNING_SETTINGS, normalizeLearningSettings, validateLearningSettings } from './config/learningNudges.js';
+import {
+  DEFAULT_LEARNING_SETTINGS,
+  normalizeLearningSettings,
+  validateLearningSettings,
+} from './config/learningNudges.js';
 import { request } from './lib/api.js';
 import { uploadRecordingDirect } from './lib/directUpload.js';
 import { totalScore } from './lib/format.js';
@@ -115,7 +119,9 @@ export default function App() {
       .finally(() => {
         if (requestId === settingsLoadId.current) setLearningSettingsLoading(false);
       });
-    return () => { settingsLoadId.current += 1; };
+    return () => {
+      settingsLoadId.current += 1;
+    };
   }, [status?.connected, status?.user?.id]);
 
   const updateLearningSettings = (changes) => {
@@ -835,7 +841,14 @@ export default function App() {
         paused={
           !status?.connected ||
           learningSettingsLoading ||
-          Boolean(practiceChoice || selected || pendingDelete || editingRecord || editing || mobileNavOpen) ||
+          Boolean(
+            practiceChoice ||
+            selected ||
+            pendingDelete ||
+            editingRecord ||
+            editing ||
+            mobileNavOpen,
+          ) ||
           (learningSettings.pauseDuringRecording &&
             (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
         }
