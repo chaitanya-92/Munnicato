@@ -121,7 +121,10 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             <DaisySelect
               label="Topic category"
               value={category}
-              options={TOPIC_CATEGORIES.map((value) => ({ value, label: value === 'All' ? 'All categories' : value }))}
+              options={TOPIC_CATEGORIES.map((value) => ({
+                value,
+                label: value === 'All' ? 'All categories' : value,
+              }))}
               onChange={setCategory}
             />
           </div>
@@ -130,7 +133,10 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             <DaisySelect
               label="Topic difficulty"
               value={difficulty}
-              options={TOPIC_DIFFICULTIES.map((value) => ({ value, label: value === 'All' ? 'All levels' : value }))}
+              options={TOPIC_DIFFICULTIES.map((value) => ({
+                value,
+                label: value === 'All' ? 'All levels' : value,
+              }))}
               onChange={setDifficulty}
             />
           </div>
