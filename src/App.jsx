@@ -33,6 +33,11 @@ import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
 import { isView } from './config/navigation.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
+
+// React Bits visuals are code-split: users do not download them in regular sidebar mode.
+const LandingPage = React.lazy(() => import('./views/LandingPage.jsx'));
+const DockNavigation = React.lazy(() => import('./components/reactbits/DockNavigation.jsx'));
+
 export default function App() {
   const view = useUiSelector((state) => state.view);
   const setView = useUiSetter('setView');
@@ -42,6 +47,10 @@ export default function App() {
   const setSidebarCollapsed = useUiSetter('setSidebarCollapsed');
   const mobileNavOpen = useUiSelector((state) => state.mobileNavOpen);
   const setMobileNavOpen = useUiSetter('setMobileNavOpen');
+  const navigationMode = useUiSelector((state) => state.navigationMode);
+  const setNavigationMode = useUiSetter('setNavigationMode');
+  const motionIntensity = useUiSelector((state) => state.motionIntensity);
+  const setMotionIntensity = useUiSetter('setMotionIntensity');
   const tooltipEnabled = useUiSelector((state) => state.tooltipEnabled);
   const setTooltipEnabled = useUiSetter('setTooltipEnabled');
   const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
@@ -765,15 +774,35 @@ export default function App() {
     todays = records.filter((r) => new Date(r.createdAt).toDateString() === today),
     rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null),
     avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
-  // Production is invite-only: no workspace UI or metadata is exposed to
-  // visitors before the approved Google session has been validated.
+  // The public landing view is static marketing content, not the private workspace.
+  // Anonymous visitors get only a marketing page at the root URL; protected
+  // workspace routes still require the existing invite-only access gate.
+  const showLanding =
+    view === 'welcome' ||
+    (import.meta.env.PROD && status !== null && !status?.connected && !window.location.hash);
+  if (showLanding) {
+    return (
+      <div data-theme={theme} className="landing-shell">
+        <React.Suspense fallback={<div className="landing-load-skeleton" role="status">Loading Munnicato…</div>}>
+          <LandingPage
+            connected={Boolean(status?.connected)}
+            onOpenWorkspace={() => {
+              if (status?.connected) navigate('studio');
+              else window.location.assign('/#studio');
+            }}
+          />
+        </React.Suspense>
+      </div>
+    );
+  }
+  // Production remains invite-only: landing exposes no library, account, or API data.
   if (import.meta.env.PROD && !status?.connected) {
     return <PrivateAccessGate checking={status === null} error={error} />;
   }
   return (
     <div
       data-theme={theme}
-      className={'workspace-shell min-h-screen' + (sidebarCollapsed ? ' shell-collapsed' : '')}
+      className={'workspace-shell min-h-screen' + (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')}
       data-tooltips={tooltipEnabled ? 'on' : 'off'}
     >
       <Header
@@ -783,6 +812,7 @@ export default function App() {
         openSidebar={() => setMobileNavOpen(true)}
         collapsed={sidebarCollapsed}
         toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
+        navigationMode={navigationMode}
         view={view}
       />
       <Sidebar
@@ -792,6 +822,16 @@ export default function App() {
         mobileOpen={mobileNavOpen}
         setMobileOpen={setMobileNavOpen}
       />
+      {navigationMode === 'dock' && (
+        <React.Suspense fallback={null}>
+          <DockNavigation
+            view={view}
+            navigate={navigate}
+            intensity={motionIntensity}
+            showLabels={tooltipEnabled}
+          />
+        </React.Suspense>
+      )}
       <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
         {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
           <div className="alert alert-warning library-warning mt-4" role="alert">
@@ -876,6 +916,10 @@ export default function App() {
                 status={status}
                 sidebarCollapsed={sidebarCollapsed}
                 onSidebarCollapsed={setSidebarCollapsed}
+                navigationMode={navigationMode}
+                onNavigationModeChange={setNavigationMode}
+                motionIntensity={motionIntensity}
+                onMotionIntensityChange={setMotionIntensity}
                 theme={theme}
                 onThemeChange={setTheme}
                 tooltipEnabled={tooltipDraft}
