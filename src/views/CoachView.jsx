@@ -27,7 +27,7 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         <span className="badge badge-primary badge-outline">Personalized practice</span>
       </header>
 
-      <article className="card bg-base-100 border border-base-300 p-4 gap-3">
+      <article className="card bg-base-100 border border-base-300 p-4 gap-3 ui-reveal">
         <div className="text-xs text-primary font-semibold flex items-center gap-2">
           <Target size={16} /> CURRENT IMPROVEMENT FOCUS
         </div>
@@ -82,7 +82,7 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         </div>
       </article>
 
-      <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
+      <section className="card bg-base-100 border border-base-300 p-4 space-y-3 ui-reveal">
         <div>
           <h2 className="font-semibold text-sm flex gap-2 items-center">
             <BookOpen size={17} /> Exercise library
@@ -104,11 +104,11 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
             </button>
           ))}
         </div>
-        <div className="grid md:grid-cols-2 gap-2">
+        <div className="grid md:grid-cols-2 gap-2 ui-cascade">
           {exercises.map((exercise) => (
             <article
               key={exercise.id}
-              className="rounded-lg border border-base-300 p-3 flex items-start gap-3"
+              className="card exercise-card p-3 flex items-start gap-3"
             >
               <div className="flex-1 min-w-0">
                 <p className="font-semibold text-sm">{exercise.label}</p>
@@ -138,7 +138,7 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         <p className="text-xs text-base-content/55 mt-1 mb-3">
           Flexible practice stages, not automatic certifications or inferred mastery.
         </p>
-        <ol className="grid sm:grid-cols-2 gap-2">
+        <ol className="grid sm:grid-cols-2 gap-2 ui-cascade">
           {MASTERY_STAGES.map((stage, index) => (
             <li
               key={stage}
