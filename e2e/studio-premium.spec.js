@@ -52,7 +52,9 @@ for (const viewport of [
       await mockAccount(page);
       await page.setViewportSize(viewport);
       await page.goto('/#studio');
-      await expect(page.getByRole('heading', { name: 'Video Studio' })).toBeVisible();
+      // The accessible page title is intentionally hidden to keep the preview camera-first.
+      await expect(page.locator('#studio #studio-page-title.sr-only')).toHaveCount(1);
+      await expect(page.locator('#studio .studio-page-heading')).toHaveCount(0);
       await expect(page.getByText('Camera preview')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Start recording' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Enable camera', exact: true })).toBeVisible();
