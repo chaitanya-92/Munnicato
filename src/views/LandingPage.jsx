@@ -463,7 +463,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
           </ShowcaseFeature>
 
           <ShowcaseFeature
-            overline="04 / STORYTELLING & PRESENCE"
+            overline="03 / STORYTELLING & PRESENCE"
             title={
               <>
                 Make your message <em>stay with people.</em>
