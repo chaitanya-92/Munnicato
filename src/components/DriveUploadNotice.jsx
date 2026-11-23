@@ -43,22 +43,24 @@ export default function DriveUploadNotice({
         <div className="drive-upload-notice-detail">
           <CloudCog size={16} aria-hidden="true" />
           <span>
-            Munnicato's Google Cloud project administrator must enable the Drive API once.
-            Invited users do not need to enable it in their own Google Cloud projects.
+            Munnicato's Google Cloud project administrator must enable the Drive API once. Invited
+            users do not need to enable it in their own Google Cloud projects.
             {issue.helpUrl && (
               <>
-                {' '}<a
+                {' '}
+                <a
                   className="drive-upload-inline-link"
                   href={issue.helpUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Open the exact API settings page <ExternalLink size={13} aria-hidden="true" />
-                </a>.
+                </a>
+                .
               </>
-            )}
-            {' '}On that page, select <strong>Enable</strong> if available.
-            If you only see <strong>Try this API</strong>, check
+            )}{' '}
+            On that page, select <strong>Enable</strong> if available. If you only see{' '}
+            <strong>Try this API</strong>, check
             <strong> APIs &amp; Services → Enabled APIs &amp; services</strong> for the project
             before changing anything.
           </span>
