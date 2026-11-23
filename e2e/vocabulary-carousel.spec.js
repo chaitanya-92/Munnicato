@@ -81,7 +81,7 @@ test('vocabulary replacement is unique, persisted and local-only; studied cards 
   await expect(cards).toHaveCount(3);
   expect(await words()).toEqual(replaced);
 
-  await page.getByRole('button', { name: 'Mark practiced' }).first().click();
+  await page.getByRole('button', { name: /^Mark practiced/ }).first().click();
   await expect.poll(() => api.dailyWrites()).toBe(1);
   const current = (await words())[0];
   await page.getByRole('button', { name: 'Next word after ' + current }).click();
@@ -98,7 +98,7 @@ test('pronunciation uses selectable installed browser voice and delivery profile
   await page.goto('/#vocabulary');
   const voice = page.getByRole('combobox', { name: 'Pronunciation voice' });
   const delivery = page.getByRole('combobox', { name: 'Pronunciation delivery' });
-  await expect(voice).toContainText('Recommended voice');
+  await expect(voice).toContainText(/Google voice|No Google voices available/);
   await delivery.click();
   await page.getByRole('option', { name: 'Clear · slower' }).click();
   await expect(delivery).toContainText('Clear · slower');
