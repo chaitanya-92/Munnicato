@@ -821,6 +821,11 @@ export default function App() {
               if (status?.connected) navigate('voice');
               else window.location.assign('/#voice');
             }}
+            onOpenDestination={(destination) => {
+              if (!isView(destination) || destination === 'welcome') return;
+              if (status?.connected) navigate(destination);
+              else window.location.assign('/#' + destination);
+            }
           />
         </React.Suspense>
       </div>
