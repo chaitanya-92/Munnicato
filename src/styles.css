@@ -3093,3 +3093,87 @@ html body :is(button:disabled, [aria-disabled='true']) * {
     transform: none !important;
   }
 }
+
+
+/* Persistent recovery notice after a recording upload fails. Not a toast:
+   disappearing errors can cause users to discard a recording accidentally. */
+.drive-upload-notice {
+  margin: 12px 0;
+  padding: 15px 16px;
+  background: #30252c;
+  border: 1px solid #784252;
+  border-left: 3px solid #e280a5;
+  border-radius: 12px;
+  color: #f1e8ef;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.drive-upload-notice-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #ffbfd8;
+  font-weight: 700;
+  font-size: 14px;
+}
+.drive-upload-notice > p { margin: 10px 0 0; color: #e6d8df; }
+.drive-upload-notice-detail {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: #3d3038;
+  border: 1px solid #72515f;
+  border-radius: 8px;
+  color: #f1dce5;
+}
+.drive-upload-notice-detail svg { flex: 0 0 auto; margin-top: 2px; }
+.drive-upload-notice-hint { color: #efcadb; }
+.drive-upload-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+.drive-upload-notice-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 12px;
+  color: #f0edf2;
+  background: #3c3f49;
+  border: 1px solid #676573;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+.drive-upload-notice-button:hover:not(:disabled) {
+  background: #4a4d58;
+  color: #fff;
+}
+.drive-upload-notice-button.primary {
+  background: #b73873;
+  border-color: #df77a3;
+  color: #fff;
+}
+.drive-upload-notice-button.primary:hover:not(:disabled) { background: #ce4d87; }
+.drive-upload-notice-button:disabled { opacity: .6; cursor: not-allowed; }
+.drive-upload-notice-button:focus-visible { outline: 2px solid #ef9ac2; outline-offset: 3px; }
+.drive-upload-notice-caption {
+  display: flex;
+  gap: 7px;
+  align-items: flex-start;
+  margin-top: 14px;
+  color: #f1cad8;
+  font-size: 11px;
+}
+.drive-upload-notice-caption svg { flex: 0 0 auto; margin-top: 2px; }
+@media (max-width: 480px) {
+  .drive-upload-notice-actions > * { flex: 1 1 100%; }
+}
