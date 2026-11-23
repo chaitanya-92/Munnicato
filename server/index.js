@@ -520,7 +520,7 @@ app.get(
       // Media clients seek with Range. Proxy the exact upstream range bytes
       // and headers; do not transform a 206 response into a JSON download.
       const range = req.headers.range;
-      if (range && (typeof range !== 'string' || !/^bytes=\\d*-\\d*$/.test(range))) {
+      if (range && (typeof range !== 'string' || !/^bytes=\d*-\d*$/.test(range))) {
         return res.status(416).set('Cache-Control', 'no-store').end();
       }
       const response = await drive.files.get(
