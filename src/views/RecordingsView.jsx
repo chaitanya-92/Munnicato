@@ -57,7 +57,7 @@ export default function RecordingsView({
         <div className="flex flex-wrap gap-2 items-center">
           {status?.connected && (
             <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}>
-              <Plus size={15} /> New recording
+              <Plus size={15} /> {audioPage ? 'Record audio' : 'New video'}
             </button>
           )}
           <div className="input input-bordered flex items-center gap-2 w-full sm:w-60">
@@ -244,7 +244,7 @@ export default function RecordingsView({
                     className="btn btn-primary btn-sm self-start"
                     onClick={onCreate}
                   >
-                    <Plus size={15} /> New recording
+                    <Plus size={15} /> {audioPage ? 'Record audio' : 'New video'}
                   </button>
                 </div>
               </aside>
