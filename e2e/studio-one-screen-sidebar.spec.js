@@ -74,6 +74,7 @@ test('Session Guide closes completely, reopens, and remembers the choice during 
   await expect(page.locator('#studio .studio-workspace-grid')).toHaveAttribute('data-guide-open', 'false');
   const reopen = page.getByRole('button', { name: 'Show session guide' });
   await expect(reopen).toBeVisible();
+  await expect(reopen).toBeFocused();
 
   await page.reload();
   await expect(page.getByRole('complementary', { name: 'Practice session guide' })).toHaveCount(0);
