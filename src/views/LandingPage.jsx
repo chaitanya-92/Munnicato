@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect } from 'react';
 import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import {
   ArrowRight,
@@ -34,6 +34,8 @@ import { SignalMap, WaveformPlayer } from '../components/landing/DataMediaScenes
 import MagicPracticeTransform from '../components/landing/MagicPracticeTransform.jsx';
 import SpeakingParallaxPills from '../components/landing/SpeakingParallaxPills.jsx';
 import SpeakingPipeline from '../components/landing/SpeakingPipeline.jsx';
+import CommunicationLogoLoop from '../components/landing/CommunicationLogoLoop.jsx';
+import VoicePill from '../components/landing/VoicePill.jsx';
 
 const highlights = [
   {
@@ -148,11 +150,23 @@ function ShowcaseFeature({
   );
 }
 
-export default function LandingPage({ onOpenWorkspace, connected = false }) {
+export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = false }) {
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
   const { scrollYProgress } = useScroll();
   const progressScale = useSpring(scrollYProgress, { stiffness: 110, damping: 32, mass: 0.25 });
+  useLayoutEffect(() => {
+    // Direct navigation and reload of #welcome should start at the hero,
+    // not halfway through with the sticky nav clipping the headline.
+    const oldRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
+    const frame = window.requestAnimationFrame(() => window.scrollTo(0, 0));
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.history.scrollRestoration = oldRestoration;
+    };
+  }, []);
   const scrollTo = (target) =>
     document.getElementById(target)?.scrollIntoView({
       behavior: reduced ? 'instant' : 'smooth',
@@ -353,6 +367,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
               <span className="ml-hero-float ml-hero-float-bottom" aria-hidden="true">
                 <Sparkles size={15} /> Practice with intention
               </span>
+              <VoicePill variant="hero" onOpenVoice={onOpenVoice} />
             </div>
           </div>
           <div className="ml-hero-bottom">
@@ -366,7 +381,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
         <section className="ml-metrics" aria-label="What Munnicato offers">
           {[
             { to: 2, label: 'Recording formats', suffix: '' },
-            { to: 5, label: 'Minutes per focus session', suffix: ' min' },
+            { to: 5, label: 'Minutes per focus session', suffix: '' },
             { to: 3, label: 'Vocabulary cards per day', suffix: '' },
             { to: 5, label: 'Daily practice slots', suffix: '' },
           ].map((item) => (
@@ -379,29 +394,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
           ))}
         </section>
 
-        <div
-          className="ml-skill-marquee"
-          aria-label="Communication skills: articulation, vocabulary, storytelling, intentional pauses, presence and confidence"
-        >
-          <div className="ml-skill-track" aria-hidden="true">
-            {[0, 1].map((copy) => (
-              <div className="ml-skill-half" key={copy}>
-                {[
-                  'ARTICULATION',
-                  'VOCABULARY',
-                  'STORYTELLING',
-                  'INTENTIONAL PAUSES',
-                  'PRESENCE',
-                  'CONFIDENCE',
-                ].map((skill) => (
-                  <span className="ml-skill-item" key={skill}>
-                    <Sparkles size={12} /> {skill}
-                  </span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
+        <CommunicationLogoLoop />
 
         <section id="landing-features" className="ml-overview">
           <motion.div {...reveal}>
@@ -458,6 +451,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
             ]}
             illustrationLabel="Interactive speech waveform player and delivery instrument"
           >
+            <VoicePill variant="feature" onOpenVoice={onOpenVoice} />
             <div className="ml-visual-two">
               <WaveformPlayer />
               <InstrumentDial />

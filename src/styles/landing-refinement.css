@@ -1,0 +1,287 @@
+/* Landing refinement: restrained Beast-style rhythm, Munnicato's own palette.
+   Loaded last so breakpoints from older landing styles cannot resize the text. */
+.ml-page {
+  --ml-refine-ink: #f4f0f5;
+  --ml-refine-soft: #bbb5c1;
+  --ml-refine-line: #3b313e;
+  font-size: 14px;
+  line-height: 1.58;
+}
+.ml-page :is(h1, h2, h3) {
+  font-weight: 575;
+  letter-spacing: -.037em;
+  text-wrap: balance;
+}
+.ml-page :is(p,li) { font-weight: 400; }
+.ml-page strong { font-weight: 610; }
+.ml-page em { color:#e7a2c8; font-weight:inherit; }
+.ml-page .ml-kicker,
+.ml-page .ml-eyebrow {
+  font-size:10px;
+  font-weight:650;
+  letter-spacing:.1em;
+}
+.ml-page .ml-header { height:69px; }
+.ml-page .ml-header-inner { max-width:1320px; padding-inline:30px; gap:16px; }
+.ml-page .ml-nav {gap:10px;}
+.ml-page .ml-nav .btn {min-width:0;padding-inline:13px;font-size:12px;font-weight:500;}
+.ml-page .ml-header-cta {font-size:12px;font-weight:590;}
+.ml-page .ml-hero {
+  min-height:0;
+  padding:73px 30px 34px;
+  background:linear-gradient(160deg,#17121b 0%,#121018 55%,#111018 95%);
+}
+.ml-page .ml-hero::before {opacity:.16;}
+.ml-page .ml-hero-inner {max-width:1275px;gap:clamp(28px,4vw,66px);grid-template-columns:minmax(0,1fr) minmax(0,1.04fr);}
+.ml-page .ml-hero h1 {
+  font-size:clamp(2.9rem,4.2vw,4.45rem);
+  font-weight:590;
+  line-height:1.13;
+  letter-spacing:-.049em;
+  margin:17px 0 18px;
+  max-width:670px;
+}
+.ml-page .ml-hero-text > p {font-size:clamp(.98rem,1.13vw,1.06rem);line-height:1.72;max-width:520px;color:#bab4c1;}
+.ml-page .ml-hero-actions {margin-top:26px;gap:10px;}
+.ml-page .ml-btn-main {height:43px;min-height:43px;padding-inline:17px;font-size:12px;font-weight:610;box-shadow:none;}
+.ml-page .ml-hero-trust {margin-top:20px;font-size:11px;}
+.ml-page .ml-hero-bottom {position:relative;left:auto;bottom:auto;transform:none;width:100%;max-width:1275px;margin:50px auto 0;font-weight:600;font-size:9px;}
+.ml-page .ml-hero-visual {position:relative;min-width:0;}
+.ml-page .ml-hero-preview {
+  transform:none;
+  border-color:#59435a;
+  border-radius:13px;
+  box-shadow:0 22px 58px #0005;
+}
+.ml-page .ml-window-stage-center strong {font-size:1.1rem;font-weight:585;}
+.ml-page .ml-window-toolbar {font-weight:600;}
+.ml-page .ml-window-progress strong {font-weight:570;}
+.ml-page .ml-hero-float {font-weight:550;}
+.ml-page .ml-metrics {background:#151219;border-color:#39303b;}
+.ml-page .ml-metric {min-height:120px;padding:22px 9px;gap:6px;}
+.ml-page .ml-metric strong {font-size:clamp(1.85rem,2.55vw,2.55rem);line-height:1.17;font-weight:570;letter-spacing:-.033em;}
+.ml-page .ml-metric > span {font-size:11px;}
+.ml-page .ml-metric + .ml-metric {border-color:#39303b;}
+/* Logo Loop: icon + product-capability label, never implying external logos.
+   Two equal groups translate exactly one group width for a seamless loop. */
+.ml-page .ml-logo-loop {
+  display:flex;align-items:center;
+  height:78px;
+  overflow:hidden;
+  background:#151119;
+  border-bottom:1px solid #3d2e3d;
+  mask-image:linear-gradient(90deg,transparent,black 6%,black 94%,transparent);
+}
+.ml-page .ml-logo-loop-track {
+  width:max-content;
+  display:flex;
+  align-items:center;
+  flex-wrap:nowrap;
+  animation:ml-skills 33s linear infinite;
+  will-change:transform;
+}
+.ml-page .ml-logo-loop:hover .ml-logo-loop-track,
+.ml-page .ml-logo-loop:focus-within .ml-logo-loop-track {animation-play-state:paused;}
+.ml-page .ml-logo-loop-group {display:flex;align-items:center;flex:0 0 auto;gap:clamp(27px,3.5vw,58px);padding-right:clamp(27px,3.5vw,58px);}
+.ml-page .ml-logo-loop-item {
+  display:inline-flex;align-items:center;gap:12px;flex:none;
+  color:#c9bac8;
+  font-size:13px;font-weight:530;letter-spacing:0;
+  white-space:nowrap;text-transform:none;
+}
+.ml-page .ml-logo-loop-item svg {color:#d48bad;flex:none;opacity:.95;}
+/* Real recorder entry point. On the public landing this never turns the mic on. */
+.ml-page .ml-voice-pill {
+  display:inline-flex;align-items:center;gap:12px;
+  min-height:57px;width:min(100%,350px);max-width:350px;
+  padding:9px 13px;
+  cursor:pointer;
+  color:#faf1f9;
+  background:#221a27;
+  border:1px solid #71536f;
+  border-radius:12px;
+  box-shadow:0 14px 42px #0005;
+  text-align:left;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.ml-page .ml-voice-pill:hover {background:#322339;border-color:#d28ab5;transform:translateY(-2px);}
+.ml-page .ml-voice-pill:focus-visible {outline:2px solid #f3b9d9;outline-offset:3px;}
+.ml-page .ml-voice-pill-mic {
+  display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:9px;
+  border:1px solid #8c567c;background:#623650;color:#ffc3e0;
+}
+.ml-page .ml-voice-pill-label {min-width:0;display:flex;flex:1;flex-direction:column;gap:1px;}
+.ml-page .ml-voice-pill-label strong {font-weight:615;font-size:12px;line-height:1.4;}
+.ml-page .ml-voice-pill-label > span {color:#bba8bf;font-size:10px;white-space:nowrap;}
+.ml-page .ml-voice-pill-wave {display:flex;align-items:center;gap:3px;flex:none;height:25px;}
+.ml-page .ml-voice-pill-wave i {
+  display:block;height:var(--wave-height);width:3px;border-radius:3px;
+  background:#da8cba;
+  transform-origin:center;
+  animation:ml-voice-pill-wave 1s ease-in-out var(--wave-delay) infinite alternate;
+}
+.ml-page .ml-voice-pill-arrow {color:#d5acc7;flex:none;}
+.ml-page .ml-voice-pill--hero {position:absolute;left:18px;bottom:-22px;z-index:4;}
+.ml-page .ml-voice-pill--feature {margin:0 0 14px auto;display:flex;}
+/* Smaller, lighter text and predictable vertical rhythm across every section. */
+.ml-page .ml-overview {max-width:1300px;padding:82px 26px 86px;}
+.ml-page .ml-section-intro {margin-bottom:36px;max-width:760px;}
+.ml-page :is(.ml-section-intro h2,.ml-map-heading h2,.ml-faq h2,.ml-feature-copy h2,.ml-pipeline-intro h2,.ml-transform-heading h2,.ml-final-call h2) {
+  font-size:clamp(2.1rem,3.25vw,3.45rem);
+  font-weight:565;
+  line-height:1.2;
+  letter-spacing:-.043em;
+  margin:15px 0 14px;
+}
+.ml-page :is(.ml-section-intro p,.ml-map-heading p,.ml-feature-copy > p,.ml-pipeline-intro p,.ml-transform-heading p,.ml-faq > div > p) {
+  color:var(--ml-refine-soft);
+  font-size:clamp(.94rem,1.12vw,1.05rem);
+  line-height:1.68;
+  font-weight:400;
+}
+.ml-page .ml-overview-grid {gap:11px;}
+.ml-page .ml-overview-card {
+  min-height:196px;
+  padding:22px;
+  gap:12px;
+  border-radius:10px;
+  border-color:#403543;
+  background:#1c1822;
+  box-shadow:none;
+}
+.ml-page .ml-overview-card:hover {box-shadow:none;border-color:#956a88;transform:translateY(-2px);}
+.ml-page .ml-overview-card h3 {margin-top:16px;font-size:1.14rem;font-weight:580;letter-spacing:-.022em;}
+.ml-page .ml-overview-card p {font-size:12px;line-height:1.6;}
+.ml-page .ml-overview-card-top {font-size:9px;font-weight:630;}
+.ml-page .ml-feature-row {
+  max-width:1320px;min-height:0;
+  padding:73px 30px;
+  gap:clamp(30px,4.5vw,64px);
+}
+.ml-page .ml-feature-copy {max-width:520px;}
+.ml-page .ml-feature-list {margin-top:23px;gap:10px;}
+.ml-page .ml-feature-list li {font-size:12.5px;line-height:1.5;}
+.ml-page .ml-visual-two {gap:10px;}
+.ml-page .muni-media-panel {min-height:300px;border-radius:11px;box-shadow:none;}
+.ml-page .ml-map-section {padding:76px 30px 84px;background:#15121a;}
+.ml-page .ml-map-heading {max-width:1270px;margin-bottom:26px;}
+.ml-page .ml-wide-visual {max-width:1270px;}
+/* The flow stays interactive, but the giant dark wrapper/card is removed. */
+.ml-page .ml-pipeline-section {
+  padding:83px 26px 77px;
+  background:#141119;
+  border-block:1px solid #332a36;
+}
+.ml-page .ml-pipeline-inner {max-width:1250px;}
+.ml-page .ml-pipeline-intro {margin-bottom:23px;}
+.ml-page .ml-pipeline-surface {
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  background:transparent;
+  overflow:visible;
+}
+.ml-page .ml-pipeline-topline {
+  border:0;
+  border-bottom:1px solid #433344;
+  background:transparent;
+  padding:11px 0 14px;
+  font-size:9px;
+  font-weight:550;
+}
+.ml-page .ml-pipeline-canvas {
+  background:none;
+  mask-image:none;
+  height:410px;
+}
+.ml-page .ml-pipeline-canvas::before {background:none;}
+.ml-page .ml-pipeline-node {
+  border-radius:10px;
+  border-color:#5a485a;
+  background:#211b25;
+  box-shadow:none;
+}
+.ml-page .ml-pipeline-node:is(:hover,:focus-visible,.is-selected) {
+  box-shadow:none;
+  background:#302331;
+}
+.ml-page .ml-pipeline-node > strong {font-weight:610;font-size:13px;}
+.ml-page .ml-pipeline-node-index {font-weight:580;}
+.ml-page .ml-pipeline-detail {
+  background:transparent;
+  border-top:1px solid #433344;
+  padding:18px 0;
+  min-height:106px;
+}
+.ml-page .ml-pipeline-detail-kicker {font-weight:580;}
+.ml-page .ml-pipeline-detail-copy strong {font-weight:600;}
+.ml-page .ml-pipeline-footer {
+  background:transparent;
+  border-top:1px solid #433344;
+  padding:11px 0;
+}
+.ml-page .ml-transform-section {padding:80px 24px;background:#17121b;}
+.ml-page .ml-transform-heading {margin-bottom:31px;}
+.ml-page .ml-transform-frame {border-radius:12px;box-shadow:none;}
+.ml-page .ml-transform-sequence {min-height:355px;}
+.ml-page .ml-transform-paper {min-height:235px;}
+.ml-page .ml-transform-result {min-height:245px;}
+.ml-page .ml-transform-paper strong,
+.ml-page .ml-transform-result > strong {font-weight:590;letter-spacing:-.028em;}
+.ml-page .ml-transform-stage-title {font-weight:580;}
+.ml-page .ml-parallax-description strong {font-weight:580;}
+.ml-page .ml-faq {max-width:1250px;gap:55px;padding:82px 26px 88px;}
+.ml-page .ml-faq-item {background:transparent;}
+.ml-page .ml-faq-item .collapse-title {font-weight:550;}
+.ml-page .ml-final-call {padding:84px 26px 88px;}
+.ml-page .ml-final-call p {font-size:1rem;margin-bottom:25px;}
+.ml-page .ml-footer {max-width:1280px;padding:25px;}
+@keyframes ml-voice-pill-wave {from{transform:scaleY(.42);opacity:.55;}to{transform:scaleY(1.1);opacity:1;}}
+@media(max-width:980px) {
+  .ml-page .ml-hero {padding:62px 24px 70px;}
+  .ml-page .ml-hero-inner {grid-template-columns:minmax(0,1fr);max-width:710px;gap:44px;}
+  .ml-page .ml-hero-text {text-align:center;}
+  .ml-page .ml-hero h1,.ml-page .ml-hero-text > p {margin-inline:auto;}
+  .ml-page .ml-hero-actions,.ml-page .ml-hero-trust {justify-content:center;}
+  .ml-page .ml-hero-bottom {margin-top:48px;}
+  .ml-page .ml-hero-preview {width:100%;}
+  .ml-page .ml-feature-row,.ml-page .ml-feature-row.is-reverse {padding:62px 25px;gap:30px;}
+  .ml-page .ml-pipeline-canvas {height:auto;}
+}
+@media(max-width:650px) {
+  .ml-page .ml-header {height:62px;}
+  .ml-page .ml-header-inner {padding-inline:15px;}
+  .ml-page .ml-hero {padding:53px 16px 59px;}
+  .ml-page .ml-hero h1 {font-size:clamp(2.35rem,9vw,3.25rem);line-height:1.16;letter-spacing:-.038em;}
+  .ml-page .ml-hero-text > p {font-size:.95rem;}
+  .ml-page .ml-hero-visual {padding-bottom:18px;}
+  .ml-page .ml-voice-pill--hero {bottom:-8px;left:50%;transform:translateX(-50%);width:calc(100% - 20px);min-width:0;}
+  .ml-page .ml-voice-pill--hero:hover {transform:translateX(-50%);}
+  .ml-page .ml-voice-pill-wave {gap:2px;}
+  .ml-page .ml-voice-pill-wave i {width:2px;}
+  .ml-page .ml-metric {min-height:105px;padding:19px 7px;}
+  .ml-page .ml-metric strong {font-size:2.05rem;}
+  .ml-page .ml-logo-loop {height:64px;}
+  .ml-page .ml-logo-loop-group {gap:27px;padding-right:27px;}
+  .ml-page .ml-logo-loop-item {font-size:12px;gap:9px;}
+  .ml-page .ml-logo-loop-item svg {height:18px;width:18px;}
+  .ml-page .ml-overview {padding:66px 16px 67px;}
+  .ml-page .ml-overview-grid {gap:10px;}
+  .ml-page .ml-overview-card {min-height:175px;padding:19px;}
+  .ml-page .ml-overview-card h3 {margin-top:11px;}
+  .ml-page :is(.ml-section-intro h2,.ml-map-heading h2,.ml-faq h2,.ml-feature-copy h2,.ml-pipeline-intro h2,.ml-transform-heading h2,.ml-final-call h2) {font-size:clamp(2.05rem,7.6vw,2.85rem);}
+  .ml-page .ml-feature-row,.ml-page .ml-feature-row.is-reverse {padding:59px 16px;}
+  .ml-page .ml-pipeline-section {padding:63px 16px;}
+  .ml-page .ml-pipeline-canvas {height:auto;}
+  .ml-page .ml-pipeline-detail {padding:17px 0;}
+  .ml-page .ml-transform-section {padding:66px 16px;}
+  .ml-page .ml-transform-sequence {min-height:0;}
+  .ml-page .ml-map-section {padding:62px 16px;}
+  .ml-page .ml-faq {padding:68px 16px;gap:24px;}
+  .ml-page .ml-final-call {padding:71px 16px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .ml-page .ml-logo-loop-track {animation:none!important;transform:none!important;}
+  .ml-page .ml-voice-pill-wave i {animation:none!important;transform:none!important;}
+  .ml-page .ml-voice-pill,.ml-page .ml-overview-card {transition:none!important;}
+}

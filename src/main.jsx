@@ -16,6 +16,7 @@ import './styles/landing-v2.css';
 import './styles/landing-motion.css';
 import './styles/landing-experiences.css';
 import './styles/final-ui-fixes.css';
+import './styles/landing-refinement.css';
 
 const container = document.getElementById('root');
 
