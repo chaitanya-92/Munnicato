@@ -181,13 +181,14 @@
   }
 }
 
-
 /* Match the 64px shell grid and keep the top-left brand level with navbar. */
 .workspace-shell .workspace-topbar.navbar {
   min-height: 64px;
   height: 64px;
 }
-.workspace-shell .settings-page .settings-page-header { top: 64px; }
+.workspace-shell .settings-page .settings-page-header {
+  top: 64px;
+}
 /* At zero, DaisyUI radial-progress may show a tiny stray cap at 12 o'clock. */
 .workspace-shell .coach-baseline-empty {
   display: inline-grid;
@@ -201,8 +202,12 @@
 }
 /* DaisyUI device dropdowns share responsive and theme-aware primitives.
    Only the bounded dropdown's option list scrolls. */
-.workspace-shell .device-picker.dropdown { position: relative; }
-.workspace-shell .device-picker.dropdown:has(.dropdown-content) { z-index: 55; }
+.workspace-shell .device-picker.dropdown {
+  position: relative;
+}
+.workspace-shell .device-picker.dropdown:has(.dropdown-content) {
+  z-index: 55;
+}
 .workspace-shell .device-picker .device-picker-popover.dropdown-content {
   overscroll-behavior: contain;
   max-height: min(275px, 45dvh);
@@ -249,5 +254,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell .device-picker .dropdown-content,
-  .workspace-shell .device-picker .stack-enter { animation: none !important; }
+  .workspace-shell .device-picker .stack-enter {
+    animation: none !important;
+  }
 }
