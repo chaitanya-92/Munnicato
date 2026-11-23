@@ -132,6 +132,9 @@ export default function QuestionFocusWorkspace({
   }
 
   function record(mediaType) {
+    // Leaving for the recorder must preserve the unsent answer, but submitting
+    // must not race against a blur-triggered draft PATCH request.
+    onDraftBlur(question.id, answer);
     onPracticeMedia(
       {
         id: question.id,
@@ -252,7 +255,7 @@ export default function QuestionFocusWorkspace({
                   options={options} isChoice={isChoice} supportsVoice={supportsVoice}
                   record={record} connected={connected} saving={saving}
                   localError={localError} complete={complete}
-                  onDraftBlur={onDraftBlur}/>}
+                  onDraftBlur={onDraftChange}/>}
                 {stage === 2 && <FeedbackStage submission={submission}
                   question={question} answer={answer} setStage={setStage}/>}
                 {stage === 3 && <ReviewStage attemptLoading={attemptLoading}
