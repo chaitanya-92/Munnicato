@@ -27,6 +27,32 @@
   --radius-field: 0.55rem;
   --radius-box: 0.75rem;
 }
+/* Second DaisyUI color scheme; selected entirely on the client. */
+@plugin "daisyui/theme" {
+  name: 'munnicato-light';
+  default: false;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f6f7fa;
+  --color-base-300: #e3e7ed;
+  --color-base-content: #202631;
+  --color-primary: #b73570;
+  --color-primary-content: #ffffff;
+  --color-secondary: #f8e8f0;
+  --color-secondary-content: #92365f;
+  --color-accent: #a92e6e;
+  --color-accent-content: #ffffff;
+  --color-neutral: #303847;
+  --color-neutral-content: #ffffff;
+  --color-info: #2678ab;
+  --color-success: #218257;
+  --color-warning: #94630b;
+  --color-error: #b93657;
+  --radius-selector: 0.55rem;
+  --radius-field: 0.55rem;
+  --radius-box: 0.75rem;
+}
 :root {
   font-family:
     Inter,
