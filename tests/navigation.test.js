@@ -22,6 +22,7 @@ test('sidebar entries are unique and have real routes', () => {
     'questions',
     'insights',
     'recordings',
+    'audio-recordings',
     'settings',
   ]);
   assert.equal(new Set(values).size, values.length);
@@ -63,6 +64,7 @@ test('Header and sidebar render without a missing React global', async () => {
     assert.match(sidebar, /Coach/);
     assert.match(sidebar, /Speaking Topics/);
     assert.match(sidebar, /Settings/);
+    assert.match(sidebar, /Audio Recordings/);
   } finally {
     await server.close();
   }
