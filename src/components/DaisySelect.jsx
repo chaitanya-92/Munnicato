@@ -14,6 +14,7 @@ export default function DaisySelect({
   className = '',
 }) {
   const [open, setOpen] = useState(false);
+  const [availableBelow, setAvailableBelow] = useState(250);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
   const optionRefs = useRef([]);
@@ -47,6 +48,12 @@ export default function DaisySelect({
       document.removeEventListener('keydown', onKeyDown);
     };
   }, [open, disabled, activeIndex]);
+
+  const openBelow = () => {
+    const rect = rootRef.current?.getBoundingClientRect();
+    setAvailableBelow(rect ? Math.max(28, window.innerHeight - rect.bottom - 10) : 250);
+    setOpen(true);
+  };
 
   const choose = (next) => {
     if (next !== value) onChange(next);
@@ -90,11 +97,11 @@ export default function DaisySelect({
         aria-haspopup="listbox"
         disabled={disabled}
         className="select select-bordered daisy-select-trigger w-full"
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => (open ? setOpen(false) : openBelow())}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === ' ') {
             event.preventDefault();
-            setOpen(true);
+            openBelow();
           }
         }}
       >
@@ -109,6 +116,7 @@ export default function DaisySelect({
         <ul
           id={listId}
           className="dropdown-content menu menu-sm daisy-select-list"
+          style={{ maxHeight: Math.min(275, availableBelow) }}
           role="listbox"
           aria-label={label}
         >
