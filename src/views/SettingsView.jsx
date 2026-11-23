@@ -161,7 +161,7 @@ export default function SettingsView({
           onChange={(value) => onChange({ enabled: value })}
           icon={settings.enabled ? Bell : BellOff}
         />
-        <div className="grid gap-2">
+        <div className="grid gap-2 ui-cascade">
           <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">
             What should appear?
           </p>
