@@ -883,6 +883,7 @@ export default function App() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
+            className="workspace-page-frame"
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
@@ -892,6 +893,8 @@ export default function App() {
               <StudioView
                 status={status}
                 cameraBusy={cameraBusy}
+                cameraError={/camera|microphone|permission|recording failed|unable to start recording|video frames/i.test(error) ? error : ''}
+                practiceMode={chosen}
                 topic={topic}
                 speakingTopic={speakingTopic}
                 phase={phase}
