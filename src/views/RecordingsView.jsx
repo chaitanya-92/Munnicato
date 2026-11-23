@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, RefreshCw, Video, Mic, ArrowRight, ExternalLink, X } from 'lucide-react';
+import { Search, RefreshCw, Video, ArrowRight, ExternalLink, X, Pencil, Trash2, Plus } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
@@ -17,6 +17,9 @@ export default function RecordingsView({
   loadingRecords = false,
   setSelected,
   navigate,
+  onCreate,
+  onEdit,
+  onDelete,
 }) {
   return (
     <section id="library" className="recordings-page mt-5 w-full" aria-busy={loadingRecords}>
@@ -27,6 +30,11 @@ export default function RecordingsView({
           detail="Replay audio and video sessions and review your speaking feedback."
         />
         <div className="flex flex-wrap gap-2 items-center">
+          {status?.connected && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}>
+              <Plus size={15} /> New recording
+            </button>
+          )}
           <div className="input input-bordered flex items-center gap-2 w-full sm:w-60">
             <Search size={15} className="opacity-55 shrink-0" />
             <input
@@ -103,19 +111,42 @@ export default function RecordingsView({
                   <p className="line-clamp-2 text-xs text-base-content/70">
                     {r.prompt || 'Speaking practice'}
                   </p>
-                  <div className="card-actions mt-2">
+                  {r.notes && (
+                    <p className="recording-card-notes line-clamp-2">
+                      <span className="font-semibold">Notes:</span> {r.notes}
+                    </p>
+                  )}
+                  <div className="card-actions recording-card-actions mt-2">
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
                       onClick={() => setSelected(r)}
+                      aria-label={'View recording ' + r.title}
                     >
-                      View feedback <ArrowRight size={14} />
+                      View <ArrowRight size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => onEdit(r)}
+                      aria-label={'Edit recording ' + r.title}
+                    >
+                      <Pencil size={14} /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-error btn-sm recording-card-delete"
+                      onClick={() => onDelete(r)}
+                      aria-label={'Delete recording ' + r.title}
+                    >
+                      <Trash2 size={14} /> Delete
                     </button>
                     <a
                       className="btn btn-ghost btn-sm"
                       href={r.driveUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
+                      aria-label={'Open ' + r.title + ' in Google Drive'}
                     >
                       Drive <ExternalLink size={14} />
                     </a>
@@ -164,9 +195,9 @@ export default function RecordingsView({
                   <button
                     type="button"
                     className="btn btn-primary btn-sm self-start"
-                    onClick={() => navigate('studio')}
+                    onClick={onCreate}
                   >
-                    Start another practice <ArrowRight size={14} />
+                    <Plus size={15} /> New recording
                   </button>
                 </div>
               </aside>
@@ -199,8 +230,8 @@ export default function RecordingsView({
                   : 'Sign in with an approved Google account to view recordings.'}
             </p>
             <div className="card-actions mt-3">
-              <button type="button" className="btn btn-primary" onClick={() => navigate('studio')}>
-                Open studio
+              <button type="button" className="btn btn-primary" onClick={status?.connected ? onCreate : () => navigate('studio')}>
+                {status?.connected ? 'New recording' : 'Open studio'}
               </button>
             </div>
           </div>
