@@ -6,7 +6,9 @@ test('identical in-flight library/status/settings reads share one network reques
   const originalFetch = globalThis.fetch;
   let count = 0;
   let release;
-  const gate = new Promise((resolve) => { release = resolve; });
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
   globalThis.fetch = async () => {
     count += 1;
     await gate;
