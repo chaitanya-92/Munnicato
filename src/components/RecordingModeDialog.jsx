@@ -25,7 +25,7 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
         <div>
           <h2 className="text-base font-semibold">How would you like to practice?</h2>
           <p className="mt-1 text-xs text-base-content/55">
-            Choose video or voice. Your selected exercise will carry over.
+            {exercise?.prompt ? 'Choose video or voice. Your selected exercise will carry over.' : 'Choose video or voice to start a new recording.'}
           </p>
         </div>
         <button
