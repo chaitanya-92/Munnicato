@@ -6,7 +6,7 @@ function Logo() {
       <span className="brand-mark">
         <Mic2 size={17} />
       </span>
-      <strong className="text-[19px] font-semibold tracking-[-.045em] text-[#26252b]">
+      <strong className="brand-wordmark text-[19px] font-semibold tracking-[-.045em] text-base-content">
         Munnicato<span className="text-primary">.</span>
       </strong>
     </div>
