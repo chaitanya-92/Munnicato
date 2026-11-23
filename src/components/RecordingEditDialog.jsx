@@ -15,7 +15,8 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
   const cleanedTitle = title.trim();
   const cleanedNotes = notes.trim();
   const dirty = cleanedTitle !== (record.title || '') || cleanedNotes !== (record.notes || '');
-  const valid = cleanedTitle.length > 0 && cleanedTitle.length <= TITLE_MAX && cleanedNotes.length <= NOTES_MAX;
+  const valid =
+    cleanedTitle.length > 0 && cleanedTitle.length <= TITLE_MAX && cleanedNotes.length <= NOTES_MAX;
 
   const requestClose = () => {
     if (saving) return;
@@ -46,16 +47,25 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
       >
         <div className="recording-edit-header">
           <div className="recording-edit-title">
-            <span className="recording-edit-icon" aria-hidden="true"><FilePenLine size={19} /></span>
+            <span className="recording-edit-icon" aria-hidden="true">
+              <FilePenLine size={19} />
+            </span>
             <div>
               <h2 className="text-base font-semibold">Edit recording details</h2>
-              <p className="text-xs text-base-content/60 mt-1">Update how this session appears in your library.</p>
+              <p className="text-xs text-base-content/60 mt-1">
+                Update how this session appears in your library.
+              </p>
             </div>
           </div>
           <button
-            type="button" className="btn btn-ghost btn-sm btn-square"
-            onClick={requestClose} disabled={saving} aria-label="Close editing"
-          ><X size={17} /></button>
+            type="button"
+            className="btn btn-ghost btn-sm btn-square"
+            onClick={requestClose}
+            disabled={saving}
+            aria-label="Close editing"
+          >
+            <X size={17} />
+          </button>
         </div>
         <form onSubmit={save} className="recording-edit-body">
           <label className="recording-edit-label" htmlFor="recording-edit-title">
@@ -72,9 +82,12 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
             disabled={saving}
             placeholder="e.g. Monday speaking practice"
           />
-          <p className="recording-edit-counter">{title.length}/{TITLE_MAX} characters</p>
+          <p className="recording-edit-counter">
+            {title.length}/{TITLE_MAX} characters
+          </p>
           <label className="recording-edit-label mt-3" htmlFor="recording-edit-notes">
-            Personal notes <span className="text-base-content/50 text-xs font-normal">(optional)</span>
+            Personal notes{' '}
+            <span className="text-base-content/50 text-xs font-normal">(optional)</span>
           </label>
           <textarea
             id="recording-edit-notes"
@@ -86,17 +99,36 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
             disabled={saving}
             placeholder="What went well? What should you improve next time?"
           />
-          <p className="recording-edit-counter">{notes.length}/{NOTES_MAX} characters</p>
+          <p className="recording-edit-counter">
+            {notes.length}/{NOTES_MAX} characters
+          </p>
           <div className="recording-edit-info">
             The original recording, practice prompt and AI feedback will not change.
           </div>
-          {error && <div className="recording-edit-error" role="alert">{error}</div>}
+          {error && (
+            <div className="recording-edit-error" role="alert">
+              {error}
+            </div>
+          )}
           <div className="recording-edit-actions">
-            <button type="button" className="btn btn-outline btn-sm" onClick={requestClose} disabled={saving}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={requestClose}
+              disabled={saving}
+            >
               Cancel
             </button>
-            <button type="submit" className="btn btn-primary btn-sm" disabled={!valid || !dirty || saving}>
-              {saving ? <span className="loading loading-spinner loading-xs" /> : <Check size={15} />}
+            <button
+              type="submit"
+              className="btn btn-primary btn-sm"
+              disabled={!valid || !dirty || saving}
+            >
+              {saving ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <Check size={15} />
+              )}
               {saving ? 'Saving…' : 'Save changes'}
             </button>
           </div>
@@ -111,18 +143,22 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
         >
           <div className="flex items-start gap-3">
             <span className="recording-discard-icon" aria-hidden="true">
-              <AlertTriangle size={20}/>
+              <AlertTriangle size={20} />
             </span>
             <div>
               <h2 className="text-base font-semibold">Discard changes?</h2>
               <p className="mt-2 text-sm text-base-content/70 leading-relaxed">
-                Your edits to <strong>{record.title}</strong> have not been saved.
-                Leaving now will discard them.
+                Your edits to <strong>{record.title}</strong> have not been saved. Leaving now will
+                discard them.
               </p>
             </div>
           </div>
           <div className="mt-5 flex flex-wrap justify-end gap-2">
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => setConfirmDiscard(false)}>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setConfirmDiscard(false)}
+            >
               Keep editing
             </button>
             <button type="button" className="btn btn-error btn-sm" onClick={onClose}>
