@@ -1,4 +1,5 @@
 import React from 'react';
+import DaisySelect from '../components/DaisySelect.jsx';
 import {
   Bell,
   BellOff,
@@ -208,44 +209,35 @@ export default function SettingsView({
           />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="text-xs flex flex-col gap-1.5">
+          <div className="text-xs flex flex-col gap-1.5">
             <span className="font-semibold flex items-center gap-1.5">
               <Clock3 size={14} /> New card every
             </span>
-            <select
-              className="select select-bordered w-full"
-              aria-label="Popup frequency"
+            <DaisySelect
+              label="Popup frequency"
               disabled={loading || saving}
               value={settings.intervalSeconds}
-              onChange={(event) => onChange({ intervalSeconds: Number(event.target.value) })}
-            >
-              {NUDGE_INTERVALS.map((seconds) => (
-                <option key={seconds} value={seconds}>
-                  {seconds < 60
-                    ? seconds + ' seconds'
-                    : seconds / 60 + (seconds === 60 ? ' minute' : ' minutes')}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs flex flex-col gap-1.5">
+              onChange={(value) => onChange({ intervalSeconds: value })}
+              options={NUDGE_INTERVALS.map((seconds) => ({
+                value: seconds,
+                label: seconds < 60
+                  ? seconds + ' seconds'
+                  : seconds / 60 + (seconds === 60 ? ' minute' : ' minutes'),
+              }))}
+            />
+          </div>
+          <div className="text-xs flex flex-col gap-1.5">
             <span className="font-semibold flex items-center gap-1.5">
               <Eye size={14} /> Keep each card visible for
             </span>
-            <select
-              className="select select-bordered w-full"
-              aria-label="Popup duration"
+            <DaisySelect
+              label="Popup duration"
               disabled={loading || saving}
               value={settings.displaySeconds}
-              onChange={(event) => onChange({ displaySeconds: Number(event.target.value) })}
-            >
-              {NUDGE_DURATIONS.map((seconds) => (
-                <option key={seconds} value={seconds}>
-                  {seconds} seconds
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={(value) => onChange({ displaySeconds: value })}
+              options={NUDGE_DURATIONS.map((seconds) => ({ value: seconds, label: seconds + ' seconds' }))}
+            />
+          </div>
         </div>
         <div>
           <p className="text-xs font-semibold mb-2 flex gap-1.5 items-center">
