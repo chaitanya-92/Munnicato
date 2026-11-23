@@ -31,6 +31,7 @@ export default function App() {
     [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
+    [deleteError, setDeleteError] = useState(''),
     [practiceChoice, setPracticeChoice] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
     [voiceBusy, setVoiceBusy] = useState(false),
@@ -519,6 +520,7 @@ export default function App() {
   const remove = async (r) => {
     if (deleting) return;
     setDeleting(true);
+    setDeleteError('');
     try {
       await request('/api/recordings/' + r.id, { method: 'DELETE' });
       setRecords((a) => a.filter((x) => x.id !== r.id));
@@ -526,7 +528,7 @@ export default function App() {
       setPendingDelete(null);
       setMessage('Recording deleted from Drive and library.');
     } catch (e) {
-      setError('Could not delete recording: ' + e.message);
+      setDeleteError('Could not delete recording: ' + e.message);
     } finally {
       setDeleting(false);
     }
@@ -534,6 +536,7 @@ export default function App() {
   const confirmDelete = (record) => {
     // A delete confirmation replaces (rather than stacks over) the detail viewer.
     setSelected(null);
+    setDeleteError('');
     setPendingDelete(record);
   };
   const logout = async () => {
@@ -766,9 +769,13 @@ export default function App() {
         <DeleteConfirm
           key={pendingDelete.id}
           record={pendingDelete}
-          cancel={() => setPendingDelete(null)}
+          cancel={() => {
+            setPendingDelete(null);
+            setDeleteError('');
+          }}
           confirm={() => remove(pendingDelete)}
           deleting={deleting}
+          error={deleteError}
         />
       )}
       <PointerHand />
