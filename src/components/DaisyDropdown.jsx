@@ -1,4 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { LayoutGroup } from 'motion/react';
+import { SlidingIndicator } from './motion/PremiumMotion.jsx';
 import { Check, ChevronDown } from 'lucide-react';
 
 /**
@@ -12,6 +14,7 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
   const optionRefs = useRef([]);
   const [open, setOpen] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
+  const [hoveredOption, setHoveredOption] = useState(null);
   const [availableBelow, setAvailableBelow] = useState(248);
   const selectedIndex = Math.max(
     0,
@@ -116,7 +119,9 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
             role="listbox"
             aria-label={label}
             onKeyDown={onListKeyDown}
+            onPointerLeave={() => setHoveredOption(null)}
           >
+            <LayoutGroup id={'device-options-' + id}>
             {options.map((option, index) => (
               <button
                 type="button"
@@ -125,8 +130,11 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
                 ref={(node) => {
                   optionRefs.current[index] = node;
                 }}
+                onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredOption(index); }}
+                onFocus={() => setHoveredOption(index)}
+                onBlur={() => setHoveredOption(null)}
                 className={
-                  'device-picker-option stack-enter' +
+                  'device-picker-option motion-pill-item stack-enter' +
                   (index === selectedIndex ? ' is-selected' : '')
                 }
                 style={{ '--stack-index': Math.min(index, 12) }}
@@ -135,10 +143,12 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
                 onClick={() => choose(index)}
                 onMouseEnter={() => setFocusIndex(index)}
               >
-                <span className="device-picker-option-label">{option.label}</span>
-                {index === selectedIndex && <Check size={15} aria-hidden="true" />}
+                <SlidingIndicator active={index === selectedIndex} hovered={hoveredOption === index} rounded={false} />
+                <span className="motion-pill-content"><span className="device-picker-option-label">{option.label}</span>
+                {index === selectedIndex && <Check size={15} aria-hidden="true" />}</span>
               </button>
             ))}
+            </LayoutGroup>
           </div>
         </div>
       )}
