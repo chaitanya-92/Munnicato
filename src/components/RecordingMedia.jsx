@@ -235,7 +235,10 @@ export default function RecordingMedia({
               <strong>Voice playback</strong>
               <small>Private session · {clock(Math.round(safeDuration))}</small>
             </span>
-            <label className="swap swap-rotate tooltip tooltip-left recording-audio-mute" data-tip={audioMuted ? 'Unmute recording' : 'Mute recording'}>
+            <label
+              className="swap swap-rotate tooltip tooltip-left recording-audio-mute"
+              data-tip={audioMuted ? 'Unmute recording' : 'Mute recording'}
+            >
               <input
                 type="checkbox"
                 aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
