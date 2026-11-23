@@ -230,3 +230,44 @@
  .workspace-shell .settings-save-dock .settings-save-actions { width: min(100%, 360px); }
  .workspace-shell .settings-save-dock .settings-save-actions .btn { flex: 1; }
 }
+
+/* Native DaisyUI tooltip pseudos are replaced by an anchored portal so a
+   tooltip near the viewport edge never clips behind a card or popover. */
+.workspace-shell[data-tooltips='on'] .tooltip[data-tip]::before,
+.workspace-shell[data-tooltips='on'] .tooltip[data-tip]::after {
+  display: none !important;
+}
+.muni-tooltip-layer {
+  position: fixed;
+  z-index: 500;
+  width: max-content;
+  max-width: min(195px, calc(100vw - 24px));
+  pointer-events: none;
+  user-select: none;
+  padding: 7px 10px;
+  color: #f9f7fa;
+  background: #29303a;
+  border: 1px solid #505762;
+  border-radius: 7px;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 30%);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.42;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  animation: muni-tooltip-in 120ms ease-out both;
+}
+body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
+  color: #263145;
+  background: #ffffff;
+  border-color: #d9dfeb;
+  box-shadow: 0 12px 28px rgb(35 42 56 / 18%);
+}
+@keyframes muni-tooltip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .muni-tooltip-layer { animation: none; }
+}
