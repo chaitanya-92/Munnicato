@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { classifyDriveUploadError, driveErrorDetails } from '../server/drive-errors.js';
+import { classifyDriveUploadError, driveErrorDetails, googleDriveApiSetupUrl } from '../server/drive-errors.js';
 
 function googleError(status, reason, message = 'Google rejected this API call') {
   return {
@@ -11,11 +11,27 @@ function googleError(status, reason, message = 'Google rejected this API call') 
   };
 }
 
+describe('Google Drive enablement link', () => {
+  it('targets the Munnicato Google Cloud project', () => {
+    assert.equal(
+      googleDriveApiSetupUrl('munnicato-781ae'),
+      'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
+    );
+  });
+  it('does not allow arbitrary untrusted redirect URLs as project IDs', () => {
+    assert.equal(
+      googleDriveApiSetupUrl('https://attacker.example/?project=wrong'),
+      'https://console.cloud.google.com/apis/library/drive.googleapis.com',
+    );
+  });
+});
+
 describe('Google Drive upload error classification', () => {
   it('explains one-time app owner setup rather than asking every user to enable Drive', () => {
     const response = classifyDriveUploadError(
       googleError(403, 'accessNotConfigured'),
       'create_folders',
+      'munnicato-781ae',
     );
     assert.equal(response.status, 503);
     assert.equal(response.code, 'DRIVE_API_DISABLED');
@@ -23,7 +39,7 @@ describe('Google Drive upload error classification', () => {
     assert.match(response.error, /one-time setup/);
     assert.equal(
       response.helpUrl,
-      'https://console.cloud.google.com/apis/library/drive.googleapis.com',
+      'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
     );
   });
 
