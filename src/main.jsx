@@ -10,6 +10,8 @@ import './styles/playback-fixes.css';
 import './styles/interaction-polish.css';
 import './styles/settings-tooltip-fixes.css';
 import './styles/release-polish.css';
+import './styles/reactbits-enhancements.css';
+import './styles/landing.css';
 
 const container = document.getElementById('root');
 
