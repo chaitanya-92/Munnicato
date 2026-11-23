@@ -817,6 +817,10 @@ export default function App() {
               if (status?.connected) navigate('studio');
               else window.location.assign('/#studio');
             }}
+            onOpenVoice={() => {
+              if (status?.connected) navigate('voice');
+              else window.location.assign('/#voice');
+            }}
           />
         </React.Suspense>
       </div>
