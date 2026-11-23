@@ -8,7 +8,6 @@ import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import RecorderStatus from '../components/RecorderStatus.jsx';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
-import DriveAccessStatus from '../components/DriveAccessStatus.jsx';
 
 export default function VoiceRecorderView({ connected, onSaved, onPendingChange, practice }) {
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset } = useVoiceRecorder();
@@ -90,7 +89,6 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
           <RecorderStatus phase={phase} kind="audio" />
         </div>
 
-        <DriveAccessStatus connected={connected} />
         {(topicTitle || practice?.prompt) && (
           <div className="rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs text-base-content/75">
             <span className="font-semibold">
