@@ -64,7 +64,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   });
 
   await page.goto('/#recordings');
-  await expect(page.getByText('Practice presentation')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Practice presentation' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search recordings' }).fill('no-match');
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search recordings' }).fill('practice');
