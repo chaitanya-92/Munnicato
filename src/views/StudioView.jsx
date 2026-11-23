@@ -148,7 +148,13 @@ export default function StudioView({
     if (cameraError) setDeviceIssue(cameraError);
     else if (cameraBusy || hasCamera) setDeviceIssue('');
   }, [cameraError, cameraBusy, hasCamera]);
-  const guideTitle = speakingTopic?.title || (topic ? (practiceMode?.id === 'free' ? 'Coaching practice' : practiceMode?.name || 'Coaching practice') : practiceMode?.name || 'Free practice');
+  const guideTitle =
+    speakingTopic?.title ||
+    (topic
+      ? practiceMode?.id === 'free'
+        ? 'Coaching practice'
+        : practiceMode?.name || 'Coaching practice'
+      : practiceMode?.name || 'Free practice');
   const guidePrompt = speakingTopic?.title
     ? 'Use this topic as your starting point. Speak in your own words.'
     : topic || practiceMode?.prompt || 'Choose any topic that matters to you.';
@@ -158,7 +164,9 @@ export default function StudioView({
   const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || saving;
 
   useEffect(() => {
-    setFullscreenSupported(Boolean(document.fullscreenEnabled && previewRef.current?.requestFullscreen));
+    setFullscreenSupported(
+      Boolean(document.fullscreenEnabled && previewRef.current?.requestFullscreen),
+    );
     const onChange = () => setFullscreen(document.fullscreenElement === previewRef.current);
     document.addEventListener('fullscreenchange', onChange);
     return () => document.removeEventListener('fullscreenchange', onChange);
@@ -180,15 +188,23 @@ export default function StudioView({
   };
 
   return (
-    <section id="studio" className="studio-workspace studio-premium w-full ui-reveal" aria-labelledby="studio-page-title">
+    <section
+      id="studio"
+      className="studio-workspace studio-premium w-full ui-reveal"
+      aria-labelledby="studio-page-title"
+    >
       <header className="studio-page-heading">
         <div className="studio-page-heading-copy">
-          <span className="studio-overline"><CircleDot size={13} /> YOUR PRACTICE STUDIO</span>
+          <span className="studio-overline">
+            <CircleDot size={13} /> YOUR PRACTICE STUDIO
+          </span>
           <h1 id="studio-page-title">Video Studio</h1>
           <p>One focused session. A stronger, clearer way to communicate.</p>
         </div>
         <div className="studio-session-chips">
-          <span className="studio-session-duration"><Clock3 size={15} /> {clock(duration)} session</span>
+          <span className="studio-session-duration">
+            <Clock3 size={15} /> {clock(duration)} session
+          </span>
           <RecorderStatus phase={phase} />
         </div>
       </header>
@@ -196,7 +212,10 @@ export default function StudioView({
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
           <ShieldCheck size={19} />
-          <span>Google Drive saving is unavailable until Google OAuth is configured. You can still prepare and record locally.</span>
+          <span>
+            Google Drive saving is unavailable until Google OAuth is configured. You can still
+            prepare and record locally.
+          </span>
         </div>
       )}
 
@@ -204,15 +223,28 @@ export default function StudioView({
         <div className="studio-capture-column">
           <div className="studio-preview-shell">
             <div className="studio-preview-topline">
-              <span className="studio-preview-label"><Video size={14} /> Camera preview</span>
+              <span className="studio-preview-label">
+                <Video size={14} /> Camera preview
+              </span>
               <span className="studio-preview-local">
-                {inReview ? 'LOCAL RECORDING · NOT YET SAVED' : phase === 'ready' ? 'CAMERA CONNECTED' : isLive ? 'RECORDING IN PROGRESS' : phase === 'processing' ? 'FINALIZING SESSION' : 'PRIVATE PREVIEW'}
+                {inReview
+                  ? 'LOCAL RECORDING · NOT YET SAVED'
+                  : phase === 'ready'
+                    ? 'CAMERA CONNECTED'
+                    : isLive
+                      ? 'RECORDING IN PROGRESS'
+                      : phase === 'processing'
+                        ? 'FINALIZING SESSION'
+                        : 'PRIVATE PREVIEW'}
               </span>
             </div>
 
             <div
               ref={previewRef}
-              className={'studio-preview relative mx-auto flex w-full items-center justify-center overflow-hidden' + (isLive ? ' is-recording' : '')}
+              className={
+                'studio-preview relative mx-auto flex w-full items-center justify-center overflow-hidden' +
+                (isLive ? ' is-recording' : '')
+              }
               aria-label="Video Studio preview"
             >
               {inReview && exportKind === 'audio' && audioUrl ? (
@@ -223,82 +255,237 @@ export default function StudioView({
                   <audio src={audioUrl} controls preload="metadata" className="w-full" />
                 </div>
               ) : inReview && videoBlob && videoUrl ? (
-                <video src={videoUrl} controls playsInline preload="metadata" className="studio-playback-video h-full w-full" aria-label="Review your recorded video" />
+                <video
+                  src={videoUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="studio-playback-video h-full w-full"
+                  aria-label="Review your recorded video"
+                />
               ) : phase === 'processing' ? (
-                <motion.div className="studio-preview-message" role="status" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.22 }}>
+                <motion.div
+                  className="studio-preview-message"
+                  role="status"
+                  initial={reduced ? false : { opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: reduced ? 0 : 0.22 }}
+                >
                   <span className="loading loading-spinner loading-lg text-primary" />
                   <h2>Finalizing your recording</h2>
                   <p>Preparing your local video for review. Do not close this page.</p>
                 </motion.div>
               ) : hasCamera ? (
-                <video ref={player} autoPlay muted playsInline className="studio-camera-video h-full w-full scale-x-[-1] object-contain" aria-label="Live camera preview" />
+                <video
+                  ref={player}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="studio-camera-video h-full w-full scale-x-[-1] object-contain"
+                  aria-label="Live camera preview"
+                />
               ) : (
-                <motion.div className="studio-preview-message studio-camera-off" initial={reduced ? false : { opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.25 }}>
-                  <div className="studio-camera-icon" aria-hidden="true"><VideoOff size={31} strokeWidth={1.5} /><span><Mic2 size={15} /></span></div>
-                  <span className="studio-preview-overline">{cameraBusy ? 'CONNECTING DEVICES' : 'YOUR CAMERA IS OFF'}</span>
-                  <h2>{cameraBusy ? 'Preparing your studio…' : deviceIssue ? 'Camera connection needs attention' : 'Ready when you are.'}</h2>
-                  <p>{cameraBusy ? 'Allow camera and microphone access when your browser asks.' : deviceIssue || 'Enable your camera and microphone to start a private five-minute practice.'}</p>
-                  <button type="button" className="btn btn-primary studio-enable-camera" onClick={openCamera} disabled={cameraBusy || saving}>
-                    {cameraBusy ? <span className="loading loading-spinner loading-sm" /> : <Camera size={17} />}
-                    {cameraBusy ? 'Connecting…' : deviceIssue ? 'Try camera again' : 'Enable camera'}
+                <motion.div
+                  className="studio-preview-message studio-camera-off"
+                  initial={reduced ? false : { opacity: 0, y: 9 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduced ? 0 : 0.25 }}
+                >
+                  <div className="studio-camera-icon" aria-hidden="true">
+                    <VideoOff size={31} strokeWidth={1.5} />
+                    <span>
+                      <Mic2 size={15} />
+                    </span>
+                  </div>
+                  <span className="studio-preview-overline">
+                    {cameraBusy ? 'CONNECTING DEVICES' : 'YOUR CAMERA IS OFF'}
+                  </span>
+                  <h2>
+                    {cameraBusy
+                      ? 'Preparing your studio…'
+                      : deviceIssue
+                        ? 'Camera connection needs attention'
+                        : 'Ready when you are.'}
+                  </h2>
+                  <p>
+                    {cameraBusy
+                      ? 'Allow camera and microphone access when your browser asks.'
+                      : deviceIssue ||
+                        'Enable your camera and microphone to start a private five-minute practice.'}
+                  </p>
+                  <button
+                    type="button"
+                    className="btn btn-primary studio-enable-camera"
+                    onClick={openCamera}
+                    disabled={cameraBusy || saving}
+                  >
+                    {cameraBusy ? (
+                      <span className="loading loading-spinner loading-sm" />
+                    ) : (
+                      <Camera size={17} />
+                    )}
+                    {cameraBusy
+                      ? 'Connecting…'
+                      : deviceIssue
+                        ? 'Try camera again'
+                        : 'Enable camera'}
                   </button>
-                  {!cameraBusy && <span className="studio-preview-privacy"><ShieldCheck size={13} /> Nothing is uploaded until you choose to save.</span>}
+                  {!cameraBusy && (
+                    <span className="studio-preview-privacy">
+                      <ShieldCheck size={13} /> Nothing is uploaded until you choose to save.
+                    </span>
+                  )}
                 </motion.div>
               )}
               {isLive && (
-                <div className="studio-live-overlay" role="status" aria-label={'Recording ' + clock(seconds) + ' of ' + clock(duration)}>
-                  <span className="studio-live-indicator"><span className="studio-live-dot" /> LIVE</span>
-                  <span className="studio-live-time">{clock(seconds)} <span>/ {clock(duration)}</span></span>
+                <div
+                  className="studio-live-overlay"
+                  role="status"
+                  aria-label={'Recording ' + clock(seconds) + ' of ' + clock(duration)}
+                >
+                  <span className="studio-live-indicator">
+                    <span className="studio-live-dot" /> LIVE
+                  </span>
+                  <span className="studio-live-time">
+                    {clock(seconds)} <span>/ {clock(duration)}</span>
+                  </span>
                 </div>
               )}
               {inReview && (
-                <span className="studio-local-overlay"><CircleDot size={12} /> Local preview · not uploaded</span>
+                <span className="studio-local-overlay">
+                  <CircleDot size={12} /> Local preview · not uploaded
+                </span>
               )}
-              {fullscreen && <button type="button" className="btn btn-ghost btn-sm studio-fullscreen-exit" onClick={toggleFullscreen} aria-label="Exit fullscreen"><Minimize2 size={17} /> Exit fullscreen</button>}
+              {fullscreen && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm studio-fullscreen-exit"
+                  onClick={toggleFullscreen}
+                  aria-label="Exit fullscreen"
+                >
+                  <Minimize2 size={17} /> Exit fullscreen
+                </button>
+              )}
             </div>
 
-            <div className="studio-record-progress" role="progressbar" aria-label="Session duration" aria-valuemin={0} aria-valuemax={duration} aria-valuenow={Math.min(seconds, duration)}>
-              <motion.span animate={{ width: Math.min(100, (seconds / Math.max(duration, 1)) * 100) + '%' }} transition={{ duration: reduced ? 0 : 0.22 }} />
+            <div
+              className="studio-record-progress"
+              role="progressbar"
+              aria-label="Session duration"
+              aria-valuemin={0}
+              aria-valuemax={duration}
+              aria-valuenow={Math.min(seconds, duration)}
+            >
+              <motion.span
+                animate={{ width: Math.min(100, (seconds / Math.max(duration, 1)) * 100) + '%' }}
+                transition={{ duration: reduced ? 0 : 0.22 }}
+              />
             </div>
           </div>
 
           <div className="studio-capture-dock" aria-label="Recording controls">
             <div className="studio-dock-left">
               {showCameraAction && (
-                <button type="button" className="btn btn-outline studio-dock-camera" onClick={phase === 'ready' ? release : openCamera} disabled={busy} aria-label={phase === 'ready' ? 'Disable camera and microphone' : 'Enable camera and microphone'}>
-                  {cameraBusy ? <span className="loading loading-spinner loading-xs" /> : phase === 'ready' ? <VideoOff size={17} /> : <Video size={17} />}
-                  <span>{cameraBusy ? 'Connecting' : phase === 'ready' ? 'Camera on' : 'Camera off'}</span>
+                <button
+                  type="button"
+                  className="btn btn-outline studio-dock-camera"
+                  onClick={phase === 'ready' ? release : openCamera}
+                  disabled={busy}
+                  aria-label={
+                    phase === 'ready'
+                      ? 'Disable camera and microphone'
+                      : 'Enable camera and microphone'
+                  }
+                >
+                  {cameraBusy ? (
+                    <span className="loading loading-spinner loading-xs" />
+                  ) : phase === 'ready' ? (
+                    <VideoOff size={17} />
+                  ) : (
+                    <Video size={17} />
+                  )}
+                  <span>
+                    {cameraBusy ? 'Connecting' : phase === 'ready' ? 'Camera on' : 'Camera off'}
+                  </span>
                 </button>
               )}
-              <div ref={meterRef} className={'studio-mic-meter' + (hasLevel ? ' is-active' : '')} aria-label={hasMic ? 'Microphone connected' : 'Microphone off'}>
+              <div
+                ref={meterRef}
+                className={'studio-mic-meter' + (hasLevel ? ' is-active' : '')}
+                aria-label={hasMic ? 'Microphone connected' : 'Microphone off'}
+              >
                 <Mic2 size={16} aria-hidden="true" />
-                <span className="studio-mic-meter-label">{hasMic ? 'Mic connected' : 'Mic off'}</span>
-                <span className="studio-mic-meter-track" aria-hidden="true"><i /></span>
+                <span className="studio-mic-meter-label">
+                  {hasMic ? 'Mic connected' : 'Mic off'}
+                </span>
+                <span className="studio-mic-meter-track" aria-hidden="true">
+                  <i />
+                </span>
               </div>
             </div>
 
             <div className="studio-dock-main">
               {['idle', 'ready'].includes(phase) && (
-                <button type="button" className="btn btn-primary studio-record-main" aria-label="Start recording" onClick={start} disabled={phase !== 'ready' || cameraBusy || saving}>
+                <button
+                  type="button"
+                  className="btn btn-primary studio-record-main"
+                  aria-label="Start recording"
+                  onClick={start}
+                  disabled={phase !== 'ready' || cameraBusy || saving}
+                >
                   <span className="studio-record-dot" aria-hidden="true" />
                   Start recording
                 </button>
               )}
               {isLive && (
-                <button type="button" className="btn btn-error studio-record-main studio-stop-button" aria-label="Stop recording" onClick={finish}>
+                <button
+                  type="button"
+                  className="btn btn-error studio-record-main studio-stop-button"
+                  aria-label="Stop recording"
+                  onClick={finish}
+                >
                   <Square size={15} fill="currentColor" aria-hidden="true" /> Stop recording
                 </button>
               )}
               {phase === 'processing' && (
-                <span role="status" className="studio-processing-label"><span className="loading loading-spinner loading-sm" /> Finalizing…</span>
+                <span role="status" className="studio-processing-label">
+                  <span className="loading loading-spinner loading-sm" /> Finalizing…
+                </span>
               )}
               {inReview && (
                 <div className="studio-review-actions">
-                  <button type="button" className="btn btn-outline" onClick={retake} disabled={saving}><RotateCcw size={15} /> Retake</button>
-                  <button type="button" className="btn btn-outline" onClick={edit} disabled={!videoBlob || exportKind === 'audio' || saving}><Pencil size={15} /> Edit video</button>
-                  <button type="button" className="btn btn-primary" disabled={saveDisabled} onClick={save}>
-                    {saving ? <span className="loading loading-spinner loading-xs" /> : <CloudUpload size={16} />}
-                    {saving ? 'Uploading…' : exportKind === 'audio' ? 'Save audio to Drive' : 'Save to Google Drive'}
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={retake}
+                    disabled={saving}
+                  >
+                    <RotateCcw size={15} /> Retake
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={edit}
+                    disabled={!videoBlob || exportKind === 'audio' || saving}
+                  >
+                    <Pencil size={15} /> Edit video
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={saveDisabled}
+                    onClick={save}
+                  >
+                    {saving ? (
+                      <span className="loading loading-spinner loading-xs" />
+                    ) : (
+                      <CloudUpload size={16} />
+                    )}
+                    {saving
+                      ? 'Uploading…'
+                      : exportKind === 'audio'
+                        ? 'Save audio to Drive'
+                        : 'Save to Google Drive'}
                   </button>
                 </div>
               )}
@@ -306,12 +493,26 @@ export default function StudioView({
 
             <div className="studio-dock-right">
               {showDevices && (
-                <button type="button" className={'btn btn-ghost studio-dock-settings' + (devicesOpen ? ' is-open' : '')} onClick={() => setDevicesOpen((old) => !old)} aria-expanded={devicesOpen} aria-controls="studio-device-panel" disabled={cameraBusy}>
+                <button
+                  type="button"
+                  className={'btn btn-ghost studio-dock-settings' + (devicesOpen ? ' is-open' : '')}
+                  onClick={() => setDevicesOpen((old) => !old)}
+                  aria-expanded={devicesOpen}
+                  aria-controls="studio-device-panel"
+                  disabled={cameraBusy}
+                >
                   <Settings2 size={17} /> <span>Devices</span>
                 </button>
               )}
               {fullscreenSupported && (
-                <button type="button" className="btn btn-ghost studio-dock-fullscreen" onClick={toggleFullscreen} disabled={!hasCamera && !inReview} aria-label={fullscreen ? 'Exit fullscreen' : 'Expand preview to fullscreen'} title={fullscreen ? 'Exit fullscreen' : 'Fullscreen preview'}>
+                <button
+                  type="button"
+                  className="btn btn-ghost studio-dock-fullscreen"
+                  onClick={toggleFullscreen}
+                  disabled={!hasCamera && !inReview}
+                  aria-label={fullscreen ? 'Exit fullscreen' : 'Expand preview to fullscreen'}
+                  title={fullscreen ? 'Exit fullscreen' : 'Fullscreen preview'}
+                >
                   {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
                 </button>
               )}
@@ -320,24 +521,74 @@ export default function StudioView({
 
           <AnimatePresence initial={false}>
             {showDevices && devicesOpen && (
-              <motion.div id="studio-device-panel" className="studio-device-panel" initial={reduced ? false : { opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={reduced ? undefined : { opacity: 0, height: 0 }} transition={{ duration: reduced ? 0 : 0.23 }}>
-                <div className="studio-device-intro"><Settings2 size={17} /><div><strong>Recording devices</strong><span>Choose your camera and microphone, then apply any changes.</span></div></div>
+              <motion.div
+                id="studio-device-panel"
+                className="studio-device-panel"
+                initial={reduced ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={reduced ? undefined : { opacity: 0, height: 0 }}
+                transition={{ duration: reduced ? 0 : 0.23 }}
+              >
+                <div className="studio-device-intro">
+                  <Settings2 size={17} />
+                  <div>
+                    <strong>Recording devices</strong>
+                    <span>Choose your camera and microphone, then apply any changes.</span>
+                  </div>
+                </div>
                 <div className="studio-device-fields">
                   <div className="studio-device-field">
                     <label>Camera input</label>
-                    <DaisyDropdown label="Camera device" value={cameraId} disabled={cameraBusy} onChange={setCameraId} options={[{ value: '', label: 'Default camera' }, ...cameras.map((d, i) => ({ value: d.deviceId, label: d.label || 'Camera ' + (i + 1) }))]} />
+                    <DaisyDropdown
+                      label="Camera device"
+                      value={cameraId}
+                      disabled={cameraBusy}
+                      onChange={setCameraId}
+                      options={[
+                        { value: '', label: 'Default camera' },
+                        ...cameras.map((d, i) => ({
+                          value: d.deviceId,
+                          label: d.label || 'Camera ' + (i + 1),
+                        })),
+                      ]}
+                    />
                   </div>
                   <div className="studio-device-field">
                     <label>Microphone input</label>
-                    <DaisyDropdown label="Microphone device" value={micId} disabled={cameraBusy} onChange={setMicId} options={[{ value: '', label: 'Default microphone' }, ...mics.map((d, i) => ({ value: d.deviceId, label: d.label || 'Microphone ' + (i + 1) }))]} />
+                    <DaisyDropdown
+                      label="Microphone device"
+                      value={micId}
+                      disabled={cameraBusy}
+                      onChange={setMicId}
+                      options={[
+                        { value: '', label: 'Default microphone' },
+                        ...mics.map((d, i) => ({
+                          value: d.deviceId,
+                          label: d.label || 'Microphone ' + (i + 1),
+                        })),
+                      ]}
+                    />
                   </div>
-                  {phase === 'ready' && <button type="button" className="btn btn-outline studio-apply-devices" onClick={openCamera} disabled={cameraBusy}><RefreshCw size={15} /> Apply devices</button>}
+                  {phase === 'ready' && (
+                    <button
+                      type="button"
+                      className="btn btn-outline studio-apply-devices"
+                      onClick={openCamera}
+                      disabled={cameraBusy}
+                    >
+                      <RefreshCw size={15} /> Apply devices
+                    </button>
+                  )}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {fullscreenError && <p className="studio-inline-message text-warning" role="alert"><CircleAlert size={15} /> {fullscreenError}</p>}
+          {fullscreenError && (
+            <p className="studio-inline-message text-warning" role="alert">
+              <CircleAlert size={15} /> {fullscreenError}
+            </p>
+          )}
           {inReview && uploadFailure && (
             <DriveUploadNotice
               issue={uploadFailure}
@@ -349,19 +600,36 @@ export default function StudioView({
           )}
           {inReview && !status?.connected && (
             <div className="alert alert-info studio-inline-alert" role="status">
-              <ShieldCheck size={17} /><span>Sign in with an approved Google account to save this local recording to Drive. You can still review or retake it.</span>
+              <ShieldCheck size={17} />
+              <span>
+                Sign in with an approved Google account to save this local recording to Drive. You
+                can still review or retake it.
+              </span>
             </div>
           )}
           {inReview && !uploadFailure && status?.connected && (
-            <div className="studio-local-note"><ShieldCheck size={14} /> Your session is still stored locally. Review it, then choose Save to Google Drive.</div>
+            <div className="studio-local-note">
+              <ShieldCheck size={14} /> Your session is still stored locally. Review it, then choose
+              Save to Google Drive.
+            </div>
           )}
 
           <label className="studio-ai-consent">
-            <input type="checkbox" className="checkbox checkbox-primary checkbox-sm" checked={aiConsent} onChange={(event) => setAiConsent(event.target.checked)} />
-            <span className="studio-ai-consent-icon"><ShieldCheck size={18} /></span>
+            <input
+              type="checkbox"
+              className="checkbox checkbox-primary checkbox-sm"
+              checked={aiConsent}
+              onChange={(event) => setAiConsent(event.target.checked)}
+            />
+            <span className="studio-ai-consent-icon">
+              <ShieldCheck size={18} />
+            </span>
             <span className="studio-ai-consent-copy">
               <strong>Optional AI transcription & feedback</strong>
-              <span>If enabled, audio may be sent to the configured AI provider when you save this session. Leave unchecked to keep AI analysis off.</span>
+              <span>
+                If enabled, audio may be sent to the configured AI provider when you save this
+                session. Leave unchecked to keep AI analysis off.
+              </span>
             </span>
             <span className="studio-optional-chip">OPTIONAL</span>
           </label>
@@ -369,30 +637,65 @@ export default function StudioView({
 
         <aside className="studio-session-guide" aria-label="Practice session guide">
           <div className="studio-guide-heading">
-            <span className="studio-guide-icon"><Lightbulb size={18} /></span>
-            <div><span className="studio-overline">SESSION GUIDE</span><h2>Your speaking focus</h2></div>
+            <span className="studio-guide-icon">
+              <Lightbulb size={18} />
+            </span>
+            <div>
+              <span className="studio-overline">SESSION GUIDE</span>
+              <h2>Your speaking focus</h2>
+            </div>
           </div>
           <div className="studio-guide-topic">
-            <span className="studio-guide-eyebrow">{speakingTopic ? 'SELECTED SPEAKING TOPIC' : topic || practiceMode?.id !== 'free' ? 'COACHING EXERCISE' : 'FREE PRACTICE'}</span>
+            <span className="studio-guide-eyebrow">
+              {speakingTopic
+                ? 'SELECTED SPEAKING TOPIC'
+                : topic || practiceMode?.id !== 'free'
+                  ? 'COACHING EXERCISE'
+                  : 'FREE PRACTICE'}
+            </span>
             <h3>{guideTitle}</h3>
             <p>{guidePrompt}</p>
           </div>
           <div className="studio-guide-duration">
-            <Clock3 size={16} /><span>Practice target</span><strong>{clock(duration)}</strong>
+            <Clock3 size={16} />
+            <span>Practice target</span>
+            <strong>{clock(duration)}</strong>
           </div>
           <div className="studio-guide-divider" />
           <div className="studio-guide-steps-heading">YOUR PRACTICE FLOW</div>
           <ol className="studio-guide-steps">
             {guideStages.map(({ title, subtitle, icon: Icon }, index) => (
-              <li key={title} className={'studio-guide-step' + (stageIndex === index ? ' is-current' : '') + (stageIndex > index ? ' is-complete' : '')}>
-                <span className="studio-guide-step-icon">{stageIndex > index ? <CheckCircle2 size={16} /> : <Icon size={16} />}</span>
-                <span><strong>{title}</strong><small>{subtitle}</small></span>
-                {stageIndex === index && <ChevronRight size={15} className="studio-guide-step-pointer" />}
+              <li
+                key={title}
+                className={
+                  'studio-guide-step' +
+                  (stageIndex === index ? ' is-current' : '') +
+                  (stageIndex > index ? ' is-complete' : '')
+                }
+              >
+                <span className="studio-guide-step-icon">
+                  {stageIndex > index ? <CheckCircle2 size={16} /> : <Icon size={16} />}
+                </span>
+                <span>
+                  <strong>{title}</strong>
+                  <small>{subtitle}</small>
+                </span>
+                {stageIndex === index && (
+                  <ChevronRight size={15} className="studio-guide-step-pointer" />
+                )}
               </li>
             ))}
           </ol>
-          <div className="studio-guide-tip"><AudioLines size={15} /><p>Focus on one improvement at a time. Small, deliberate repetitions build confidence.</p></div>
-          <div className="studio-guide-privacy"><ShieldCheck size={15} /><span>Private by design · Save only when ready</span></div>
+          <div className="studio-guide-tip">
+            <AudioLines size={15} />
+            <p>
+              Focus on one improvement at a time. Small, deliberate repetitions build confidence.
+            </p>
+          </div>
+          <div className="studio-guide-privacy">
+            <ShieldCheck size={15} />
+            <span>Private by design · Save only when ready</span>
+          </div>
         </aside>
       </div>
     </section>
