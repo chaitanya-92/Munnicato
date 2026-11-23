@@ -16,6 +16,9 @@ function initialState() {
   const savedTheme = safeRead('localStorage', 'munnicato-theme');
   const sidebar = safeRead('sessionStorage', 'munnicato-sidebar');
   const tooltips = safeRead('localStorage', 'munnicato-tooltips');
+  const savedNavigation = safeRead('localStorage', 'munnicato-navigation-mode');
+  const rawMotion = Number(safeRead('localStorage', 'munnicato-motion-intensity'));
+  const motionIntensity = Number.isFinite(rawMotion) && rawMotion >= 0 && rawMotion <= 100 && safeRead('localStorage', 'munnicato-motion-intensity') !== null ? rawMotion : 70;
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
   return {
     theme: THEMES.includes(savedTheme) ? savedTheme : 'munnicato',
@@ -23,6 +26,8 @@ function initialState() {
     sidebarCollapsed: sidebar === 'collapsed',
     mobileNavOpen: false,
     tooltipEnabled: tooltips !== 'off',
+    navigationMode: savedNavigation === 'dock' ? 'dock' : 'sidebar',
+    motionIntensity,
   };
 }
 
@@ -36,6 +41,14 @@ export function uiReducer(state = initialState(), action) {
       return { ...state, sidebarCollapsed: Boolean(action.value) };
     case 'ui/mobile-navigation':
       return { ...state, mobileNavOpen: Boolean(action.value) };
+    case 'ui/navigation-mode':
+      return ['sidebar', 'dock'].includes(action.value)
+        ? { ...state, navigationMode: action.value }
+        : state;
+    case 'ui/motion-intensity':
+      return Number.isFinite(Number(action.value))
+        ? { ...state, motionIntensity: Math.min(100, Math.max(0, Number(action.value))) }
+        : state;
     case 'ui/tooltip-preference':
       return { ...state, tooltipEnabled: Boolean(action.value) };
     default:
@@ -51,6 +64,8 @@ export const uiActions = {
   setSidebarCollapsed: (value) => ({ type: 'ui/sidebar', value }),
   setMobileNavOpen: (value) => ({ type: 'ui/mobile-navigation', value }),
   setTooltipEnabled: (value) => ({ type: 'ui/tooltip-preference', value }),
+  setNavigationMode: (value) => ({ type: 'ui/navigation-mode', value }),
+  setMotionIntensity: (value) => ({ type: 'ui/motion-intensity', value }),
 };
 
 // React 19 built-in external-store subscription avoids an additional React
@@ -72,6 +87,8 @@ export function useUiSetter(action) {
         setSidebarCollapsed: 'sidebarCollapsed',
         setMobileNavOpen: 'mobileNavOpen',
         setTooltipEnabled: 'tooltipEnabled',
+        setNavigationMode: 'navigationMode',
+        setMotionIntensity: 'motionIntensity',
       }[action];
       const value = typeof next === 'function' ? next(uiStore.getState()[key]) : next;
       uiStore.dispatch(uiActions[action](value));
@@ -94,6 +111,12 @@ if (typeof window !== 'undefined') {
       try {
         window.localStorage.setItem('munnicato-tooltips', next.tooltipEnabled ? 'on' : 'off');
       } catch {}
+    }
+    if (next.navigationMode !== previous.navigationMode) {
+      try { window.localStorage.setItem('munnicato-navigation-mode', next.navigationMode); } catch {}
+    }
+    if (next.motionIntensity !== previous.motionIntensity) {
+      try { window.localStorage.setItem('munnicato-motion-intensity', String(next.motionIntensity)); } catch {}
     }
     if (next.sidebarCollapsed !== previous.sidebarCollapsed) {
       try {

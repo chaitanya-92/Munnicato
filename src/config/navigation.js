@@ -49,4 +49,4 @@ export const NAV_ITEMS = [
   },
 ];
 
-export const isView = (name) => NAV_ITEMS.some(({ id }) => id === name);
+export const isView = (name) => name === 'welcome' || NAV_ITEMS.some(({ id }) => id === name);

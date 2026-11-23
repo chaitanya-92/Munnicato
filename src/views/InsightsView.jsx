@@ -4,6 +4,7 @@ import Heading from '../components/Heading.jsx';
 import { PRACTICE_MODES } from '../config/practice.js';
 import { totalScore } from '../lib/format.js';
 import RecordingComparison from '../components/RecordingComparison.jsx';
+import CountUp from '../components/reactbits/CountUp.jsx';
 import { getCoachFocus } from '../config/coaching.js';
 
 export default function InsightsView({ records, todays, avg, onPractice }) {
@@ -43,7 +44,17 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
         ].map(([k, v]) => (
           <div key={k} className="card bg-base-100 border border-base-300 p-4">
             <p className="text-xs text-base-content/60">{k}</p>
-            <b className="text-xl mt-1 tabular-nums">{v}</b>
+            <b className="text-xl mt-1 tabular-nums">
+              {k === 'Total recordings' ? (
+                <CountUp to={records.length} duration={1.1} />
+              ) : k === 'Recorded today' ? (
+                <><CountUp to={todays.length} duration={1.1} /> / 5</>
+              ) : k === 'Practice time' ? (
+                <CountUp to={Math.floor(records.reduce((a, b) => a + (b.duration || 0), 0) / 60)} suffix=" min" duration={1.1} />
+              ) : avg !== null ? (
+                <CountUp to={avg} suffix="/100" duration={1.1} />
+              ) : v}
+            </b>
           </div>
         ))}
       </div>

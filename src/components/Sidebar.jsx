@@ -65,7 +65,7 @@ function SidebarHeader({ collapsed, navigate }) {
       <button
         type="button"
         className="sidebar-brand logo-link"
-        onClick={() => navigate('studio')}
+        onClick={() => navigate('welcome')}
         aria-label="Munnicato home"
       >
         {collapsed ? (
