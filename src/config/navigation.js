@@ -3,6 +3,7 @@ import {
   Mic,
   TrendingUp,
   Library,
+  ListMusic,
   GraduationCap,
   BookOpen,
   MessageCircleQuestion,
@@ -28,7 +29,8 @@ export const NAV_ITEMS = [
     description: 'One question skill daily',
   },
   { id: 'insights', label: 'Insights', icon: TrendingUp, description: 'Your progress' },
-  { id: 'recordings', label: 'Recordings', icon: Library, description: 'Your media library' },
+  { id: 'recordings', label: 'Video Recordings', icon: Library, description: 'Saved video practice' },
+  { id: 'audio-recordings', label: 'Audio Recordings', icon: ListMusic, description: 'Saved voice practice' },
   {
     id: 'settings',
     label: 'Settings',
