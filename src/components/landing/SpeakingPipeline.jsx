@@ -1,37 +1,70 @@
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import {
-  ArrowRight, AudioLines, BookOpen, CheckCircle2, Headphones,
-  Lightbulb, Mic2, RotateCcw, Sparkles, WandSparkles,
+  ArrowRight,
+  AudioLines,
+  BookOpen,
+  CheckCircle2,
+  Headphones,
+  Lightbulb,
+  Mic2,
+  RotateCcw,
+  Sparkles,
+  WandSparkles,
 } from 'lucide-react';
 
 // Original Munnicato workflow visualisation. This is a marketing demonstration,
 // not a recording, backend job monitor or React Bits Pro implementation.
 const nodes = [
   {
-    id: 'topic', title: 'Pick a topic', subtitle: 'A starting point',
-    detail: 'Choose a five-minute speaking topic, a coaching drill, or speak freely about something that matters to you.',
-    eyebrow: '01 / PREPARE', icon: Lightbulb, position: 'topic',
+    id: 'topic',
+    title: 'Pick a topic',
+    subtitle: 'A starting point',
+    detail:
+      'Choose a five-minute speaking topic, a coaching drill, or speak freely about something that matters to you.',
+    eyebrow: '01 / PREPARE',
+    icon: Lightbulb,
+    position: 'topic',
   },
   {
-    id: 'record', title: 'Record your take', subtitle: 'Voice or video',
-    detail: 'Give yourself five minutes to speak. Use the camera when you want to work on presence, or record audio to focus on your voice.',
-    eyebrow: '02 / CAPTURE', icon: Mic2, position: 'record',
+    id: 'record',
+    title: 'Record your take',
+    subtitle: 'Voice or video',
+    detail:
+      'Give yourself five minutes to speak. Use the camera when you want to work on presence, or record audio to focus on your voice.',
+    eyebrow: '02 / CAPTURE',
+    icon: Mic2,
+    position: 'record',
   },
   {
-    id: 'replay', title: 'Watch & listen', subtitle: 'Replay privately',
-    detail: 'Return to a recording from your private library. Notice the pacing, clarity and structure of your actual delivery.',
-    eyebrow: '03 / REVISIT', icon: Headphones, position: 'replay',
+    id: 'replay',
+    title: 'Watch & listen',
+    subtitle: 'Replay privately',
+    detail:
+      'Return to a recording from your private library. Notice the pacing, clarity and structure of your actual delivery.',
+    eyebrow: '03 / REVISIT',
+    icon: Headphones,
+    position: 'replay',
   },
   {
-    id: 'reflect', title: 'Reflect yourself', subtitle: 'One useful takeaway',
-    detail: 'Pick one thing to improve next time. You do not need an AI score to make thoughtful, measurable progress.',
-    eyebrow: '04A / REFLECT', icon: BookOpen, position: 'reflect',
+    id: 'reflect',
+    title: 'Reflect yourself',
+    subtitle: 'One useful takeaway',
+    detail:
+      'Pick one thing to improve next time. You do not need an AI score to make thoughtful, measurable progress.',
+    eyebrow: '04A / REFLECT',
+    icon: BookOpen,
+    position: 'reflect',
   },
   {
-    id: 'coach', title: 'Optional AI feedback', subtitle: 'Only with consent',
-    detail: 'If AI speech feedback is configured and you opt in, use it as an additional perspective. Otherwise, continue with your own review.',
-    eyebrow: '04B / OPTIONAL', icon: Sparkles, position: 'coach',
+    id: 'coach',
+    title: 'Optional AI feedback',
+    subtitle: 'Only with consent',
+    detail:
+      'If AI speech feedback is configured and you opt in, use it as an additional perspective. Otherwise, continue with your own review.',
+    eyebrow: '04B / OPTIONAL',
+    icon: Sparkles,
+    position: 'coach',
   },
 ];
 const paths = [
@@ -50,26 +83,51 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
   const Icon = selected.icon;
   const activeRoute = (path) => path.to === selectedId || path.from === selectedId;
   return (
-    <section className="ml-pipeline-section" id="landing-pipeline"
-      aria-labelledby="ml-pipeline-heading" ref={ref}>
+    <section
+      className="ml-pipeline-section"
+      id="landing-pipeline"
+      aria-labelledby="ml-pipeline-heading"
+      ref={ref}
+    >
       <div className="ml-pipeline-inner">
-        <motion.div className="ml-pipeline-intro"
+        <motion.div
+          className="ml-pipeline-intro"
           initial={reduced ? false : { opacity: 0, y: 35 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: .28 }}
-          transition={{ duration: reduced ? 0 : .65, ease: [.2,1,.3,1] }}>
-          <div className="ml-kicker"><WandSparkles size={15} aria-hidden="true"/> THE MUNNICATO WORKFLOW</div>
-          <h2 id="ml-pipeline-heading">Small steps. <em>A stronger voice.</em></h2>
-          <p>Watch your practice turn into progress. Select any stage to see how the journey works.</p>
+          viewport={{ once: true, amount: 0.28 }}
+          transition={{ duration: reduced ? 0 : 0.65, ease: [0.2, 1, 0.3, 1] }}
+        >
+          <div className="ml-kicker">
+            <WandSparkles size={15} aria-hidden="true" /> THE MUNNICATO WORKFLOW
+          </div>
+          <h2 id="ml-pipeline-heading">
+            Small steps. <em>A stronger voice.</em>
+          </h2>
+          <p>
+            Watch your practice turn into progress. Select any stage to see how the journey works.
+          </p>
         </motion.div>
-        <div className={'ml-pipeline-surface' + (visible && !reduced ? ' ml-pipeline-running' : '')}>
+        <div
+          className={'ml-pipeline-surface' + (visible && !reduced ? ' ml-pipeline-running' : '')}
+        >
           <div className="ml-pipeline-topline">
-            <span className="ml-pipeline-topline-label"><span className="ml-pipeline-live-dot" /> SPEAKING PRACTICE / FLOW</span>
+            <span className="ml-pipeline-topline-label">
+              <span className="ml-pipeline-live-dot" /> SPEAKING PRACTICE / FLOW
+            </span>
             <span className="ml-pipeline-example">ILLUSTRATIVE WORKFLOW</span>
           </div>
-          <div className="ml-pipeline-canvas" role="group" aria-label="Interactive Munnicato speaking workflow">
-            <svg className="ml-pipeline-links" viewBox="0 0 1200 430" preserveAspectRatio="none"
-              aria-hidden="true" focusable="false">
+          <div
+            className="ml-pipeline-canvas"
+            role="group"
+            aria-label="Interactive Munnicato speaking workflow"
+          >
+            <svg
+              className="ml-pipeline-links"
+              viewBox="0 0 1200 430"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              focusable="false"
+            >
               <defs>
                 <linearGradient id="ml-pipeline-gradient" x1="0%" x2="100%">
                   <stop offset="0%" stopColor="#df70a8" />
@@ -81,28 +139,48 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
                 <g key={path.id} className={activeRoute(path) ? 'is-highlighted' : ''}>
                   <path d={path.d} className="ml-pipeline-track" />
                   <path d={path.d} className="ml-pipeline-glow" />
-                  <path d={path.d} className="ml-pipeline-beam"
-                    style={{ animationDelay: '-' + (i * .65) + 's' }} />
+                  <path
+                    d={path.d}
+                    className="ml-pipeline-beam"
+                    style={{ animationDelay: '-' + i * 0.65 + 's' }}
+                  />
                 </g>
               ))}
             </svg>
             {nodes.map(({ id, position, title, subtitle, eyebrow, icon: NodeIcon }, index) => (
               <motion.button
-                key={id} type="button"
-                className={'ml-pipeline-node ml-pipeline-node-' + position + (selectedId === id ? ' is-selected' : '')}
-                initial={reduced ? false : { opacity: 0, y: 20, scale: .94 }}
+                key={id}
+                type="button"
+                className={
+                  'ml-pipeline-node ml-pipeline-node-' +
+                  position +
+                  (selectedId === id ? ' is-selected' : '')
+                }
+                initial={reduced ? false : { opacity: 0, y: 20, scale: 0.94 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true, amount: .25 }}
-                transition={{ duration: reduced ? 0 : .46, delay: reduced ? 0 : .10 + index * .10 }}
-                whileHover={reduced ? undefined : { y: -5, transition: { duration: .18 } }}
-                whileTap={reduced ? undefined : { scale: .985 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{
+                  duration: reduced ? 0 : 0.46,
+                  delay: reduced ? 0 : 0.1 + index * 0.1,
+                }}
+                whileHover={reduced ? undefined : { y: -5, transition: { duration: 0.18 } }}
+                whileTap={reduced ? undefined : { scale: 0.985 }}
                 onClick={() => setSelectedId(id)}
                 aria-pressed={selectedId === id}
-                aria-label={title + '. ' + subtitle + '. Show details'}>
+                aria-label={title + '. ' + subtitle + '. Show details'}
+              >
                 <span className="ml-pipeline-node-head">
-                  <span className="ml-pipeline-node-icon"><NodeIcon size={18} aria-hidden="true" /></span>
+                  <span className="ml-pipeline-node-icon">
+                    <NodeIcon size={18} aria-hidden="true" />
+                  </span>
                   <span className="ml-pipeline-node-index">{eyebrow}</span>
-                  {selectedId === id ? <CheckCircle2 size={14} className="ml-pipeline-selected-icon" aria-hidden="true"/> : null}
+                  {selectedId === id ? (
+                    <CheckCircle2
+                      size={14}
+                      className="ml-pipeline-selected-icon"
+                      aria-hidden="true"
+                    />
+                  ) : null}
                 </span>
                 <strong>{title}</strong>
                 <span className="ml-pipeline-node-caption">{subtitle}</span>
@@ -111,12 +189,17 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
           </div>
           <div className="ml-pipeline-detail" aria-live="polite" aria-atomic="true">
             <AnimatePresence initial={false} mode="wait">
-              <motion.div key={selected.id} className="ml-pipeline-detail-copy"
+              <motion.div
+                key={selected.id}
+                className="ml-pipeline-detail-copy"
                 initial={reduced ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? undefined : { opacity: 0, y: -8 }}
-                transition={{ duration: reduced ? 0 : .22 }}>
-                <span className="ml-pipeline-detail-icon"><Icon size={20} aria-hidden="true" /></span>
+                transition={{ duration: reduced ? 0 : 0.22 }}
+              >
+                <span className="ml-pipeline-detail-icon">
+                  <Icon size={20} aria-hidden="true" />
+                </span>
                 <div>
                   <span className="ml-pipeline-detail-kicker">{selected.eyebrow}</span>
                   <strong>{selected.title}</strong>
@@ -124,13 +207,21 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
                 </div>
               </motion.div>
             </AnimatePresence>
-            <button type="button" className="btn btn-primary ml-pipeline-cta" onClick={onOpenWorkspace}>
+            <button
+              type="button"
+              className="btn btn-primary ml-pipeline-cta"
+              onClick={onOpenWorkspace}
+            >
               Try a session <ArrowRight size={16} aria-hidden="true" />
             </button>
           </div>
           <div className="ml-pipeline-footer">
-            <span><AudioLines size={15} aria-hidden="true"/> Practice with video or just your voice</span>
-            <span><RotateCcw size={15} aria-hidden="true"/> Repeat at your own pace</span>
+            <span>
+              <AudioLines size={15} aria-hidden="true" /> Practice with video or just your voice
+            </span>
+            <span>
+              <RotateCcw size={15} aria-hidden="true" /> Repeat at your own pace
+            </span>
           </div>
         </div>
       </div>

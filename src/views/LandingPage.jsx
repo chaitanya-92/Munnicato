@@ -150,7 +150,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
   const { scrollYProgress } = useScroll();
-  const progressScale = useSpring(scrollYProgress, { stiffness: 110, damping: 32, mass: .25 });
+  const progressScale = useSpring(scrollYProgress, { stiffness: 110, damping: 32, mass: 0.25 });
   const scrollTo = (target) =>
     document.getElementById(target)?.scrollIntoView({
       behavior: reduced ? 'instant' : 'smooth',
@@ -159,7 +159,11 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
   return (
     <div className="ml-page" data-testid="landing-page">
       <header className="ml-header">
-        <motion.div className="ml-scroll-progress" style={{ scaleX: progressScale }} aria-hidden="true" />
+        <motion.div
+          className="ml-scroll-progress"
+          style={{ scaleX: progressScale }}
+          aria-hidden="true"
+        />
         <div className="ml-header-inner">
           <button
             type="button"
@@ -217,18 +221,30 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
               </div>
               <h1 id="landing-main-title">
                 <span className="ml-line-clip">
-                  <motion.span className="ml-line-content"
+                  <motion.span
+                    className="ml-line-content"
                     initial={reduced ? false : { opacity: 0, y: '105%' }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: reduced ? 0 : .85, ease: [.16,1,.3,1], delay: .12 }}>
+                    transition={{
+                      duration: reduced ? 0 : 0.85,
+                      ease: [0.16, 1, 0.3, 1],
+                      delay: 0.12,
+                    }}
+                  >
                     Speak with clarity.
                   </motion.span>
                 </span>
                 <span className="ml-line-clip">
-                  <motion.span className="ml-line-content"
+                  <motion.span
+                    className="ml-line-content"
                     initial={reduced ? false : { opacity: 0, y: '105%' }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: reduced ? 0 : .95, ease: [.16,1,.3,1], delay: .30 }}>
+                    transition={{
+                      duration: reduced ? 0 : 0.95,
+                      ease: [0.16, 1, 0.3, 1],
+                      delay: 0.3,
+                    }}
+                  >
                     <GradientText
                       colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
                       animationSpeed={7}
@@ -265,70 +281,70 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
               </div>
             </motion.div>
             <div className="ml-hero-visual">
-            <motion.div
-              {...reveal}
-              whileHover={reduced ? undefined : { y: -6, transition: { duration: .24 } }}
-              className="ml-hero-preview"
-              role="img"
-              aria-label="Illustration of the Munnicato video recording studio"
-            >
-              <div className="ml-window-toolbar">
-                <div className="ml-window-dots">
-                  <i />
-                  <i />
-                  <i />
-                </div>
-                <span>MUNNICATO / STUDIO</span>
-                <span className="ml-window-badge">PRODUCT PREVIEW</span>
-              </div>
-              <div className="ml-window-body">
-                <div className="ml-window-stage">
-                  <div className="ml-window-record">
-                    <span /> SESSION READY
+              <motion.div
+                {...reveal}
+                whileHover={reduced ? undefined : { y: -6, transition: { duration: 0.24 } }}
+                className="ml-hero-preview"
+                role="img"
+                aria-label="Illustration of the Munnicato video recording studio"
+              >
+                <div className="ml-window-toolbar">
+                  <div className="ml-window-dots">
+                    <i />
+                    <i />
+                    <i />
                   </div>
-                  <div className="ml-window-stage-center">
-                    <div className="ml-window-mic">
-                      <Mic2 size={35} strokeWidth={1.7} />
+                  <span>MUNNICATO / STUDIO</span>
+                  <span className="ml-window-badge">PRODUCT PREVIEW</span>
+                </div>
+                <div className="ml-window-body">
+                  <div className="ml-window-stage">
+                    <div className="ml-window-record">
+                      <span /> SESSION READY
                     </div>
-                    <strong>Own the conversation.</strong>
-                    <p>Record · Reflect · Improve</p>
+                    <div className="ml-window-stage-center">
+                      <div className="ml-window-mic">
+                        <Mic2 size={35} strokeWidth={1.7} />
+                      </div>
+                      <strong>Own the conversation.</strong>
+                      <p>Record · Reflect · Improve</p>
+                    </div>
+                    <div className="ml-window-audio" aria-hidden="true">
+                      {Array.from({ length: 35 }, (_, i) => (
+                        <i
+                          key={i}
+                          style={{
+                            height: 10 + ((i * 13 + (i % 7) * 9) % 30) + 'px',
+                            animationDelay: -i * 0.08 + 's',
+                          }}
+                        />
+                      ))}
+                    </div>
                   </div>
-                  <div className="ml-window-audio" aria-hidden="true">
-                    {Array.from({ length: 35 }, (_, i) => (
-                      <i
-                        key={i}
-                        style={{
-                          height: 10 + ((i * 13 + (i % 7) * 9) % 30) + 'px',
-                          animationDelay: -i * 0.08 + 's',
-                        }}
-                      />
-                    ))}
+                  <div className="ml-window-bottom">
+                    <span>
+                      <Clock3 size={15} /> Five-minute focus
+                    </span>
+                    <span className="ml-window-status">
+                      <CheckCircle2 size={15} /> Ready to begin
+                    </span>
+                  </div>
+                  <div className="ml-window-progress">
+                    <div>
+                      <span>01 / CAPTURE</span>
+                      <strong>Record your take</strong>
+                    </div>
+                    <div>
+                      <span>02 / REVISIT</span>
+                      <strong>Watch and listen</strong>
+                    </div>
+                    <div>
+                      <span>03 / GROW</span>
+                      <strong>Practice again</strong>
+                    </div>
                   </div>
                 </div>
-                <div className="ml-window-bottom">
-                  <span>
-                    <Clock3 size={15} /> Five-minute focus
-                  </span>
-                  <span className="ml-window-status">
-                    <CheckCircle2 size={15} /> Ready to begin
-                  </span>
-                </div>
-                <div className="ml-window-progress">
-                  <div>
-                    <span>01 / CAPTURE</span>
-                    <strong>Record your take</strong>
-                  </div>
-                  <div>
-                    <span>02 / REVISIT</span>
-                    <strong>Watch and listen</strong>
-                  </div>
-                  <div>
-                    <span>03 / GROW</span>
-                    <strong>Practice again</strong>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+              </motion.div>
               <span className="ml-hero-float ml-hero-float-top" aria-hidden="true">
                 <AudioLines size={15} /> Voice clarity
               </span>
@@ -361,12 +377,24 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
           ))}
         </section>
 
-        <div className="ml-skill-marquee" aria-label="Communication skills: articulation, vocabulary, storytelling, intentional pauses, presence and confidence">
+        <div
+          className="ml-skill-marquee"
+          aria-label="Communication skills: articulation, vocabulary, storytelling, intentional pauses, presence and confidence"
+        >
           <div className="ml-skill-track" aria-hidden="true">
             {[0, 1].map((copy) => (
               <div className="ml-skill-half" key={copy}>
-                {['ARTICULATION', 'VOCABULARY', 'STORYTELLING', 'INTENTIONAL PAUSES', 'PRESENCE', 'CONFIDENCE'].map((skill) => (
-                  <span className="ml-skill-item" key={skill}><Sparkles size={12} /> {skill}</span>
+                {[
+                  'ARTICULATION',
+                  'VOCABULARY',
+                  'STORYTELLING',
+                  'INTENTIONAL PAUSES',
+                  'PRESENCE',
+                  'CONFIDENCE',
+                ].map((skill) => (
+                  <span className="ml-skill-item" key={skill}>
+                    <Sparkles size={12} /> {skill}
+                  </span>
                 ))}
               </div>
             ))}
@@ -388,8 +416,12 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
           </motion.div>
           <div className="ml-overview-grid">
             {highlights.map(({ icon: Icon, heading, text }, i) => (
-              <motion.article {...reveal} transition={{...reveal.transition, delay: reduced ? 0 : (i % 3) * .10}}
-                key={heading} className="ml-overview-card">
+              <motion.article
+                {...reveal}
+                transition={{ ...reveal.transition, delay: reduced ? 0 : (i % 3) * 0.1 }}
+                key={heading}
+                className="ml-overview-card"
+              >
                 <div className="ml-overview-card-top">
                   <span>0{i + 1} / FEATURE</span>
                   <Icon size={20} aria-hidden="true" />
