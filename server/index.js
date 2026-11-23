@@ -25,7 +25,10 @@ import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 import { validateRecordingMetadata } from './recording-metadata.js';
-import { validateLearningSettings, normalizeLearningSettings } from '../src/config/learningNudges.js';
+import {
+  validateLearningSettings,
+  normalizeLearningSettings,
+} from '../src/config/learningNudges.js';
 
 const onVercel = Boolean(process.env.VERCEL);
 const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
@@ -212,9 +215,9 @@ app.post('/api/logout', (req, res) =>
 );
 app.get('/api/settings', guard, async (req, res, next) => {
   try {
-    res.set('Cache-Control', 'no-store').json(
-      normalizeLearningSettings(await firestorePreferences.getLearning(req.session.user.id)),
-    );
+    res
+      .set('Cache-Control', 'no-store')
+      .json(normalizeLearningSettings(await firestorePreferences.getLearning(req.session.user.id)));
   } catch (error) {
     next(error);
   }
@@ -380,7 +383,9 @@ app.post(
       if (!MODES.some((m) => m.id === mode)) return res.status(400).json({ error: 'Invalid mode' });
       const title = String(req.body.title || 'Practice').slice(0, 80),
         prompt = String(req.body.prompt || '').slice(0, 1000),
-        topic = String(req.body.topic || '').trim().slice(0, 180),
+        topic = String(req.body.topic || '')
+          .trim()
+          .slice(0, 180),
         duration = Math.max(1, Math.min(1800, Number(req.body.duration) || 300)),
         id = crypto.randomUUID();
       uploadStage = 'drive_folder';
@@ -459,7 +464,10 @@ app.post(
                 },
                 {
                   role: 'user',
-                  content: (topic ? 'Speaking topic: ' + topic : 'Prompt: ' + prompt) + '\nTranscript: ' + text.slice(0, 25000),
+                  content:
+                    (topic ? 'Speaking topic: ' + topic : 'Prompt: ' + prompt) +
+                    '\nTranscript: ' +
+                    text.slice(0, 25000),
                 },
               ],
             });
