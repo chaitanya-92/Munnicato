@@ -108,7 +108,11 @@ export default function Header({
       <div className="navbar-center hidden lg:flex" />
       <div className="navbar-end topbar-account-slot gap-2 sm:gap-3" aria-busy={status === null}>
         {status === null ? (
-          <span className="topbar-account-loading" role="status" aria-label="Checking your sign-in status">
+          <span
+            className="topbar-account-loading"
+            role="status"
+            aria-label="Checking your sign-in status"
+          >
             <span className="topbar-account-loading-dot" aria-hidden="true" />
             <span className="topbar-account-loading-avatar" aria-hidden="true" />
             <span className="sr-only">Checking your sign-in status</span>

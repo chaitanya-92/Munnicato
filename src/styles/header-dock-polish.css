@@ -49,7 +49,9 @@
 /* React Bits Dock: active indication belongs to the single sliding surface.
    Hover may soften the background, but must never add a border or white ring. */
 .workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item,
-.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item:is(:hover, :active, :focus) {
+.workspace-shell
+  .reactbits-dock
+  .reactbits-dock-item.btn.motion-pill-item:is(:hover, :active, :focus) {
   border: 0 !important;
   border-color: transparent !important;
   background: transparent !important;

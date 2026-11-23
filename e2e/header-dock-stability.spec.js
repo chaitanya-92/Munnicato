@@ -1,25 +1,40 @@
 import { test, expect } from '@playwright/test';
 
 async function mockWorkspace(page) {
-  await page.route('**/api/settings', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      enabled: false, words: true, phrases: true, questions: true,
-      intervalSeconds: 45, displaySeconds: 12,
-      presentation: 'card', pauseDuringRecording: true,
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        enabled: false,
+        words: true,
+        phrases: true,
+        questions: true,
+        intervalSeconds: 45,
+        displaySeconds: 12,
+        presentation: 'card',
+        pauseDuringRecording: true,
+      }),
     }),
-  }));
-  await page.route('**/api/recordings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: '[]',
-  }));
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    }),
+  );
 }
 
-test('account header stays neutral while session checks; no Sign in/Profile flicker on refresh', async ({ page }) => {
+test('account header stays neutral while session checks; no Sign in/Profile flicker on refresh', async ({
+  page,
+}) => {
   await mockWorkspace(page);
   let releaseStatus;
   let statusCalls = 0;
-  const gate = new Promise((resolve) => { releaseStatus = resolve; });
+  const gate = new Promise((resolve) => {
+    releaseStatus = resolve;
+  });
   await page.route('**/api/status', async (route) => {
     statusCalls += 1;
     await gate;
@@ -49,13 +64,17 @@ test('account header stays neutral while session checks; no Sign in/Profile flic
   expect(widthAfter).toBe(widthBefore);
 });
 
-test('confirmed anonymous state exposes Sign in only after authentication check', async ({ page }) => {
+test('confirmed anonymous state exposes Sign in only after authentication check', async ({
+  page,
+}) => {
   await mockWorkspace(page);
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ connected: false, oauthConfigured: true, user: null }),
-  }));
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ connected: false, oauthConfigured: true, user: null }),
+    }),
+  );
   await page.goto('/#studio');
   const signIn = page.getByRole('link', { name: /Sign in/ });
   await expect(signIn).toBeVisible();
@@ -63,16 +82,21 @@ test('confirmed anonymous state exposes Sign in only after authentication check'
   await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
 });
 
-test('dock pointer hover has no second white outline; active surface remains visible', async ({ page }) => {
+test('dock pointer hover has no second white outline; active surface remains visible', async ({
+  page,
+}) => {
   await mockWorkspace(page);
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      connected: true, oauthConfigured: true,
-      user: { id: 'dock-polish', name: 'Dock Tester', email: 'dock@test.invalid' },
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { id: 'dock-polish', name: 'Dock Tester', email: 'dock@test.invalid' },
+      }),
     }),
-  }));
+  );
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#settings');
   await page.getByRole('button', { name: 'Floating dock' }).click();
