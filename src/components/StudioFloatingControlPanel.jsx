@@ -53,8 +53,12 @@ export default function StudioFloatingControlPanel({
       const gap = 12;
       const safe = 12;
       const width = Math.min(355, window.innerWidth - safe * 2);
-      const height = panelRef.current?.getBoundingClientRect().height || (kind === 'devices' ? 325 : 235);
-      const left = Math.max(safe, Math.min(window.innerWidth - width - safe, rect.left + rect.width / 2 - width / 2));
+      const height =
+        panelRef.current?.getBoundingClientRect().height || (kind === 'devices' ? 325 : 235);
+      const left = Math.max(
+        safe,
+        Math.min(window.innerWidth - width - safe, rect.left + rect.width / 2 - width / 2),
+      );
       const canOpenAbove = rect.top - height - gap > safe;
       const top = canOpenAbove
         ? rect.top - height - gap
@@ -63,8 +67,7 @@ export default function StudioFloatingControlPanel({
     };
     measure();
     const raf = window.requestAnimationFrame(measure);
-    const observer = typeof ResizeObserver === 'function'
-      ? new ResizeObserver(measure) : null;
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(measure) : null;
     if (panelRef.current) observer?.observe(panelRef.current);
     window.addEventListener('resize', measure);
     window.addEventListener('scroll', measure, true);
@@ -80,9 +83,12 @@ export default function StudioFloatingControlPanel({
     if (!kind) return undefined;
     const onPointer = (event) => {
       const element = event.target;
-      if (panelRef.current?.contains(element) ||
-          deviceTriggerRef.current?.contains(element) ||
-          aiTriggerRef.current?.contains(element)) return;
+      if (
+        panelRef.current?.contains(element) ||
+        deviceTriggerRef.current?.contains(element) ||
+        aiTriggerRef.current?.contains(element)
+      )
+        return;
       onCloseRef.current();
     };
     const onKey = (event) => {
@@ -111,12 +117,15 @@ export default function StudioFloatingControlPanel({
     if (!kind || !mobile) return undefined;
     const onTab = (event) => {
       if (event.key !== 'Tab') return;
-      const nodes = Array.from(panelRef.current?.querySelectorAll(
-        'button:not([disabled]), input:not([disabled]), [role="combobox"]:not([aria-disabled="true"])',
-      ) || []);
+      const nodes = Array.from(
+        panelRef.current?.querySelectorAll(
+          'button:not([disabled]), input:not([disabled]), [role="combobox"]:not([aria-disabled="true"])',
+        ) || [],
+      );
       const focusables = nodes.filter((el) => el.getClientRects().length);
       if (!focusables.length) return;
-      const first = focusables[0], last = focusables[focusables.length - 1];
+      const first = focusables[0],
+        last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
@@ -154,7 +163,9 @@ export default function StudioFloatingControlPanel({
             id="studio-floating-controls"
             role="dialog"
             aria-modal={mobile ? 'true' : undefined}
-            aria-label={kind === 'devices' ? 'Recording device settings' : 'AI feedback preferences'}
+            aria-label={
+              kind === 'devices' ? 'Recording device settings' : 'AI feedback preferences'
+            }
             layout={!reduced}
             layoutId="studio-control-surface"
             style={mobile ? undefined : placement || { visibility: 'hidden', left: 0, top: 0 }}
@@ -175,21 +186,39 @@ export default function StudioFloatingControlPanel({
                 ref={closeRef}
                 type="button"
                 className="studio-floating-close"
-                aria-label={kind === 'devices' ? 'Close recording device settings' : 'Close AI feedback preferences'}
+                aria-label={
+                  kind === 'devices'
+                    ? 'Close recording device settings'
+                    : 'Close AI feedback preferences'
+                }
                 onClick={() => {
                   onClose();
                   requestAnimationFrame(() => target.current?.focus());
                 }}
-              ><X size={17} aria-hidden="true" /></button>
+              >
+                <X size={17} aria-hidden="true" />
+              </button>
             </div>
-            <div className="studio-floating-switcher" role="group" aria-label="Studio settings section">
-              <button type="button" className={kind === 'devices' ? 'is-active' : ''}
-                aria-pressed={kind === 'devices'} onClick={() => onChangeKind('devices')}
-                disabled={phase !== 'ready' && phase !== 'idle'}>
+            <div
+              className="studio-floating-switcher"
+              role="group"
+              aria-label="Studio settings section"
+            >
+              <button
+                type="button"
+                className={kind === 'devices' ? 'is-active' : ''}
+                aria-pressed={kind === 'devices'}
+                onClick={() => onChangeKind('devices')}
+                disabled={phase !== 'ready' && phase !== 'idle'}
+              >
                 <Settings2 size={13} /> Devices
               </button>
-              <button type="button" className={kind === 'consent' ? 'is-active' : ''}
-                aria-pressed={kind === 'consent'} onClick={() => onChangeKind('consent')}>
+              <button
+                type="button"
+                className={kind === 'consent' ? 'is-active' : ''}
+                aria-pressed={kind === 'consent'}
+                onClick={() => onChangeKind('consent')}
+              >
                 <ShieldCheck size={13} /> AI feedback
               </button>
             </div>
@@ -203,37 +232,58 @@ export default function StudioFloatingControlPanel({
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduced ? 0 : 0.19 }}
                 >
-                  <p className="studio-floating-description">Choose your inputs. Apply to reconnect only when you're ready.</p>
+                  <p className="studio-floating-description">
+                    Choose your inputs. Apply to reconnect only when you're ready.
+                  </p>
                   <div className="studio-device-fields">
                     <div className="studio-device-field">
-                      <label><Camera size={14} /> Camera input</label>
+                      <label>
+                        <Camera size={14} /> Camera input
+                      </label>
                       <DaisyDropdown
                         label="Camera device"
                         upward={mobile}
                         value={cameraId}
                         onChange={setCameraId}
                         disabled={cameraBusy}
-                        options={[{ value: '', label: 'Default camera' }, ...cameras.map((d, i) => ({
-                          value: d.deviceId, label: d.label || 'Camera ' + (i + 1),
-                        }))]}
+                        options={[
+                          { value: '', label: 'Default camera' },
+                          ...cameras.map((d, i) => ({
+                            value: d.deviceId,
+                            label: d.label || 'Camera ' + (i + 1),
+                          })),
+                        ]}
                       />
                     </div>
                     <div className="studio-device-field">
-                      <label><Mic2 size={14} /> Microphone input</label>
+                      <label>
+                        <Mic2 size={14} /> Microphone input
+                      </label>
                       <DaisyDropdown
                         label="Microphone device"
                         upward={mobile}
                         value={micId}
                         onChange={setMicId}
                         disabled={cameraBusy}
-                        options={[{ value: '', label: 'Default microphone' }, ...mics.map((d, i) => ({
-                          value: d.deviceId, label: d.label || 'Microphone ' + (i + 1),
-                        }))]}
+                        options={[
+                          { value: '', label: 'Default microphone' },
+                          ...mics.map((d, i) => ({
+                            value: d.deviceId,
+                            label: d.label || 'Microphone ' + (i + 1),
+                          })),
+                        ]}
                       />
                     </div>
                     {phase === 'ready' && (
-                      <button type="button" className="btn btn-outline studio-apply-devices"
-                        disabled={cameraBusy} onClick={() => { onApplyDevices(); onClose(); }}>
+                      <button
+                        type="button"
+                        className="btn btn-outline studio-apply-devices"
+                        disabled={cameraBusy}
+                        onClick={() => {
+                          onApplyDevices();
+                          onClose();
+                        }}
+                      >
                         <RefreshCw size={15} /> Apply devices
                       </button>
                     )}
@@ -248,7 +298,9 @@ export default function StudioFloatingControlPanel({
                   exit={{ opacity: 0 }}
                   transition={{ duration: reduced ? 0 : 0.19 }}
                 >
-                  <p className="studio-floating-description">Entirely optional. Off unless you choose otherwise.</p>
+                  <p className="studio-floating-description">
+                    Entirely optional. Off unless you choose otherwise.
+                  </p>
                   <label className="studio-floating-consent">
                     <input
                       type="checkbox"
@@ -259,10 +311,16 @@ export default function StudioFloatingControlPanel({
                     />
                     <span>
                       <strong>Allow AI transcription and feedback</strong>
-                      <small>If enabled, audio is shared with the configured AI provider when you save. No AI analysis occurs when this remains off.</small>
+                      <small>
+                        If enabled, audio is shared with the configured AI provider when you save.
+                        No AI analysis occurs when this remains off.
+                      </small>
                     </span>
                   </label>
-                  <p className="studio-floating-privacy"><ShieldCheck size={14} /> Your recording remains local until you choose to save it.</p>
+                  <p className="studio-floating-privacy">
+                    <ShieldCheck size={14} /> Your recording remains local until you choose to save
+                    it.
+                  </p>
                 </motion.div>
               )}
             </AnimatePresence>

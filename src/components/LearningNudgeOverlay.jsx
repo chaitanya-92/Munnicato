@@ -1,8 +1,18 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
-  ArrowRight, BellOff, BookOpen, ChevronDown, ChevronUp, ChevronLeft,
-  ChevronRight, Clock3, MessageCircleQuestion, Quote, Settings2, X,
+  ArrowRight,
+  BellOff,
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Clock3,
+  MessageCircleQuestion,
+  Quote,
+  Settings2,
+  X,
 } from 'lucide-react';
 import { activeLearningCards, LEARNING_CARDS } from '../config/learningNudges.js';
 
@@ -45,10 +55,10 @@ export default function LearningNudgeOverlay({
   const collapseControlRef = useRef(null);
   const openControlRef = useRef(null);
   const restoreOpenFocusRef = useRef(false);
-  const presentation = previewing && previewSettings ? previewSettings.presentation : settings.presentation;
-  const displaySeconds = previewing && previewSettings
-    ? previewSettings.displaySeconds
-    : settings.displaySeconds;
+  const presentation =
+    previewing && previewSettings ? previewSettings.presentation : settings.presentation;
+  const displaySeconds =
+    previewing && previewSettings ? previewSettings.displaySeconds : settings.displaySeconds;
   const eligible = useMemo(
     () => activeLearningCards(settings),
     [settings.words, settings.phrases, settings.questions],
@@ -61,9 +71,7 @@ export default function LearningNudgeOverlay({
 
   const selectNext = useCallback(
     (usePreview = false) => {
-      const pool = usePreview && previewSettings
-        ? activeLearningCards(previewSettings)
-        : eligible;
+      const pool = usePreview && previewSettings ? activeLearningCards(previewSettings) : eligible;
       const fallback = usePreview ? LEARNING_CARDS.filter((card) => card.kind === 'words') : [];
       const options = pool.length ? pool : fallback;
       if (!options.length) return;
@@ -88,7 +96,10 @@ export default function LearningNudgeOverlay({
       setSelected(0);
       setUnread(true);
       setPreviewing(usePreview);
-      setRemaining((usePreview && previewSettings ? previewSettings.displaySeconds : settings.displaySeconds) * 1000);
+      setRemaining(
+        (usePreview && previewSettings ? previewSettings.displaySeconds : settings.displaySeconds) *
+          1000,
+      );
       if (usePreview) {
         setExpanded(true);
         setTickerVisible(true);
@@ -113,7 +124,10 @@ export default function LearningNudgeOverlay({
     };
     const first = window.setTimeout(offer, 4000);
     const ticker = window.setInterval(offer, settings.intervalSeconds * 1000);
-    return () => { window.clearTimeout(first); window.clearInterval(ticker); };
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(ticker);
+    };
   }, [settings.enabled, settings.intervalSeconds, paused, muteUntil, selectNext]);
 
   // Settings preview is intentional and expands immediately, even with reminders off.
@@ -255,15 +269,35 @@ export default function LearningNudgeOverlay({
               aria-expanded="false"
               onClick={show}
             >
-              <span className="learning-companion-mark"><BookOpen size={17} aria-hidden="true" /></span>
+              <span className="learning-companion-mark">
+                <BookOpen size={17} aria-hidden="true" />
+              </span>
               <span className="learning-companion-compact-label">
                 <strong>Learning Companion</strong>
-                <small>{isMuted ? 'Reminders muted · tap to review' : unread ? 'New suggestion ready' : 'Your practice companion'}</small>
+                <small>
+                  {isMuted
+                    ? 'Reminders muted · tap to review'
+                    : unread
+                      ? 'New suggestion ready'
+                      : 'Your practice companion'}
+                </small>
               </span>
-              {unread && <span className="learning-companion-indicator" aria-label="New suggestion" />}
+              {unread && (
+                <span className="learning-companion-indicator" aria-label="New suggestion" />
+              )}
               <ChevronUp size={15} aria-hidden="true" />
             </button>
-            <button type="button" className="learning-companion-compact-close" title={isMuted ? 'Resume reminders' : 'Mute for 15 minutes'} aria-label={isMuted ? 'Resume Learning Companion reminders' : 'Mute Learning Companion for 15 minutes'} onClick={temporaryMute}>
+            <button
+              type="button"
+              className="learning-companion-compact-close"
+              title={isMuted ? 'Resume reminders' : 'Mute for 15 minutes'}
+              aria-label={
+                isMuted
+                  ? 'Resume Learning Companion reminders'
+                  : 'Mute Learning Companion for 15 minutes'
+              }
+              onClick={temporaryMute}
+            >
               <BellOff size={15} aria-hidden="true" />
             </button>
           </div>
@@ -281,16 +315,32 @@ export default function LearningNudgeOverlay({
           >
             <div className="learning-companion-top">
               <div className="learning-companion-heading">
-                <span className="learning-companion-mark"><Icon size={17} aria-hidden="true" /></span>
-                <div><strong>Learning Companion</strong><small>{active.type}</small></div>
+                <span className="learning-companion-mark">
+                  <Icon size={17} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>Learning Companion</strong>
+                  <small>{active.type}</small>
+                </div>
               </div>
               <div className="learning-companion-top-actions">
                 {!isTicker && (
-                  <button type="button" ref={collapseControlRef} title="Collapse" aria-label="Collapse Learning Companion" onClick={collapse}>
+                  <button
+                    type="button"
+                    ref={collapseControlRef}
+                    title="Collapse"
+                    aria-label="Collapse Learning Companion"
+                    onClick={collapse}
+                  >
                     <ChevronDown size={17} />
                   </button>
                 )}
-                <button type="button" title="Dismiss suggestion" aria-label="Dismiss learning pop-up" onClick={dismiss}>
+                <button
+                  type="button"
+                  title="Dismiss suggestion"
+                  aria-label="Dismiss learning pop-up"
+                  onClick={dismiss}
+                >
                   <X size={17} />
                 </button>
               </div>
@@ -304,33 +354,76 @@ export default function LearningNudgeOverlay({
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
                 transition={{ duration: reduced ? 0 : 0.19 }}
               >
-                <div className="learning-nudge-type">{active.kind === 'words' ? 'VOCABULARY' : active.kind === 'phrases' ? 'USEFUL PHRASE' : 'BETTER QUESTION'}</div>
+                <div className="learning-nudge-type">
+                  {active.kind === 'words'
+                    ? 'VOCABULARY'
+                    : active.kind === 'phrases'
+                      ? 'USEFUL PHRASE'
+                      : 'BETTER QUESTION'}
+                </div>
                 <h3 className="learning-nudge-word">{active.title}</h3>
                 <p className="learning-nudge-meaning">{active.meaning}</p>
                 <p className="learning-nudge-example">“{active.example}”</p>
               </motion.div>
             </AnimatePresence>
             <div className="learning-companion-actions">
-              <button type="button" className="learning-companion-primary" onClick={() => navigateFromCompanion(learnPage)}>
+              <button
+                type="button"
+                className="learning-companion-primary"
+                onClick={() => navigateFromCompanion(learnPage)}
+              >
                 Practice this <ArrowRight size={15} aria-hidden="true" />
               </button>
               <div className="learning-companion-history">
-                <button type="button" aria-label="Previous learning suggestion" disabled={selected >= history.length - 1} onClick={() => browse(1)}>
+                <button
+                  type="button"
+                  aria-label="Previous learning suggestion"
+                  disabled={selected >= history.length - 1}
+                  onClick={() => browse(1)}
+                >
                   <ChevronLeft size={16} />
                 </button>
-                <span aria-label={'Suggestion ' + (selected + 1) + ' of ' + history.length}>{selected + 1}/{history.length}</span>
-                <button type="button" aria-label="Next learning suggestion" disabled={selected === 0} onClick={() => browse(-1)}>
+                <span aria-label={'Suggestion ' + (selected + 1) + ' of ' + history.length}>
+                  {selected + 1}/{history.length}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next learning suggestion"
+                  disabled={selected === 0}
+                  onClick={() => browse(-1)}
+                >
                   <ChevronRight size={16} />
                 </button>
               </div>
             </div>
             <div className="learning-companion-secondary">
-              <button type="button" className="learning-nudge-link" onClick={() => navigateFromCompanion('settings')}><Settings2 size={14} /> Settings</button>
-              <button type="button" className="learning-nudge-link" onClick={temporaryMute}><Clock3 size={14} /> {isMuted ? 'Resume reminders' : 'Mute 15 min'}</button>
-              <button type="button" className="learning-nudge-link is-stop" onClick={onDisable}><BellOff size={14} /> Turn off</button>
+              <button
+                type="button"
+                className="learning-nudge-link"
+                onClick={() => navigateFromCompanion('settings')}
+              >
+                <Settings2 size={14} /> Settings
+              </button>
+              <button type="button" className="learning-nudge-link" onClick={temporaryMute}>
+                <Clock3 size={14} /> {isMuted ? 'Resume reminders' : 'Mute 15 min'}
+              </button>
+              <button type="button" className="learning-nudge-link is-stop" onClick={onDisable}>
+                <BellOff size={14} /> Turn off
+              </button>
             </div>
-            <div className="learning-companion-progress" role="progressbar" aria-label="Learning suggestion time remaining" aria-valuemin={0} aria-valuemax={cardTimer} aria-valuenow={Math.round(remaining)}>
-              <span style={{ transform: 'scaleX(' + Math.max(0, Math.min(1, remaining / cardTimer)) + ')' }} />
+            <div
+              className="learning-companion-progress"
+              role="progressbar"
+              aria-label="Learning suggestion time remaining"
+              aria-valuemin={0}
+              aria-valuemax={cardTimer}
+              aria-valuenow={Math.round(remaining)}
+            >
+              <span
+                style={{
+                  transform: 'scaleX(' + Math.max(0, Math.min(1, remaining / cardTimer)) + ')',
+                }}
+              />
             </div>
           </motion.div>
         )}

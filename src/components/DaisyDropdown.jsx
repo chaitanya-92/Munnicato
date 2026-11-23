@@ -7,7 +7,14 @@ import { Check, ChevronDown } from 'lucide-react';
  * Accessible custom device picker. Menu items enter in a staggered stack,
  * while keyboard users can select with arrows, Home, End and Enter.
  */
-export default function DaisyDropdown({ value, options = [], onChange, disabled = false, label, upward = false }) {
+export default function DaisyDropdown({
+  value,
+  options = [],
+  onChange,
+  disabled = false,
+  label,
+  upward = false,
+}) {
   const id = useId();
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
@@ -59,7 +66,9 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
     const bounds = rootRef.current?.getBoundingClientRect();
     // Always open downward; shrink the scrollable list to the space below.
     setAvailableBelow(
-      bounds ? Math.max(60, upward ? bounds.top - 10 : window.innerHeight - bounds.bottom - 10) : 248,
+      bounds
+        ? Math.max(60, upward ? bounds.top - 10 : window.innerHeight - bounds.bottom - 10)
+        : 248,
     );
     setFocusIndex(selectedIndex);
     setOpen(true);

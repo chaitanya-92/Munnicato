@@ -209,7 +209,7 @@ export default function StudioView({
     if (isLive || phase === 'processing' || saving) setPanelKind(null);
   }, [isLive, phase, saving]);
   useEffect(() => {
-    if (!showDevices) setPanelKind((old) => old === 'devices' ? null : old);
+    if (!showDevices) setPanelKind((old) => (old === 'devices' ? null : old));
   }, [showDevices]);
 
   const toggleFullscreen = async () => {
@@ -537,8 +537,11 @@ export default function StudioView({
                 <button
                   type="button"
                   ref={devicesButtonRef}
-                  className={'btn btn-ghost studio-dock-settings' + (panelKind === 'devices' ? ' is-open' : '')}
-                  onClick={() => setPanelKind((old) => old === 'devices' ? null : 'devices')}
+                  className={
+                    'btn btn-ghost studio-dock-settings' +
+                    (panelKind === 'devices' ? ' is-open' : '')
+                  }
+                  onClick={() => setPanelKind((old) => (old === 'devices' ? null : 'devices'))}
                   aria-expanded={panelKind === 'devices'}
                   aria-controls="studio-floating-controls"
                   disabled={cameraBusy}
@@ -559,7 +562,7 @@ export default function StudioView({
                 aria-expanded={panelKind === 'consent'}
                 aria-controls="studio-floating-controls"
                 disabled={saving}
-                onClick={() => setPanelKind((old) => old === 'consent' ? null : 'consent')}
+                onClick={() => setPanelKind((old) => (old === 'consent' ? null : 'consent'))}
                 title="Optional AI transcription and feedback"
               >
                 <ShieldCheck size={17} aria-hidden="true" />

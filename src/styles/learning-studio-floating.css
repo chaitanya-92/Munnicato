@@ -20,7 +20,7 @@
   overflow: hidden;
   background: var(--lc-bg);
   color: var(--color-base-content);
-  box-shadow: 0 19px 50px rgba(0,0,0,.32);
+  box-shadow: 0 19px 50px rgba(0, 0, 0, 0.32);
   animation: none !important;
   transform-origin: right bottom;
 }
@@ -37,18 +37,38 @@
 }
 .workspace-shell .learning-companion.is-ticker .learning-companion-content {
   display: grid;
-  grid-template-columns: minmax(145px, .65fr) minmax(0, 1.35fr);
+  grid-template-columns: minmax(145px, 0.65fr) minmax(0, 1.35fr);
   grid-template-rows: auto auto;
   gap: 5px 15px;
   padding: 6px 15px 10px;
   align-items: start;
 }
-.workspace-shell .learning-companion.is-ticker .learning-nudge-type {grid-column: 1;grid-row: 1;}
-.workspace-shell .learning-companion.is-ticker .learning-nudge-word {grid-column: 1;grid-row: 2;font-size: 16px;}
-.workspace-shell .learning-companion.is-ticker .learning-nudge-meaning {grid-column: 2;grid-row: 1;margin: 0;}
-.workspace-shell .learning-companion.is-ticker .learning-nudge-example {grid-column: 2;grid-row: 2;margin: 0;padding: 6px 9px;}
-.workspace-shell .learning-companion.is-ticker .learning-companion-actions {padding-bottom: 7px;}
-.workspace-shell .learning-companion.is-ticker .learning-companion-secondary {padding: 6px 15px 9px;}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-type {
+  grid-column: 1;
+  grid-row: 1;
+}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-word {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: 16px;
+}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-meaning {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-example {
+  grid-column: 2;
+  grid-row: 2;
+  margin: 0;
+  padding: 6px 9px;
+}
+.workspace-shell .learning-companion.is-ticker .learning-companion-actions {
+  padding-bottom: 7px;
+}
+.workspace-shell .learning-companion.is-ticker .learning-companion-secondary {
+  padding: 6px 15px 9px;
+}
 
 .workspace-shell:has(.settings-page) .learning-companion {
   bottom: calc(86px + env(safe-area-inset-bottom, 0px));
@@ -60,7 +80,9 @@
     bottom: calc(max(196px, 22vh) + env(safe-area-inset-bottom, 0px));
   }
 }
-.workspace-shell .learning-companion button:not(:disabled) {cursor: pointer;}
+.workspace-shell .learning-companion button:not(:disabled) {
+  cursor: pointer;
+}
 .workspace-shell .learning-companion button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -2px;
@@ -188,7 +210,7 @@
 .workspace-shell .learning-companion .learning-nudge-type {
   font-size: 9px;
   color: var(--color-primary);
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
   font-weight: 750;
   margin: 3px 0 8px;
 }
@@ -197,7 +219,7 @@
   font-size: clamp(16px, 1.65vw, 19px);
   line-height: 1.3;
   font-weight: 690;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 .workspace-shell .learning-companion .learning-nudge-meaning {
@@ -248,7 +270,7 @@
   font-variant-numeric: tabular-nums;
 }
 .workspace-shell .learning-companion-history button:disabled {
-  opacity: .3;
+  opacity: 0.3;
   cursor: not-allowed;
 }
 .workspace-shell .learning-companion-secondary {
@@ -271,7 +293,9 @@
 .workspace-shell .learning-companion .learning-nudge-link:hover {
   color: var(--color-primary);
 }
-.workspace-shell .learning-companion .learning-nudge-link.is-stop {margin-left: auto;}
+.workspace-shell .learning-companion .learning-nudge-link.is-stop {
+  margin-left: auto;
+}
 .workspace-shell .learning-companion-progress {
   display: block;
   width: 100%;
@@ -317,8 +341,12 @@
   overflow: visible;
   isolation: isolate;
 }
-.studio-floating-panel * {box-sizing: border-box;}
-.studio-floating-panel button:not(:disabled) {cursor: pointer;}
+.studio-floating-panel * {
+  box-sizing: border-box;
+}
+.studio-floating-panel button:not(:disabled) {
+  cursor: pointer;
+}
 .studio-floating-panel button:focus-visible,
 .studio-floating-panel input:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -350,13 +378,13 @@
 .studio-floating-eyebrow {
   font-size: 8px;
   font-weight: 740;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   color: var(--color-primary);
 }
 .studio-floating-heading-copy h2 {
   font-size: 15px;
   font-weight: 695;
-  letter-spacing: -.018em;
+  letter-spacing: -0.018em;
   margin: 0;
 }
 .studio-floating-close {
@@ -369,7 +397,9 @@
   border: 0;
   border-radius: 8px;
 }
-.studio-floating-close:hover {background: var(--color-base-200);}
+.studio-floating-close:hover {
+  background: var(--color-base-200);
+}
 .studio-floating-switcher {
   display: flex;
   align-items: center;
@@ -401,8 +431,13 @@
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100));
   box-shadow: 0 1px 8px rgb(0 0 0 / 10%);
 }
-.studio-floating-switcher button:disabled {opacity: .32;cursor:not-allowed;}
-.studio-floating-body {padding-top: 13px;}
+.studio-floating-switcher button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+.studio-floating-body {
+  padding-top: 13px;
+}
 .studio-floating-description {
   color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
   font-size: 11px;
@@ -430,9 +465,13 @@
   font-size: 10px;
   font-weight: 665;
 }
-.studio-floating-panel .studio-device-field > label svg {color: var(--color-primary);}
+.studio-floating-panel .studio-device-field > label svg {
+  color: var(--color-primary);
+}
 .studio-floating-panel .device-picker,
-.studio-floating-panel .device-picker-trigger {width: 100%;}
+.studio-floating-panel .device-picker-trigger {
+  width: 100%;
+}
 .studio-floating-panel .device-picker-trigger {
   min-height: 38px;
   background: var(--color-base-200);
@@ -461,9 +500,20 @@
   border-radius: 11px;
   cursor: pointer;
 }
-.studio-floating-consent .checkbox {flex: 0 0 auto; margin-top: 2px;}
-.studio-floating-consent > span {display: grid; gap: 6px; min-width: 0;}
-.studio-floating-consent strong {font-size: 11px; font-weight: 685; line-height: 1.45;}
+.studio-floating-consent .checkbox {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.studio-floating-consent > span {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.studio-floating-consent strong {
+  font-size: 11px;
+  font-weight: 685;
+  line-height: 1.45;
+}
 .studio-floating-consent small {
   font-size: 10.5px;
   line-height: 1.65;
@@ -478,16 +528,25 @@
   line-height: 1.6;
   margin-top: 12px;
 }
-.studio-floating-privacy svg {flex: 0 0 auto; color: var(--color-primary);}
+.studio-floating-privacy svg {
+  flex: 0 0 auto;
+  color: var(--color-primary);
+}
 
 /* Leave breathing room around Start recording rather than letting Devices
    visually collide with the primary CTA in the narrower screenshot layout. */
 .workspace-shell #studio .studio-capture-dock {
   column-gap: clamp(16px, 2vw, 30px);
 }
-.workspace-shell #studio .studio-dock-right {gap: 8px;}
-.workspace-shell #studio .studio-dock-main {padding-inline: 5px;}
-.workspace-shell #studio .studio-dock-main .studio-record-main.btn {flex-shrink: 0;}
+.workspace-shell #studio .studio-dock-right {
+  gap: 8px;
+}
+.workspace-shell #studio .studio-dock-main {
+  padding-inline: 5px;
+}
+.workspace-shell #studio .studio-dock-main .studio-record-main.btn {
+  flex-shrink: 0;
+}
 .workspace-shell #studio .studio-dock-settings.btn,
 .workspace-shell #studio .studio-dock-consent.btn {
   border: 1px solid transparent !important;
@@ -516,7 +575,7 @@
 @media (max-width: 699px) {
   .studio-floating-root.is-mobile .studio-floating-backdrop {
     pointer-events: auto;
-    background: rgba(7,6,11,.7);
+    background: rgba(7, 6, 11, 0.7);
   }
   .studio-floating-root.is-mobile .studio-floating-panel {
     left: 0 !important;
@@ -552,8 +611,12 @@
   .workspace-shell .learning-companion.is-expanded {
     bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
-  .workspace-shell .learning-companion .learning-nudge-link.is-stop {margin-left: 0;}
-  .workspace-shell #studio .studio-capture-dock {column-gap: 10px;}
+  .workspace-shell .learning-companion .learning-nudge-link.is-stop {
+    margin-left: 0;
+  }
+  .workspace-shell #studio .studio-capture-dock {
+    column-gap: 10px;
+  }
 }
 @media (max-width: 560px) {
   .workspace-shell .learning-companion.is-ticker .learning-companion-content {
@@ -577,5 +640,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .workspace-shell .learning-companion-progress > span {transition: none;}
+  .workspace-shell .learning-companion-progress > span {
+    transition: none;
+  }
 }
