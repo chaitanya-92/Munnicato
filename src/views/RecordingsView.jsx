@@ -133,7 +133,7 @@ export default function RecordingsView({
                       onClick={() => setSelected(r)}
                       aria-label={'View recording ' + r.title}
                     >
-                      View <ArrowRight size={14} />
+                      View feedback <ArrowRight size={14} />
                     </button>
                     <button
                       type="button"
