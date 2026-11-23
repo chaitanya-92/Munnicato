@@ -2903,6 +2903,41 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   cursor: not-allowed !important;
 }
 
+/* Preserve an I-beam in editable controls even inside a clickable label.
+   This uses the browser's standard CSS cursor, never a drawn cursor image. */
+html body :is(
+  input[type='text'],
+  input[type='search'],
+  input[type='email'],
+  input[type='password'],
+  input[type='url'],
+  input[type='tel'],
+  input[type='number'],
+  textarea,
+  [contenteditable='true']
+):not(:disabled):not([aria-disabled='true']) {
+  cursor: text;
+}
+
+/* A visible keyboard focus indicator complements native mouse cursors.
+   Component-specific stronger focus styles may still override this fallback. */
+:where(
+  button,
+  a[href],
+  select,
+  summary,
+  input,
+  textarea,
+  [role='button'],
+  [role='tab'],
+  [role='menuitem'],
+  [role='option'],
+  [role='switch']
+):focus-visible {
+  outline: 2px solid #eb88b5;
+  outline-offset: 3px;
+}
+
 /* Standard OS cursor rendering only. Interactive controls use the native
    pointer styles defined above; text selection, drag handles and disabled
    affordances are left to their appropriate native cursor rules. */
