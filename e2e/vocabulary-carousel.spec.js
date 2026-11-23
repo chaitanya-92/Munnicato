@@ -111,26 +111,24 @@ test('pronunciation uses selectable installed browser voice and delivery profile
   expect(api.preferencesWrites()).toBe(0);
 });
 
-test('DaisyUI topic carousel scrolls forward to browse beyond the first row', async ({ page }) => {
+test('Conversation Atlas index exposes every topic and selects ideas without an old carousel', async ({ page }) => {
   await mockSession(page);
   await page.setViewportSize({ width: 1450, height: 900 });
   await page.goto('/#topics');
-  const track = page.getByRole('region', { name: 'Browse more speaking ideas' });
-  await expect(track).toBeVisible();
-  await expect(track.locator('.topics-carousel-item')).toHaveCount(66);
-  expect(await track.evaluate((el) => getComputedStyle(el).scrollSnapType)).toContain('x');
-  const initial = await track.evaluate((node) => node.scrollLeft);
-  await page.getByRole('button', { name: 'Next speaking topics' }).click();
-  await expect.poll(() => track.evaluate((node) => node.scrollLeft)).toBeGreaterThan(initial);
-  await track
-    .locator('.topics-carousel-item')
-    .nth(4)
-    .getByRole('button', { name: 'Select topic' })
-    .click();
-  await expect(page.locator('.topics-featured-card h3')).toHaveText(
-    await track.locator('.topics-carousel-item').nth(4).locator('h3').textContent(),
-  );
+  const index = page.getByRole('complementary', { name: 'Conversation index' });
+  await expect(index).toBeVisible();
+  await expect(index.locator('.atlas-index-row')).toHaveCount(66);
+  await expect(page.locator('.topics-idea-carousel')).toHaveCount(0);
+  const canvas = page.locator('.atlas-canvas-body h2');
+  const initial = await canvas.textContent();
+  await page.getByRole('button', { name: 'Next conversation' }).click();
+  await expect(canvas).not.toHaveText(initial);
+  const chosen = index.locator('.atlas-index-row').nth(4);
+  const selectedTitle = await chosen.locator('.atlas-index-label strong').textContent();
+  await chosen.locator('.atlas-index-select').click();
+  await expect(canvas).toHaveText(selectedTitle);
 });
+
 
 test('every DaisyUI dropdown opens downward and constrains its own scrolling', async ({ page }) => {
   await mockSession(page);
