@@ -12,6 +12,7 @@ import {
 import DaisyDropdown from '../components/DaisyDropdown.jsx';
 import RecorderStatus from '../components/RecorderStatus.jsx';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
+import DriveAccessStatus from '../components/DriveAccessStatus.jsx';
 import { clock } from '../lib/format.js';
 
 export default function StudioView({
@@ -92,6 +93,7 @@ export default function StudioView({
               )}
             </div>
           </div>
+          <DriveAccessStatus connected={status?.connected} />
           {topic && (
             <div className="mb-3 rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs leading-5">
               <span>
