@@ -15,6 +15,7 @@ import {
   firestoreLibrary,
   firestoreLearning,
   firestoreStories,
+  firestorePreferences,
   firebaseConfigured,
 } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
@@ -24,6 +25,7 @@ import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 import { validateRecordingMetadata } from './recording-metadata.js';
+import { validateLearningSettings, normalizeLearningSettings } from '../src/config/learningNudges.js';
 
 const onVercel = Boolean(process.env.VERCEL);
 const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
@@ -108,6 +110,7 @@ const out = (r) => ({
   kind: r.kind || (r.mime?.startsWith('audio/') ? 'audio' : 'video'),
   mode: r.mode,
   prompt: r.prompt,
+  topic: r.topic || '',
   notes: r.notes || '',
   updatedAt: r.updatedAt || null,
   duration: r.duration,
@@ -207,6 +210,29 @@ app.post('/api/logout', (req, res) =>
     res.json({ ok: true });
   }),
 );
+app.get('/api/settings', guard, async (req, res, next) => {
+  try {
+    res.set('Cache-Control', 'no-store').json(
+      normalizeLearningSettings(await firestorePreferences.getLearning(req.session.user.id)),
+    );
+  } catch (error) {
+    next(error);
+  }
+});
+app.put('/api/settings', guard, async (req, res, next) => {
+  let clean;
+  try {
+    clean = validateLearningSettings(req.body);
+  } catch (error) {
+    return res.status(400).json({ error: error.message, code: 'INVALID_LEARNING_SETTINGS' });
+  }
+  try {
+    await firestorePreferences.saveLearning(req.session.user.id, clean);
+    res.set('Cache-Control', 'no-store').json(clean);
+  } catch (error) {
+    next(error);
+  }
+});
 const validDate = (date) =>
   typeof date === 'string' &&
   /^\d{4}-\d{2}-\d{2}$/.test(date) &&
@@ -354,6 +380,7 @@ app.post(
       if (!MODES.some((m) => m.id === mode)) return res.status(400).json({ error: 'Invalid mode' });
       const title = String(req.body.title || 'Practice').slice(0, 80),
         prompt = String(req.body.prompt || '').slice(0, 1000),
+        topic = String(req.body.topic || '').trim().slice(0, 180),
         duration = Math.max(1, Math.min(1800, Number(req.body.duration) || 300)),
         id = crypto.randomUUID();
       uploadStage = 'drive_folder';
@@ -385,6 +412,7 @@ app.post(
         title,
         mode,
         prompt,
+        topic,
         duration,
         kind,
         mime: validatedMime,
@@ -431,7 +459,7 @@ app.post(
                 },
                 {
                   role: 'user',
-                  content: 'Prompt: ' + prompt + '\nTranscript: ' + text.slice(0, 25000),
+                  content: (topic ? 'Speaking topic: ' + topic : 'Prompt: ' + prompt) + '\nTranscript: ' + text.slice(0, 25000),
                 },
               ],
             });
