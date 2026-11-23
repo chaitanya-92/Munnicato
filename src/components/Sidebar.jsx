@@ -88,13 +88,14 @@ function SidebarHeader({ collapsed, navigate }) {
         onClick={() => navigate('welcome')}
         aria-label="Munnicato home"
       >
-        {collapsed ? (
+        <span className="sidebar-logo-expanded" aria-hidden={collapsed}>
+          <Logo />
+        </span>
+        <span className="sidebar-logo-compact" aria-hidden={!collapsed}>
           <span className="brand-mark sidebar-brand-icon">
             <Mic2 size={17} aria-hidden="true" />
           </span>
-        ) : (
-          <Logo />
-        )}
+        </span>
       </button>
     </div>
   );
