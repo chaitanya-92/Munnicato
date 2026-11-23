@@ -58,6 +58,32 @@ Google OAuth tokens are stored encrypted in Firestore documents at
 `serverSessions/{sha256(sessionId)}`. Enable Firestore TTL on `expiresAt`
 to clean up expired session documents automatically.
 
+### Google Drive authorization and one-time API activation
+
+Munnicato uses two independent requirements. **Users do not enable a Google
+Cloud API for each upload.** The project owner enables Drive once in the Google
+Cloud project that owns `GOOGLE_CLIENT_ID`:
+
+1. Open [Google Drive API in Google Cloud Console](https://console.cloud.google.com/apis/library/drive.googleapis.com).
+2. Switch to the Google Cloud project of the **OAuth Web Application client**
+   configured in Vercel (this can differ from the Firebase project).
+3. Click **Enable** once. If the page shows **Manage**, the API is already enabled.
+4. Under Google Auth Platform → Data Access, ensure the app requests
+   `https://www.googleapis.com/auth/drive.file` and the OAuth consent screen is
+   properly configured. Add invited accounts as OAuth Test users while in Testing.
+5. The app also requires each user's email in `ALLOWED_GOOGLE_EMAILS`, so an
+   unapproved user cannot access the workspace or Drive upload endpoints.
+
+Each invited user approves the Drive file permission on Google's normal OAuth
+consent screen. If a token is revoked, Munnicato offers **Reconnect Google
+Drive** in a new browser tab to preserve their unsaved recording. Managed Google
+Workspace accounts can also be restricted by their organization's admin.
+
+The app checks `GET /api/drive/readiness` before recording, and returns safe,
+actionable errors on `POST /api/uploads/start`. When troubleshooting, inspect
+Vercel runtime logs for `[Drive upload] stage=... http=... reason=... issue=...`.
+Do not log raw Google responses, access tokens, resumable URLs or credentials.
+
 ### Important upload behavior
 
 Vercel Functions cannot receive 125-MB multipart recordings directly. Production
