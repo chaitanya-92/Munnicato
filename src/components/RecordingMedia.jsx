@@ -32,6 +32,7 @@ export default function RecordingMedia({
   const containerRef = useRef(null);
   const mediaRef = useRef(null);
   const playWhenReady = useRef(false);
+  const pendingSeek = useRef(null);
   const instanceId = useRef(Symbol('playback'));
   const [visible, setVisible] = useState(!compact);
   const [activated, setActivated] = useState(false);
@@ -50,6 +51,7 @@ export default function RecordingMedia({
     setDuration(Number(record.duration) || 0);
     setVisible(!compact);
     playWhenReady.current = false;
+    pendingSeek.current = null;
   }, [url, audioOnly, compact, record.duration]);
 
   useEffect(() => {
@@ -129,7 +131,12 @@ export default function RecordingMedia({
       setState('loading');
       playWhenReady.current = false;
     }
-    if (mediaRef.current?.readyState >= 1) mediaRef.current.currentTime = seconds;
+    if (mediaRef.current?.readyState >= 1) {
+      mediaRef.current.currentTime = seconds;
+      pendingSeek.current = null;
+    } else {
+      pendingSeek.current = seconds;
+    }
     setCurrentTime(seconds);
   };
 
@@ -173,8 +180,11 @@ export default function RecordingMedia({
             const element = event.currentTarget;
             const actual = Number(element.duration);
             if (Number.isFinite(actual) && actual > 0) setDuration(actual);
-            if (seekSeconds != null && Number.isFinite(Number(seekSeconds))) {
-              element.currentTime = Number(seekSeconds);
+            const target = pendingSeek.current ?? (seekSeconds != null && Number.isFinite(Number(seekSeconds)) ? Number(seekSeconds) : null);
+            if (target != null) {
+              element.currentTime = target;
+              setCurrentTime(target);
+              pendingSeek.current = null;
             }
             onMediaElement?.(element);
           }}
