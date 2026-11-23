@@ -31,6 +31,7 @@ import SpeakingTopicsView from './views/SpeakingTopicsView.jsx';
 import SettingsView from './views/SettingsView.jsx';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
+import TooltipLayer from './components/TooltipLayer.jsx';
 import { isView } from './config/navigation.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
@@ -54,6 +55,20 @@ export default function App() {
   const tooltipEnabled = useUiSelector((state) => state.tooltipEnabled);
   const setTooltipEnabled = useUiSetter('setTooltipEnabled');
   const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
+  // UI preferences preview immediately; Save accepts them, Discard restores them.
+  const [savedBrowserPrefs, setSavedBrowserPrefs] = useState(() => ({
+    theme, sidebarCollapsed, navigationMode, motionIntensity,
+  }));
+  const currentBrowserPrefs = { theme, sidebarCollapsed, navigationMode, motionIntensity };
+  const browserPrefsDirty =
+    JSON.stringify(currentBrowserPrefs) !== JSON.stringify(savedBrowserPrefs);
+  const commitBrowserPrefs = () => setSavedBrowserPrefs({ ...currentBrowserPrefs });
+  const discardBrowserPrefs = () => {
+    setTheme(savedBrowserPrefs.theme);
+    setSidebarCollapsed(savedBrowserPrefs.sidebarCollapsed);
+    setNavigationMode(savedBrowserPrefs.navigationMode);
+    setMotionIntensity(savedBrowserPrefs.motionIntensity);
+  };
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
@@ -106,7 +121,8 @@ export default function App() {
   settingsAccountRef.current = status?.connected ? status?.user?.id : null;
   const unsavedLearningSettings =
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
-    tooltipDraft !== tooltipEnabled;
+    tooltipDraft !== tooltipEnabled ||
+    (view === 'settings' && browserPrefsDirty);
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
 
@@ -158,14 +174,15 @@ export default function App() {
     }
     const cloudChanged = JSON.stringify(validated) !== JSON.stringify(learningSettings);
     const tooltipChanged = tooltipDraft !== tooltipEnabled;
-    if (!cloudChanged && !tooltipChanged) return true;
+    if (!cloudChanged && !tooltipChanged && !browserPrefsDirty) return true;
 
     // Tooltip visibility is a browser-only UI setting. Saving only this
     // preference must never issue a redundant settings PUT request.
     if (!cloudChanged) {
-      setTooltipEnabled(tooltipDraft);
+      if (tooltipChanged) setTooltipEnabled(tooltipDraft);
+      commitBrowserPrefs();
       setLearningSettingsError('');
-      setMessage('Tooltip preference saved.');
+      setMessage('Preferences saved.');
       return true;
     }
     if (!status?.connected) return false;
@@ -186,6 +203,7 @@ export default function App() {
       // Commit local-only preferences after the cloud save succeeds, avoiding
       // half-saved Settings state if the cloud request failed.
       if (tooltipChanged) setTooltipEnabled(tooltipDraft);
+      commitBrowserPrefs();
       setMessage('Settings saved successfully.');
       return true;
     } catch (cause) {
@@ -783,13 +801,7 @@ export default function App() {
   if (showLanding) {
     return (
       <div data-theme={theme} className="landing-shell">
-        <React.Suspense
-          fallback={
-            <div className="landing-load-skeleton" role="status">
-              Loading Munnicato…
-            </div>
-          }
-        >
+        <React.Suspense fallback={<div className="landing-load-skeleton" role="status">Loading Munnicato…</div>}>
           <LandingPage
             connected={Boolean(status?.connected)}
             onOpenWorkspace={() => {
@@ -808,10 +820,7 @@ export default function App() {
   return (
     <div
       data-theme={theme}
-      className={
-        'workspace-shell min-h-screen' +
-        (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')
-      }
+      className={'workspace-shell min-h-screen' + (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')}
       data-tooltips={tooltipEnabled ? 'on' : 'off'}
     >
       <Header
@@ -933,6 +942,7 @@ export default function App() {
                 onThemeChange={setTheme}
                 tooltipEnabled={tooltipDraft}
                 savedTooltipEnabled={tooltipEnabled}
+                browserPrefsDirty={browserPrefsDirty}
                 onTooltipChange={setTooltipDraft}
                 focusTooltips={focusTooltipSettings}
                 onTooltipSectionFocused={() => setFocusTooltipSettings(false)}
@@ -941,6 +951,7 @@ export default function App() {
                 onDiscard={() => {
                   setLearningDraft({ ...learningSettings });
                   setTooltipDraft(tooltipEnabled);
+                  discardBrowserPrefs();
                   setLearningSettingsError('');
                 }}
                 onPreview={(draft) => {
@@ -1066,6 +1077,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {tooltipEnabled && <TooltipLayer />}
       {practiceChoice && (
         <RecordingModeDialog
           exercise={practiceChoice}

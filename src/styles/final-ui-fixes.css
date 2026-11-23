@@ -1,0 +1,273 @@
+/* November UI audit: final overrides loaded after legacy and React Bits CSS.
+   Neutral light hover tokens, anchored tooltips, and minimal Settings actions. */
+
+/* No empty Settings footer. When there are edits, the buttons float in their
+   page footer without a border, filled panel, status pill, or giant alert. */
+.workspace-shell .settings-page .settings-save-dock {
+  position: fixed !important;
+  right: max(16px, env(safe-area-inset-right, 0px)) !important;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 99;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  width: max-content !important;
+  max-width: calc(100vw - 32px);
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+.workspace-shell .settings-save-dock .settings-save-actions {
+  display: inline-flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 7px;
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  border-radius: 9px;
+  box-shadow: 0 9px 26px rgb(0 0 0 / 13%);
+}
+.workspace-shell .settings-save-dock .btn { border-radius: 7px !important; }
+.workspace-shell .settings-page .settings-save-status { display: none !important; }
+.workspace-shell .settings-page:not(:has(.settings-save-dock)) { padding-bottom: 20px !important; }
+.workspace-shell .settings-page:has(.settings-save-dock) { padding-bottom: 82px !important; }
+.workspace-shell.shell-dock .settings-save-dock { bottom: max(94px, calc(94px + env(safe-area-inset-bottom, 0px))) !important; }
+.workspace-shell .settings-page :where(.btn-outline,.btn-ghost):disabled { background: transparent !important; }
+
+/* Respect compact tooltip labels, prevent pointer interception and keep them
+   on top of cards while avoiding unnecessarily wide help bubbles. */
+.workspace-shell .tooltip {
+  --tt-bg: var(--color-neutral);
+  --tt-fg: var(--color-neutral-content);
+}
+.workspace-shell .tooltip::before,
+.workspace-shell .tooltip::after {
+  pointer-events: none !important;
+  z-index: 140 !important;
+}
+.workspace-shell .tooltip::before {
+  max-width: min(200px, calc(100vw - 28px));
+  width: max-content;
+  overflow-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 9px;
+  text-align: center;
+  border-radius: 6px;
+  box-shadow: 0 8px 25px rgb(0 0 0 / 14%);
+}
+.workspace-shell .tooltip.tooltip-top::before {
+  translate: 0 0;
+}
+.workspace-shell [data-tooltips='off'] .tooltip::before,
+.workspace-shell[data-tooltips='off'] .tooltip::before,
+.workspace-shell[data-tooltips='off'] .tooltip::after { display: none !important; }
+.workspace-shell .profile-menu,
+.workspace-shell .daisy-select.dropdown { isolation: isolate; }
+.workspace-shell .daisy-select.dropdown-open { z-index: 90 !important; }
+.workspace-shell .daisy-select .daisy-select-list.dropdown-content {
+  z-index: 95 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex-wrap: nowrap !important;
+  gap: 2px;
+  width: max(100%, 205px);
+  max-width: min(100vw - 30px, 100%) !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
+}
+.workspace-shell .daisy-select .daisy-select-option {
+  border-radius: 6px !important;
+  overflow-wrap: anywhere;
+}
+.workspace-shell .daisy-select-list .dropdown-reveal-item {
+  min-width: 0;
+  max-width: 100%;
+}
+.workspace-shell .daisy-select-list .dropdown-reveal-item > button {
+  width: 100%;
+}
+.workspace-shell .daisy-select-list .dropdown-reveal-item > button > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Real light palette contrast, readable hover/focus, and consistent select
+   backgrounds; avoid the dark-on-light / light-on-light state conflicts. */
+.workspace-shell[data-theme='munnicato-light'] {
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f5f8;
+  --color-base-300: #d9dfeb;
+  --color-base-content: #263145;
+  --color-primary: #ad2c6a;
+  --color-primary-content: #ffffff;
+  --color-neutral: #334155;
+  --color-neutral-content: #ffffff;
+  --color-secondary: #6659ab;
+  color: #263145;
+}
+.workspace-shell[data-theme='munnicato-light'] :where(.card,.modal-box,.dropdown-content,.menu,.sidebar-mobile-panel,.sidebar-desktop) {
+  color: var(--color-base-content);
+}
+.workspace-shell[data-theme='munnicato-light'] :where(.btn-ghost,.btn-outline):not(:disabled) {
+  background: #fff !important;
+  border-color: #d9dfeb !important;
+  color: #344054 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] :where(.btn-ghost,.btn-outline):is(:hover,:focus-visible):not(:disabled) {
+  background: #f4eaf1 !important;
+  border-color: #d7a6c0 !important;
+  color: #8f285b !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .btn-primary:not(:disabled),
+.workspace-shell[data-theme='munnicato-light'] .btn.btn-primary:not(:disabled) {
+  color: #fff !important;
+  background: #af2f6e !important;
+  border-color: #af2f6e !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .btn-primary:is(:hover,:focus-visible):not(:disabled),
+.workspace-shell[data-theme='munnicato-light'] .btn.btn-primary:is(:hover,:focus-visible):not(:disabled) {
+  background: #922454 !important;
+  border-color: #922454 !important;
+  color: #fff !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .btn:disabled {
+  color: #677489 !important;
+  border-color: #d8dfe9 !important;
+  background: #edf0f5 !important;
+  opacity: .65 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] :is(.sidebar-nav-item,.sidebar-group .menu li > button):hover:not(.is-active) {
+  background: #f3edf2 !important;
+  color: #8f285b !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .sidebar-nav-item.is-active {
+  background: #fbe8f1 !important;
+  color: #a72963 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-trigger.select,
+.workspace-shell[data-theme='munnicato-light'] .device-picker-trigger,
+.workspace-shell[data-theme='munnicato-light'] :is(.input,.textarea,.select) {
+  color: #263145 !important;
+  background: #fff !important;
+  border-color: #d9dfeb !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-trigger:is(:hover,:focus-visible),
+.workspace-shell[data-theme='munnicato-light'] .device-picker-trigger:is(:hover,:focus-visible) {
+  color: #263145 !important;
+  border-color: #bc6291 !important;
+  background: #fff !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-list.dropdown-content,
+.workspace-shell[data-theme='munnicato-light'] .device-picker-popover.dropdown-content {
+  color: #263145 !important;
+  background: #fff !important;
+  border: 1px solid #d9dfeb !important;
+  box-shadow: 0 15px 35px rgb(22 32 52 / 17%);
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-option {
+  color: #344054 !important;
+  background: transparent !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-option:is(:hover,:focus-visible),
+.workspace-shell[data-theme='munnicato-light'] .device-picker-option:is(:hover,:focus-visible) {
+  color: #90265b !important;
+  background: #faeaf2 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-option.is-selected {
+  color: #9e2a61 !important;
+  background: #f9edf3 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] :where(.badge-ghost,.badge-outline):not(.badge-success) {
+  color: #465368;
+  background: #f5f6f9;
+  border-color: #dfe4ec;
+}
+.workspace-shell[data-theme='munnicato-light'] .recording-library-tab:is(:hover,:focus-visible):not(.is-active) {
+  background: #f5e9f0 !important;
+  color: #982b61 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-toggle-row:hover:not(.is-disabled),
+.workspace-shell[data-theme='munnicato-light'] .settings-style-choice:hover {
+  border-color: #d8adc3 !important;
+  background: #fff7fb !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-stack-card:hover,
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card:hover {
+  background: #fff !important;
+  border-color: #d5b2c6 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-example {
+  color: #344054 !important;
+  background: #f6f7fa !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .reactbits-infinite-word {
+  background: #f5f6f9 !important;
+  color: #263145 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .reactbits-infinite-word.is-active {
+  background: #fbe9f2 !important;
+  color: #992a60 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] :is(.checkbox,.toggle,.range):focus-visible,
+.workspace-shell[data-theme='munnicato-light'] :where(button,a,[role='combobox']):focus-visible {
+  outline: 2px solid #b72d70 !important;
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+ .workspace-shell .settings-save-dock .settings-save-actions { width: min(100%, 360px); }
+ .workspace-shell .settings-save-dock .settings-save-actions .btn { flex: 1; }
+}
+
+/* Native DaisyUI tooltip pseudos are replaced by an anchored portal so a
+   tooltip near the viewport edge never clips behind a card or popover. */
+.workspace-shell[data-tooltips='on'] .tooltip[data-tip]::before,
+.workspace-shell[data-tooltips='on'] .tooltip[data-tip]::after {
+  display: none !important;
+}
+.muni-tooltip-layer {
+  position: fixed;
+  z-index: 500;
+  width: max-content;
+  max-width: min(195px, calc(100vw - 24px));
+  pointer-events: none;
+  user-select: none;
+  padding: 7px 10px;
+  color: #f9f7fa;
+  background: #29303a;
+  border: 1px solid #505762;
+  border-radius: 7px;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 30%);
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 1.42;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  animation: muni-tooltip-in 120ms ease-out both;
+}
+body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
+  color: #263145;
+  background: #ffffff;
+  border-color: #d9dfeb;
+  box-shadow: 0 12px 28px rgb(35 42 56 / 18%);
+}
+@keyframes muni-tooltip-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .muni-tooltip-layer { animation: none; }
+}

@@ -88,7 +88,7 @@ test('DaisyUI profile dropdown animates items and owns scrolling while open', as
   );
 });
 
-test('collapsed DaisyUI sidebar has tooltips and no selected dot; topics menu scrolls itself', async ({
+test('collapsed DaisyUI sidebar has accessible labels without tooltip and topics list scrolls', async ({
   page,
 }) => {
   await mockSession(page);
@@ -99,7 +99,9 @@ test('collapsed DaisyUI sidebar has tooltips and no selected dot; topics menu sc
   const coach = page
     .locator('.sidebar-desktop .sidebar-nav-entry')
     .filter({ has: page.getByRole('button', { name: 'Coach' }) });
-  await expect(coach).toHaveAttribute('data-tip', /Coach/);
+  await expect(coach).not.toHaveAttribute('data-tip', /Coach/);
+  await expect(coach).not.toHaveClass(/tooltip/);
+  await expect(coach.getByRole('button', { name: 'Coach' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Topic category' }).click();
   const options = page.getByRole('listbox', { name: 'Topic category' });
   await expect(options).toBeVisible();

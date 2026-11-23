@@ -26,8 +26,7 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
               return (
                 <li
                   key={id}
-                  className={'sidebar-nav-entry ' + (collapsed ? 'tooltip tooltip-right' : '')}
-                  data-tip={collapsed ? label : undefined}
+                  className="sidebar-nav-entry"
                   style={{ '--nav-index': groupIndex * 4 + itemIndex }}
                 >
                   <button

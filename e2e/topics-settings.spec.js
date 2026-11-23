@@ -107,7 +107,7 @@ test('account settings can enable, preview and disable recurring learning cards'
   await page.getByRole('button', { name: 'Bottom ticker' }).click();
   // Local changes must not trigger any API writes until explicit Save.
   expect(saved).toHaveLength(0);
-  await expect(page.getByText('Unsaved changes', { exact: true })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Save learning settings' })).toBeVisible();
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect.poll(() => saved.length).toBe(1);
   await expect.poll(() => preferences.enabled).toBe(true);
