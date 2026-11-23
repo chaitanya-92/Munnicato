@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CloudCheck, RefreshCw, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, RefreshCw, ShieldCheck } from 'lucide-react';
 import { request } from '../lib/api.js';
 import DriveUploadNotice from './DriveUploadNotice.jsx';
 
@@ -58,7 +58,7 @@ export default function DriveAccessStatus({ connected }) {
         </button>
         {state.checked && !state.issue && !state.checking && (
           <span className="badge badge-success badge-outline gap-1" role="status">
-            <CloudCheck size={13} aria-hidden="true" /> Drive ready
+            <CheckCircle2 size={13} aria-hidden="true" /> Drive ready
           </span>
         )}
         {!state.checked && (
