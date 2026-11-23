@@ -44,7 +44,8 @@ test('settings normalize safely and reject unsupported fields or values', () => 
   assert.ok(activeLearningCards(saved).every((item) => item.kind === 'phrases'));
   assert.equal(normalizeLearningSettings({ ...saved, updatedAt: '2026-11-23' }).enabled, true);
   for (const bad of [
-    null, [],
+    null,
+    [],
     { enabled: 'true' },
     { intervalSeconds: 1 },
     { intervalSeconds: '20' },
