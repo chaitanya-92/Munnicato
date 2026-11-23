@@ -1,0 +1,160 @@
+import React from 'react';
+import { Bell, BellOff, BookOpen, Check, Clock3, LayoutPanelTop, MessageCircleQuestion, Mic2, RotateCcw, Settings2, ShieldCheck, Sparkles, Type, UserRound, LogOut, Eye } from 'lucide-react';
+import { DEFAULT_LEARNING_SETTINGS, NUDGE_DURATIONS, NUDGE_INTERVALS } from '../config/learningNudges.js';
+
+function SettingToggle({ label, description, checked, onChange, disabled = false, icon: Icon }) {
+  return (
+    <label className={'settings-toggle-row ' + (disabled ? 'is-disabled' : '')}>
+      <span className="settings-toggle-icon"><Icon size={18} /></span>
+      <span className="flex-1 min-w-0">
+        <strong className="block text-sm">{label}</strong>
+        <span className="block text-xs text-base-content/60 mt-1 leading-5">{description}</span>
+      </span>
+      <input
+        type="checkbox"
+        className="toggle toggle-primary shrink-0"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+        aria-label={label}
+      />
+    </label>
+  );
+}
+
+export default function SettingsView({ settings, loading, saving, error, status, onChange, onPreview, onSignOut }) {
+  const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
+  return (
+    <section className="settings-page max-w-4xl mx-auto pt-5 pb-10 space-y-4" aria-label="Settings">
+      <header className="flex flex-wrap justify-between items-start gap-3">
+        <div>
+          <h1 className="text-xl font-semibold flex items-center gap-2"><Settings2 size={20} className="text-primary" /> Settings</h1>
+          <p className="text-xs mt-1 text-base-content/60">Control your learning experience, reminders and account.</p>
+        </div>
+        <span className="text-xs text-base-content/60 inline-flex items-center gap-1.5" role="status">
+          {loading ? <span className="loading loading-spinner loading-xs" /> : saving ? <span className="loading loading-spinner loading-xs" /> : <Check size={15} className="text-success" />}
+          {loading ? 'Loading preferences…' : saving ? 'Saving preferences…' : error ? 'Sync unavailable' : 'Preferences saved'}
+        </span>
+      </header>
+      {error && <div className="settings-sync-error" role="alert">{error} Your current choices remain visible, but may need to be saved again.</div>}
+
+      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
+        <div className="flex items-center gap-3">
+          <span className="settings-section-icon"><Bell size={20} /></span>
+          <div>
+            <h2 className="font-semibold text-base">Learning pop-ups</h2>
+            <p className="text-xs text-base-content/60 mt-1">Short vocabulary, phrase and question cards while you use Munnicato.</p>
+          </div>
+        </div>
+        <SettingToggle
+          label="Continuous learning pop-ups"
+          description="Show a different bite-sized learning card automatically at your chosen frequency. Off by default."
+          checked={settings.enabled}
+          disabled={loading}
+          onChange={(value) => onChange({ enabled: value })}
+          icon={settings.enabled ? Bell : BellOff}
+        />
+        <div className="grid gap-2">
+          <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">What should appear?</p>
+          <SettingToggle
+            label="Vocabulary words"
+            description="A new word, its meaning and a real sentence using it."
+            checked={settings.words}
+            disabled={loading || (settings.enabled && settings.words && typesSelected.length === 1)}
+            onChange={(value) => onChange({ words: value })}
+            icon={BookOpen}
+          />
+          <SettingToggle
+            label="Useful phrases"
+            description="Natural expressions with their meaning and an example."
+            checked={settings.phrases}
+            disabled={loading || (settings.enabled && settings.phrases && typesSelected.length === 1)}
+            onChange={(value) => onChange({ phrases: value })}
+            icon={Type}
+          />
+          <SettingToggle
+            label="Better questions"
+            description="Useful question structures and examples for conversations."
+            checked={settings.questions}
+            disabled={loading || (settings.enabled && settings.questions && typesSelected.length === 1)}
+            onChange={(value) => onChange({ questions: value })}
+            icon={MessageCircleQuestion}
+          />
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <label className="text-xs flex flex-col gap-1.5">
+            <span className="font-semibold flex items-center gap-1.5"><Clock3 size={14} /> New card every</span>
+            <select className="select select-bordered w-full" aria-label="Popup frequency" disabled={loading} value={settings.intervalSeconds} onChange={(event) => onChange({ intervalSeconds: Number(event.target.value) })}>
+              {NUDGE_INTERVALS.map((seconds) => <option key={seconds} value={seconds}>{seconds < 60 ? seconds + ' seconds' : seconds / 60 + (seconds === 60 ? ' minute' : ' minutes')}</option>)}
+            </select>
+          </label>
+          <label className="text-xs flex flex-col gap-1.5">
+            <span className="font-semibold flex items-center gap-1.5"><Eye size={14} /> Keep each card visible for</span>
+            <select className="select select-bordered w-full" aria-label="Popup duration" disabled={loading} value={settings.displaySeconds} onChange={(event) => onChange({ displaySeconds: Number(event.target.value) })}>
+              {NUDGE_DURATIONS.map((seconds) => <option key={seconds} value={seconds}>{seconds} seconds</option>)}
+            </select>
+          </label>
+        </div>
+        <div>
+          <p className="text-xs font-semibold mb-2 flex gap-1.5 items-center"><LayoutPanelTop size={14} /> Display style</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {[
+              { id: 'card', title: 'Floating card', caption: 'A lively pop-up at the bottom right' },
+              { id: 'ticker', title: 'Bottom ticker', caption: 'A compact animated learning banner' },
+            ].map((item) => (
+              <button key={item.id} type="button" disabled={loading} aria-pressed={settings.presentation === item.id} onClick={() => onChange({ presentation: item.id })} className={'settings-style-choice ' + (settings.presentation === item.id ? 'is-selected' : '')}>
+                <span className="font-semibold text-sm">{item.title}</span>
+                <span className="text-xs text-base-content/60">{item.caption}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <SettingToggle
+          label="Pause during recordings"
+          description="Keep practice distraction-free while recording, reviewing a take or uploading media."
+          checked={settings.pauseDuringRecording}
+          disabled={loading}
+          onChange={(value) => onChange({ pauseDuringRecording: value })}
+          icon={Mic2}
+        />
+        <div className="settings-footer-actions">
+          <button type="button" className="btn btn-primary btn-sm" disabled={loading} onClick={onPreview}>
+            <Sparkles size={15} /> Show sample pop-up
+          </button>
+          <button type="button" className="btn btn-outline btn-sm" disabled={loading || saving} onClick={() => onChange({ ...DEFAULT_LEARNING_SETTINGS })}>
+            <RotateCcw size={14} /> Restore defaults
+          </button>
+        </div>
+        <p className="text-xs text-base-content/55 leading-5">
+          These are in-app reminders, not browser notifications. Pop-ups never appear over dialogs and you can dismiss or switch them off at any time. Motion is reduced when your device requests it.
+        </p>
+      </div>
+
+      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
+        <div className="flex items-center gap-3">
+          <span className="settings-section-icon"><UserRound size={19} /></span>
+          <div>
+            <h2 className="font-semibold text-base">Account and privacy</h2>
+            <p className="text-xs text-base-content/60 mt-1">Your signed-in Google account and personal preferences.</p>
+          </div>
+        </div>
+        <div className="settings-account-identity">
+          {status?.user?.picture ? <img src={status.user.picture} alt="" referrerPolicy="no-referrer" className="h-10 w-10 rounded-full" /> : <UserRound size={23} className="text-primary" />}
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold truncate">{status?.user?.name || 'Not signed in'}</p>
+            <p className="text-xs text-base-content/60 truncate">{status?.user?.email || 'Connect your Google account to save preferences.'}</p>
+          </div>
+          {status?.connected && <span className="badge badge-success badge-outline gap-1"><ShieldCheck size={13} /> Connected</span>}
+        </div>
+        <p className="text-xs text-base-content/60 leading-5">
+          Your recordings remain private in Google Drive. Your learning pop-up preferences are saved to your account in Firestore and sync across signed-in devices. Saved topic bookmarks stay on this device.
+        </p>
+        {status?.connected && (
+          <button type="button" className="btn btn-outline btn-sm self-start" onClick={onSignOut}>
+            <LogOut size={15} /> Sign out of Munnicato
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
