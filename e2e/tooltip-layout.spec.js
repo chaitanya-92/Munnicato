@@ -72,7 +72,12 @@ test('tooltip visibility changes only after Save and never makes a settings PUT'
   page,
 }) => {
   const getWrites = await mockApp(page);
-  await page.addInitScript(() => localStorage.removeItem('munnicato-tooltips'));
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem('munnicato-tooltip-test-seeded')) {
+      localStorage.removeItem('munnicato-tooltips');
+      sessionStorage.setItem('munnicato-tooltip-test-seeded', 'yes');
+    }
+  });
   await page.goto('/#settings');
   const toggle = page.getByRole('switch', { name: 'Show tooltips' });
   await expect(toggle).toBeChecked();
