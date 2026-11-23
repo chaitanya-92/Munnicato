@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { uiStore } from '../store/uiStore.js';
 
 /**
  * Last-resort UI recovery for unexpected rendering failures.
@@ -33,7 +34,7 @@ export default class AppErrorBoundary extends React.Component {
 
     return (
       <main
-        data-theme="munnicato"
+        data-theme={uiStore.getState().theme}
         className="app-recovery-screen"
         role="main"
         aria-labelledby="app-recovery-heading"
