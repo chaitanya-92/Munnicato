@@ -14,7 +14,7 @@ if (!container) {
 createRoot(container).render(
   <React.StrictMode>
     <AppErrorBoundary>
-    <App />
-  </AppErrorBoundary>
+      <App />
+    </AppErrorBoundary>
   </React.StrictMode>,
 );
