@@ -39,6 +39,9 @@ export default function QuestionFocusWorkspace({
   const reduced = useReducedMotion();
   const panelRef = useRef(null);
   const closeRef = useRef(null);
+  // Input state stays inside the workspace; the 70-question repository never
+  // re-renders for a single keystroke.
+  const [answer, setAnswer] = useState(draft);
   const [stage, setStage] = useState(0);
   const [reveal, setReveal] = useState(false);
   const [attempts, setAttempts] = useState([]);
@@ -48,13 +51,23 @@ export default function QuestionFocusWorkspace({
   const didSubmit = Boolean(submission);
 
   useEffect(() => {
+    const timer = window.setTimeout(() => onDraftChange(question.id, answer), 220);
+    return () => window.clearTimeout(timer);
+  }, [answer, onDraftChange, question.id]);
+
+  const close = () => {
+    if (!submission) onDraftBlur(question.id, answer);
+    onClose();
+  };
+
+  useEffect(() => {
     const old = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     closeRef.current?.focus();
     const onKey = (event) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onClose();
+        close();
       }
       if (event.key !== 'Tab') return;
       const nodes = [
@@ -78,7 +91,7 @@ export default function QuestionFocusWorkspace({
       document.body.style.overflow = old;
       document.removeEventListener('keydown', onKey);
     };
-  }, [onClose]);
+  }, [onClose, onDraftBlur, answer, submission, question.id]);
 
   useEffect(() => {
     let alive = true;
@@ -96,13 +109,15 @@ export default function QuestionFocusWorkspace({
 
   async function complete() {
     setLocalError('');
-    if (!draft.trim()) {
+    if (!answer.trim()) {
       setLocalError('Add a response before you submit this practice.');
       return;
     }
-    const result = await onSubmit(question, draft);
+    const result = await onSubmit(question, answer);
     if (!result) return;
     setSubmission(result.attempt);
+    setAnswer('');
+    onDraftChange(question.id, '');
     setAttempts((current) => [result.attempt, ...current].slice(0, 20));
     setStage(2);
   }
@@ -136,7 +151,7 @@ export default function QuestionFocusWorkspace({
       exit={{ opacity: 0 }}
       transition={{ duration: reduced ? 0 : 0.18 }}
       onPointerDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget) close();
       }}
     >
       <motion.section
@@ -159,7 +174,7 @@ export default function QuestionFocusWorkspace({
             ref={closeRef}
             type="button"
             className="academy-icon-action"
-            onClick={onClose}
+            onClick={close}
             aria-label="Return to Question Academy"
           >
             <X size={20} />
@@ -280,13 +295,13 @@ export default function QuestionFocusWorkspace({
                         {options.map((option, index) => (
                           <label
                             key={index}
-                            className={'academy-choice' + (draft === option ? ' is-selected' : '')}
+                            className={'academy-choice' + (answer === option ? ' is-selected' : '')}
                           >
                             <input
                               type="radio"
                               name="academy-choice"
-                              checked={draft === option}
-                              onChange={() => onDraftChange(question.id, option)}
+                              checked={answer === option}
+                              onChange={() => setAnswer(option)}
                             />
                             <span>{option}</span>
                           </label>
@@ -299,10 +314,10 @@ export default function QuestionFocusWorkspace({
                           className="input input-bordered academy-response-input"
                           type="text"
                           maxLength={2500}
-                          value={draft}
+                          value={answer}
                           placeholder="Enter your answer…"
-                          onChange={(event) => onDraftChange(question.id, event.target.value)}
-                          onBlur={() => onDraftBlur(question.id)}
+                          onChange={(event) => setAnswer(event.target.value)}
+                          onBlur={() => onDraftBlur(question.id, answer)}
                         />
                       </label>
                     ) : (
@@ -312,15 +327,15 @@ export default function QuestionFocusWorkspace({
                           className="textarea textarea-bordered academy-response-textarea"
                           maxLength={2500}
                           rows={6}
-                          value={draft}
+                          value={answer}
                           placeholder="A clear, thoughtful response in your own words…"
-                          onChange={(event) => onDraftChange(question.id, event.target.value)}
-                          onBlur={() => onDraftBlur(question.id)}
+                          onChange={(event) => setAnswer(event.target.value)}
+                          onBlur={() => onDraftBlur(question.id, answer)}
                         />
                       </label>
                     )}
                     <div className="academy-answer-tools">
-                      <span>{draft.length}/2500 characters</span>
+                      <span>{answer.length}/2500 characters</span>
                       {supportsVoice && (
                         <div>
                           <button
@@ -354,7 +369,7 @@ export default function QuestionFocusWorkspace({
                     <button
                       type="button"
                       className="btn btn-primary academy-focus-next"
-                      disabled={!connected || saving || !draft.trim()}
+                      disabled={!connected || saving || !answer.trim()}
                       onClick={complete}
                     >
                       {saving ? (
@@ -405,7 +420,7 @@ export default function QuestionFocusWorkspace({
                     )}
                     <div className="academy-submitted-answer">
                       <small>YOUR SUBMISSION</small>
-                      <p>{submission?.response || draft}</p>
+                      <p>{submission?.response || answer}</p>
                     </div>
                     <button
                       type="button"
@@ -463,12 +478,13 @@ export default function QuestionFocusWorkspace({
                       onClick={() => {
                         setStage(1);
                         setSubmission(null);
+                        setAnswer('');
                         onDraftChange(question.id, '');
                       }}
                     >
                       <RotateCcw size={16} /> Try again
                     </button>
-                    <button type="button" className="academy-text-button" onClick={onClose}>
+                    <button type="button" className="academy-text-button" onClick={close}>
                       <ArrowLeft size={15} /> Back to library
                     </button>
                   </div>
