@@ -1,5 +1,6 @@
 import React from 'react';
 import DaisySelect from '../components/DaisySelect.jsx';
+import DriveAccessStatus from '../components/DriveAccessStatus.jsx';
 import {
   Bell,
   BellOff,
@@ -396,6 +397,15 @@ export default function SettingsView({
           to your account in Firestore and sync across signed-in devices. Saved topic bookmarks stay
           on this device.
         </p>
+        <div className="divider my-0" aria-hidden="true" />
+        <div className="space-y-2">
+          <h3 className="text-xs font-semibold text-base-content/75">Google Drive permissions</h3>
+          <p className="text-xs text-base-content/55">
+            Munnicato checks Drive permissions when you save a recording. You can also test
+            your access manually here; opening Studio or Voice Recorder never starts a check.
+          </p>
+          <DriveAccessStatus connected={status?.connected} />
+        </div>
         {status?.connected && (
           <button type="button" className="btn btn-outline btn-sm self-start" onClick={onSignOut}>
             <LogOut size={15} /> Sign out of Munnicato
