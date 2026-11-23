@@ -121,7 +121,7 @@ export default function App() {
   const unsavedLearningSettings =
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
     tooltipDraft !== tooltipEnabled ||
-    browserPrefsDirty;
+    (view === 'settings' && browserPrefsDirty);
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
 
