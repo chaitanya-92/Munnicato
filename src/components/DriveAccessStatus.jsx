@@ -33,7 +33,9 @@ export default function DriveAccessStatus({ connected }) {
           },
         });
       });
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [connected, check]);
 
   if (!connected) return null;
