@@ -30,7 +30,9 @@ import {
   ParticleChart,
   SimpleGraph,
 } from '../components/landing/DataMediaBasics.jsx';
-import { SignalMap, StoryPlayer, WaveformPlayer } from '../components/landing/DataMediaScenes.jsx';
+import { SignalMap, WaveformPlayer } from '../components/landing/DataMediaScenes.jsx';
+import MagicPracticeTransform from '../components/landing/MagicPracticeTransform.jsx';
+import SpeakingParallaxPills from '../components/landing/SpeakingParallaxPills.jsx';
 import SpeakingPipeline from '../components/landing/SpeakingPipeline.jsx';
 
 const highlights = [
@@ -437,6 +439,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
         </section>
 
         <SpeakingPipeline onOpenWorkspace={onOpenWorkspace} />
+        <MagicPracticeTransform onOpenWorkspace={onOpenWorkspace} />
 
         <div className="ml-showcase">
           <ShowcaseFeature
@@ -517,9 +520,9 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
               'Pacing, pauses and expressive delivery',
               'Storytelling, listening and questioning exercises',
             ]}
-            illustrationLabel="Three-step interactive storytelling exercise"
+            illustrationLabel="Interactive storytelling skill pills: select a skill to discover an exercise"
           >
-            <StoryPlayer />
+            <SpeakingParallaxPills onOpenWorkspace={onOpenWorkspace} />
           </ShowcaseFeature>
 
           <ShowcaseFeature
