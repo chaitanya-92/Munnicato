@@ -142,3 +142,38 @@ for (const size of [{ width: 1440, height: 900 }, { width: 820, height: 1050 }, 
     await expect(page.getByRole('button', { name: 'Start voice recording' }).last()).toBeVisible();
   });
 }
+
+
+test('Drive upload error preserves the local recording and succeeds on retry', async ({ page }) => {
+  await mockAccount(page);
+  await installFakeRecorder(page);
+  let uploads = 0;
+  await page.route('**/api/recordings', (route) => {
+    if (route.request().method() === 'GET') {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+    }
+    uploads += 1;
+    return route.fulfill({
+      status: uploads === 1 ? 503 : 200,
+      contentType: 'application/json',
+      body: uploads === 1
+        ? JSON.stringify({ error: 'Temporary Drive failure. Please retry.' })
+        : JSON.stringify({ id: 'recovered-voice', type: 'audio', title: 'Voice recording', duration: 1 }),
+    });
+  });
+  await page.goto('/#voice');
+  await page.getByRole('button', { name: 'Start voice recording' }).last().click();
+  await expect(page.getByRole('button', { name: 'Stop recording', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Stop recording', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Listen before you save.' })).toBeVisible();
+  await page.getByRole('button', { name: 'Save to Google Drive' }).click();
+  await expect(page.getByRole('region', { name: 'Google Drive upload problem' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Download a backup' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retake' })).toBeVisible();
+  expect(uploads).toBe(1);
+
+  await page.getByRole('button', { name: 'Retry saving' }).click();
+  await expect(page.getByText('Saved to Google Drive', { exact: true }).first()).toBeVisible();
+  await expect(page).toHaveURL(/#audio-recordings/);
+  expect(uploads).toBe(2);
+});
