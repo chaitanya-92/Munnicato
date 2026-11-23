@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 import App from './App.jsx';
+import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 
 const container = document.getElementById('root');
@@ -12,6 +13,8 @@ if (!container) {
 
 createRoot(container).render(
   <React.StrictMode>
+    <AppErrorBoundary>
     <App />
+  </AppErrorBoundary>
   </React.StrictMode>,
 );
