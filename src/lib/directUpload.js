@@ -6,20 +6,35 @@ import { request } from './api.js';
  * The short-lived session URL is an upload capability: keep it in memory only.
  */
 export async function uploadRecordingDirect({
-  blob, kind, title, mode, prompt, duration, aiConsent = false,
-  audioAnalysis = null, onProgress = () => {},
+  blob,
+  kind,
+  title,
+  mode,
+  prompt,
+  duration,
+  aiConsent = false,
+  audioAnalysis = null,
+  onProgress = () => {},
 }) {
   if (!(blob instanceof Blob) || !blob.size) {
     throw new Error('Record audio or video before saving.');
   }
   const mime = (blob.type || (kind === 'audio' ? 'audio/webm' : 'video/webm'))
-    .split(';')[0].toLowerCase();
+    .split(';')[0]
+    .toLowerCase();
   const started = await request('/api/uploads/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      mime, size: blob.size, kind, title, mode, prompt, duration,
-      aiConsent: Boolean(aiConsent), audioAnalysis,
+      mime,
+      size: blob.size,
+      kind,
+      title,
+      mode,
+      prompt,
+      duration,
+      aiConsent: Boolean(aiConsent),
+      audioAnalysis,
     }),
   });
   const uploaded = await new Promise((resolve, reject) => {
@@ -29,23 +44,36 @@ export async function uploadRecordingDirect({
     xhr.timeout = 180000;
     xhr.setRequestHeader('Content-Type', mime);
     xhr.upload.addEventListener('progress', (event) => {
-      if (event.lengthComputable) onProgress(Math.round(event.loaded * 100 / event.total));
+      if (event.lengthComputable) onProgress(Math.round((event.loaded * 100) / event.total));
     });
     xhr.addEventListener('load', () => {
       if (xhr.status < 200 || xhr.status >= 300) {
-        reject(new Error('Google Drive upload failed (HTTP ' + xhr.status + '). Your local recording is still available; try saving again.'));
+        reject(
+          new Error(
+            'Google Drive upload failed (HTTP ' +
+              xhr.status +
+              '). Your local recording is still available; try saving again.',
+          ),
+        );
         return;
       }
-      const data = typeof xhr.response === 'object' ? xhr.response : JSON.parse(xhr.responseText || '{}');
+      const data =
+        typeof xhr.response === 'object' ? xhr.response : JSON.parse(xhr.responseText || '{}');
       if (!data?.id) return reject(new Error('Google Drive did not confirm the uploaded file.'));
       resolve(data);
     });
-    xhr.addEventListener('error', () => reject(new Error(
-      'Unable to upload directly to Google Drive. Check the network and your browser cross-origin permissions, then retry.',
-    )));
-    xhr.addEventListener('timeout', () => reject(new Error(
-      'The Google Drive upload timed out. Your local recording is still available.',
-    )));
+    xhr.addEventListener('error', () =>
+      reject(
+        new Error(
+          'Unable to upload directly to Google Drive. Check the network and your browser cross-origin permissions, then retry.',
+        ),
+      ),
+    );
+    xhr.addEventListener('timeout', () =>
+      reject(
+        new Error('The Google Drive upload timed out. Your local recording is still available.'),
+      ),
+    );
     xhr.send(blob);
   });
   onProgress(100);
