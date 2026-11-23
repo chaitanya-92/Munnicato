@@ -43,7 +43,7 @@
 .ml-eyebrow {display:inline-flex;align-items:center;gap:11px;border:1px solid #66485e;background:#281927;padding:8px 12px;border-radius:30px;font-size:10px;font-weight:750;letter-spacing:.11em;color:#ffb9dd;}
 .ml-pulse-dot {display:inline-block;width:7px;height:7px;border-radius:50%;background:#f69dc8;box-shadow:0 0 13px #df65a5;animation:ml-pulse 2.6s ease-in-out infinite;}
 .ml-hero h1 {font-size:clamp(3.2rem,5.4vw,6.4rem);font-weight:740;line-height:1.06;letter-spacing:-.064em;margin:24px 0 24px;text-wrap:balance;max-width:800px;}
-.ml-hero h1 .animated-gradient-text {display:inline-block;}
+.ml-hero h1 .gradient-text {display:inline-flex;max-width:100%;}
 .ml-hero-text > p {color:#c0b9c9;max-width:560px;font-size:clamp(1rem,1.25vw,1.13rem);line-height:1.78;}
 .ml-hero-actions {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:34px;}
 .ml-page .ml-btn-main {height:49px;min-height:49px;padding-inline:18px;font-size:.88rem;box-shadow:0 14px 32px rgb(182 53 117 / 19%);}
