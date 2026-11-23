@@ -41,7 +41,7 @@ test('Studio checks Drive before recording and explains owner-only API activatio
       code: 'DRIVE_API_DISABLED',
       action: 'admin_setup',
       error: 'The app owner must enable the Google Drive API. This is a one-time setup.',
-      helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com',
+      helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
     },
   });
   await page.goto('/#studio');
@@ -49,9 +49,13 @@ test('Studio checks Drive before recording and explains owner-only API activatio
   await expect(note).toBeVisible();
   await expect(note.getByText('Google Drive connection needs attention')).toBeVisible();
   await expect(note.getByText(/one-time setup/)).toBeVisible();
-  await expect(note.getByRole('link', { name: /Google Cloud API settings/ })).toHaveAttribute(
+  await expect(note.getByRole('link', { name: /Open Drive API enablement/ })).toHaveAttribute(
     'href',
-    'https://console.cloud.google.com/apis/library/drive.googleapis.com',
+    'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
+  );
+  await expect(note.getByRole('link', { name: /Open the exact API settings page/ })).toHaveAttribute(
+    'href',
+    'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
   );
   await expect(note.getByText(/Do not discard/)).toHaveCount(0);
 });
@@ -74,7 +78,7 @@ test('failed upload preserves playable clip and backup link with retry action', 
           code: 'DRIVE_API_DISABLED',
           action: 'admin_setup',
           error: 'The app owner must enable the Google Drive API once.',
-          helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com',
+          helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
         }),
       });
     return route.fulfill({
