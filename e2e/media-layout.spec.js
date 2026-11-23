@@ -1,39 +1,65 @@
 import { test, expect } from '@playwright/test';
 
 async function mockLibrary(page) {
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({
-      connected: true, oauthConfigured: true,
-      user: { id: 'media-smoke', name: 'Media Smoke', email: 'media@test.invalid' },
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { id: 'media-smoke', name: 'Media Smoke', email: 'media@test.invalid' },
+      }),
     }),
-  }));
-  await page.route('**/api/settings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({
-      enabled: false, words: true, phrases: true, questions: true,
-      intervalSeconds: 45, displaySeconds: 12, presentation: 'card',
-      pauseDuringRecording: true,
+  );
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        enabled: false,
+        words: true,
+        phrases: true,
+        questions: true,
+        intervalSeconds: 45,
+        displaySeconds: 12,
+        presentation: 'card',
+        pauseDuringRecording: true,
+      }),
     }),
-  }));
-  await page.route('**/api/recordings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify([
-      {
-        id: '11111111-1111-4111-8111-111111111111', kind: 'audio',
-        title: 'Sound check', mime: 'audio/webm', mode: 'free',
-        createdAt: '2026-11-23T07:00:00.000Z', duration: 3,
-      },
-      {
-        id: '22222222-2222-4222-8222-222222222222', kind: 'video',
-        title: 'Video check', mime: 'video/webm', mode: 'free',
-        createdAt: '2026-11-23T07:00:00.000Z', duration: 3,
-      },
-    ]),
-  }));
-  await page.route('**/api/recordings/*/media', (route) => route.fulfill({
-    status: 404, body: '',
-  }));
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          kind: 'audio',
+          title: 'Sound check',
+          mime: 'audio/webm',
+          mode: 'free',
+          createdAt: '2026-11-23T07:00:00.000Z',
+          duration: 3,
+        },
+        {
+          id: '22222222-2222-4222-8222-222222222222',
+          kind: 'video',
+          title: 'Video check',
+          mime: 'video/webm',
+          mode: 'free',
+          createdAt: '2026-11-23T07:00:00.000Z',
+          duration: 3,
+        },
+      ]),
+    }),
+  );
+  await page.route('**/api/recordings/*/media', (route) =>
+    route.fulfill({
+      status: 404,
+      body: '',
+    }),
+  );
 }
 
 test('audio player never clips its retry and help text after a stream error', async ({ page }) => {
@@ -54,7 +80,9 @@ test('audio player never clips its retry and help text after a stream error', as
   expect(layout.playerHeight).toBeGreaterThanOrEqual(layout.fullHeight - 1);
 });
 
-test('settings saves live at the top and never cover the lower account section', async ({ page }) => {
+test('settings saves live at the top and never cover the lower account section', async ({
+  page,
+}) => {
   await mockLibrary(page);
   await page.goto('/#settings');
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
@@ -66,5 +94,7 @@ test('settings saves live at the top and never cover the lower account section',
   const buttonRect = await saveGroup.boundingBox();
   const accountRect = await page.getByText('Account and privacy').boundingBox();
   expect(buttonRect.y + buttonRect.height).toBeLessThan(accountRect.y);
-  expect(await page.locator('#home').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('0px');
+  expect(await page.locator('#home').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe(
+    '0px',
+  );
 });
