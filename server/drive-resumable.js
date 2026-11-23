@@ -26,7 +26,8 @@ export function extractDriveResumableSessionUrl(response) {
       value.pathname !== '/upload/drive/v3/files' ||
       !value.searchParams.has('upload_id') ||
       !value.searchParams.get('upload_id')
-    ) return null;
+    )
+      return null;
     return value.href;
   } catch {
     return null;
