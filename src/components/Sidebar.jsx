@@ -21,13 +21,13 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
             {group.items.map((id, itemIndex) => {
               const item = NAV_ITEMS.find((entry) => entry.id === id);
               if (!item) return null;
-              const { label, description, icon: Icon } = item;
+              const { label, icon: Icon } = item;
               const active = view === id;
               return (
                 <li
                   key={id}
                   className={'sidebar-nav-entry ' + (collapsed ? 'tooltip tooltip-right' : '')}
-                  data-tip={collapsed ? label + ' · ' + description : undefined}
+                  data-tip={collapsed ? label : undefined}
                   style={{ '--nav-index': groupIndex * 4 + itemIndex }}
                 >
                   <button
@@ -35,7 +35,7 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                     className={'sidebar-nav-item ' + (active ? 'is-active menu-active' : '')}
                     aria-label={collapsed ? label : undefined}
                     aria-current={active ? 'page' : undefined}
-                    title={!collapsed ? description : undefined}
+
                     onClick={() => {
                       const result = navigate(id);
                       if (result !== false) onNavigated?.();
@@ -67,7 +67,7 @@ function SidebarHeader({ collapsed, navigate }) {
         className="sidebar-brand logo-link"
         onClick={() => navigate('studio')}
         aria-label="Munnicato home"
-        title="Munnicato home"
+
       >
         {collapsed ? (
           <span className="brand-mark sidebar-brand-icon">
