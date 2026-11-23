@@ -29,6 +29,7 @@ function rememberShown() {
 export default function TooltipHelpNudge({ enabled, onOpenSettings }) {
   const [visible, setVisible] = useState(false);
   const history = useRef([]);
+  const lastEntry = useRef({ target: null, at: 0 });
   const shown = useRef(false);
 
   useEffect(() => {
@@ -45,6 +46,10 @@ export default function TooltipHelpNudge({ enabled, onOpenSettings }) {
       if (!tip || !tip.getAttribute('data-tip')) return;
       if (event.relatedTarget instanceof Node && tip.contains(event.relatedTarget)) return;
       const now = Date.now();
+      // A click can focus a tooltip immediately after pointer entry. Count
+      // that as one visit, rather than artificially reaching five too soon.
+      if (lastEntry.current.target === tip && now - lastEntry.current.at < 1200) return;
+      lastEntry.current = { target: tip, at: now };
       history.current = history.current.filter((time) => now - time < WINDOW_MS);
       history.current.push(now);
       if (history.current.length < 5) return;
