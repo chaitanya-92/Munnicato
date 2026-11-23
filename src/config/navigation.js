@@ -29,7 +29,12 @@ export const NAV_ITEMS = [
   },
   { id: 'insights', label: 'Insights', icon: TrendingUp, description: 'Your progress' },
   { id: 'recordings', label: 'Recordings', icon: Library, description: 'Your media library' },
-  { id: 'settings', label: 'Settings', icon: Settings2, description: 'Learning and account preferences' },
+  {
+    id: 'settings',
+    label: 'Settings',
+    icon: Settings2,
+    description: 'Learning and account preferences',
+  },
 ];
 
 export const isView = (name) => NAV_ITEMS.some(({ id }) => id === name);
