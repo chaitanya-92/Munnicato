@@ -34,9 +34,8 @@ export default function LearningNudgeOverlay({
 
   const nextCard = useCallback(
     (allowFallback = false, usePreview = false) => {
-      const chosen = usePreview && previewSettings
-        ? activeLearningCards(previewSettings)
-        : eligible;
+      const chosen =
+        usePreview && previewSettings ? activeLearningCards(previewSettings) : eligible;
       const available = chosen.length
         ? chosen
         : allowFallback
@@ -90,7 +89,8 @@ export default function LearningNudgeOverlay({
 
   useEffect(() => {
     if (!card) return undefined;
-    const seconds = previewing && previewSettings ? previewSettings.displaySeconds : settings.displaySeconds;
+    const seconds =
+      previewing && previewSettings ? previewSettings.displaySeconds : settings.displaySeconds;
     const timer = window.setTimeout(() => setCard(null), seconds * 1000);
     return () => window.clearTimeout(timer);
   }, [card, settings.displaySeconds, previewing, previewSettings]);
