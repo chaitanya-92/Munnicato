@@ -1,13 +1,7 @@
 import React, { useState } from 'react';
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Headphones, Mic2, Target } from 'lucide-react';
+import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 
 const skills = [
   {
@@ -66,111 +60,71 @@ const skills = [
   },
 ];
 
-function ParallaxSkill({ skill, index, selected, onSelect, x, y, reducedMotion }) {
-  const shiftX = useTransform(x, (value) => (reducedMotion ? 0 : value * skill.depth));
-  const shiftY = useTransform(y, (value) => (reducedMotion ? 0 : value * skill.depth));
-  return (
-    <motion.button
-      type="button"
-      className={
-        'btn ml-parallax-pill ml-parallax-pill-' + (index + 1) + (selected ? ' is-selected' : '')
-      }
-      aria-pressed={selected}
-      aria-label={'Explore ' + skill.title}
-      onClick={onSelect}
-      style={{ x: shiftX, y: shiftY, rotate: skill.angle }}
-      initial={reducedMotion ? false : { opacity: 0, scale: 0.8 }}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: reducedMotion ? 0 : 0.45, delay: reducedMotion ? 0 : index * 0.08 }}
-      whileHover={reducedMotion ? undefined : { scale: 1.065, transition: { duration: 0.17 } }}
-      whileTap={reducedMotion ? undefined : { scale: 0.97 }}
-    >
-      <span className="ml-parallax-pill-dot" /> {skill.title}
-    </motion.button>
-  );
-}
 
-// Original parallax-pills arrangement: no licensed React Bits Pro code or assets.
+/** A calm connected skill selector — no parallax, random glow or 3D tilt. */
 export default function SpeakingParallaxPills({ onOpenWorkspace }) {
-  const reducedMotion = useReducedMotion();
-  const motionX = useMotionValue(0);
-  const motionY = useMotionValue(0);
-  const x = useSpring(motionX, { stiffness: 75, damping: 18, mass: 0.65 });
-  const y = useSpring(motionY, { stiffness: 75, damping: 18, mass: 0.65 });
+  const reduced = useReducedMotion();
   const [selected, setSelected] = useState(0);
+  const [hovered, setHovered] = useState(null);
   const current = skills[selected];
-  const onPointerMove = (event) => {
-    if (reducedMotion || event.pointerType === 'touch') return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    motionX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 74);
-    motionY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 56);
-  };
-  const resetPosition = () => {
-    motionX.set(0);
-    motionY.set(0);
-  };
+
   return (
-    <div className="ml-parallax-widget">
+    <div className="ml-parallax-widget ml-skill-selector">
       <div className="ml-parallax-heading">
-        <span>
-          <Target size={15} aria-hidden="true" /> SKILLS IN MOTION
-        </span>
-        <small>SELECT ANY SKILL</small>
+        <span><Target size={15} aria-hidden="true" /> SPEAKING SKILLS</span>
+        <small>CHOOSE A PRACTICE AREA</small>
       </div>
-      <div
-        className="ml-parallax-stage"
-        role="group"
-        aria-label="Communication skills to explore"
-        onPointerMove={onPointerMove}
-        onPointerLeave={resetPosition}
-      >
-        <div className="ml-parallax-glow" aria-hidden="true" />
-        {skills.map((skill, index) => (
-          <ParallaxSkill
-            key={skill.id}
-            skill={skill}
-            index={index}
-            selected={selected === index}
-            onSelect={() => setSelected(index)}
-            x={x}
-            y={y}
-            reducedMotion={reducedMotion}
-          />
-        ))}
-        <div className="ml-parallax-stage-footer" aria-hidden="true">
-          <span className="ml-parallax-stage-mark">YOUR WORDS. MORE IMPACT.</span>
-          <span>06 / SPEAKING SKILLS</span>
+      <LayoutGroup id="munnicato-speaking-skills">
+        <div
+          className="ml-parallax-stage"
+          role="group"
+          aria-label="Communication skills to explore"
+          onPointerLeave={() => setHovered(null)}
+        >
+          {skills.map((skill, index) => (
+            <button
+              key={skill.id}
+              type="button"
+              className={'btn ml-parallax-pill motion-pill-item' + (index === selected ? ' is-selected' : '')}
+              aria-pressed={index === selected}
+              aria-label={'Explore ' + skill.title}
+              onClick={() => setSelected(index)}
+              onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(index); }}
+              onFocus={() => setHovered(index)}
+              onBlur={() => setHovered(null)}
+            >
+              <SlidingIndicator active={selected === index} hovered={hovered === index} rounded={false} />
+              <span className="motion-pill-content">
+                <span className="ml-parallax-pill-dot" aria-hidden="true" />{skill.title}
+              </span>
+            </button>
+          ))}
+          <div className="ml-parallax-stage-footer" aria-hidden="true">
+            <span className="ml-parallax-stage-mark">YOUR WORDS. MORE IMPACT.</span>
+            <span>SIX CORE SKILLS</span>
+          </div>
         </div>
-      </div>
+      </LayoutGroup>
       <div className="ml-parallax-info">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.id}
             className="ml-parallax-description"
-            initial={reducedMotion ? false : { opacity: 0, y: 9 }}
+            initial={reduced ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={reducedMotion ? undefined : { opacity: 0, y: -8 }}
-            transition={{ duration: reducedMotion ? 0 : 0.22 }}
+            exit={reduced ? { opacity: 1 } : { opacity: 0, y: -6 }}
+            transition={{ duration: reduced ? 0 : 0.22 }}
           >
             <div className="ml-parallax-info-top">
-              <span>
-                <Headphones size={14} aria-hidden="true" /> {current.short}
-              </span>
+              <span><Headphones size={14} aria-hidden="true" /> {current.short}</span>
               <span>0{selected + 1} / 06</span>
             </div>
             <strong>{current.title}</strong>
             <p>{current.detail}</p>
-            <small>
-              <Mic2 size={14} aria-hidden="true" /> Try this: {current.practice}
-            </small>
+            <small><Mic2 size={14} aria-hidden="true" /> Try this: {current.practice}</small>
           </motion.div>
         </AnimatePresence>
-        <button
-          type="button"
-          onClick={onOpenWorkspace}
-          className="btn btn-outline btn-sm ml-parallax-practice"
-        >
+        <button type="button" onClick={onOpenWorkspace} className="btn btn-outline btn-sm ml-parallax-practice">
           Practice this <ArrowUpRight size={15} aria-hidden="true" />
         </button>
       </div>
