@@ -1,0 +1,77 @@
+/* Stable authentication chrome and quiet dock interactions.
+   This file is deliberately last so app-specific focus/hover rules override
+   DaisyUI's generic outlined button states without breaking keyboard focus. */
+
+/* The slot never changes width while /api/status is pending or resolves.
+   Anonymous users see Sign in only after the server confirms their state. */
+.workspace-shell .workspace-topbar .topbar-account-slot {
+  flex: 0 0 136px;
+  width: 136px;
+  min-width: 136px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+.workspace-shell .workspace-topbar .topbar-account-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+  min-height: 36px;
+  width: 78px;
+  pointer-events: none;
+}
+.workspace-shell .workspace-topbar .topbar-account-loading-dot {
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-base-content) 16%, var(--color-base-300));
+}
+.workspace-shell .workspace-topbar .topbar-account-loading-avatar {
+  display: block;
+  flex: 0 0 34px;
+  height: 34px;
+  width: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-base-content) 5%, var(--color-base-200));
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 7%, transparent);
+}
+@media (max-width: 430px) {
+  .workspace-shell .workspace-topbar .topbar-account-slot {
+    flex-basis: 105px;
+    width: 105px;
+    min-width: 105px;
+  }
+}
+
+/* React Bits Dock: active indication belongs to the single sliding surface.
+   Hover may soften the background, but must never add a border or white ring. */
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item,
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item:is(:hover, :active, :focus) {
+  border: 0 !important;
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item:not(:focus-visible) {
+  outline: 0 !important;
+  outline-offset: 0 !important;
+}
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item .motion-pill-indicator {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item .motion-pill-hover {
+  background: color-mix(in srgb, var(--color-base-content) 5%, transparent);
+}
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item .motion-pill-active {
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-base-200));
+}
+/* Keyboard users retain a clear brand-colored (rather than browser-white)
+   focus indicator. A pointer hover or click never activates this treatment. */
+.workspace-shell .reactbits-dock .reactbits-dock-item.btn.motion-pill-item:focus-visible {
+  outline: 2px solid var(--color-primary) !important;
+  outline-offset: 2px !important;
+}
