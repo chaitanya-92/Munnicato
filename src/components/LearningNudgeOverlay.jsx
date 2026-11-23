@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BellOff,
@@ -23,8 +23,12 @@ export default function LearningNudgeOverlay({
 }) {
   const [card, setCard] = useState(null);
   const lastId = useRef('');
+  const unseenIds = useRef([]);
   const pauseRef = useRef(false);
-  const eligible = activeLearningCards(settings);
+  const eligible = useMemo(
+    () => activeLearningCards(settings),
+    [settings.words, settings.phrases, settings.questions],
+  );
 
   const nextCard = useCallback(
     (allowFallback = false) => {
@@ -34,13 +38,28 @@ export default function LearningNudgeOverlay({
           ? LEARNING_CARDS.filter((item) => item.kind === 'words')
           : [];
       if (!available.length) return;
-      const choices = available.filter((item) => item.id !== lastId.current);
-      const candidates = choices.length ? choices : available;
-      const next = candidates[Math.floor(Math.random() * candidates.length)];
+      const validIds = new Set(available.map((item) => item.id));
+      unseenIds.current = unseenIds.current.filter((id) => validIds.has(id));
+      // Shuffle a complete deck of enabled cards before allowing repeats.
+      // When refilling, do not show the last card twice in succession.
+      if (!unseenIds.current.length) {
+        const shuffled = available.map((item) => item.id);
+        for (let index = shuffled.length - 1; index > 0; index -= 1) {
+          const swap = Math.floor(Math.random() * (index + 1));
+          [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
+        }
+        if (shuffled.length > 1 && shuffled[0] === lastId.current) {
+          [shuffled[0], shuffled[1]] = [shuffled[1], shuffled[0]];
+        }
+        unseenIds.current = shuffled;
+      }
+      const nextId = unseenIds.current.shift();
+      const next = available.find((item) => item.id === nextId);
+      if (!next) return;
       lastId.current = next.id;
       setCard(next);
     },
-    [eligible.map((item) => item.id).join(',')],
+    [eligible],
   );
 
   useEffect(() => {
