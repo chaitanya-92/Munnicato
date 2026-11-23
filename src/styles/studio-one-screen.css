@@ -336,3 +336,95 @@
   .workspace-shell .sidebar-desktop .sidebar-logo-expanded,
   .workspace-shell .sidebar-desktop .sidebar-logo-compact {transition:none;}
 }
+
+
+/*
+ * Studio viewport contract: in a normal desktop Ready/Recording/Review state,
+ * the sidebar, topbar, 16:9 camera, capture dock and consent must fit in one
+ * browser viewport. Do not rely on hiding an oversized preview alone.
+ * Expanded error/device states retain normal scrolling for safe recovery.
+ */
+@media (min-width: 1024px) and (min-height: 690px) {
+  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message)) {
+    height: 100dvh;
+    min-height: 100dvh;
+    overflow: clip;
+  }
+  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message)) #home {
+    height: calc(100dvh - 64px);
+    min-height: 0;
+    padding-bottom: 0 !important;
+    overflow: clip;
+  }
+  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message)) .workspace-page-frame {
+    min-height: 0;
+  }
+  .workspace-shell #studio.studio-premium {
+    max-width: min(100%, calc(177.78dvh - 285px));
+    padding-top: 7px;
+    padding-bottom: 8px;
+  }
+  .workspace-shell #studio .studio-workspace-grid.is-guide-closed {
+    max-width: min(100%, calc(177.78dvh - 545px));
+  }
+  .workspace-shell #studio .studio-capture-column {
+    min-width: 0;
+  }
+  .workspace-shell #studio .studio-preview-topline {
+    min-height: 29px;
+  }
+  .workspace-shell #studio.studio-premium .studio-preview:not(:fullscreen) {
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .workspace-shell #studio .studio-capture-dock {
+    min-height: 56px;
+  }
+  .workspace-shell #studio .studio-ai-consent {
+    min-height: 59px;
+  }
+}
+/* Device setup and upload recovery must remain reachable, rather than be
+ * clipped by the one-screen mode. */
+@media (min-width: 1024px) and (min-height: 690px) {
+  .workspace-shell:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message) {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  .workspace-shell:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message) #home {
+    height: auto;
+    min-height: calc(100dvh - 64px);
+    padding-bottom: 24px !important;
+    overflow: visible;
+  }
+}
+/* A selected item is one surface, not an outlined button containing another
+ * outlined Motion pill. Apply the same rule to expanded, collapsed and mobile. */
+.workspace-shell .sidebar-navigation .sidebar-nav-item.motion-pill-item,
+.workspace-shell .sidebar-navigation .sidebar-nav-item.motion-pill-item.is-active,
+.workspace-shell .sidebar-navigation .sidebar-nav-item.motion-pill-item:hover {
+  border-width: 0 !important;
+  border-color: transparent !important;
+  outline: none;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.workspace-shell .sidebar-navigation .sidebar-nav-item.motion-pill-item .motion-pill-active,
+.workspace-shell .sidebar-navigation .sidebar-nav-item.motion-pill-item .motion-pill-hover {
+  border: none !important;
+  box-shadow: none !important;
+}
+.workspace-shell .sidebar-navigation .sidebar-nav-item.motion-pill-item:focus-visible {
+  outline: 2px solid var(--color-primary) !important;
+  outline-offset: -2px;
+}
+@media (max-width: 1023px), (max-height: 689px) {
+  .workspace-shell:has(#studio),
+  .workspace-shell:has(#studio) #home {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+}
