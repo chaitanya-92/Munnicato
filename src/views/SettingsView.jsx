@@ -75,7 +75,10 @@ export default function SettingsView({
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
   const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   return (
-    <section className="settings-page max-w-4xl mx-auto pt-3 pb-0 mb-0 space-y-3" aria-label="Settings">
+    <section
+      className="settings-page max-w-4xl mx-auto pt-3 pb-0 mb-0 space-y-3"
+      aria-label="Settings"
+    >
       <header className="settings-page-header flex flex-wrap justify-between items-center gap-3">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
@@ -86,50 +89,54 @@ export default function SettingsView({
           </p>
         </div>
         <div className="settings-header-right">
-        <span
-          className="text-xs text-base-content/60 inline-flex items-center gap-1.5"
-          role="status"
-        >
-          {loading ? (
-            <span className="loading loading-bars loading-sm" />
-          ) : saving ? (
-            <span className="loading loading-spinner loading-xs" />
-          ) : error ? (
-            <AlertCircle size={15} className="text-warning" />
-          ) : dirty ? (
-            <AlertCircle size={15} className="text-warning" />
-          ) : (
-            <Check size={15} className="text-success" />
-          )}
-          {loading
-            ? 'Loading preferences…'
-            : saving
-              ? 'Saving preferences…'
-              : error
-                ? 'Save failed'
-                : dirty
-                  ? 'Unsaved changes'
-                  : 'All changes saved'}
-        </span>
-        <div className="settings-header-actions" role="group" aria-label="Save learning settings">
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            disabled={loading || saving || !dirty}
-            onClick={onDiscard}
+          <span
+            className="text-xs text-base-content/60 inline-flex items-center gap-1.5"
+            role="status"
           >
-            Discard changes
-          </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm settings-save-button"
-            disabled={loading || saving || !dirty || !status?.connected}
-            onClick={onSave}
-          >
-            {saving ? <span className="loading loading-spinner loading-xs" /> : <Check size={15} />}
-            {saving ? 'Saving…' : 'Save settings'}
-          </button>
-        </div>
+            {loading ? (
+              <span className="loading loading-bars loading-sm" />
+            ) : saving ? (
+              <span className="loading loading-spinner loading-xs" />
+            ) : error ? (
+              <AlertCircle size={15} className="text-warning" />
+            ) : dirty ? (
+              <AlertCircle size={15} className="text-warning" />
+            ) : (
+              <Check size={15} className="text-success" />
+            )}
+            {loading
+              ? 'Loading preferences…'
+              : saving
+                ? 'Saving preferences…'
+                : error
+                  ? 'Save failed'
+                  : dirty
+                    ? 'Unsaved changes'
+                    : 'All changes saved'}
+          </span>
+          <div className="settings-header-actions" role="group" aria-label="Save learning settings">
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={loading || saving || !dirty}
+              onClick={onDiscard}
+            >
+              Discard changes
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm settings-save-button"
+              disabled={loading || saving || !dirty || !status?.connected}
+              onClick={onSave}
+            >
+              {saving ? (
+                <span className="loading loading-spinner loading-xs" />
+              ) : (
+                <Check size={15} />
+              )}
+              {saving ? 'Saving…' : 'Save settings'}
+            </button>
+          </div>
         </div>
       </header>
       {error && (
