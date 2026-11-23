@@ -73,7 +73,9 @@ export function AnimatedNavGroup({
               className={'motion-pill-item ' + itemClassName + (selected ? ' is-current' : '')}
               disabled={disabled}
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
-              aria-pressed={selectionMode === 'pressed' ? selected : undefined}
+              role={role === 'tablist' ? 'tab' : undefined}
+              aria-selected={role === 'tablist' ? selected : undefined}
+              aria-pressed={role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined}
               onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(key); }}
               onFocus={() => setHovered(key)}
               onBlur={() => setHovered(null)}
