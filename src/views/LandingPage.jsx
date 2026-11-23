@@ -202,7 +202,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenFeatur
               <div className="ml-eyebrow">
                 <span className="ml-pulse-dot" /> YOUR COMMUNICATION, REIMAGINED
               </div>
-              <h1 id="landing-main-title">
+              <h1 id="landing-main-title" aria-label="Speak with clarity. Make it count.">
                 <span className="ml-line-clip"><SplitText text="Speak with clarity." delay={0.16} /></span>
                 <span className="ml-line-clip">
                   <GradientText colors={['#efa8d3','#cab6ec','#f1b1d3']} animationSpeed={10}>
