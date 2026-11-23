@@ -140,7 +140,11 @@ export default function SettingsView({
             label="Vocabulary words"
             description="A new word, its meaning and a real sentence using it."
             checked={settings.words}
-            disabled={loading || saving || (settings.enabled && settings.words && typesSelected.length === 1)}
+            disabled={
+              loading ||
+              saving ||
+              (settings.enabled && settings.words && typesSelected.length === 1)
+            }
             onChange={(value) => onChange({ words: value })}
             icon={BookOpen}
           />
@@ -149,7 +153,9 @@ export default function SettingsView({
             description="Natural expressions with their meaning and an example."
             checked={settings.phrases}
             disabled={
-              loading || saving || (settings.enabled && settings.phrases && typesSelected.length === 1)
+              loading ||
+              saving ||
+              (settings.enabled && settings.phrases && typesSelected.length === 1)
             }
             onChange={(value) => onChange({ phrases: value })}
             icon={Type}
@@ -159,7 +165,9 @@ export default function SettingsView({
             description="Useful question structures and examples for conversations."
             checked={settings.questions}
             disabled={
-              loading || saving || (settings.enabled && settings.questions && typesSelected.length === 1)
+              loading ||
+              saving ||
+              (settings.enabled && settings.questions && typesSelected.length === 1)
             }
             onChange={(value) => onChange({ questions: value })}
             icon={MessageCircleQuestion}
