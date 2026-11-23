@@ -163,6 +163,11 @@ export default function RecordingMedia({
       return;
     setActivated(true);
     playWhenReady.current = true;
+    if (!media.getAttribute('src')) {
+      media.preload = 'auto';
+      media.src = url;
+      media.load();
+    }
     if (media.readyState >= 1) {
       media.currentTime = Number(seekSeconds);
       setCurrentTime(Number(seekSeconds));
