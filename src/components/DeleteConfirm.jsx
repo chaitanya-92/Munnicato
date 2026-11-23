@@ -2,7 +2,7 @@ import React from 'react';
 import AppModal from './AppModal.jsx';
 import { Trash2, X, AlertTriangle } from 'lucide-react';
 
-export default function DeleteConfirm({ record, cancel, confirm, deleting = false }) {
+export default function DeleteConfirm({ record, cancel, confirm, deleting = false, error = '' }) {
   return (
     <AppModal
       label="Delete recording confirmation"
@@ -34,6 +34,7 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         <strong>{record?.title || 'This recording'}</strong> and its saved feedback will be
         permanently removed from Google Drive and your recording library.
       </p>
+      {error && <div className="delete-confirm-error" role="alert">{error}</div>}
       <div className="delete-confirm-actions">
         <button
           type="button"
