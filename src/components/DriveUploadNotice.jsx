@@ -1,5 +1,12 @@
 import React from 'react';
-import { AlertTriangle, CloudCog, Download, ExternalLink, RefreshCw, ShieldAlert } from 'lucide-react';
+import {
+  AlertTriangle,
+  CloudCog,
+  Download,
+  ExternalLink,
+  RefreshCw,
+  ShieldAlert,
+} from 'lucide-react';
 
 /**
  * A recording-safe recovery path: users can download their unsaved file,
@@ -30,7 +37,10 @@ export default function DriveUploadNotice({
       {action === 'admin_setup' && (
         <div className="drive-upload-notice-detail">
           <CloudCog size={16} aria-hidden="true" />
-          <span>The app owner must enable the Google Drive API in the Google Cloud project of Munnicato’s OAuth client. Your users should not have to enable it individually.</span>
+          <span>
+            The app owner must enable the Google Drive API in the Google Cloud project of
+            Munnicato’s OAuth client. Your users should not have to enable it individually.
+          </span>
         </div>
       )}
 
@@ -48,18 +58,35 @@ export default function DriveUploadNotice({
           </a>
         )}
         {needsReauth && (
-          <a className="drive-upload-notice-button primary" href="/auth/google" target="_blank" rel="noopener noreferrer">
+          <a
+            className="drive-upload-notice-button primary"
+            href="/auth/google"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             Reconnect Google Drive <ExternalLink size={14} />
           </a>
         )}
         {issue.helpUrl && (action === 'admin_setup' || action === 'manage_storage') && (
-          <a className="drive-upload-notice-button" href={issue.helpUrl} target="_blank" rel="noopener noreferrer">
-            {action === 'admin_setup' ? 'Google Cloud API settings (app owner)' : 'Manage Google storage'}
+          <a
+            className="drive-upload-notice-button"
+            href={issue.helpUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {action === 'admin_setup'
+              ? 'Google Cloud API settings (app owner)'
+              : 'Manage Google storage'}
             <ExternalLink size={14} />
           </a>
         )}
         {typeof onRetry === 'function' && (
-          <button type="button" className="drive-upload-notice-button primary" onClick={onRetry} disabled={disabled}>
+          <button
+            type="button"
+            className="drive-upload-notice-button primary"
+            onClick={onRetry}
+            disabled={disabled}
+          >
             <RefreshCw size={15} /> Retry saving
           </button>
         )}
