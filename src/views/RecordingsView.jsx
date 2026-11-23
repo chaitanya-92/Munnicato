@@ -78,7 +78,6 @@ export default function RecordingsView({
                 type="button"
                 className="btn btn-ghost btn-xs btn-square shrink-0"
                 aria-label="Clear search"
-                title="Clear search"
                 onClick={() => {
                   setSearch('');
                   setVisibleCount(12);
