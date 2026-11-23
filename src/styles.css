@@ -3094,7 +3094,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   }
 }
 
-
 /* Persistent recovery notice after a recording upload fails. Not a toast:
    disappearing errors can cause users to discard a recording accidentally. */
 .drive-upload-notice {
@@ -3116,7 +3115,10 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   font-weight: 700;
   font-size: 14px;
 }
-.drive-upload-notice > p { margin: 10px 0 0; color: #e6d8df; }
+.drive-upload-notice > p {
+  margin: 10px 0 0;
+  color: #e6d8df;
+}
 .drive-upload-notice-detail {
   display: flex;
   align-items: flex-start;
@@ -3128,8 +3130,13 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   border-radius: 8px;
   color: #f1dce5;
 }
-.drive-upload-notice-detail svg { flex: 0 0 auto; margin-top: 2px; }
-.drive-upload-notice-hint { color: #efcadb; }
+.drive-upload-notice-detail svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+.drive-upload-notice-hint {
+  color: #efcadb;
+}
 .drive-upload-notice-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3162,9 +3169,17 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   border-color: #df77a3;
   color: #fff;
 }
-.drive-upload-notice-button.primary:hover:not(:disabled) { background: #ce4d87; }
-.drive-upload-notice-button:disabled { opacity: .6; cursor: not-allowed; }
-.drive-upload-notice-button:focus-visible { outline: 2px solid #ef9ac2; outline-offset: 3px; }
+.drive-upload-notice-button.primary:hover:not(:disabled) {
+  background: #ce4d87;
+}
+.drive-upload-notice-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.drive-upload-notice-button:focus-visible {
+  outline: 2px solid #ef9ac2;
+  outline-offset: 3px;
+}
 .drive-upload-notice-caption {
   display: flex;
   gap: 7px;
@@ -3173,7 +3188,12 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   color: #f1cad8;
   font-size: 11px;
 }
-.drive-upload-notice-caption svg { flex: 0 0 auto; margin-top: 2px; }
+.drive-upload-notice-caption svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
 @media (max-width: 480px) {
-  .drive-upload-notice-actions > * { flex: 1 1 100%; }
+  .drive-upload-notice-actions > * {
+    flex: 1 1 100%;
+  }
 }
