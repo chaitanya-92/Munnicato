@@ -2968,3 +2968,113 @@ html body :is(button:disabled, [aria-disabled='true']) * {
     display: none !important;
   }
 }
+
+
+/* Public entrance for invited users; all actual workspace pages remain gated. */
+.private-access-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse 55% 55% at 50% 42%, #2c2130 0%, #15171d 65%, #111318 100%);
+  color: #eceef3;
+}
+.private-access-header {
+  min-height: 76px;
+  padding: 20px clamp(20px, 5vw, 72px);
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #2a2e37;
+  background: #111318c4;
+}
+.private-access-main {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 30px 16px 70px;
+}
+.private-access-card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 42px);
+  background: #20232b;
+  border: 1px solid #42414d;
+  border-radius: 18px;
+  box-shadow: 0 24px 70px #0007;
+  text-align: center;
+}
+.private-access-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #774360;
+  border-radius: 16px;
+  color: #efa5c9;
+  background: #3d293a;
+}
+.private-access-eyebrow {
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: #e49abb;
+  font-weight: 750;
+}
+.private-access-card h1 {
+  font-size: clamp(24px, 4vw, 30px);
+  line-height: 1.18;
+  font-weight: 750;
+  margin: 14px 0;
+  letter-spacing: -.02em;
+}
+.private-access-description {
+  color: #bac0cd;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.private-access-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 25px 0 18px;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 10px;
+  background: #c43b78;
+  border: 1px solid #d5598d;
+  color: #fff;
+  font-weight: 680;
+  transition: background-color 160ms, transform 160ms;
+  cursor: pointer !important;
+}
+.private-access-signin:hover { background: #a92d65; transform: translateY(-1px); }
+.private-access-check {
+  margin: 26px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: #d2d7df;
+  font-size: 14px;
+}
+.private-access-error {
+  border: 1px solid #71404d;
+  background: #392630;
+  color: #f5bacb;
+  text-align: left;
+  border-radius: 9px;
+  padding: 12px 14px;
+  margin-top: 20px;
+  font-size: 13px;
+}
+.private-access-footnote {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  color: #aeb5c3;
+  font-size: 11px;
+  line-height: 1.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .private-access-signin { transition: none; transform: none !important; }
+}
