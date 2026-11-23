@@ -517,18 +517,44 @@ app.get(
       const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
       if (!r) return res.sendStatus(404);
       const drive = google.drive({ version: 'v3', auth: client(req) });
+      // Media clients seek with Range. Proxy the exact upstream range bytes
+      // and headers; do not transform a 206 response into a JSON download.
+      const range = req.headers.range;
+      if (range && (typeof range !== 'string' || !/^bytes=\\d*-\\d*$/.test(range))) {
+        return res.status(416).set('Cache-Control', 'no-store').end();
+      }
       const response = await drive.files.get(
         { fileId: r.driveFileId, alt: 'media' },
-        { responseType: 'stream', headers: req.headers.range ? { Range: req.headers.range } : {} },
+        {
+          responseType: 'stream',
+          headers: range ? { Range: range } : {},
+          timeout: 90000,
+        },
       );
+      const upstream = response.data;
+      if (!upstream || typeof upstream.pipe !== 'function') {
+        return res.status(502).json({ error: 'Media stream is unavailable.' });
+      }
       res.status(response.status === 206 ? 206 : 200);
       res.set('Content-Type', r.mime || 'video/webm');
       res.set('Content-Disposition', 'inline');
       res.set('X-Content-Type-Options', 'nosniff');
       res.set('Cache-Control', 'private,no-store');
-      for (const key of ['content-length', 'content-range', 'accept-ranges'])
-        if (response.headers[key]) res.set(key, response.headers[key]);
-      response.data.on('error', next).pipe(res);
+      for (const key of ['content-length', 'content-range', 'accept-ranges']) {
+        const value = response.headers?.[key] || response.headers?.get?.(key);
+        if (value) res.set(key, String(value));
+      }
+      // A closed media player must not keep downloading from private Drive.
+      // A stream failure after headers have been sent cannot become JSON.
+      const cleanup = () => upstream.destroy?.();
+      req.once('aborted', cleanup);
+      res.once('close', cleanup);
+      upstream.once('error', (error) => {
+        console.error('Private media stream failed:', error?.code || 'STREAM_ERROR');
+        if (res.headersSent) res.destroy(error);
+        else next(error);
+      });
+      upstream.pipe(res);
     } catch (e) {
       next(e);
     }
