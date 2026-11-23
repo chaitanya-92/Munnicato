@@ -6,6 +6,10 @@ import StoryBank from '../components/StoryBank.jsx';
 export default function CoachView({ records, connected, onPractice, onReview }) {
   const [skillFilter, setSkillFilter] = useState('All');
   const focus = useMemo(() => getCoachFocus(records), [records]);
+  const analyzedSessions = records.filter((record) => Boolean(record.analysis)).length;
+  // This progress is only for collecting one baseline analysis. It does not
+  // imply mastery, confidence, or a clinical assessment.
+  const baselinePercent = analyzedSessions ? 100 : 0;
   const skills = ['All', ...new Set(COACH_EXERCISES.map((exercise) => exercise.skill))];
   const exercises = COACH_EXERCISES.filter(
     (exercise) => skillFilter === 'All' || exercise.skill === skillFilter,
@@ -27,8 +31,34 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         <div className="text-xs text-primary font-semibold flex items-center gap-2">
           <Target size={16} /> CURRENT IMPROVEMENT FOCUS
         </div>
-        <h2 className="text-base font-semibold">{focus.skill}</h2>
-        <p className="text-sm text-base-content/70">{focus.evidence}</p>
+        <div className="flex items-center gap-4">
+          <div
+            className="radial-progress text-primary shrink-0"
+            style={{ '--value': baselinePercent, '--size': '3.3rem', '--thickness': '4px' }}
+            role="progressbar"
+            aria-valuenow={baselinePercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label="Initial analyzed speaking baseline progress"
+          >
+            <span className="text-xs font-semibold">{baselinePercent}%</span>
+          </div>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-base font-semibold">{focus.skill}</h2>
+            <p className="text-sm text-base-content/70 mt-1">{focus.evidence}</p>
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <progress
+            className="progress progress-primary w-full"
+            value={baselinePercent}
+            max="100"
+            aria-label="Initial recording baseline progress"
+          />
+          <p className="text-xs text-base-content/55">
+            {analyzedSessions ? 'Initial analyzed baseline collected' : 'Complete one analyzed speaking session to establish your baseline'}
+          </p>
+        </div>
         {focus.source?.id && (
           <button
             type="button"
@@ -85,9 +115,9 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
               </div>
               <button
                 type="button"
-                className="btn btn-ghost btn-sm btn-square shrink-0"
+                className="btn btn-ghost btn-sm btn-square shrink-0 tooltip tooltip-left"
+                data-tip={'Practice ' + exercise.label}
                 aria-label={'Practice ' + exercise.label}
-                title={'Practice ' + exercise.label}
                 onClick={() => onPractice(exercise)}
               >
                 <ArrowRight size={17} />
