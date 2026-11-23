@@ -147,43 +147,28 @@ export default function StudioView({
           </div>
           <div className="studio-toolbar flex flex-wrap items-center justify-between gap-x-4 gap-y-3 pt-3 pb-3">
             <div className="studio-actions flex flex-wrap items-center gap-2">
-              {['idle', 'ready', 'recording'].includes(phase) && (
-                <div className="studio-record-slots">
-                  <span
-                    className="tooltip tooltip-bottom"
-                    data-tip={
-                      phase === 'recording'
-                        ? 'Already recording'
-                        : phase === 'ready'
-                          ? 'Start recording'
-                          : 'Enable camera first'
-                    }
-                  >
-                    <button
-                      type="button"
-                      className="studio-record-button studio-record-start"
-                      aria-label="Start recording"
-                      onClick={start}
-                      disabled={phase !== 'ready' || cameraBusy || saving}
-                    >
-                      <span className="record-circle" aria-hidden="true" />
-                    </button>
-                  </span>
-                  <span
-                    className="tooltip tooltip-bottom"
-                    data-tip={phase === 'recording' ? 'Stop recording' : 'No active recording'}
-                  >
-                    <button
-                      type="button"
-                      className="studio-record-button studio-record-stop"
-                      aria-label="Stop recording"
-                      onClick={finish}
-                      disabled={phase !== 'recording'}
-                    >
-                      <Square size={17} fill="currentColor" aria-hidden="true" />
-                    </button>
-                  </span>
-                </div>
+              {['idle', 'ready'].includes(phase) && (
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm studio-record-main"
+                  aria-label="Start recording"
+                  onClick={start}
+                  disabled={phase !== 'ready' || cameraBusy || saving}
+                >
+                  <span className="studio-record-dot" aria-hidden="true" />
+                  Start recording
+                </button>
+              )}
+              {phase === 'recording' && (
+                <button
+                  type="button"
+                  className="btn btn-error btn-sm studio-record-main"
+                  aria-label="Stop recording"
+                  onClick={finish}
+                >
+                  <Square size={15} fill="currentColor" aria-hidden="true" />
+                  Stop recording
+                </button>
               )}
               {phase === 'processing' && (
                 <span
