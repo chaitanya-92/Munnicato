@@ -269,3 +269,174 @@
 @media(prefers-reduced-motion:reduce) {
   .motion-pill-item {transition:none!important;}
 }
+
+
+/* Integrate shared surfaces into existing controls without losing semantics. */
+.ml-page .ml-transform-stage.motion-pill-item {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  border-radius:0;
+  overflow:visible;
+  background:transparent!important;
+}
+.ml-page .ml-transform-stage.motion-pill-item .motion-pill-indicator {
+  inset:4px;
+  border-radius:6px!important;
+}
+.ml-page .ml-transform-stage.motion-pill-item .motion-pill-active {
+  background:rgba(220,155,198,.08);
+  border-color:rgba(226,170,213,.12);
+}
+.ml-page .ml-transform-stage.motion-pill-item > span:not(.motion-pill-indicator) {
+  position:relative;
+  z-index:2;
+}
+.ml-page .muni-media-segments.ml-media-motion-tabs {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:stretch;
+  gap:6px;
+}
+.ml-page .ml-media-motion-tabs .muni-media-choice.motion-pill-item {
+  position:relative;
+  flex:1;
+  min-width:0;
+  background:transparent!important;
+  border-color:transparent!important;
+  white-space:nowrap;
+}
+.ml-page .ml-media-motion-tabs .muni-media-choice .motion-pill-indicator {
+  inset:0;border-radius:7px!important;
+}
+.ml-page .ml-media-motion-tabs .muni-media-choice .motion-pill-active {
+  background:rgba(213,132,186,.16);
+  border-color:rgba(225,169,211,.33);
+}
+.ml-page .ml-graph-timeframe {
+  display:flex!important;
+  gap:8px!important;
+  flex:0 0 auto;
+  overflow:visible;
+}
+.ml-page .ml-graph-timeframe .motion-pill-item.btn {
+  position:relative;
+  z-index:0;
+  background:transparent!important;
+  color:#d8c4d7;
+  border:0!important;
+  overflow:visible;
+}
+.ml-page .ml-graph-timeframe .motion-pill-item.is-current {color:#f6c8e1;}
+.ml-page .ml-graph-timeframe .motion-pill-active {
+  background:rgba(207,93,159,.45);
+  border:1px solid rgba(242,162,206,.3);
+  border-radius:7px!important;
+}
+.workspace-shell .recording-library-tabbar.motion-pill-group {
+  display:flex;
+  gap:5px;
+  align-items:center;
+}
+.workspace-shell .recording-library-tab.motion-pill-item,
+.workspace-shell .recording-library-tab.motion-pill-item:is(:hover,.is-current,[aria-selected='true']) {
+  position:relative;
+  border:0!important;
+  background:transparent!important;
+  color:var(--color-base-content);
+}
+.workspace-shell .recording-library-tab.motion-pill-item .motion-pill-active {
+  border-radius:9px!important;
+  background:color-mix(in srgb,var(--color-primary) 16%,var(--color-base-200));
+  border:1px solid color-mix(in srgb,var(--color-primary) 25%,transparent);
+}
+.workspace-shell .recording-library-tab.motion-pill-item.is-current {color:var(--color-primary);}
+.workspace-shell .settings-page .theme-choice.motion-pill-item,
+.workspace-shell .settings-page .theme-choice.motion-pill-item.is-active {
+  position:relative;
+  background:transparent!important;
+  border-color:var(--color-base-300);
+  color:var(--color-base-content);
+}
+.workspace-shell .settings-page .theme-choice.motion-pill-item.is-active {color:var(--color-primary);}
+.workspace-shell .settings-page .theme-choice.motion-pill-item .motion-pill-active {
+  inset:1px;
+  border-radius:7px!important;
+  background:color-mix(in srgb,var(--color-primary) 13%,var(--color-base-100));
+}
+.workspace-shell .settings-page .theme-choice.motion-pill-item .motion-pill-content {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+}
+.workspace-shell .navigation-mode-choice.motion-pill-group {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border:1px solid var(--color-base-300);
+  border-radius:10px;
+  padding:4px;
+}
+.workspace-shell .navigation-mode-choice .motion-segmented-option.btn {
+  min-height:35px;
+  border-radius:8px!important;
+}
+.workspace-shell .settings-style-choice.motion-card-option .motion-pill-hover {
+  background:color-mix(in srgb,var(--color-primary) 5%,transparent);
+}
+.workspace-shell .daisy-select .daisy-select-option.motion-pill-item,
+.workspace-shell .device-picker .device-picker-option.motion-pill-item {
+  position:relative;
+  display:flex;
+  width:100%;
+  min-height:34px;
+  border-radius:7px;
+  background:transparent!important;
+  border:0!important;
+  color:var(--color-base-content);
+  text-align:left;
+}
+.workspace-shell .daisy-select .daisy-select-option.motion-pill-item .motion-pill-content,
+.workspace-shell .device-picker .device-picker-option.motion-pill-item .motion-pill-content {
+  width:100%;
+  justify-content:space-between;
+  min-width:0;
+  gap:8px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.workspace-shell .daisy-select .daisy-select-option.motion-pill-item .motion-pill-active,
+.workspace-shell .device-picker .device-picker-option.motion-pill-item .motion-pill-active {
+  inset:1px;
+  border-radius:6px!important;
+  background:color-mix(in srgb,var(--color-primary) 12%,var(--color-base-200));
+}
+.workspace-shell .daisy-select .daisy-select-option.motion-pill-item .motion-pill-hover,
+.workspace-shell .device-picker .device-picker-option.motion-pill-item .motion-pill-hover {
+  border-radius:6px!important;
+}
+/* Reduce generic shine while keeping current UI state unmistakable. */
+.ml-page .ml-bento-card:is(:focus-visible,:hover) {filter:none;}
+.ml-page .ml-transform-engine,
+.ml-page .ml-transform-engine::after {
+  box-shadow:none;
+}
+.ml-page .ml-transform-activity-dot {box-shadow:none;}
+.ml-page .ml-pipeline-glow {opacity:.18;}
+@media (max-width: 650px) {
+  .ml-page .ml-pill-navigation {display:none;}
+  .ml-page .ml-floating-header .ml-header-inner {
+    background:transparent;
+    border-color:transparent;
+    backdrop-filter:none;
+  }
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    background:rgba(20,17,27,.92);
+    border-color:rgba(235,177,220,.24);
+    backdrop-filter:blur(18px);
+  }
+  .workspace-shell .recording-library-tabbar.motion-pill-group {max-width:100%;}
+  .workspace-shell .recording-library-tab.motion-pill-item {min-width:0;padding:9px 10px;font-size:11px;}
+  .workspace-shell .recording-library-tab.motion-pill-item .motion-pill-content {gap:6px;}
+}
