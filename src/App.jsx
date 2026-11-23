@@ -341,6 +341,30 @@ export default function App() {
       if (isCurrent()) setLoadingRecords(false);
     }
   };
+  // Manual Refresh only re-queries the library. Session status is already
+  // known; re-check it only if the recording request reports expired auth.
+  const refreshRecords = async () => {
+    if (!status?.connected) return load();
+    const requestId = ++libraryRequestId.current;
+    setLoadingRecords(true);
+    try {
+      const recordings = await request('/api/recordings');
+      if (requestId === libraryRequestId.current) {
+        setRecords(recordings);
+        setLibraryError('');
+      }
+    } catch (cause) {
+      if (requestId !== libraryRequestId.current) return;
+      if (cause.httpStatus === 401 || cause.httpStatus === 403) {
+        await load();
+        return;
+      }
+      setLibraryError('Unable to refresh recordings. Your previously loaded sessions are still available.');
+    } finally {
+      if (requestId === libraryRequestId.current) setLoadingRecords(false);
+    }
+  };
+
   useEffect(() => {
     const url = new URL(window.location.href);
     const code = url.searchParams.get('auth_error');
@@ -744,7 +768,7 @@ export default function App() {
         {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
           <div className="library-warning mt-4" role="alert">
             <span>{libraryError}</span>
-            <button type="button" className="btn btn-outline btn-sm" onClick={load}>
+            <button type="button" className="btn btn-outline btn-sm" onClick={refreshRecords}>
               Retry
             </button>
           </div>
@@ -869,7 +893,7 @@ export default function App() {
                 visibleCount={visibleCount}
                 setVisibleCount={setVisibleCount}
                 status={status}
-                load={load}
+                load={refreshRecords}
                 loadingRecords={loadingRecords}
                 setSelected={setSelected}
                 navigate={navigate}
