@@ -34,7 +34,11 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
         <strong>{record?.title || 'This recording'}</strong> and its saved feedback will be
         permanently removed from Google Drive and your recording library.
       </p>
-      {error && <div className="delete-confirm-error" role="alert">{error}</div>}
+      {error && (
+        <div className="delete-confirm-error" role="alert">
+          {error}
+        </div>
+      )}
       <div className="delete-confirm-actions">
         <button
           type="button"
