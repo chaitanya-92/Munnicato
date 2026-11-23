@@ -440,3 +440,71 @@
   .workspace-shell .recording-library-tab.motion-pill-item {min-width:0;padding:9px 10px;font-size:11px;}
   .workspace-shell .recording-library-tab.motion-pill-item .motion-pill-content {gap:6px;}
 }
+
+
+/* A concrete speaking-skill explanation replaces decorative particle fields. */
+.ml-page .muni-dimensions-visual {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-height:220px;
+  padding-top:16px;
+}
+.ml-page .muni-dimension-list {
+  display:grid;
+  gap:8px;
+  flex:1;
+  align-content:start;
+}
+.ml-page .muni-dimension-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+  padding:11px 12px;
+  border:1px solid rgba(221,164,203,.12);
+  border-radius:9px;
+  background:rgba(255,255,255,.014);
+  color:#b3a6b9;
+  transition:border-color .2s ease,background-color .2s ease;
+}
+.ml-page .muni-dimension-row.is-current {
+  border-color:rgba(228,155,205,.36);
+  background:rgba(229,153,204,.065);
+  color:#f0cfdf;
+}
+.ml-page .muni-dimension-icon {
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  flex:0 0 30px;
+  border-radius:9px;
+  background:rgba(224,148,197,.065);
+  color:#dca1c5;
+}
+.ml-page .muni-dimension-copy {
+  display:flex;
+  flex:1;
+  flex-direction:column;
+  gap:3px;
+  min-width:0;
+}
+.ml-page .muni-dimension-copy strong {font-size:12px;font-weight:600;color:inherit;}
+.ml-page .muni-dimension-copy small {font-size:10px;color:#a99bae;line-height:1.4;}
+.ml-page .muni-dimension-marker {
+  width:5px;
+  height:5px;
+  flex:0 0 5px;
+  border-radius:50%;
+  background:transparent;
+}
+.ml-page .muni-dimension-row.is-current .muni-dimension-marker {background:#dca1c5;}
+.ml-page .muni-dimensions-visual .muni-particle-description {
+  position:static;
+  inset:auto;
+  padding:0 2px 8px;
+  border:0;
+  background:transparent;
+}
+.ml-page .ml-hero-orb {display:none!important;}
