@@ -30,6 +30,8 @@ async function mockAccount(page) {
 
 for (const viewport of [
   { width: 1440, height: 900 },
+  { width: 1525, height: 796 },
+  { width: 1366, height: 768 },
   { width: 1280, height: 720 },
 ]) {
   test('Video Studio fits a single desktop viewport at ' + viewport.width + '×' + viewport.height, async ({ page }) => {
@@ -45,12 +47,14 @@ for (const viewport of [
     await expect(page.getByRole('complementary', { name: 'Practice session guide' })).toBeVisible();
 
     const dimensions = await page.evaluate(() => ({
+      mainOverflow: getComputedStyle(document.querySelector('#home')).overflowY,
       documentHeight: document.scrollingElement.scrollHeight,
       viewportHeight: innerHeight,
       captureBottom: document.querySelector('#studio .studio-ai-consent').getBoundingClientRect().bottom,
       guideBottom: document.querySelector('#studio .studio-session-guide').getBoundingClientRect().bottom,
       topbarBottom: document.querySelector('.workspace-topbar').getBoundingClientRect().bottom,
     }));
+    expect(dimensions.mainOverflow).toMatch(/clip|hidden/);
     expect(dimensions.documentHeight).toBeLessThanOrEqual(dimensions.viewportHeight + 12);
     expect(dimensions.captureBottom).toBeLessThanOrEqual(dimensions.viewportHeight - 6);
     expect(dimensions.guideBottom).toBeLessThanOrEqual(dimensions.viewportHeight - 6);
