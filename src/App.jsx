@@ -830,7 +830,10 @@ export default function App() {
                   setLearningDraft({ ...learningSettings });
                   setLearningSettingsError('');
                 }}
-                onPreview={(draft) => { setLearningPreviewSettings({ ...draft }); setPreviewNudgeVersion((value) => value + 1); }}
+                onPreview={(draft) => {
+                  setLearningPreviewSettings({ ...draft });
+                  setPreviewNudgeVersion((value) => value + 1);
+                }}
                 onSignOut={logout}
               />
             )}

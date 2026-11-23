@@ -12,15 +12,7 @@ import {
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
-function Header({
-  status,
-  logout,
-  navigate,
-  openSidebar,
-  collapsed,
-  toggleCollapsed,
-  view,
-}) {
+function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollapsed, view }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
   useEffect(() => {
