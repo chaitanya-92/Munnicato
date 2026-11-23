@@ -24,7 +24,9 @@ export function driveErrorDetails(error) {
  * OAuth credentials belong to a different Cloud project, configure
  * GOOGLE_CLOUD_PROJECT_ID explicitly.
  */
-export function googleDriveApiSetupUrl(projectId = process.env.GOOGLE_CLOUD_PROJECT_ID || process.env.FIREBASE_PROJECT_ID) {
+export function googleDriveApiSetupUrl(
+  projectId = process.env.GOOGLE_CLOUD_PROJECT_ID || process.env.FIREBASE_PROJECT_ID,
+) {
   const url = new URL('https://console.cloud.google.com/apis/library/drive.googleapis.com');
   if (typeof projectId === 'string' && /^[a-z][a-z0-9-]{4,62}$/.test(projectId)) {
     url.searchParams.set('project', projectId);
