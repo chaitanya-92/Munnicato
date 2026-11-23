@@ -815,3 +815,17 @@ html[data-theme='munnicato-light'] #root,
 .private-access-shell[data-theme='munnicato-light'] .private-access-footnote {
   color: #586577;
 }
+
+
+.app-recovery-screen[data-theme='munnicato-light'] {
+  background: #f6f8fc;
+  color: #263144;
+}
+.app-recovery-screen[data-theme='munnicato-light'] .app-recovery-panel {
+  color: #263144;
+  background: #ffffff;
+  border-color: #e3e7ed;
+  box-shadow: 0 20px 45px rgb(20 35 55 / 9%);
+}
+.app-recovery-screen[data-theme='munnicato-light'] .app-recovery-panel h1 { color: #263144; }
+.app-recovery-screen[data-theme='munnicato-light'] .app-recovery-panel p:not(.app-recovery-brand) { color: #566174; }
