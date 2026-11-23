@@ -14,6 +14,7 @@ import {
 import Heading from '../components/Heading.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
+import CountUp from '../components/reactbits/CountUp.jsx';
 import { totalScore, clock } from '../lib/format.js';
 
 export default function RecordingsView({
@@ -216,21 +217,17 @@ export default function RecordingsView({
                   </div>
                   <div className="recordings-overview-metrics">
                     <div>
-                      <strong>{records.length}</strong>
+                      <strong aria-label={records.length + ' sessions'}><CountUp to={records.length} duration={1.15} /></strong>
                       <span>{audioPage ? 'Voice sessions' : 'Video sessions'}</span>
                     </div>
                     <div>
-                      <strong>
-                        {Math.round(
-                          records.reduce((total, item) => total + (Number(item.duration) || 0), 0) /
-                            60,
-                        )}{' '}
-                        min
+                      <strong aria-label={Math.round(records.reduce((total, item) => total + (Number(item.duration) || 0), 0) / 60) + ' minutes'}>
+                        <CountUp to={Math.round(records.reduce((total, item) => total + (Number(item.duration) || 0), 0) / 60)} duration={1.15} suffix=" min" />
                       </strong>
                       <span>Practice time</span>
                     </div>
                     <div>
-                      <strong>{records.filter((item) => item.analysis).length}</strong>
+                      <strong aria-label={records.filter((item) => item.analysis).length + ' analysed sessions'}><CountUp to={records.filter((item) => item.analysis).length} duration={1.15} /></strong>
                       <span>Analysed</span>
                     </div>
                   </div>
