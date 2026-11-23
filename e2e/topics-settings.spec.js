@@ -1,0 +1,84 @@
+import { test, expect } from '@playwright/test';
+
+test('speaking topics reach the existing voice recorder without becoming coach prompts', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  const preferences = {
+    enabled: false, words: true, phrases: true, questions: true,
+    intervalSeconds: 45, displaySeconds: 12,
+    presentation: 'card', pauseDuringRecording: true,
+  };
+
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ connected: true, oauthConfigured: true, user: { id: '123456', name: 'Test User', email: 'example@gmail.com' } }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  );
+  await page.route('**/api/settings', async (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(preferences) }),
+  );
+
+  await page.goto('/#topics');
+  await expect(page.getByRole('heading', { name: 'Speaking Topics' })).toBeVisible();
+  await expect(page.getByText('Topic of the day')).toBeVisible();
+  const before = await page.locator('.topics-featured-card h3').textContent();
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  const after = await page.locator('.topics-featured-card h3').textContent();
+  expect(after).not.toBe(before);
+
+  await page.getByRole('button', { name: /Start a 5-minute talk/ }).click();
+  const choice = page.getByRole('dialog', { name: 'Choose recording format' });
+  await expect(choice).toBeVisible();
+  await expect(choice.getByText('Five-minute topic:')).toBeVisible();
+  await choice.getByRole('button', { name: 'Record voice' }).click();
+  await expect(page).toHaveURL(/#voice$/);
+  await expect(page.getByText('Your five-minute speaking topic:')).toBeVisible();
+  await expect(page.getByText(after)).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test('account settings can enable, preview and disable recurring learning cards', async ({ page }) => {
+  let preferences = {
+    enabled: false, words: true, phrases: true, questions: true,
+    intervalSeconds: 45, displaySeconds: 12,
+    presentation: 'card', pauseDuringRecording: true,
+  };
+  const saved = [];
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200, contentType: 'application/json',
+      body: JSON.stringify({ connected: true, oauthConfigured: true, user: { id: '123456', name: 'Test User', email: 'example@gmail.com' } }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  );
+  await page.route('**/api/settings', async (route) => {
+    if (route.request().method() === 'PUT') {
+      preferences = route.request().postDataJSON();
+      saved.push(preferences);
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(preferences) });
+  });
+
+  await page.goto('/#settings');
+  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  const toggle = page.getByRole('checkbox', { name: 'Continuous learning pop-ups' });
+  await expect(toggle).not.toBeChecked();
+  await toggle.check();
+  await expect.poll(() => saved.length).toBeGreaterThan(0);
+  await expect.poll(() => preferences.enabled).toBe(true);
+  await page.getByRole('button', { name: 'Show sample pop-up' }).click();
+  const nudge = page.locator('.learning-nudge-overlay');
+  await expect(nudge).toBeVisible();
+  await expect(nudge.locator('.learning-nudge-meaning')).not.toBeEmpty();
+  await expect(nudge.locator('.learning-nudge-example')).not.toBeEmpty();
+  await nudge.getByRole('button', { name: 'Turn off' }).click();
+  await expect.poll(() => preferences.enabled).toBe(false);
+  await expect(toggle).not.toBeChecked();
+  await expect(nudge).toHaveCount(0);
+});
