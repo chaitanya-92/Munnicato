@@ -764,9 +764,8 @@ export default function App() {
       setError('Sign out failed: ' + cause.message);
     }
   };
-  const choosePracticeMedia = (mediaType) => {
-    if (!practiceChoice) return;
-    const exercise = practiceChoice;
+  const launchPracticeMedia = (exercise, mediaType) => {
+    if (!exercise) return;
     const target = mediaType === 'audio' ? 'voice' : 'studio';
     if (navigate(target) === false) return;
     const selectedTopic = exercise.speakingTopic || null;
@@ -775,6 +774,9 @@ export default function App() {
     setSpeakingTopic(selectedTopic);
     setVoicePractice(mediaType === 'audio' ? exercise : null);
     setPracticeChoice(null);
+  };
+  const choosePracticeMedia = (mediaType) => {
+    if (practiceChoice) launchPracticeMedia(practiceChoice, mediaType);
   };
   const [visibleCount, setVisibleCount] = useState(12);
   // Filter the one already-loaded library in memory. Switching Audio/Video tabs
@@ -997,13 +999,19 @@ export default function App() {
                 connected={status?.connected}
                 onReview={(record) => setSelected(record)}
                 onPractice={setPracticeChoice}
+                onPracticeMedia={launchPracticeMedia}
               />
             )}
             {view === 'vocabulary' && (
               <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} />
             )}
             {view === 'questions' && (
-              <QuestionsView connected={status?.connected} onPractice={setPracticeChoice} />
+              <QuestionsView
+                  connected={status?.connected}
+                  userId={status?.user?.id || 'guest'}
+                  onPractice={setPracticeChoice}
+                  onPracticeMedia={launchPracticeMedia}
+                />
             )}
             {view === 'insights' && (
               <InsightsView
