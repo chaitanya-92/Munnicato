@@ -6,12 +6,16 @@ export const THEMES = ['munnicato', 'munnicato-light'];
 
 function initialState() {
   const safeRead = (storage, key) => {
-    try { return storage.getItem(key); } catch { return null; }
+    try {
+      return storage.getItem(key);
+    } catch {
+      return null;
+    }
   };
-  const savedTheme = typeof window !== 'undefined'
-    ? safeRead(window.localStorage, 'munnicato-theme') : null;
-  const sidebar = typeof window !== 'undefined'
-    ? safeRead(window.sessionStorage, 'munnicato-sidebar') : null;
+  const savedTheme =
+    typeof window !== 'undefined' ? safeRead(window.localStorage, 'munnicato-theme') : null;
+  const sidebar =
+    typeof window !== 'undefined' ? safeRead(window.sessionStorage, 'munnicato-sidebar') : null;
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
   return {
     theme: THEMES.includes(savedTheme) ? savedTheme : 'munnicato',
@@ -48,7 +52,11 @@ export const uiActions = {
 // React 19 built-in external-store subscription avoids an additional React
 // wrapper dependency, while Redux is the single source of shared UI state.
 export function useUiSelector(selector) {
-  return useSyncExternalStore(uiStore.subscribe, () => selector(uiStore.getState()), () => selector(initialState()));
+  return useSyncExternalStore(
+    uiStore.subscribe,
+    () => selector(uiStore.getState()),
+    () => selector(initialState()),
+  );
 }
 
 export function useUiSetter(action) {
@@ -69,12 +77,17 @@ if (typeof window !== 'undefined') {
   uiStore.subscribe(() => {
     const next = uiStore.getState();
     if (next.theme !== previous.theme) {
-      try { window.localStorage.setItem('munnicato-theme', next.theme); } catch {}
+      try {
+        window.localStorage.setItem('munnicato-theme', next.theme);
+      } catch {}
       document.documentElement.setAttribute('data-theme', next.theme);
     }
     if (next.sidebarCollapsed !== previous.sidebarCollapsed) {
       try {
-        window.sessionStorage.setItem('munnicato-sidebar', next.sidebarCollapsed ? 'collapsed' : 'expanded');
+        window.sessionStorage.setItem(
+          'munnicato-sidebar',
+          next.sidebarCollapsed ? 'collapsed' : 'expanded',
+        );
       } catch {}
     }
     previous = next;
