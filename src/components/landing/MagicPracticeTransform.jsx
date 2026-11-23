@@ -200,38 +200,46 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
         </div>
 
         <LayoutGroup id="munnicato-practice-transform">
-        <div
-          className="ml-transform-stage-picker"
-          role="group"
-          aria-label="Choose transformation stage"
-          onPointerLeave={() => setHoveredStep(null)}
-        >
-          {stages.map((stage, i) => {
-            const StageIcon = stage.icon;
-            return (
-              <button
-                key={stage.label}
-                type="button"
-                className={'ml-transform-stage motion-pill-item' + (step === i ? ' is-active' : '')}
-                onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredStep(i); }}
-                onFocus={() => setHoveredStep(i)}
-                onBlur={() => setHoveredStep(null)}
-                aria-pressed={step === i}
-                onClick={() => selectStep(i)}
-              >
-                <SlidingIndicator active={step === i} hovered={hoveredStep === i} rounded={false} />
-                <span className="ml-transform-stage-index">0{i + 1} / 04</span>
-                <span className="ml-transform-stage-title">
-                  <StageIcon size={16} aria-hidden="true" />
-                  {stage.label}
-                </span>
-                <span className="ml-transform-stage-meter">
-                  <span />
-                </span>
-              </button>
-            );
-          })}
-        </div>
+          <div
+            className="ml-transform-stage-picker"
+            role="group"
+            aria-label="Choose transformation stage"
+            onPointerLeave={() => setHoveredStep(null)}
+          >
+            {stages.map((stage, i) => {
+              const StageIcon = stage.icon;
+              return (
+                <button
+                  key={stage.label}
+                  type="button"
+                  className={
+                    'ml-transform-stage motion-pill-item' + (step === i ? ' is-active' : '')
+                  }
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch') setHoveredStep(i);
+                  }}
+                  onFocus={() => setHoveredStep(i)}
+                  onBlur={() => setHoveredStep(null)}
+                  aria-pressed={step === i}
+                  onClick={() => selectStep(i)}
+                >
+                  <SlidingIndicator
+                    active={step === i}
+                    hovered={hoveredStep === i}
+                    rounded={false}
+                  />
+                  <span className="ml-transform-stage-index">0{i + 1} / 04</span>
+                  <span className="ml-transform-stage-title">
+                    <StageIcon size={16} aria-hidden="true" />
+                    {stage.label}
+                  </span>
+                  <span className="ml-transform-stage-meter">
+                    <span />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </LayoutGroup>
         <div className="ml-transform-bottom">
           <span>

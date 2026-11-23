@@ -122,32 +122,40 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
             onPointerLeave={() => setHoveredOption(null)}
           >
             <LayoutGroup id={'device-options-' + id}>
-            {options.map((option, index) => (
-              <button
-                type="button"
-                role="option"
-                key={String(option.value)}
-                ref={(node) => {
-                  optionRefs.current[index] = node;
-                }}
-                onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredOption(index); }}
-                onFocus={() => setHoveredOption(index)}
-                onBlur={() => setHoveredOption(null)}
-                className={
-                  'device-picker-option motion-pill-item stack-enter' +
-                  (index === selectedIndex ? ' is-selected' : '')
-                }
-                style={{ '--stack-index': Math.min(index, 12) }}
-                aria-selected={index === selectedIndex}
-                tabIndex={focusIndex === index ? 0 : -1}
-                onClick={() => choose(index)}
-                onMouseEnter={() => setFocusIndex(index)}
-              >
-                <SlidingIndicator active={index === selectedIndex} hovered={hoveredOption === index} rounded={false} />
-                <span className="motion-pill-content"><span className="device-picker-option-label">{option.label}</span>
-                {index === selectedIndex && <Check size={15} aria-hidden="true" />}</span>
-              </button>
-            ))}
+              {options.map((option, index) => (
+                <button
+                  type="button"
+                  role="option"
+                  key={String(option.value)}
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
+                  }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch') setHoveredOption(index);
+                  }}
+                  onFocus={() => setHoveredOption(index)}
+                  onBlur={() => setHoveredOption(null)}
+                  className={
+                    'device-picker-option motion-pill-item stack-enter' +
+                    (index === selectedIndex ? ' is-selected' : '')
+                  }
+                  style={{ '--stack-index': Math.min(index, 12) }}
+                  aria-selected={index === selectedIndex}
+                  tabIndex={focusIndex === index ? 0 : -1}
+                  onClick={() => choose(index)}
+                  onMouseEnter={() => setFocusIndex(index)}
+                >
+                  <SlidingIndicator
+                    active={index === selectedIndex}
+                    hovered={hoveredOption === index}
+                    rounded={false}
+                  />
+                  <span className="motion-pill-content">
+                    <span className="device-picker-option-label">{option.label}</span>
+                    {index === selectedIndex && <Check size={15} aria-hidden="true" />}
+                  </span>
+                </button>
+              ))}
             </LayoutGroup>
           </div>
         </div>

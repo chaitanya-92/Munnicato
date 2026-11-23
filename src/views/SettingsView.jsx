@@ -225,8 +225,16 @@ export default function SettingsView({
           <LayoutGroup id="munnicato-settings-presentation">
             <div className="grid gap-2 sm:grid-cols-2" onPointerLeave={() => setStyleHover(null)}>
               {[
-                { id: 'card', title: 'Floating card', caption: 'A lively pop-up at the bottom right' },
-                { id: 'ticker', title: 'Bottom ticker', caption: 'A compact animated learning banner' },
+                {
+                  id: 'card',
+                  title: 'Floating card',
+                  caption: 'A lively pop-up at the bottom right',
+                },
+                {
+                  id: 'ticker',
+                  title: 'Bottom ticker',
+                  caption: 'A compact animated learning banner',
+                },
               ].map((item) => (
                 <button
                   key={item.id}
@@ -234,12 +242,21 @@ export default function SettingsView({
                   disabled={loading || saving}
                   aria-pressed={settings.presentation === item.id}
                   onClick={() => onChange({ presentation: item.id })}
-                  onPointerEnter={(event) => { if (event.pointerType !== 'touch') setStyleHover(item.id); }}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch') setStyleHover(item.id);
+                  }}
                   onFocus={() => setStyleHover(item.id)}
                   onBlur={() => setStyleHover(null)}
-                  className={'settings-style-choice card motion-card-option ' + (settings.presentation === item.id ? 'is-selected' : '')}
+                  className={
+                    'settings-style-choice card motion-card-option ' +
+                    (settings.presentation === item.id ? 'is-selected' : '')
+                  }
                 >
-                  <SlidingIndicator active={settings.presentation === item.id} hovered={styleHover === item.id} rounded={false} />
+                  <SlidingIndicator
+                    active={settings.presentation === item.id}
+                    hovered={styleHover === item.id}
+                    rounded={false}
+                  />
                   <span className="font-semibold text-sm">{item.title}</span>
                   <span className="text-xs text-base-content/60">{item.caption}</span>
                 </button>
@@ -285,21 +302,46 @@ export default function SettingsView({
         <fieldset className="space-y-2" aria-label="Color theme">
           <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
           <LayoutGroup id="munnicato-settings-theme">
-            <div className="join w-full max-w-sm theme-chooser" role="radiogroup" aria-label="Color theme" onPointerLeave={() => setThemeHover(null)}>
+            <div
+              className="join w-full max-w-sm theme-chooser"
+              role="radiogroup"
+              aria-label="Color theme"
+              onPointerLeave={() => setThemeHover(null)}
+            >
               {[
                 { value: 'munnicato', label: 'Dark', icon: Moon },
                 { value: 'munnicato-light', label: 'Light', icon: Sun },
               ].map(({ value, label, icon: Icon }) => (
                 <label
                   key={value}
-                  className={'join-item theme-choice motion-pill-item ' + (theme === value ? 'is-active' : '')}
-                  onPointerEnter={(event) => { if (event.pointerType !== 'touch') setThemeHover(value); }}
+                  className={
+                    'join-item theme-choice motion-pill-item ' +
+                    (theme === value ? 'is-active' : '')
+                  }
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch') setThemeHover(value);
+                  }}
                   onFocus={() => setThemeHover(value)}
                   onBlur={() => setThemeHover(null)}
                 >
-                  <SlidingIndicator active={theme === value} hovered={themeHover === value} rounded={false} />
-                  <input type="radio" className="theme-controller sr-only" name="munnicato-color-theme" value={value} checked={theme === value} onChange={() => onThemeChange(value)} aria-label={label + ' theme'} />
-                  <span className="motion-pill-content"><Icon size={16} aria-hidden="true" /><span>{label}</span></span>
+                  <SlidingIndicator
+                    active={theme === value}
+                    hovered={themeHover === value}
+                    rounded={false}
+                  />
+                  <input
+                    type="radio"
+                    className="theme-controller sr-only"
+                    name="munnicato-color-theme"
+                    value={value}
+                    checked={theme === value}
+                    onChange={() => onThemeChange(value)}
+                    aria-label={label + ' theme'}
+                  />
+                  <span className="motion-pill-content">
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{label}</span>
+                  </span>
                 </label>
               ))}
             </div>

@@ -10,7 +10,12 @@ export const CONTENT_EASE = { duration: 0.22, ease: [0.2, 0.75, 0.25, 1] };
  * layout IDs let the hover surface travel without changing selection.
  * The enclosing LayoutGroup MUST have a distinct id for each independent group.
  */
-export function SlidingIndicator({ active = false, hovered = false, className = '', rounded = true }) {
+export function SlidingIndicator({
+  active = false,
+  hovered = false,
+  className = '',
+  rounded = true,
+}) {
   const reduce = useReducedMotion();
   return (
     <>
@@ -76,8 +81,12 @@ export function AnimatedNavGroup({
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
               aria-selected={role === 'tablist' ? selected : undefined}
-              aria-pressed={role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined}
-              onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(key); }}
+              aria-pressed={
+                role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined
+              }
+              onPointerEnter={(event) => {
+                if (event.pointerType !== 'touch') setHovered(key);
+              }}
               onFocus={() => setHovered(key)}
               onBlur={() => setHovered(null)}
               onClick={() => onChange(key)}

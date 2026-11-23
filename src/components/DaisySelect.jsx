@@ -125,33 +125,45 @@ export default function DaisySelect({
           onPointerLeave={() => setHoveredOption(null)}
         >
           <LayoutGroup id={'daisy-select-' + listId}>
-          {options.map((option, index) => (
-            <li
-              key={option.value}
-              className="dropdown-reveal-item"
-              style={{ '--menu-index': Math.min(index, 10) }}
-            >
-              <button
-                ref={(node) => {
-                  optionRefs.current[index] = node;
-                }}
-                type="button"
-                role="option"
-                aria-selected={value === option.value}
-                onKeyDown={(event) => optionKeyDown(event, index)}
-                onClick={() => choose(option.value)}
-                onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredOption(option.value); }}
-                onFocus={() => setHoveredOption(option.value)}
-                onBlur={() => setHoveredOption(null)}
-                className={'daisy-select-option motion-pill-item ' + (value === option.value ? 'is-selected' : '')}
+            {options.map((option, index) => (
+              <li
+                key={option.value}
+                className="dropdown-reveal-item"
+                style={{ '--menu-index': Math.min(index, 10) }}
               >
-                <SlidingIndicator active={value === option.value} hovered={hoveredOption === option.value} rounded={false} />
-                <span className="motion-pill-content"><span>{option.label}</span>
-                  {value === option.value && <Check size={14} aria-hidden="true" className="ml-auto text-primary" />}
-                </span>
-              </button>
-            </li>
-          ))}
+                <button
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
+                  }}
+                  type="button"
+                  role="option"
+                  aria-selected={value === option.value}
+                  onKeyDown={(event) => optionKeyDown(event, index)}
+                  onClick={() => choose(option.value)}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch') setHoveredOption(option.value);
+                  }}
+                  onFocus={() => setHoveredOption(option.value)}
+                  onBlur={() => setHoveredOption(null)}
+                  className={
+                    'daisy-select-option motion-pill-item ' +
+                    (value === option.value ? 'is-selected' : '')
+                  }
+                >
+                  <SlidingIndicator
+                    active={value === option.value}
+                    hovered={hoveredOption === option.value}
+                    rounded={false}
+                  />
+                  <span className="motion-pill-content">
+                    <span>{option.label}</span>
+                    {value === option.value && (
+                      <Check size={14} aria-hidden="true" className="ml-auto text-primary" />
+                    )}
+                  </span>
+                </button>
+              </li>
+            ))}
           </LayoutGroup>
         </ul>
       )}

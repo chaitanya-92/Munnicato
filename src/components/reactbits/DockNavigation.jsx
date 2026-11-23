@@ -7,7 +7,14 @@
  * re-rendering the navigation or its buttons.
  */
 import React, { useId, useRef, useState } from 'react';
-import { LayoutGroup, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from 'motion/react';
+import {
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import { NAV_ITEMS } from '../../config/navigation.js';
 
@@ -27,18 +34,25 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
     <motion.button
       ref={buttonRef}
       type="button"
-      className={'btn btn-ghost btn-square reactbits-dock-item motion-pill-item' + (selected ? ' is-current' : '')}
+      className={
+        'btn btn-ghost btn-square reactbits-dock-item motion-pill-item' +
+        (selected ? ' is-current' : '')
+      }
       style={{ scale }}
       aria-label={entry.label}
       aria-current={selected ? 'page' : undefined}
       data-label={showLabels ? entry.label : undefined}
-      onPointerEnter={(event) => { if (event.pointerType !== 'touch') onHover(entry.id); }}
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'touch') onHover(entry.id);
+      }}
       onFocus={() => onHover(entry.id)}
       onBlur={() => onHover(null)}
       onClick={() => navigate(entry.id)}
     >
       <SlidingIndicator active={selected} hovered={hovered === entry.id} rounded={false} />
-      <span className="motion-pill-content"><Icon size={20} strokeWidth={1.9} aria-hidden="true" /></span>
+      <span className="motion-pill-content">
+        <Icon size={20} strokeWidth={1.9} aria-hidden="true" />
+      </span>
       {selected && <span className="reactbits-dock-active-dot" aria-hidden="true" />}
     </motion.button>
   );
@@ -50,37 +64,42 @@ export default function DockNavigation({ view, navigate, intensity = 70, showLab
   const [hovered, setHovered] = useState(null);
   return (
     <LayoutGroup id={'dock-' + groupId}>
-    <div
-      className={'reactbits-dock-wrap hidden md:flex' + (view === 'settings' ? ' is-settings' : '')}
-      data-testid="workspace-dock"
-    >
-      <nav
-        aria-label="Dock navigation"
-        className="reactbits-dock"
-        onPointerMove={(event) => {
-          if (event.pointerType !== 'touch') pointer.set(event.clientX);
-        }}
-        onPointerLeave={() => { pointer.set(Number.POSITIVE_INFINITY); setHovered(null); }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget))
-            pointer.set(Number.POSITIVE_INFINITY);
-        }}
+      <div
+        className={
+          'reactbits-dock-wrap hidden md:flex' + (view === 'settings' ? ' is-settings' : '')
+        }
+        data-testid="workspace-dock"
       >
-        {NAV_ITEMS.map((entry) => (
-          <DockItem
-            key={entry.id}
-            entry={entry}
-            pointer={pointer}
-            selected={view === entry.id}
-            navigate={navigate}
-            intensity={intensity}
-            showLabels={showLabels}
-            hovered={hovered}
-            onHover={setHovered}
-          />
-        ))}
-      </nav>
-    </div>
+        <nav
+          aria-label="Dock navigation"
+          className="reactbits-dock"
+          onPointerMove={(event) => {
+            if (event.pointerType !== 'touch') pointer.set(event.clientX);
+          }}
+          onPointerLeave={() => {
+            pointer.set(Number.POSITIVE_INFINITY);
+            setHovered(null);
+          }}
+          onBlur={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget))
+              pointer.set(Number.POSITIVE_INFINITY);
+          }}
+        >
+          {NAV_ITEMS.map((entry) => (
+            <DockItem
+              key={entry.id}
+              entry={entry}
+              pointer={pointer}
+              selected={view === entry.id}
+              navigate={navigate}
+              intensity={intensity}
+              showLabels={showLabels}
+              hovered={hovered}
+              onHover={setHovered}
+            />
+          ))}
+        </nav>
+      </div>
     </LayoutGroup>
   );
 }
