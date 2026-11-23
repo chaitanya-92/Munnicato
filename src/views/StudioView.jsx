@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import DaisyDropdown from '../components/DaisyDropdown.jsx';
 import RecorderStatus from '../components/RecorderStatus.jsx';
+import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import { clock } from '../lib/format.js';
 
 export default function StudioView({
@@ -33,6 +34,7 @@ export default function StudioView({
   retake,
   saving,
   save,
+  uploadFailure,
   edit,
   aiConsent,
   setAiConsent,
@@ -279,6 +281,15 @@ export default function StudioView({
               </div>
             )}
           </div>
+          {phase === 'review' && uploadFailure && (
+            <DriveUploadNotice
+              issue={uploadFailure}
+              localUrl={exportKind === 'audio' ? audioUrl : videoUrl}
+              kind={exportKind}
+              onRetry={save}
+              disabled={saving}
+            />
+          )}
           {phase === 'review' && !status?.connected && (
             <div className="alert bg-base-200 border border-base-300 text-xs py-2 mt-2">
               <ShieldCheck size={16} />
