@@ -209,6 +209,7 @@ export default function StudioFloatingControlPanel({
                       <label><Camera size={14} /> Camera input</label>
                       <DaisyDropdown
                         label="Camera device"
+                        upward={mobile}
                         value={cameraId}
                         onChange={setCameraId}
                         disabled={cameraBusy}
@@ -221,6 +222,7 @@ export default function StudioFloatingControlPanel({
                       <label><Mic2 size={14} /> Microphone input</label>
                       <DaisyDropdown
                         label="Microphone device"
+                        upward={mobile}
                         value={micId}
                         onChange={setMicId}
                         disabled={cameraBusy}
