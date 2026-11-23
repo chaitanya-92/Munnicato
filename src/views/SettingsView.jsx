@@ -38,20 +38,15 @@ function SettingToggle({ label, description, checked, onChange, disabled = false
         <strong className="block text-sm">{label}</strong>
         <span className="block text-xs text-base-content/60 mt-1 leading-5">{description}</span>
       </span>
-      <span className={'settings-switch ' + (checked ? 'is-on' : '')}>
-        <input
-          type="checkbox"
-          role="switch"
-          className="settings-switch-input"
-          checked={checked}
-          disabled={disabled}
-          onChange={(event) => onChange(event.target.checked)}
-          aria-label={label}
-        />
-        <span className="settings-switch-track" aria-hidden="true">
-          <span className="settings-switch-thumb" />
-        </span>
-      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        className="toggle toggle-primary toggle-sm shrink-0"
+        checked={checked}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.checked)}
+        aria-label={label}
+      />
     </label>
   );
 }
@@ -146,7 +141,7 @@ export default function SettingsView({
         </div>
       )}
 
-      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
+      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4 ui-reveal">
         <div className="flex items-center gap-3">
           <span className="settings-section-icon">
             <Bell size={20} />
@@ -246,7 +241,7 @@ export default function SettingsView({
           <p className="text-xs font-semibold mb-2 flex gap-1.5 items-center">
             <LayoutPanelTop size={14} /> Display style
           </p>
-          <div className="grid gap-2 sm:grid-cols-2">
+          <div className="grid gap-2 sm:grid-cols-2 ui-cascade">
             {[
               {
                 id: 'card',
@@ -266,7 +261,7 @@ export default function SettingsView({
                 aria-pressed={settings.presentation === item.id}
                 onClick={() => onChange({ presentation: item.id })}
                 className={
-                  'settings-style-choice ' +
+                  'settings-style-choice card ' +
                   (settings.presentation === item.id ? 'is-selected' : '')
                 }
               >
@@ -309,7 +304,7 @@ export default function SettingsView({
         </p>
       </div>
 
-      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-3">
+      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-3 ui-reveal">
         <h2 className="font-semibold text-base">Workspace appearance</h2>
         <fieldset className="space-y-2" aria-label="Color theme">
           <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
@@ -355,7 +350,7 @@ export default function SettingsView({
         />
       </div>
 
-      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
+      <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4 ui-reveal">
         <div className="flex items-center gap-3">
           <span className="settings-section-icon">
             <UserRound size={19} />
