@@ -5,17 +5,16 @@ import { isView } from '../config/navigation.js';
 export const THEMES = ['munnicato', 'munnicato-light'];
 
 function initialState() {
-  const safeRead = (storage, key) => {
+  const safeRead = (storageName, key) => {
+    if (typeof window === 'undefined') return null;
     try {
-      return storage.getItem(key);
+      return window[storageName]?.getItem(key) ?? null;
     } catch {
       return null;
     }
   };
-  const savedTheme =
-    typeof window !== 'undefined' ? safeRead(window.localStorage, 'munnicato-theme') : null;
-  const sidebar =
-    typeof window !== 'undefined' ? safeRead(window.sessionStorage, 'munnicato-sidebar') : null;
+  const savedTheme = safeRead('localStorage', 'munnicato-theme');
+  const sidebar = safeRead('sessionStorage', 'munnicato-sidebar');
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
   return {
     theme: THEMES.includes(savedTheme) ? savedTheme : 'munnicato',
