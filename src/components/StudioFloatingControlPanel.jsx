@@ -16,6 +16,7 @@ export default function StudioFloatingControlPanel({
   deviceTriggerRef,
   aiTriggerRef,
   onClose,
+  onChangeKind,
   cameraId,
   setCameraId,
   cameras,
@@ -106,6 +107,28 @@ export default function StudioFloatingControlPanel({
     return () => cancelAnimationFrame(frame);
   }, [kind]);
 
+  useEffect(() => {
+    if (!kind || !mobile) return undefined;
+    const onTab = (event) => {
+      if (event.key !== 'Tab') return;
+      const nodes = Array.from(panelRef.current?.querySelectorAll(
+        'button:not([disabled]), input:not([disabled]), [role="combobox"]:not([aria-disabled="true"])',
+      ) || []);
+      const focusables = nodes.filter((el) => el.getClientRects().length);
+      if (!focusables.length) return;
+      const first = focusables[0], last = focusables[focusables.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onTab);
+    return () => document.removeEventListener('keydown', onTab);
+  }, [kind, mobile]);
+
   if (typeof document === 'undefined') return null;
   return createPortal(
     <AnimatePresence initial={false}>
@@ -158,6 +181,17 @@ export default function StudioFloatingControlPanel({
                   requestAnimationFrame(() => target.current?.focus());
                 }}
               ><X size={17} aria-hidden="true" /></button>
+            </div>
+            <div className="studio-floating-switcher" role="group" aria-label="Studio settings section">
+              <button type="button" className={kind === 'devices' ? 'is-active' : ''}
+                aria-pressed={kind === 'devices'} onClick={() => onChangeKind('devices')}
+                disabled={phase !== 'ready' && phase !== 'idle'}>
+                <Settings2 size={13} /> Devices
+              </button>
+              <button type="button" className={kind === 'consent' ? 'is-active' : ''}
+                aria-pressed={kind === 'consent'} onClick={() => onChangeKind('consent')}>
+                <ShieldCheck size={13} /> AI feedback
+              </button>
             </div>
             <AnimatePresence mode="wait" initial={false}>
               {kind === 'devices' ? (
