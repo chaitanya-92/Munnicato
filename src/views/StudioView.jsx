@@ -434,8 +434,8 @@ export default function StudioView({
                   disabled={busy}
                   aria-label={
                     phase === 'ready'
-                      ? 'Disable camera and microphone'
-                      : 'Enable camera and microphone'
+                      ? 'Turn camera and microphone off'
+                      : 'Turn camera and microphone on'
                   }
                 >
                   {cameraBusy ? (
