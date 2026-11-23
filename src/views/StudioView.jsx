@@ -132,6 +132,7 @@ export default function StudioView({
   const previewRef = useRef(null);
   const meterRef = useRef(null);
   const guideReopenRef = useRef(null);
+  const consentButtonRef = useRef(null);
   const restoreGuideFocusRef = useRef(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
   // Consent remains opt-in and available in every capture/review phase, but
@@ -542,8 +543,10 @@ export default function StudioView({
               )}
               <button
                 type="button"
-                className={'btn btn-ghost studio-dock-consent' + (consentOpen ? ' is-open' : '')}
+                ref={consentButtonRef}
+                className={'btn btn-ghost studio-dock-consent' + (consentOpen ? ' is-open' : '') + (aiConsent ? ' is-enabled' : '')}
                 aria-label="AI feedback options"
+                aria-describedby="studio-ai-feedback-state"
                 aria-expanded={consentOpen}
                 aria-controls="studio-consent-panel"
                 disabled={saving}
@@ -554,6 +557,9 @@ export default function StudioView({
                 <span>AI feedback</span>
                 {aiConsent && <span className="studio-consent-on" aria-label="Enabled">On</span>}
               </button>
+              <span id="studio-ai-feedback-state" className="sr-only">
+                AI feedback {aiConsent ? 'enabled' : 'disabled'}
+              </span>
               {fullscreenSupported && (
                 <button
                   type="button"
@@ -665,7 +671,10 @@ export default function StudioView({
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm studio-consent-close"
-                  onClick={() => setConsentOpen(false)}
+                  onClick={() => {
+                    setConsentOpen(false);
+                    consentButtonRef.current?.focus();
+                  }}
                   aria-label="Close AI feedback preferences"
                 >
                   <X size={15} aria-hidden="true" />
