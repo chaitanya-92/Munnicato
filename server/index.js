@@ -297,15 +297,28 @@ function cleanAcademyImport(input) {
   const topic = academyString(input.topic, 95) || 'Imported questions';
   const category = academyString(input.category, 65) || 'Communication';
   const difficulty = academyDifficulty.has(input.difficulty) ? input.difficulty : 'Foundation';
-  const normalized = [source, topic, type, text.toLowerCase().replace(/\s+/g, ' ')]
-    .join('|');
+  // Content-based IDs prevent duplicate imports even when the file name or
+  // source label changes. User-supplied answer metadata is retained but never
+  // treated as an official answer key without explicit verification metadata.
+  const normalized = [type, text.toLowerCase().replace(/\s+/g, ' ')].join('|');
   const id = 'import-' + crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 32);
+  const sourceType = input.sourceType === 'ai' ? 'ai'
+    : input.sourceType === 'grammar-book' ? 'grammar-book' : 'import';
+  const answerKey = typeof input.answerKey === 'string'
+    ? academyString(input.answerKey, 180) || null : null;
+  const verificationSource = academyString(input.verificationSource, 150) || null;
+  const keyVerified = Boolean(answerKey && input.keyVerified === true && verificationSource);
+  const collections = ['Question Library'];
+  if (sourceType === 'grammar-book') collections.push('Grammar Book');
+  if (sourceType === 'ai') collections.push('AI-Generated Questions');
   return {
     id, title, text, type, topic, category, difficulty,
-    source, sourceType: 'import', options,
-    date: null, answerKey: null, keyVerified: false,
-    explanation: null, relatedMaterial: academyString(input.relatedMaterial, 200) || null,
-    collections: ['Question Library'],
+    source, sourceType, options,
+    date: null, answerKey, keyVerified,
+    verificationSource: keyVerified ? verificationSource : null,
+    explanation: academyString(input.explanation, 1200) || null,
+    relatedMaterial: academyString(input.relatedMaterial, 200) || null,
+    collections,
   };
 }
 app.get('/api/question-academy', guard, async (req, res, next) => {
