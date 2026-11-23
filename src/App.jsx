@@ -685,7 +685,11 @@ export default function App() {
         </AnimatePresence>
       </main>
       {(error || message) && (
-        <div className="app-toast-container" aria-live={error ? "assertive" : "polite"} data-testid="app-toast-container">
+        <div
+          className="app-toast-container"
+          aria-live={error ? 'assertive' : 'polite'}
+          data-testid="app-toast-container"
+        >
           <div
             role={error ? 'alert' : 'status'}
             className={'app-toast ' + (error ? 'app-toast-error' : 'app-toast-success')}
