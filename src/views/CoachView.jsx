@@ -56,7 +56,9 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
             aria-label="Initial recording baseline progress"
           />
           <p className="text-xs text-base-content/55">
-            {analyzedSessions ? 'Initial analyzed baseline collected' : 'Complete one analyzed speaking session to establish your baseline'}
+            {analyzedSessions
+              ? 'Initial analyzed baseline collected'
+              : 'Complete one analyzed speaking session to establish your baseline'}
           </p>
         </div>
         {focus.source?.id && (
