@@ -212,10 +212,16 @@ export default function LandingPage({
     const update = () => {
       raf = 0;
       const y = window.scrollY + 185;
+      // The visible section order differs from the navbar order. Choose the
+      // closest already-passed anchor by document position, not array order.
       let current = null;
+      let nearestTop = -Infinity;
       for (const item of landingLinks) {
         const section = document.getElementById(item.value);
-        if (section && section.getBoundingClientRect().top + window.scrollY <= y) {
+        if (!section) continue;
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        if (top <= y && top > nearestTop) {
+          nearestTop = top;
           current = item.value;
         }
       }
