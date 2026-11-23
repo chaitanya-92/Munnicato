@@ -258,3 +258,40 @@
     animation: none !important;
   }
 }
+
+
+/* Shared DaisyUI interaction transitions for short-lived feedback surfaces.
+   Keep live Stop/Save/Play controls immediate for safety and responsiveness. */
+.workspace-shell .app-toast.alert,
+.workspace-shell .drive-upload-notice,
+.workspace-shell .recording-review-empty {
+  animation: ui-plate-enter 260ms cubic-bezier(.16,1,.3,1) both;
+}
+[data-theme='munnicato'] .modal.modal-open > .modal-box,
+[data-theme='munnicato-light'] .modal.modal-open > .modal-box {
+  animation: ui-dialog-arrive 230ms cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes ui-dialog-arrive {
+  from { opacity: 0; transform: translateY(9px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* A DaisyUI native toggle replaces the previous hand-rolled slider. */
+.workspace-shell .settings-page .settings-toggle-row .toggle.toggle-primary {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  cursor: pointer;
+  --tglbg: var(--color-base-300);
+}
+.workspace-shell .settings-page .settings-toggle-row .toggle.toggle-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell .app-toast.alert,
+  .workspace-shell .drive-upload-notice,
+  .workspace-shell .recording-review-empty,
+  [data-theme='munnicato'] .modal.modal-open > .modal-box,
+  [data-theme='munnicato-light'] .modal.modal-open > .modal-box {
+    animation: none !important;
+  }
+}
