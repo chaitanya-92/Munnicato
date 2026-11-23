@@ -47,9 +47,8 @@ export default class AppErrorBoundary extends React.Component {
             Something went wrong
           </h1>
           <p>
-            The workspace encountered an unexpected error. You can reload to
-            restore the application. Your previously saved recordings remain
-            in your account.
+            The workspace encountered an unexpected error. You can reload to restore the
+            application. Your previously saved recordings remain in your account.
           </p>
           <p className="app-recovery-note">
             An unfinished recording or unsaved edit may be lost if you reload.
