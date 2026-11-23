@@ -14,6 +14,8 @@ import {
   Maximize2,
   Mic2,
   Minimize2,
+  PanelRightOpen,
+  X,
   Pencil,
   RefreshCw,
   RotateCcw,
@@ -24,7 +26,6 @@ import {
   VideoOff,
 } from 'lucide-react';
 import DaisyDropdown from '../components/DaisyDropdown.jsx';
-import RecorderStatus from '../components/RecorderStatus.jsx';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import { clock } from '../lib/format.js';
 
@@ -131,6 +132,17 @@ export default function StudioView({
   const previewRef = useRef(null);
   const meterRef = useRef(null);
   const [devicesOpen, setDevicesOpen] = useState(false);
+  // Closing the guide is a layout preference, not a change to practice/recording state.
+  // Session storage retains it when navigating away and returning during this browser session.
+  const [guideOpen, setGuideOpen] = useState(() => {
+    try { return window.sessionStorage.getItem('munnicato-studio-guide') !== 'closed'; }
+    catch { return true; }
+  });
+  const changeGuide = (open) => {
+    setGuideOpen(open);
+    try { window.sessionStorage.setItem('munnicato-studio-guide', open ? 'open' : 'closed'); }
+    catch { /* Browsers with storage restrictions still allow in-memory dismissal. */ }
+  };
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
@@ -193,21 +205,7 @@ export default function StudioView({
       className="studio-workspace studio-premium w-full ui-reveal"
       aria-labelledby="studio-page-title"
     >
-      <header className="studio-page-heading">
-        <div className="studio-page-heading-copy">
-          <span className="studio-overline">
-            <CircleDot size={13} /> YOUR PRACTICE STUDIO
-          </span>
-          <h1 id="studio-page-title">Video Studio</h1>
-          <p>One focused session. A stronger, clearer way to communicate.</p>
-        </div>
-        <div className="studio-session-chips">
-          <span className="studio-session-duration">
-            <Clock3 size={15} /> {clock(duration)} session
-          </span>
-          <RecorderStatus phase={phase} />
-        </div>
-      </header>
+      <h1 id="studio-page-title" className="sr-only">Video Studio</h1>
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -219,7 +217,7 @@ export default function StudioView({
         </div>
       )}
 
-      <div className="studio-workspace-grid">
+      <div className={'studio-workspace-grid' + (guideOpen ? '' : ' is-guide-closed')} data-guide-open={guideOpen}>
         <div className="studio-capture-column">
           <div className="studio-preview-shell">
             <div className="studio-preview-topline">
@@ -237,6 +235,19 @@ export default function StudioView({
                         ? 'FINALIZING SESSION'
                         : 'PRIVATE PREVIEW'}
               </span>
+              {!guideOpen && (
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs studio-guide-reopen"
+                  onClick={() => changeGuide(true)}
+                  aria-controls="studio-session-guide"
+                  aria-expanded={false}
+                  aria-label="Show session guide"
+                >
+                  <PanelRightOpen size={15} aria-hidden="true" />
+                  <span>Session guide</span>
+                </button>
+              )}
             </div>
 
             <div
@@ -635,7 +646,19 @@ export default function StudioView({
           </label>
         </div>
 
-        <aside className="studio-session-guide" aria-label="Practice session guide">
+
+        <AnimatePresence initial={false} mode="popLayout">
+          {guideOpen && (
+            <motion.aside
+              key="studio-guide"
+              id="studio-session-guide"
+              className="studio-session-guide"
+              aria-label="Practice session guide"
+              initial={reduced ? false : { opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, x: 12 }}
+              transition={{ duration: reduced ? 0 : 0.2, ease: 'easeOut' }}
+            >
           <div className="studio-guide-heading">
             <span className="studio-guide-icon">
               <Lightbulb size={18} />
@@ -644,6 +667,15 @@ export default function StudioView({
               <span className="studio-overline">SESSION GUIDE</span>
               <h2>Your speaking focus</h2>
             </div>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm btn-square studio-guide-close"
+              onClick={() => changeGuide(false)}
+              aria-label="Close session guide"
+              title="Close session guide"
+            >
+              <X size={17} aria-hidden="true" />
+            </button>
           </div>
           <div className="studio-guide-topic">
             <span className="studio-guide-eyebrow">
@@ -696,7 +728,9 @@ export default function StudioView({
             <ShieldCheck size={15} />
             <span>Private by design · Save only when ready</span>
           </div>
-        </aside>
+            </motion.aside>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );
