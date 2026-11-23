@@ -1,5 +1,15 @@
 import React from 'react';
-import { Search, RefreshCw, Video, ArrowRight, ExternalLink, X, Pencil, Trash2, Plus } from 'lucide-react';
+import {
+  Search,
+  RefreshCw,
+  Video,
+  ArrowRight,
+  ExternalLink,
+  X,
+  Pencil,
+  Trash2,
+  Plus,
+} from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
@@ -230,7 +240,11 @@ export default function RecordingsView({
                   : 'Sign in with an approved Google account to view recordings.'}
             </p>
             <div className="card-actions mt-3">
-              <button type="button" className="btn btn-primary" onClick={status?.connected ? onCreate : () => navigate('studio')}>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={status?.connected ? onCreate : () => navigate('studio')}
+              >
                 {status?.connected ? 'New recording' : 'Open studio'}
               </button>
             </div>
