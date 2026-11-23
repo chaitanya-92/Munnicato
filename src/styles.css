@@ -2874,10 +2874,10 @@ body,
   }
 }
 
-/* Interaction cursor contract.
-   One definitive rule for all enabled clickable elements, including SVG
-   descendants and nested text. Deliberately excludes native media controls,
-   disabled actions, and drag/resize handles. */
+/* Native cursor semantics for clickable controls.
+   Hovering descendants inherits the ancestor's pointer. Do not force a hand
+   onto all nested elements: text inputs and drag handles need their own cursors.
+   Keep browser-native media controls and text selections intact. */
 html
   body
   :is(
@@ -2896,23 +2896,6 @@ html
     input[type='radio']:not(:disabled),
     input[type='range']:not(:disabled)
   ) {
-  cursor: pointer !important;
-}
-html
-  body
-  :is(
-    button:not(:disabled):not([aria-disabled='true']),
-    a[href]:not([aria-disabled='true']),
-    summary,
-    label[for],
-    [role='button']:not([aria-disabled='true']),
-    [role='link']:not([aria-disabled='true']),
-    [role='tab']:not([aria-disabled='true']),
-    [role='option']:not([aria-disabled='true']),
-    [role='menuitem']:not([aria-disabled='true']),
-    [role='switch']:not([aria-disabled='true'])
-  )
-  * {
   cursor: pointer !important;
 }
 html body :is(button:disabled, select:disabled, input:disabled, [aria-disabled='true']),
