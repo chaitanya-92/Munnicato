@@ -37,6 +37,17 @@ test('learning suggestion arrives as a collapsed, persistent companion and expan
   await expect(companion).toHaveClass(/is-collapsed/);
   await expect(page.locator('.learning-nudge-overlay')).toHaveCount(1);
 });
+test('manual Settings preview works with reminders off and disappears on collapse', async ({ page }) => {
+  await account(page, { ...prefs, enabled: false });
+  await page.goto('/#settings');
+  await expect(page.getByRole('switch', { name: 'Continuous learning pop-ups' })).not.toBeChecked();
+  await page.getByRole('button', { name: 'Show sample pop-up' }).click();
+  const preview = page.getByRole('complementary', { name: 'Learning Companion' });
+  await expect(preview).toHaveClass(/is-expanded/);
+  await expect(preview.locator('.learning-nudge-meaning')).not.toBeEmpty();
+  await preview.getByRole('button', { name: 'Collapse Learning Companion' }).click();
+  await expect(preview).toHaveCount(0);
+});
 test('companion can be muted without disabling settings, while ticker remains a separate mode', async ({ page }) => {
   await account(page);
   await page.goto('/#studio');
