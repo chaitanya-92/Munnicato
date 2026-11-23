@@ -68,7 +68,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await page.getByRole('searchbox', { name: 'Search recordings' }).fill('no-match');
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search recordings' }).fill('practice');
-  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('button', { name: 'View recording Practice presentation' }).click();
 
   const dialog = page.getByRole('dialog').first();
   await expect(dialog).toBeVisible();
