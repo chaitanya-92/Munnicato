@@ -7,6 +7,7 @@ import {
   Play,
   RefreshCw,
   Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 
@@ -42,6 +43,7 @@ export default function RecordingMedia({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(Number(record.duration) || 0);
   const [speed, setSpeed] = useState(1);
+  const [audioMuted, setAudioMuted] = useState(Boolean(muted));
 
   useEffect(() => {
     setActivated(false);
@@ -182,6 +184,7 @@ export default function RecordingMedia({
           src={activated ? url : undefined}
           preload={activated ? 'auto' : 'none'}
           controls={false}
+          muted={audioMuted}
           controlsList="nodownload noplaybackrate noremoteplayback"
           disableRemotePlayback
           aria-label={'Audio: ' + record.title}
@@ -232,7 +235,19 @@ export default function RecordingMedia({
               <strong>Voice playback</strong>
               <small>Private session · {clock(Math.round(safeDuration))}</small>
             </span>
-            <Volume2 size={17} className="recording-audio-volume-icon" aria-hidden="true" />
+            <label className="swap swap-rotate tooltip tooltip-left recording-audio-mute" data-tip={audioMuted ? 'Unmute recording' : 'Mute recording'}>
+              <input
+                type="checkbox"
+                aria-label={audioMuted ? 'Unmute audio' : 'Mute audio'}
+                checked={audioMuted}
+                onChange={(event) => {
+                  setAudioMuted(event.target.checked);
+                  if (mediaRef.current) mediaRef.current.muted = event.target.checked;
+                }}
+              />
+              <VolumeX size={17} className="swap-on" aria-hidden="true" />
+              <Volume2 size={17} className="swap-off" aria-hidden="true" />
+            </label>
           </div>
           <div className="recording-audio-waveform" aria-hidden="true">
             {Array.from({ length: 34 }, (_, index) => (
