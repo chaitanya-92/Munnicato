@@ -192,7 +192,8 @@ export default function RecordingMedia({
             }
             onMediaElement?.(element);
           }}
-          onCanPlay={() => {
+          onCanPlay={(event) => {
+            event.currentTarget.playbackRate = speed;
             setState('ready');
             if (playWhenReady.current) {
               playWhenReady.current = false;
