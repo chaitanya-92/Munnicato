@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { LayoutGroup } from 'motion/react';
+import { SlidingIndicator } from './motion/PremiumMotion.jsx';
 import { Video, Mic, X, ArrowRight } from 'lucide-react';
 import AppModal from './AppModal.jsx';
 
@@ -19,6 +21,7 @@ const MODES = [
 
 /** Choose a media format before opening a recorder from any coaching exercise. */
 export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
+  const [hoveredMode, setHoveredMode] = useState(null);
   return (
     <AppModal label="Choose recording format" onClose={onClose} className="max-w-lg p-5">
       <header className="mb-4 flex items-start justify-between gap-3">
@@ -52,19 +55,24 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
           <span className="font-semibold">Exercise:</span> {exercise.prompt}
         </p>
       )}
-      <div className="grid gap-2 sm:grid-cols-2">
+      <LayoutGroup id="munnicato-recording-choice">
+      <div className="grid gap-2 sm:grid-cols-2" onPointerLeave={() => setHoveredMode(null)}>
         {MODES.map(({ id, title, description, icon: Icon }) => (
           <button
             key={id}
             type="button"
             aria-label={title}
             onClick={() => onChoose(id)}
+            onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredMode(id); }}
+            onFocus={() => setHoveredMode(id)}
+            onBlur={() => setHoveredMode(null)}
             className={
-              'group card flex flex-col items-start gap-3 rounded-xl border border-base-300 ' +
+              'group card motion-card-option recording-choice flex flex-col items-start gap-3 rounded-xl border border-base-300 ' +
               'bg-base-100 p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary/5 ' +
               'focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
             }
           >
+            <SlidingIndicator hovered={hoveredMode === id} rounded={false} />
             <span className="grid h-10 w-10 place-items-center rounded-lg bg-primary/10 text-primary">
               <Icon size={20} />
             </span>
@@ -80,6 +88,7 @@ export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
           </button>
         ))}
       </div>
+      </LayoutGroup>
       <div className="mt-4 flex justify-end">
         <button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>
           Cancel
