@@ -1,7 +1,13 @@
 import React from 'react';
 import {
-  AudioLines, BookOpen, Brain, Headphones, Lightbulb, MessagesSquare,
-  Mic2, Sparkles,
+  AudioLines,
+  BookOpen,
+  Brain,
+  Headphones,
+  Lightbulb,
+  MessagesSquare,
+  Mic2,
+  Sparkles,
 } from 'lucide-react';
 
 // Product capabilities, not third-party company logos or endorsements.
