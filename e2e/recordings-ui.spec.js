@@ -48,7 +48,7 @@ test('saved recordings show playback error and retry instead of silently staying
 }) => {
   await mockLibrary(page);
   await page.goto('/#recordings');
-  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('button', { name: 'View recording Free practice' }).click();
   const details = page.getByRole('dialog', { name: 'Recording details' });
   await expect(details).toBeVisible();
   await expect(details.getByText(/Recording could not be loaded/)).toBeVisible({ timeout: 10000 });
@@ -71,7 +71,7 @@ test('recording deletion requires confirmation and cancel does not delete', asyn
     return route.continue();
   });
   await page.goto('/#recordings');
-  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('button', { name: 'View recording Free practice' }).click();
   await page
     .getByRole('dialog', { name: 'Recording details' })
     .getByRole('button', { name: 'Delete recording' })
@@ -132,7 +132,7 @@ test('recording dialog header stays visible and page background has no abrupt bo
   expect(pageColors.app).toBe(pageColors.main);
   expect(pageColors.app).toBe(pageColors.body);
   expect(pageColors.mainBottom).toBeGreaterThanOrEqual(900);
-  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('button', { name: 'View recording Free practice' }).click();
   const modal = page.locator('.recording-details-modal');
   const body = modal.locator('.recording-details-body');
   await body.evaluate((node) => {
@@ -170,7 +170,7 @@ test('all actionable areas display pointer cursor, including icons, modal tabs a
     }
   };
   await checkHand(page.getByRole('button', { name: 'Refresh' }));
-  await checkHand(page.getByRole('button', { name: 'View feedback' }));
+  await checkHand(page.getByRole('button', { name: 'View recording Free practice' }));
   await checkHand(
     page
       .locator('.recordings-grid .recording-media')
@@ -179,7 +179,7 @@ test('all actionable areas display pointer cursor, including icons, modal tabs a
   await checkHand(page.getByRole('link', { name: /Drive/ }).first());
   await checkHand(page.getByRole('button', { name: 'Collapse sidebar' }));
   await checkHand(page.getByRole('button', { name: /Voice Recorder/i }));
-  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('button', { name: 'View recording Free practice' }).click();
   const dialog = page.getByRole('dialog', { name: 'Recording details' });
   await checkHand(dialog.getByRole('tab', { name: 'Original' }));
   await checkHand(dialog.getByRole('tab', { name: 'Listen only' }));
@@ -214,7 +214,7 @@ test('hovered delete controls expose a hand cursor at the actual hit target', as
   await mockLibrary(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#recordings');
-  await page.getByRole('button', { name: 'View feedback' }).click();
+  await page.getByRole('button', { name: 'View recording Free practice' }).click();
   await page
     .getByRole('dialog', { name: 'Recording details' })
     .getByRole('button', { name: 'Delete recording' })
@@ -294,12 +294,12 @@ test('recording skeleton stays visible until the API finishes and then reveals c
   await expect(library).toHaveAttribute('aria-busy', 'true');
   await expect(skeleton.locator('.recording-skeleton-card')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Loading recordings' })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'View feedback' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'View recording Free practice' })).toHaveCount(0);
   await expect.poll(() => typeof releaseRequest).toBe('function');
   releaseRequest();
   await expect(skeleton).toHaveCount(0);
   await expect(library).toHaveAttribute('aria-busy', 'false');
-  await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View recording Free practice' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Refresh' })).toBeEnabled();
 });
 
@@ -337,7 +337,7 @@ test('refresh uses the same skeleton, then preserves previous recordings on fail
     });
   });
   await page.goto('/#recordings');
-  await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View recording Free practice' })).toBeVisible();
   holdRefresh = true;
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.getByRole('status', { name: 'Loading your recordings' })).toBeVisible();
@@ -345,6 +345,6 @@ test('refresh uses the same skeleton, then preserves previous recordings on fail
   await expect.poll(() => typeof releaseRefresh).toBe('function');
   releaseRefresh();
   await expect(page.getByRole('status', { name: 'Loading your recordings' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'View feedback' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'View recording Free practice' })).toBeVisible();
   await expect(page.getByText(/recordings could not be loaded/)).toBeVisible();
 });
