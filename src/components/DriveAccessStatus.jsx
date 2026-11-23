@@ -28,6 +28,7 @@ export default function DriveAccessStatus({ connected }) {
           checking: false,
           issue: {
             message: error.message || 'Google Drive access could not be verified.',
+            code: error.code || null,
             action: error.action || (error.httpStatus === 401 ? 'reconnect_google' : 'retry'),
             helpUrl: error.helpUrl || null,
           },
