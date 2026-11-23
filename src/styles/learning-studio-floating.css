@@ -32,6 +32,24 @@
   width: min(680px, calc(100vw - 30px));
   border-radius: 14px;
 }
+.workspace-shell .learning-companion.is-ticker .learning-companion-top {
+  padding: 10px 13px 6px;
+}
+.workspace-shell .learning-companion.is-ticker .learning-companion-content {
+  display: grid;
+  grid-template-columns: minmax(145px, .65fr) minmax(0, 1.35fr);
+  grid-template-rows: auto auto;
+  gap: 5px 15px;
+  padding: 6px 15px 10px;
+  align-items: start;
+}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-type {grid-column: 1;grid-row: 1;}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-word {grid-column: 1;grid-row: 2;font-size: 16px;}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-meaning {grid-column: 2;grid-row: 1;margin: 0;}
+.workspace-shell .learning-companion.is-ticker .learning-nudge-example {grid-column: 2;grid-row: 2;margin: 0;padding: 6px 9px;}
+.workspace-shell .learning-companion.is-ticker .learning-companion-actions {padding-bottom: 7px;}
+.workspace-shell .learning-companion.is-ticker .learning-companion-secondary {padding: 6px 15px 9px;}
+
 .workspace-shell:has(.settings-page) .learning-companion {
   bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
@@ -506,9 +524,20 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
+  .studio-floating-root.is-mobile .studio-floating-panel:has(.device-picker.dropdown-open) {
+    overflow: visible;
+  }
   .studio-floating-root.is-mobile .studio-floating-panel .device-picker-popover {
     z-index: 50;
+    top: auto;
+    bottom: calc(100% + 6px);
     max-width: calc(100vw - 34px);
+    max-height: min(245px, 39dvh);
+    overflow: hidden;
+  }
+  .studio-floating-root.is-mobile .studio-floating-panel .device-picker-options {
+    max-height: min(230px, 36dvh);
+    overflow-y: auto;
   }
   .workspace-shell .learning-companion.is-collapsed {
     bottom: calc(90px + env(safe-area-inset-bottom, 0px));
@@ -518,6 +547,18 @@
   }
   .workspace-shell .learning-companion .learning-nudge-link.is-stop {margin-left: 0;}
   .workspace-shell #studio .studio-capture-dock {column-gap: 10px;}
+}
+@media (max-width: 560px) {
+  .workspace-shell .learning-companion.is-ticker .learning-companion-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-shell .learning-companion.is-ticker .learning-nudge-type,
+  .workspace-shell .learning-companion.is-ticker .learning-nudge-word,
+  .workspace-shell .learning-companion.is-ticker .learning-nudge-meaning,
+  .workspace-shell .learning-companion.is-ticker .learning-nudge-example {
+    grid-column: 1;
+    grid-row: auto;
+  }
 }
 @media (max-width: 460px) {
   .workspace-shell .learning-nudge-overlay.learning-companion {
