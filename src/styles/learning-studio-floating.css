@@ -1,0 +1,501 @@
+/* Learning Companion / Studio floating controls
+   Original Motion implementation; no React Bits Pro assets. */
+
+/* Persistent companion: a small anchored launcher, not a recurring toast. */
+.workspace-shell .learning-nudge-overlay.learning-companion {
+  --lc-bg: color-mix(in srgb, var(--color-base-100) 91%, var(--color-base-200));
+  --lc-raised: color-mix(in srgb, var(--color-base-200) 74%, var(--color-base-100));
+  --lc-border: color-mix(in srgb, var(--color-base-content) 17%, transparent);
+  --lc-muted: color-mix(in srgb, var(--color-base-content) 64%, transparent);
+  position: fixed;
+  right: clamp(15px, 2.4vw, 30px);
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  z-index: 72;
+  width: min(365px, calc(100vw - 30px));
+  min-width: 0;
+  max-height: calc(100dvh - 110px);
+  padding: 0;
+  border: 1px solid var(--lc-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--lc-bg);
+  color: var(--color-base-content);
+  box-shadow: 0 19px 50px rgba(0,0,0,.32);
+  animation: none !important;
+  transform-origin: right bottom;
+}
+.workspace-shell .learning-companion.is-collapsed {
+  width: min(278px, calc(100vw - 30px));
+  border-radius: 30px;
+}
+.workspace-shell .learning-companion.is-ticker {
+  width: min(680px, calc(100vw - 30px));
+  border-radius: 14px;
+}
+.workspace-shell:has(.settings-page) .learning-companion {
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+}
+.workspace-shell .learning-companion button:not(:disabled) {cursor: pointer;}
+.workspace-shell .learning-companion button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+.workspace-shell .learning-companion-compact {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  padding: 5px 7px;
+  gap: 3px;
+}
+.workspace-shell .learning-companion-open {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  padding: 3px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+}
+.workspace-shell .learning-companion-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 37px;
+  width: 37px;
+  height: 37px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-primary) 13%, var(--lc-raised));
+  color: var(--color-primary);
+}
+.workspace-shell .learning-companion-compact-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+  flex: 1;
+}
+.workspace-shell .learning-companion-compact-label strong {
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.workspace-shell .learning-companion-compact-label small {
+  color: var(--lc-muted);
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.workspace-shell .learning-companion-indicator {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 6px;
+  background: var(--color-primary);
+}
+.workspace-shell .learning-companion-open > svg {
+  flex: 0 0 auto;
+  color: var(--lc-muted);
+}
+.workspace-shell .learning-companion-compact-close,
+.workspace-shell .learning-companion-top-actions button,
+.workspace-shell .learning-companion-history button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--lc-muted);
+}
+.workspace-shell .learning-companion-compact-close:hover,
+.workspace-shell .learning-companion-top-actions button:hover,
+.workspace-shell .learning-companion-history button:hover:not(:disabled) {
+  color: var(--color-base-content);
+  background: var(--lc-raised);
+}
+.workspace-shell .learning-companion-detail {
+  touch-action: pan-y;
+  max-height: calc(100dvh - 113px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.workspace-shell .learning-companion-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 14px 9px;
+}
+.workspace-shell .learning-companion-heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+}
+.workspace-shell .learning-companion-heading > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.workspace-shell .learning-companion-heading strong {
+  font-size: 11px;
+  font-weight: 720;
+}
+.workspace-shell .learning-companion-heading small {
+  color: var(--lc-muted);
+  font-size: 10px;
+}
+.workspace-shell .learning-companion-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.workspace-shell .learning-companion-content {
+  padding: 8px 17px 15px;
+}
+.workspace-shell .learning-companion .learning-nudge-type {
+  font-size: 9px;
+  color: var(--color-primary);
+  letter-spacing: .12em;
+  font-weight: 750;
+  margin: 3px 0 8px;
+}
+.workspace-shell .learning-companion .learning-nudge-word {
+  color: var(--color-base-content);
+  font-size: clamp(16px, 1.65vw, 19px);
+  line-height: 1.3;
+  font-weight: 690;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+.workspace-shell .learning-companion .learning-nudge-meaning {
+  color: var(--lc-muted);
+  margin: 8px 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.workspace-shell .learning-companion .learning-nudge-example {
+  background: var(--lc-raised);
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 8%, transparent);
+  margin: 9px 0 0;
+  padding: 10px 12px;
+  color: var(--color-base-content);
+  font-size: 11px;
+  line-height: 1.6;
+  font-style: normal;
+}
+.workspace-shell .learning-companion-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 15px 13px;
+}
+.workspace-shell .learning-companion-primary {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-size: 11px;
+  font-weight: 680;
+}
+.workspace-shell .learning-companion-history {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  color: var(--lc-muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.workspace-shell .learning-companion-history button:disabled {
+  opacity: .3;
+  cursor: not-allowed;
+}
+.workspace-shell .learning-companion-secondary {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 11px 15px 13px;
+  border-top: 1px solid var(--lc-border);
+}
+.workspace-shell .learning-companion .learning-nudge-link {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 2px 0;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--lc-muted);
+}
+.workspace-shell .learning-companion .learning-nudge-link:hover {
+  color: var(--color-primary);
+}
+.workspace-shell .learning-companion .learning-nudge-link.is-stop {margin-left: auto;}
+.workspace-shell .learning-companion-progress {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: color-mix(in srgb, var(--color-primary) 13%, transparent);
+  overflow: hidden;
+}
+.workspace-shell .learning-companion-progress > span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left;
+  background: var(--color-primary);
+  transition: transform 95ms linear;
+}
+
+/* One fixed surface shared between Studio Device and AI preference triggers. */
+.studio-floating-root {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  pointer-events: none;
+}
+.studio-floating-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+.studio-floating-panel {
+  position: fixed;
+  z-index: 181;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-base-content) 12%);
+  border-radius: 15px;
+  background: color-mix(in srgb, var(--color-base-100) 96%, var(--color-base-200));
+  box-shadow: 0 26px 85px rgb(0 0 0 / 43%);
+  color: var(--color-base-content);
+  pointer-events: auto;
+  overflow: visible;
+  isolation: isolate;
+}
+.studio-floating-panel * {box-sizing: border-box;}
+.studio-floating-panel button:not(:disabled) {cursor: pointer;}
+.studio-floating-panel button:focus-visible,
+.studio-floating-panel input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.studio-floating-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-base-content) 13%, transparent);
+}
+.studio-floating-heading-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 35px;
+  width: 35px;
+  height: 35px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--color-primary) 13%, var(--color-base-200));
+  color: var(--color-primary);
+}
+.studio-floating-heading-copy {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+}
+.studio-floating-eyebrow {
+  font-size: 8px;
+  font-weight: 740;
+  letter-spacing: .14em;
+  color: var(--color-primary);
+}
+.studio-floating-heading-copy h2 {
+  font-size: 15px;
+  font-weight: 695;
+  letter-spacing: -.018em;
+  margin: 0;
+}
+.studio-floating-close {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  width: 30px;
+  background: transparent;
+  color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+  border: 0;
+  border-radius: 8px;
+}
+.studio-floating-close:hover {background: var(--color-base-200);}
+.studio-floating-body {padding-top: 13px;}
+.studio-floating-description {
+  color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
+  font-size: 11px;
+  line-height: 1.6;
+  margin: 0 0 15px;
+}
+.studio-floating-panel .studio-device-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  align-items: stretch;
+}
+.studio-floating-panel .studio-device-field {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.studio-floating-panel .studio-device-field > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: color-mix(in srgb, var(--color-base-content) 80%, transparent);
+  font-size: 10px;
+  font-weight: 665;
+}
+.studio-floating-panel .studio-device-field > label svg {color: var(--color-primary);}
+.studio-floating-panel .device-picker,
+.studio-floating-panel .device-picker-trigger {width: 100%;}
+.studio-floating-panel .device-picker-trigger {
+  min-height: 38px;
+  background: var(--color-base-200);
+  border-radius: 9px;
+  font-size: 11px;
+}
+.studio-floating-panel .device-picker-popover {
+  z-index: 12;
+  min-width: 100%;
+}
+.studio-floating-panel .studio-apply-devices {
+  width: 100%;
+  margin-top: 3px;
+  min-height: 38px;
+  height: 38px;
+  border-radius: 9px;
+  font-size: 11px;
+}
+.studio-floating-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px;
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 16%, transparent);
+  background: var(--color-base-200);
+  border-radius: 11px;
+  cursor: pointer;
+}
+.studio-floating-consent .checkbox {flex: 0 0 auto; margin-top: 2px;}
+.studio-floating-consent > span {display: grid; gap: 6px; min-width: 0;}
+.studio-floating-consent strong {font-size: 11px; font-weight: 685; line-height: 1.45;}
+.studio-floating-consent small {
+  font-size: 10.5px;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--color-base-content) 67%, transparent);
+}
+.studio-floating-privacy {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  color: color-mix(in srgb, var(--color-base-content) 62%, transparent);
+  font-size: 10px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+.studio-floating-privacy svg {flex: 0 0 auto; color: var(--color-primary);}
+
+/* Leave breathing room around Start recording rather than letting Devices
+   visually collide with the primary CTA in the narrower screenshot layout. */
+.workspace-shell #studio .studio-capture-dock {
+  column-gap: clamp(16px, 2vw, 30px);
+}
+.workspace-shell #studio .studio-dock-right {gap: 8px;}
+.workspace-shell #studio .studio-dock-main {padding-inline: 5px;}
+.workspace-shell #studio .studio-dock-main .studio-record-main.btn {flex-shrink: 0;}
+.workspace-shell #studio .studio-dock-settings.btn,
+.workspace-shell #studio .studio-dock-consent.btn {
+  border: 1px solid transparent !important;
+  outline: none;
+  box-shadow: none !important;
+  white-space: nowrap;
+}
+.workspace-shell #studio .studio-dock-settings.is-open.btn,
+.workspace-shell #studio .studio-dock-consent.is-open.btn {
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--color-base-200));
+  color: var(--color-primary);
+}
+.workspace-shell #studio .studio-dock-settings.btn:focus-visible,
+.workspace-shell #studio .studio-dock-consent.btn:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.workspace-shell #studio .studio-camera-video,
+.workspace-shell #studio .studio-playback-video {
+  object-fit: contain;
+  object-position: center;
+  background: #09090c;
+}
+
+/* The bottom sheet is a real single surface, not a second inline Studio card. */
+@media (max-width: 699px) {
+  .studio-floating-root.is-mobile .studio-floating-backdrop {
+    pointer-events: auto;
+    background: rgba(7,6,11,.7);
+  }
+  .studio-floating-root.is-mobile .studio-floating-panel {
+    left: 0 !important;
+    right: 0;
+    top: auto !important;
+    bottom: 0;
+    width: 100% !important;
+    max-width: 100vw;
+    padding: 17px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    border-radius: 19px 19px 0 0;
+    max-height: calc(100dvh - 45px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .studio-floating-root.is-mobile .studio-floating-panel .device-picker-popover {
+    z-index: 50;
+    max-width: calc(100vw - 34px);
+  }
+  .workspace-shell .learning-companion.is-collapsed {
+    bottom: calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+  .workspace-shell .learning-companion.is-expanded {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .workspace-shell .learning-companion .learning-nudge-link.is-stop {margin-left: 0;}
+  .workspace-shell #studio .studio-capture-dock {column-gap: 10px;}
+}
+@media (max-width: 460px) {
+  .workspace-shell .learning-nudge-overlay.learning-companion {
+    right: 12px;
+    width: min(355px, calc(100vw - 24px));
+  }
+  .workspace-shell .learning-companion.is-collapsed {
+    width: min(276px, calc(100vw - 24px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell .learning-companion-progress > span {transition: none;}
+}
