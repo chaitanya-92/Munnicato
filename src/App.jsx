@@ -766,7 +766,7 @@ export default function App() {
       />
       <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
         {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
-          <div className="library-warning mt-4" role="alert">
+          <div className="alert alert-warning library-warning mt-4" role="alert">
             <span>{libraryError}</span>
             <button type="button" className="btn btn-outline btn-sm" onClick={refreshRecords}>
               Retry
@@ -952,7 +952,7 @@ export default function App() {
         >
           <div
             role={error ? 'alert' : 'status'}
-            className={'app-toast ' + (error ? 'app-toast-error' : 'app-toast-success')}
+            className={'alert app-toast ' + (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')}
           >
             <span className="text-sm">{error || message}</span>
             <button
