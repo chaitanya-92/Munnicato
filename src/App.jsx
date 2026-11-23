@@ -570,7 +570,11 @@ export default function App() {
   };
   const [visibleCount, setVisibleCount] = useState(12);
   const filteredRecords = records.filter((r) =>
-    [r.title, r.prompt, r.mode].join(' ').toLowerCase().includes(search.trim().toLowerCase()),
+    [r.title, r.notes, r.prompt, r.mode, r.kind]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
   );
   const today = new Date().toDateString(),
     todays = records.filter((r) => new Date(r.createdAt).toDateString() === today),
