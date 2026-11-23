@@ -26,6 +26,7 @@ import './styles/header-dock-polish.css';
 import './styles/nav-studio-refinement.css';
 import './styles/conversation-atlas.css';
 import './styles/landing-editorial-width.css';
+import './styles/learning-studio-floating.css';
 
 const container = document.getElementById('root');
 
