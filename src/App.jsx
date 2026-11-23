@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { X } from 'lucide-react';
+import AppToast from './components/AppToast.jsx';
 import { PRACTICE_MODES } from './config/practice.js';
 import {
   DEFAULT_LEARNING_SETTINGS,
@@ -132,6 +132,10 @@ export default function App() {
     tooltipDraft !== tooltipEnabled ||
     (view === 'settings' && browserPrefsDirty);
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
+  const dismissToast = useCallback(() => {
+    setError('');
+    setMessage('');
+  }, []);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -1108,34 +1112,7 @@ export default function App() {
         onOpenSettings={() => navigate('settings')}
         onOpenLearning={(target) => navigate(target)}
       />
-      {(error || message) && (
-        <div
-          className="app-toast-container"
-          aria-live={error ? 'assertive' : 'polite'}
-          data-testid="app-toast-container"
-        >
-          <div
-            role={error ? 'alert' : 'status'}
-            className={
-              'alert app-toast ' +
-              (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')
-            }
-          >
-            <span className="text-sm">{error || message}</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-square"
-              onClick={() => {
-                setError('');
-                setMessage('');
-              }}
-              aria-label="Dismiss notification"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        </div>
-      )}
+      <AppToast error={error} message={message} onDismiss={dismissToast}/>
       {tooltipEnabled && <TooltipLayer />}
       {practiceChoice && (
         <RecordingModeDialog
