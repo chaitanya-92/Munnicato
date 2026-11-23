@@ -1,10 +1,14 @@
 import React from 'react';
 
-function RecordingSkeletonCard() {
+function RecordingSkeletonCard({ mediaType }) {
   return (
     <div className="recording-skeleton-card" aria-hidden="true">
-      <div className="recording-skeleton-preview">
-        <div className="recording-skeleton-play" />
+      <div className={'recording-skeleton-preview ' + (mediaType === 'audio' ? 'is-audio' : '')}>
+        {mediaType === 'audio' ? (
+          <span className="loading loading-bars loading-lg text-primary" aria-hidden="true" />
+        ) : (
+          <div className="recording-skeleton-play" />
+        )}
       </div>
       <div className="recording-skeleton-body">
         <div className="recording-skeleton-line title" />
@@ -33,7 +37,7 @@ export default function RecordingsSkeleton({ mediaType = 'video' }) {
       </div>
       <div className="recordings-skeleton-grid">
         {Array.from({ length: 3 }, (_, index) => (
-          <RecordingSkeletonCard key={index} />
+          <RecordingSkeletonCard key={index} mediaType={mediaType} />
         ))}
       </div>
     </div>
