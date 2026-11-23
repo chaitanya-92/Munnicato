@@ -1,11 +1,13 @@
 import React from 'react';
 import { ArrowRight, LockKeyhole, ShieldCheck, LoaderCircle } from 'lucide-react';
 import Logo from './Logo.jsx';
+import { useUiSelector } from '../store/uiStore.js';
 
 /** Public-facing entrance only. The app and every user-data API are private. */
 export default function PrivateAccessGate({ checking = false, error = '' }) {
+  const theme = useUiSelector((state) => state.theme);
   return (
-    <div data-theme="munnicato" className="private-access-shell">
+    <div data-theme={theme} className="private-access-shell">
       <header className="private-access-header">
         <Logo />
       </header>
