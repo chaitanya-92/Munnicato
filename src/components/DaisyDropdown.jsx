@@ -21,6 +21,8 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
 
   useEffect(() => {
     if (!open) return undefined;
+    const priorOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onOutside = (event) => {
       if (!rootRef.current?.contains(event.target)) setOpen(false);
     };
@@ -34,6 +36,7 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
     document.addEventListener('pointerdown', onOutside);
     document.addEventListener('keydown', onEscape);
     return () => {
+      document.body.style.overflow = priorOverflow;
       document.removeEventListener('pointerdown', onOutside);
       document.removeEventListener('keydown', onEscape);
     };
@@ -87,7 +90,7 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
   };
 
   return (
-    <div className="device-picker" ref={rootRef}>
+    <div className={'device-picker dropdown ' + (open ? 'dropdown-open' : '')} ref={rootRef}>
       <button
         type="button"
         ref={triggerRef}
@@ -111,10 +114,10 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
         <ChevronDown size={15} aria-hidden="true" className="device-picker-chevron" />
       </button>
       {open && (
-        <div className={'device-picker-popover' + (upward ? ' is-upward' : '')}>
+        <div className={'device-picker-popover dropdown-content' + (upward ? ' is-upward' : '')}>
           <div
             id={id + '-options'}
-            className="device-picker-options"
+            className="device-picker-options menu menu-sm"
             role="listbox"
             aria-label={label}
             onKeyDown={onListKeyDown}
