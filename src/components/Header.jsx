@@ -63,8 +63,7 @@ export default function Header({
       <div className="navbar-start min-w-0 gap-2 sm:gap-3">
         <button
           type="button"
-          className="btn btn-ghost btn-sm btn-square md:hidden tooltip tooltip-bottom"
-          data-tip="Open navigation"
+          className="btn btn-ghost btn-sm btn-square md:hidden"
           aria-label="Open navigation sidebar"
           onClick={openSidebar}
         >
@@ -81,8 +80,7 @@ export default function Header({
         <div className="topbar-location hidden min-w-0 items-center gap-3 md:flex">
           <button
             type="button"
-            className="topbar-sidebar-toggle tooltip tooltip-bottom"
-            data-tip={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            className="topbar-sidebar-toggle"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
             aria-controls="desktop-workspace-navigation"
