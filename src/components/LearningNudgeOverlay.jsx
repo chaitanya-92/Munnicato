@@ -38,6 +38,7 @@ export default function LearningNudgeOverlay({
   const deckRef = useRef([]);
   const lastIdRef = useRef('');
   const lastPreviewRef = useRef(0);
+  const enabledWasRef = useRef(settings.enabled);
   const inputPaused = useRef(false);
   const pointerHeldRef = useRef(false);
   const focusHeldRef = useRef(false);
@@ -122,6 +123,21 @@ export default function LearningNudgeOverlay({
     lastPreviewRef.current = previewVersion;
     selectNext(true);
   }, [previewVersion, paused, selectNext]);
+
+  // Disabling reminders, including Turn off from an active sample, must clear
+  // the temporary preview. A sample explicitly requested while *already*
+  // disabled remains supported (there is no enabled -> disabled transition).
+  useEffect(() => {
+    const wasEnabled = enabledWasRef.current;
+    enabledWasRef.current = settings.enabled;
+    if (wasEnabled && !settings.enabled) {
+      setPreviewing(false);
+      setExpanded(false);
+      setTickerVisible(false);
+      setHistory([]);
+      setUnread(false);
+    }
+  }, [settings.enabled]);
 
   // A display-duration countdown is meaningful only while expanded, never
   // destroys history, and pauses during hover, keyboard focus or background tabs.
