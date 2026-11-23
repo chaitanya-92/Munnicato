@@ -75,10 +75,20 @@ for (const viewport of [
 test('Device options open and close, and AI consent is explicitly opt-in', async ({ page }) => {
   await mockAccount(page);
   await page.goto('/#studio');
-  const consent = page.getByRole('checkbox', { name: /Optional AI transcription & feedback/i });
+  await expect(page.locator('#studio .studio-ai-consent')).toHaveCount(0);
+  const privacy = page.getByRole('button', { name: 'AI feedback options' });
+  await expect(privacy).toHaveAttribute('aria-expanded', 'false');
+  await privacy.click();
+  await expect(privacy).toHaveAttribute('aria-expanded', 'true');
+  const consent = page.getByRole('checkbox', { name: /Allow AI transcription and feedback/i });
   await expect(consent).not.toBeChecked();
   await consent.check();
   await expect(consent).toBeChecked();
+  await page.getByRole('button', { name: 'Close AI feedback preferences' }).click();
+  await expect(consent).toHaveCount(0);
+  await privacy.click();
+  await expect(page.getByRole('checkbox', { name: /Allow AI transcription and feedback/i })).toBeChecked();
+  await privacy.click();
   const devices = page.getByRole('button', { name: 'Devices' });
   await devices.click();
   await expect(page.getByRole('combobox', { name: 'Camera device' })).toBeVisible();

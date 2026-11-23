@@ -132,8 +132,12 @@ export default function StudioView({
   const previewRef = useRef(null);
   const meterRef = useRef(null);
   const guideReopenRef = useRef(null);
+  const consentButtonRef = useRef(null);
   const restoreGuideFocusRef = useRef(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
+  // Consent remains opt-in and available in every capture/review phase, but
+  // the large footer panel no longer occupies the camera-first workspace.
+  const [consentOpen, setConsentOpen] = useState(false);
   // Closing the guide is a layout preference, not a change to practice/recording state.
   // Session storage retains it when navigating away and returning during this browser session.
   const [guideOpen, setGuideOpen] = useState(() => {
@@ -537,6 +541,25 @@ export default function StudioView({
                   <Settings2 size={17} /> <span>Devices</span>
                 </button>
               )}
+              <button
+                type="button"
+                ref={consentButtonRef}
+                className={'btn btn-ghost studio-dock-consent' + (consentOpen ? ' is-open' : '') + (aiConsent ? ' is-enabled' : '')}
+                aria-label="AI feedback options"
+                aria-describedby="studio-ai-feedback-state"
+                aria-expanded={consentOpen}
+                aria-controls="studio-consent-panel"
+                disabled={saving}
+                onClick={() => setConsentOpen((open) => !open)}
+                title="Optional AI transcription and feedback"
+              >
+                <ShieldCheck size={17} aria-hidden="true" />
+                <span>AI feedback</span>
+                {aiConsent && <span className="studio-consent-on" aria-label="Enabled">On</span>}
+              </button>
+              <span id="studio-ai-feedback-state" className="sr-only">
+                AI feedback {aiConsent ? 'enabled' : 'disabled'}
+              </span>
               {fullscreenSupported && (
                 <button
                   type="button"
@@ -617,6 +640,49 @@ export default function StudioView({
             )}
           </AnimatePresence>
 
+          <AnimatePresence initial={false}>
+            {consentOpen && (
+              <motion.div
+                id="studio-consent-panel"
+                className="studio-consent-panel"
+                role="group"
+                aria-label="AI feedback preferences"
+                initial={reduced ? false : { opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                transition={{ duration: reduced ? 0 : 0.22 }}
+              >
+                <label className="studio-consent-choice">
+                  <input
+                    type="checkbox"
+                    className="checkbox checkbox-primary checkbox-sm"
+                    checked={aiConsent}
+                    onChange={(event) => setAiConsent(event.target.checked)}
+                    disabled={saving}
+                  />
+                  <span>
+                    <strong>Allow AI transcription and feedback</strong>
+                    <small>
+                      Off by default. Audio is shared with the configured AI provider only
+                      if you enable this option and choose to save the session.
+                    </small>
+                  </span>
+                </label>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm studio-consent-close"
+                  onClick={() => {
+                    setConsentOpen(false);
+                    consentButtonRef.current?.focus();
+                  }}
+                  aria-label="Close AI feedback preferences"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {fullscreenError && (
             <p className="studio-inline-message text-warning" role="alert">
               <CircleAlert size={15} /> {fullscreenError}
@@ -647,25 +713,7 @@ export default function StudioView({
             </div>
           )}
 
-          <label className="studio-ai-consent">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary checkbox-sm"
-              checked={aiConsent}
-              onChange={(event) => setAiConsent(event.target.checked)}
-            />
-            <span className="studio-ai-consent-icon">
-              <ShieldCheck size={18} />
-            </span>
-            <span className="studio-ai-consent-copy">
-              <strong>Optional AI transcription & feedback</strong>
-              <span>
-                If enabled, audio may be sent to the configured AI provider when you save this
-                session. Leave unchecked to keep AI analysis off.
-              </span>
-            </span>
-            <span className="studio-optional-chip">OPTIONAL</span>
-          </label>
+
         </div>
 
         <AnimatePresence initial={false} mode="popLayout">
