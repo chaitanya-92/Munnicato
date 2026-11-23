@@ -37,7 +37,7 @@ function Transcript({ record, onSeek }) {
         </span>
       </div>
       {segments.length ? (
-        <div className="space-y-1.5 max-h-72 overflow-y-auto">
+        <div className="space-y-1.5 max-h-72 overflow-y-auto ui-cascade">
           {segments.map((segment, index) => (
             <button
               type="button"
@@ -158,7 +158,7 @@ export default function RecordingReview({ record }) {
             ['Approx. pause seconds', record.audioAnalysis?.estimatedPauseSeconds],
             ['Relative loudness variation', record.audioAnalysis?.relativeLoudnessVariation],
           ].some(([, value]) => value != null) ? (
-            <div className="recording-details-metrics">
+            <div className="recording-details-metrics ui-cascade">
               {[
                 ['Words/min', record.metrics?.wordsPerMinute],
                 ['Transcript fillers', record.metrics?.fillerCount],
