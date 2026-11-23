@@ -29,6 +29,15 @@
 - Recording previews no longer trigger a second full-media retry automatically on error; Retry is explicitly initiated by the user.
 - DaisyUI progress indicators include `loading-dots` for library retrieval, `loading-ring` for audio preparation, `loading-bars` for loading preferences, and `loading-spinner` for saving and refresh actions.
 
+## Tooltip controls and vocabulary layout
+
+- **Settings → Workspace appearance → Tooltip preferences** has a `Show tooltips` switch. Changes remain draft-only until the user clicks the existing **Save settings** button. **Discard changes** restores the saved value.
+- Tooltip visibility is local UI state managed by Redux and persisted in browser storage only when saved. **Tooltip-only saves never call `PUT /api/settings`**, so they do not cause unnecessary API requests. Accessibility labels remain present even when cosmetic hints are hidden.
+- After five separate tooltip entries (hover or keyboard focus) within 60 seconds, an unobtrusive **Want to turn off tooltips?** card appears at the bottom for 8.5 seconds. It is dismissible, links directly to the tooltip preference section, and appears only once per browser session. It never disables hints without explicit user action.
+- Daily Vocabulary uses responsive DaisyUI `card` surfaces with decorative stacked backplates. The `stack` utility was removed from the card grid because its nested grid algorithm collapsed individual cards to narrow letter columns.
+- The solid **Settings save/status header** and **toast** start flush below the 64px navbar with zero top gap, no translucent backdrop over content, and only normal button-state opacity.
+- Browser regression cases in `e2e/tooltip-layout.spec.js` cover word-card widths, persisted tooltip preference, zero settings PUTs, the five-tooltip suggestion, and no-gap notification positioning.
+
 ## Drive access and motion policy
 
 - Visiting **Studio**, **Voice Recorder**, or other pages **does not call** `GET /api/drive/readiness`. The optional check now lives in **Settings → Account and privacy → Check Drive access** and runs only when clicked. Saving still performs normal server-side Drive permission checks; upload failure actions and recovery links remain available.
