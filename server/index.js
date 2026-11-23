@@ -130,8 +130,12 @@ app.get('/api/drive/readiness', guard, async (req, res) => {
   } catch (error) {
     const problem = classifyDriveUploadError(error, 'readiness');
     const info = driveErrorDetails(error);
-    console.error('[Drive readiness] http=%s reason=%s issue=%s',
-      info.httpStatus || 'n/a', info.reason || 'unspecified', problem.code);
+    console.error(
+      '[Drive readiness] http=%s reason=%s issue=%s',
+      info.httpStatus || 'n/a',
+      info.reason || 'unspecified',
+      problem.code,
+    );
     res.status(problem.status).set('Cache-Control', 'no-store').json(problem);
   }
 });
