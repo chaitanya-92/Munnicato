@@ -20,24 +20,36 @@ import {
 import { normalizeAudioAnalysis } from './audio.js';
 import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { classifyFirestoreError } from './firestore-errors.js';
+import { FirestoreSessionStore } from './session-store.js';
 
+const onVercel = Boolean(process.env.VERCEL);
+const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+const defaultBase = onVercel && canonicalUrl ? 'https://' + canonicalUrl : 'http://localhost:3000';
 const app = express(),
   port = +(process.env.PORT || 3000),
-  base = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const prod = process.env.NODE_ENV === 'production';
-const frontend = (process.env.FRONTEND_URL || (prod ? base : 'http://localhost:5173')).replace(
-  /\/$/,
-  '',
-);
+  base = (process.env.BASE_URL || defaultBase).replace(/\/$/, '');
+const prod = process.env.NODE_ENV === 'production' || onVercel;
+const frontend = (process.env.FRONTEND_URL || (onVercel || prod ? base : 'http://localhost:5173')).replace(/\/$/, '');
 const home = (code) => frontend + '/?' + new URLSearchParams({ auth_error: code }).toString();
 if (prod && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32))
   throw Error('Production needs a 32+ character SESSION_SECRET');
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '128kb' }));
+app.use((req, res, next) => {
+  // Refuse cross-site session-authenticated writes, even if a browser
+  // misconfigures sameSite or sends a credentialed cross-origin request.
+  if (onVercel && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+    const origin = req.get('Origin');
+    if (origin && origin !== frontend) {
+      return res.status(403).json({ error: 'Cross-origin request rejected' });
+    }
+  }
+  next();
+});
 const sessionSecret = process.env.SESSION_SECRET || 'local-dev-secret-change-me-before-deployment';
 const sessionDir = resolve(process.env.SESSION_DIR || '.sessions');
-mkdirSync(sessionDir, { recursive: true, mode: 0o700 });
+if (!onVercel) mkdirSync(sessionDir, { recursive: true, mode: 0o700 });
 const FileStore = sessionFileStore(session);
 app.use(
   session({
@@ -45,7 +57,9 @@ app.use(
     secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
-    store: new FileStore({ path: sessionDir, secret: sessionSecret, ttl: 604800, retries: 1 }),
+    store: onVercel
+      ? new FirestoreSessionStore(sessionSecret)
+      : new FileStore({ path: sessionDir, secret: sessionSecret, ttl: 604800, retries: 1 }),
     cookie: { httpOnly: true, sameSite: 'lax', secure: prod, maxAge: 604800000 },
   }),
 );
@@ -477,4 +491,5 @@ app.use((err, req, res, next) => {
     .status(err instanceof multer.MulterError ? 413 : 500)
     .json({ error: 'Operation failed; retry or check server configuration.' });
 });
-app.listen(port, () => console.log('Munnicato running on ' + base));
+if (!onVercel) app.listen(port, () => console.log('Munnicato running on ' + base));
+export default app;
