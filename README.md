@@ -29,6 +29,15 @@
 - Recording previews no longer trigger a second full-media retry automatically on error; Retry is explicitly initiated by the user.
 - DaisyUI progress indicators include `loading-dots` for library retrieval, `loading-ring` for audio preparation, `loading-bars` for loading preferences, and `loading-spinner` for saving and refresh actions.
 
+## DaisyUI design system and Redux UI state
+
+- Shared navigation now uses **DaisyUI navbar, dropdown, menu, tooltips, and mobile drawer**. Dropdown options appear sequentially (with reduced-motion support). While a dropdown is open the document stops scrolling and only the dropdown's bounded menu can scroll.
+- The sidebar remains accessible in expanded and collapsed layouts. Icon-only entries show tooltip labels; the old selected-item dot is removed.
+- **Two first-class DaisyUI themes** are included: `munnicato` (dark) and `munnicato-light`. Select either in Settings → Workspace appearance. The theme applies instantly to the workspace, portal modals and invite-only gate; it is remembered locally and does not send an API request.
+- **Redux 5** owns shared interface state (theme, current hash route, desktop/sidebar collapse and mobile drawer). Components subscribe through React's built-in `useSyncExternalStore` hook. Sensitive recording streams, browser media and Google credentials are intentionally not placed in Redux. Existing authenticated settings remain a validated explicit Save operation.
+- Type is compact (~15 px root), with accessible contrast and visible focus states. Vocabulary uses animated DaisyUI `stack` backplates; Coach baseline uses factual DaisyUI `progress` and `radial-progress`; audio uses a functional DaisyUI `swap` mute control; feedback messages use DaisyUI `alert` states.
+- New regression cases: `tests/redux-ui.test.js` and `e2e/ui-system.spec.js`. These cover reducer behavior, selected-theme persistence, menu scrolling, sidebar tooltips, vocabulary stacks and zero extra API saves for theme changes.
+
 ## Speaking topics, learning pop-ups and Settings
 
 - **Speaking Topics** (`#topics`) is a standalone catalogue of 66 five-minute discussion subjects with category, difficulty, a daily spotlight, a non-repeating random picker and saved topics. Subjects are **not coaching prompts**. Choose a topic, then choose video or voice in the existing recording-mode dialog.
