@@ -43,7 +43,7 @@ function wrapIndex(index, length) {
  * An original, accessible Motion-built arc browser. The Pro registry component
  * isn't bundled with this project, so this visual uses only our licensed Motion
  * dependency. Pointer drag uses velocity-based snapping; it never asks for an
- * independent data source, auto-advances, or interferes with page scrolling.
+ * independent data source or auto-advances. Wheel scrolling stays inside the arc.
  */
 function ConversationArc({ topics, currentId, onSelect, reduced }) {
   const [offsetY, setOffsetY] = useState(0);
@@ -97,8 +97,10 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
     // handler may be passive, causing scroll and throwing preventDefault
     // warnings when a keyboard-focused user scrolls the arc.
     const handleWheel = (event) => {
-      if (!element.contains(document.activeElement)) return;
-      if (Math.abs(event.deltaY) < 4) return;
+      // This is an independent wheel-driven control. While the pointer is
+      // over Discovery, consume vertical scrolling even without keyboard focus
+      // so the outer workspace never jumps during arc navigation.
+      if (Math.abs(event.deltaY) < 2) return;
       event.preventDefault();
       if (Date.now() - lastWheel.current < 230) return;
       lastWheel.current = Date.now();
