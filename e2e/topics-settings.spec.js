@@ -39,14 +39,14 @@ test('speaking topics reach the existing voice recorder without becoming coach p
   );
 
   await page.goto('/#topics');
-  await expect(page.getByRole('heading', { name: 'Speaking Topics' })).toBeVisible();
-  await expect(page.getByText('Topic of the day')).toBeVisible();
-  const before = await page.locator('.topics-featured-card h3').textContent();
-  await page.getByRole('button', { name: 'Surprise me' }).click();
-  const after = await page.locator('.topics-featured-card h3').textContent();
+  await expect(page.getByRole('heading', { name: 'Conversation Atlas.' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Explore today’s pick/ })).toBeVisible();
+  const before = await page.locator('.atlas-canvas-body h2').textContent();
+  await page.getByRole('button', { name: 'Surprise me with a random conversation' }).click();
+  const after = await page.locator('.atlas-canvas-body h2').textContent();
   expect(after).not.toBe(before);
 
-  await page.getByRole('button', { name: /Start a 5-minute talk/ }).click();
+  await page.getByRole('button', { name: 'Start speaking' }).click();
   const choice = page.getByRole('dialog', { name: 'Choose recording format' });
   await expect(choice).toBeVisible();
   await expect(choice.getByText('Five-minute topic:')).toBeVisible();

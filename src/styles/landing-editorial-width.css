@@ -1,0 +1,67 @@
+/*
+ * A consistent, smaller editorial grid for Munnicato's landing page.
+ * Keep section backgrounds full bleed. Only the CONTENT aligns to one 1180px
+ * column grid, instead of the old 1250–1440px mix.
+ */
+.ml-page {
+  --ml-editorial-width:1180px;
+  --ml-editorial-gutter:28px;
+}
+@media (min-width:981px) {
+  .ml-page .ml-floating-header .ml-header-inner {
+    max-width:var(--ml-editorial-width);
+    width:min(var(--ml-editorial-width),calc(100% - 56px));
+  }
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    max-width:var(--ml-editorial-width);
+    width:min(1120px,calc(100% - 64px));
+  }
+  .ml-page .ml-hero-inner,
+  .ml-page .ml-hero-bottom,
+  .ml-page .ml-journey-inner,
+  .ml-page .ml-pipeline-inner,
+  .ml-page .ml-transform-frame,
+  .ml-page .ml-map-heading,
+  .ml-page .ml-wide-visual {
+    max-width:var(--ml-editorial-width);
+  }
+  .ml-page .ml-hero-inner {gap:clamp(30px,3.5vw,55px);}
+  .ml-page .ml-hero-bottom {
+    width:min(var(--ml-editorial-width),calc(100% - 60px));
+  }
+  .ml-page .ml-overview,
+  .ml-page .ml-feature-row,
+  .ml-page .ml-faq,
+  .ml-page .ml-footer {
+    width:min(var(--ml-editorial-width),calc(100% - 60px));
+    max-width:var(--ml-editorial-width);
+    margin-inline:auto;
+  }
+  .ml-page .ml-overview {padding-inline:0;}
+  .ml-page .ml-feature-row,
+  .ml-page .ml-feature-row.is-reverse {
+    padding-inline:0;
+    gap:clamp(28px,4vw,58px);
+  }
+  .ml-page .ml-faq {padding-inline:0;}
+  .ml-page .ml-footer {padding-inline:0;}
+  .ml-page .ml-pipeline-inner {width:100%;}
+  .ml-page .ml-transform-frame {width:100%;}
+  .ml-page .ml-journey-inner {width:100%;}
+  .ml-page .ml-map-heading,
+  .ml-page .ml-wide-visual {width:100%;}
+}
+@media (max-width:980px) {
+  /* Existing stacked responsive compositions remain in charge. Tighten their
+     maximum width instead of imposing fixed desktop gutters on small screens. */
+  .ml-page .ml-feature-row,
+  .ml-page .ml-feature-row.is-reverse,
+  .ml-page .ml-faq,
+  .ml-page .ml-overview,
+  .ml-page .ml-footer,
+  .ml-page .ml-hero-inner,
+  .ml-page .ml-pipeline-inner,
+  .ml-page .ml-transform-frame {
+    max-width:min(100%,var(--ml-editorial-width));
+  }
+}

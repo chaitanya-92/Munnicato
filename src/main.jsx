@@ -24,6 +24,8 @@ import './styles/voice-capsule.css';
 import './styles/studio-one-screen.css';
 import './styles/header-dock-polish.css';
 import './styles/nav-studio-refinement.css';
+import './styles/conversation-atlas.css';
+import './styles/landing-editorial-width.css';
 
 const container = document.getElementById('root');
 
