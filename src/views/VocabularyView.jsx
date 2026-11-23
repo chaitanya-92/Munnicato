@@ -1,82 +1,221 @@
-import React, { useMemo, useState } from 'react';
-import { BookOpen, Mic, Check, Volume2, CircleHelp } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Mic, Check, Volume2, Shuffle, ArrowRight, Headphones } from 'lucide-react';
+import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
-import { dailyLearning } from '../config/dailyLearning.js';
+import { WORDS } from '../config/dailyLearning.js';
+import {
+  readVocabularyDeck,
+  writeVocabularyDeck,
+  nextVocabularyCard,
+  replaceVocabularyCards,
+} from '../lib/vocabularyDeck.js';
 
-function speak(text) {
-  if (!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
-  utterance.rate = 0.85;
-  window.speechSynthesis.speak(utterance);
+const DELIVERY_OPTIONS = [
+  { value: 'natural', label: 'Natural · balanced' },
+  { value: 'clear', label: 'Clear · slower' },
+  { value: 'expressive', label: 'Expressive · lively' },
+];
+const DELIVERY = {
+  natural: { rate: 0.92, pitch: 1 },
+  clear: { rate: 0.8, pitch: 1 },
+  expressive: { rate: 1.02, pitch: 1.06 },
+};
+
+function readPreference(key, fallback) {
+  try {
+    return window.localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+function storePreference(key, value) {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Browser-only enhancement, never an API request.
+  }
+}
+function recommendedVoice(voices) {
+  const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
+  const naturalNames = /natural|enhanced|premium|samantha|alex|daniel|karen|jenny|aria|google us english|google uk english/i;
+  return english.find((voice) => naturalNames.test(voice.name)) ||
+    english.find((voice) => voice.localService && voice.lang === 'en-US') ||
+    english.find((voice) => voice.lang === 'en-US') ||
+    english[0] ||
+    null;
 }
 
 export default function VocabularyView({ connected, onPractice }) {
   const { date, state, saving, loading, error, save } = useDailyLearning(connected);
-  const { words } = useMemo(() => dailyLearning(date), [date]);
+  const [deck, setDeck] = useState(() => readVocabularyDeck(date));
   const [practiceSentence, setPracticeSentence] = useState('');
+  const [voices, setVoices] = useState([]);
+  const [voiceUri, setVoiceUri] = useState(() => readPreference('munnicato-pronunciation-voice', 'auto'));
+  const [delivery, setDelivery] = useState(() => readPreference('munnicato-pronunciation-delivery', 'natural'));
+  const [pronunciationError, setPronunciationError] = useState('');
 
-  const completed = words.filter((word) =>
-    state.practicedWords.includes(word.word.toLowerCase()),
+  useEffect(() => setDeck(readVocabularyDeck(date)), [date]);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
+    const synth = window.speechSynthesis;
+    const refresh = () => {
+      const english = synth.getVoices()
+        .filter((voice) => voice.lang.toLowerCase().startsWith('en'))
+        .sort((a, b) => a.name.localeCompare(b.name));
+      setVoices(english);
+    };
+    refresh();
+    synth.addEventListener?.('voiceschanged', refresh);
+    return () => {
+      synth.removeEventListener?.('voiceschanged', refresh);
+      synth.cancel();
+    };
+  }, []);
+
+  const words = useMemo(
+    () => deck.cards.map((name) => WORDS.find(({ word }) => word === name)).filter(Boolean),
+    [deck],
+  );
+  const completed = words.filter(({ word }) =>
+    state.practicedWords.includes(word.toLowerCase()),
   ).length;
 
+  const updateDeck = (next) => {
+    if (next === deck) return;
+    setDeck(next);
+    writeVocabularyDeck(date, next);
+  };
+  const speak = (text) => {
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      setPronunciationError('Speech playback is not supported by this browser.');
+      return;
+    }
+    setPronunciationError('');
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    const selected = voices.find((voice) => voice.voiceURI === voiceUri) ||
+      recommendedVoice(voices);
+    if (selected) {
+      utterance.voice = selected;
+      utterance.lang = selected.lang;
+    } else {
+      utterance.lang = 'en-US';
+    }
+    const profile = DELIVERY[delivery] || DELIVERY.natural;
+    utterance.rate = profile.rate;
+    utterance.pitch = profile.pitch;
+    utterance.volume = 1;
+    utterance.onerror = (event) => {
+      if (event.error !== 'canceled' && event.error !== 'interrupted') {
+        setPronunciationError('Unable to play this voice. Try another installed voice.');
+      }
+    };
+    synth.speak(utterance);
+  };
+
+  const voiceOptions = [
+    { value: 'auto', label: 'Recommended voice' },
+    ...voices.map((voice) => ({
+      value: voice.voiceURI,
+      label: voice.name + ' · ' + voice.lang,
+    })),
+  ];
+
   return (
-    <section className="max-w-5xl mx-auto pt-5 pb-8 space-y-4" aria-label="Daily vocabulary">
+    <section className="vocabulary-page max-w-5xl mx-auto pt-5 pb-8 space-y-4" aria-label="Daily vocabulary">
       <header className="flex justify-between items-center gap-3 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold">Daily Vocabulary</h1>
-          <p className="text-xs text-base-content/55 mt-1">
-            Three useful words a day. Understand, say, and use them naturally.
+          <p className="text-xs text-base-content/65 mt-1">
+            Explore useful words, hear pronunciation and practice speaking naturally.
           </p>
         </div>
-        <span className="badge badge-primary badge-outline">
-          {date} · {completed}/3 practiced
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="badge badge-primary badge-outline">
+            {date} · {completed}/3 visible words practiced
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => updateDeck(replaceVocabularyCards(deck, state.practicedWords))}
+            aria-label="Replace all three vocabulary cards"
+          >
+            <Shuffle size={15} aria-hidden="true" /> Replace all
+          </button>
+        </div>
       </header>
+      <div className="vocabulary-pronunciation-toolbar card bg-base-100 border border-base-300 p-3">
+        <div className="flex items-center gap-2 text-xs font-semibold">
+          <Headphones size={16} className="text-primary" aria-hidden="true" />
+          Pronunciation
+          <span className="text-base-content/60 font-normal">Uses voices installed in your browser</span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 mt-3">
+          <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
+            Voice
+            <DaisySelect
+              label="Pronunciation voice"
+              value={voiceUri === 'auto' || voices.some((voice) => voice.voiceURI === voiceUri) ? voiceUri : 'auto'}
+              onChange={(value) => {
+                setVoiceUri(value);
+                storePreference('munnicato-pronunciation-voice', value);
+              }}
+              options={voiceOptions}
+            />
+          </label>
+          <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
+            Delivery
+            <DaisySelect
+              label="Pronunciation delivery"
+              value={DELIVERY[delivery] ? delivery : 'natural'}
+              onChange={(value) => {
+                setDelivery(value);
+                storePreference('munnicato-pronunciation-delivery', value);
+              }}
+              options={DELIVERY_OPTIONS}
+            />
+          </label>
+        </div>
+        {pronunciationError && <p role="alert" className="text-xs text-error mt-2">{pronunciationError}</p>}
+      </div>
       {!connected && (
         <p className="alert text-xs bg-base-200 border border-base-300">
-          Sign in to save your daily vocabulary progress to Firestore.
+          Sign in to save your daily vocabulary progress. You can still browse and replace cards.
         </p>
       )}
-      {error && (
-        <p role="alert" className="learning-inline-error text-xs">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert" className="learning-inline-error text-xs">{error}</p>}
       <div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
         {words.map((word, index) => {
           const done = state.practicedWords.includes(word.word.toLowerCase());
           return (
-            <div key={word.word} className="vocabulary-stack" style={{ '--card-index': index }}>
+            <div key={index} className="vocabulary-stack" style={{ '--card-index': index }}>
               <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
               <div className="vocabulary-stack-back vocabulary-stack-back-one" aria-hidden="true" />
-              <article className="card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3">
+              <article key={word.word} className="card vocabulary-stack-card vocabulary-card-flip bg-base-100 border border-base-300 p-4 space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <BookOpen size={17} className="text-primary" />
-                  <span
-                    className={
-                      'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')
-                    }
-                  >
-                    {done ? 'Practiced' : 'Today'}
+                  <BookOpen size={17} className="text-primary" aria-hidden="true" />
+                  <span className={'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')}>
+                    {done ? 'Practiced' : 'New word'}
                   </span>
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold">{word.word}</h2>
-                  <p className="text-sm text-base-content/65 mt-1">{word.meaning}</p>
+                  <p className="text-sm text-base-content/75 mt-1">{word.meaning}</p>
                 </div>
-                <div className="rounded-lg bg-base-200 p-3 text-sm italic">“{word.example}”</div>
-                <p className="text-xs text-base-content/65">{word.prompt}</p>
+                <div className="vocabulary-example rounded-lg bg-base-200 p-3 text-sm italic">
+                  “{word.example}”
+                </div>
+                <p className="text-xs text-base-content/70">{word.prompt}</p>
                 <div className="flex gap-2 flex-wrap mt-auto">
                   <button
                     type="button"
                     className="btn btn-outline btn-sm tooltip tooltip-top"
-                    data-tip={'Hear how to pronounce ' + word.word}
+                    data-tip={'Hear ' + word.word}
                     onClick={() => speak(word.word)}
                     aria-label={'Hear ' + word.word}
                   >
-                    <Volume2 size={15} /> Hear
+                    <Volume2 size={15} aria-hidden="true" /> Hear
                   </button>
                   <button
                     type="button"
@@ -84,15 +223,25 @@ export default function VocabularyView({ connected, onPractice }) {
                     onClick={() =>
                       save({
                         practicedWords: done
-                          ? state.practicedWords.filter((w) => w !== word.word.toLowerCase())
+                          ? state.practicedWords.filter((name) => name !== word.word.toLowerCase())
                           : [...state.practicedWords, word.word.toLowerCase()],
                       })
                     }
                     className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
                   >
-                    <Check size={14} />
+                    <Check size={14} aria-hidden="true" />
                     {done ? 'Undo' : 'Mark practiced'}
                   </button>
+                  {done && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => updateDeck(nextVocabularyCard(deck, index, state.practicedWords))}
+                      aria-label={'Next word after ' + word.word}
+                    >
+                      Next word <ArrowRight size={14} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </article>
             </div>
@@ -101,8 +250,8 @@ export default function VocabularyView({ connected, onPractice }) {
       </div>
       <section className="card bg-base-100 border border-base-300 p-4 space-y-3 ui-reveal">
         <h2 className="font-semibold text-sm">Make your own sentence</h2>
-        <p className="text-xs text-base-content/60">
-          Use at least one of today’s words in a clear sentence, then speak it aloud.
+        <p className="text-xs text-base-content/65">
+          Use at least one visible word in a clear sentence, then speak it aloud.
         </p>
         <textarea
           className="textarea textarea-bordered w-full text-sm"
@@ -120,19 +269,18 @@ export default function VocabularyView({ connected, onPractice }) {
             onClick={() =>
               onPractice({
                 mode: 'free',
-                prompt:
-                  'Say this sentence naturally, then explain it in your own words: ' +
+                prompt: 'Say this sentence naturally, then explain it in your own words: ' +
                   practiceSentence.trim(),
               })
             }
           >
-            <Mic size={15} /> Practice in Studio
+            <Mic size={15} aria-hidden="true" /> Practice in Studio
           </button>
         </div>
       </section>
-      <p className="text-[11px] text-base-content/45">
-        Daily words are curated and repeat on a rotation for spaced review. Completion means
-        practiced, not verified mastery.
+      <p className="text-[11px] text-base-content/60">
+        Replacing cards changes only this browser's daily deck. Previously practiced words remain
+        in your learning history; a replacement does not trigger an API request.
       </p>
     </section>
   );

@@ -9,6 +9,7 @@ import './styles/ui-system.css';
 import './styles/playback-fixes.css';
 import './styles/interaction-polish.css';
 import './styles/settings-tooltip-fixes.css';
+import './styles/release-polish.css';
 
 const container = document.getElementById('root');
 

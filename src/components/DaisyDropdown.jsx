@@ -12,7 +12,7 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
   const optionRefs = useRef([]);
   const [open, setOpen] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
-  const [upward, setUpward] = useState(false);
+  const [availableBelow, setAvailableBelow] = useState(248);
   const selectedIndex = Math.max(
     0,
     options.findIndex((option) => String(option.value) === String(value ?? '')),
@@ -54,14 +54,8 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
   const show = () => {
     if (disabled || !options.length) return;
     const bounds = rootRef.current?.getBoundingClientRect();
-    const estimatedHeight = Math.min(options.length * 40 + 12, 248);
-    setUpward(
-      Boolean(
-        bounds &&
-        window.innerHeight - bounds.bottom < estimatedHeight + 12 &&
-        bounds.top > estimatedHeight,
-      ),
-    );
+    // Always open downward; shrink the scrollable list to the space below.
+    setAvailableBelow(bounds ? Math.max(28, window.innerHeight - bounds.bottom - 10) : 248);
     setFocusIndex(selectedIndex);
     setOpen(true);
   };
@@ -114,10 +108,11 @@ export default function DaisyDropdown({ value, options = [], onChange, disabled 
         <ChevronDown size={15} aria-hidden="true" className="device-picker-chevron" />
       </button>
       {open && (
-        <div className={'device-picker-popover dropdown-content' + (upward ? ' is-upward' : '')}>
+        <div className="device-picker-popover dropdown-content">
           <div
             id={id + '-options'}
             className="device-picker-options menu menu-sm"
+            style={{ maxHeight: Math.min(248, availableBelow) }}
             role="listbox"
             aria-label={label}
             onKeyDown={onListKeyDown}

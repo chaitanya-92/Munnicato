@@ -1,0 +1,374 @@
+/* Munnicato production refinements — shared shell, bottom save dock, dropdowns,
+   clean light theme, vocabulary deck and DaisyUI topic carousel. */
+
+/* A continuous shell: eliminate the intersecting vertical/horizontal seam
+   between the desktop sidebar's logo/header and the top navbar. */
+@media (min-width: 768px) {
+  .workspace-shell .sidebar-desktop,
+  .workspace-shell .sidebar-desktop.is-collapsed {
+    border-right: 0 !important;
+    box-shadow: none !important;
+  }
+  .workspace-shell .sidebar-desktop .sidebar-header {
+    border-bottom: 0 !important;
+  }
+}
+.workspace-shell .workspace-topbar.navbar {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+
+/* All custom DaisyUI option menus open BELOW their triggers, never flip.
+   Their content, not the page, owns the overflow; the React controls set
+   the exact max-height from the real available viewport space. */
+.workspace-shell .daisy-select.dropdown,
+.workspace-shell .device-picker.dropdown {
+  position: relative;
+}
+.workspace-shell .daisy-select .daisy-select-list.dropdown-content,
+.workspace-shell .device-picker .device-picker-popover.dropdown-content {
+  inset-block-start: calc(100% + 5px) !important;
+  top: calc(100% + 5px) !important;
+  inset-block-end: auto !important;
+  bottom: auto !important;
+  transform-origin: top center;
+  overscroll-behavior: contain;
+}
+.workspace-shell .daisy-select .daisy-select-list.dropdown-content,
+.workspace-shell .device-picker .device-picker-options.menu {
+  scrollbar-width: thin;
+  overflow-x: hidden;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Settings: an unobtrusive title, a STICKY bottom save dock without gaps or
+   the huge floating alert. Neutral shadcn-inspired status pill keeps save
+   state distinct from the buttons. Buttons carry softer transparent fills. */
+.workspace-shell .settings-page {
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+.workspace-shell .settings-page .settings-page-header {
+  position: static !important;
+  top: auto !important;
+  display: flex;
+  margin: 0 !important;
+  padding: 8px 0 4px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+}
+.workspace-shell .settings-page .settings-save-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  width: 100%;
+  margin: 0 !important;
+  padding: 10px 12px;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border: 1px solid var(--color-base-300);
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -5px 20px rgb(0 0 0 / 8%);
+}
+.workspace-shell .settings-save-dock .settings-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 29px;
+  padding: 5px 9px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 9999px;
+  color: var(--color-base-content);
+  background: var(--color-base-200);
+  font-size: .75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.workspace-shell .settings-save-dock .settings-save-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+}
+.workspace-shell .settings-save-dock .btn {
+  height: 34px;
+  min-height: 34px;
+  font-size: .77rem;
+  padding-inline: 11px;
+}
+.workspace-shell .settings-save-dock .btn-outline {
+  background: color-mix(in srgb, var(--color-base-100) 78%, transparent);
+  border-color: var(--color-base-300);
+}
+.workspace-shell .settings-save-dock .btn-primary {
+  background: color-mix(in srgb, var(--color-primary) 88%, transparent);
+  border-color: var(--color-primary);
+  color: var(--color-primary-content);
+}
+.workspace-shell .settings-save-dock .btn:disabled {
+  opacity: .46;
+  cursor: not-allowed;
+}
+@media (max-width: 540px) {
+  .workspace-shell .settings-save-dock { padding: 8px; gap: 6px; }
+  .workspace-shell .settings-save-dock .btn { padding-inline: 8px; font-size: .72rem; }
+}
+
+/* Explicit, reliable track dimensions for DaisyUI toggle v5. The old global
+   overrides were collapsing them to thin vertical bars on both themes. */
+.workspace-shell .settings-page input.toggle.toggle-primary {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  position: relative !important;
+  display: inline-block !important;
+  flex: 0 0 46px !important;
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 1px solid var(--color-base-300) !important;
+  border-radius: 99px !important;
+  background: var(--color-base-300) !important;
+  background-image: none !important;
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 9%);
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+.workspace-shell .settings-page input.toggle.toggle-primary::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 3px !important;
+  left: 3px !important;
+  width: 18px !important;
+  height: 18px !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  mask: none !important;
+  -webkit-mask: none !important;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+  transform: translateX(0) !important;
+  transition: transform 180ms ease !important;
+}
+.workspace-shell .settings-page input.toggle.toggle-primary::after {
+  content: none !important;
+  display: none !important;
+}
+.workspace-shell .settings-page input.toggle.toggle-primary:checked {
+  background: var(--color-primary) !important;
+  border-color: var(--color-primary) !important;
+}
+.workspace-shell .settings-page input.toggle.toggle-primary:checked::before {
+  transform: translateX(20px) !important;
+}
+.workspace-shell .settings-page input.toggle.toggle-primary:disabled {
+  opacity: .53;
+  cursor: not-allowed;
+}
+.workspace-shell .settings-page input.toggle.toggle-primary:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* Page-wide light-mode contrast: avoid charcoal form controls, pale text,
+   oversized dark icon backgrounds and pink/grey inconsistencies. */
+.workspace-shell[data-theme='munnicato-light'] {
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f6fa;
+  --color-base-300: #dce2eb;
+  --color-base-content: #202b3a;
+  --color-primary: #b82e70;
+  --color-primary-content: #ffffff;
+  --color-neutral: #364153;
+  --color-neutral-content: #ffffff;
+  color: #202b3a;
+  background: #f4f6fa !important;
+}
+.workspace-shell[data-theme='munnicato-light'] #home {
+  background: #f4f6fa !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page > .card,
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-pronunciation-toolbar,
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card,
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-stack-card {
+  background: #fff !important;
+  color: #202b3a !important;
+  border-color: #dce2eb !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-toggle-row {
+  background: #f8f9fc !important;
+  border-color: #dce2eb !important;
+  color: #263244 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-toggle-row .settings-toggle-icon,
+.workspace-shell[data-theme='munnicato-light'] .settings-section-icon {
+  color: #a52d65 !important;
+  background: #fce9f2 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-toggle-row strong {
+  color: #243146;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page p,
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-page p,
+.workspace-shell[data-theme='munnicato-light'] .speaking-topics-page p {
+  color: #536174;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-save-dock {
+  background: #ffffff !important;
+  border-color: #dce2eb;
+  color: #263244;
+  box-shadow: 0 -5px 18px rgb(20 30 45 / 6%);
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-save-dock .settings-save-status {
+  background: #f4f6fa;
+  color: #38465a;
+  border-color: #dce2eb;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-style-choice {
+  background: #fff !important;
+  color: #253145 !important;
+  border-color: #dce2eb !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .settings-page .settings-style-choice.is-selected {
+  background: #fff0f6 !important;
+  color: #7c244b !important;
+  border-color: #bd3674 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] :where(input, textarea, select).input,
+.workspace-shell[data-theme='munnicato-light'] :where(input, textarea, select).textarea,
+.workspace-shell[data-theme='munnicato-light'] textarea,
+.workspace-shell[data-theme='munnicato-light'] .daisy-select-trigger.select,
+.workspace-shell[data-theme='munnicato-light'] .device-picker-trigger {
+  background: #ffffff !important;
+  color: #253145 !important;
+  border-color: #d7dfe9 !important;
+  box-shadow: none;
+}
+.workspace-shell[data-theme='munnicato-light'] :where(input, textarea)::placeholder {
+  color: #758295 !important;
+  opacity: 1;
+}
+.workspace-shell[data-theme='munnicato-light'] .daisy-select .daisy-select-list,
+.workspace-shell[data-theme='munnicato-light'] .device-picker .device-picker-popover {
+  color: #253145;
+  background: #fff !important;
+  border-color: #dce2eb !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-example {
+  color: #344459 !important;
+  background: #f5f7fb !important;
+  border: 1px solid #e0e5ee;
+}
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-page .badge-ghost {
+  background: #f1f4f9;
+  color: #47576c;
+}
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card:hover,
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card.is-selected {
+  background: #fff1f7 !important;
+  border-color: #c5648f !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card .btn-ghost,
+.workspace-shell[data-theme='munnicato-light'] .topics-browse-card .btn-outline {
+  background: #ffffff;
+  color: #354156;
+  border-color: #d7dfe9;
+}
+.workspace-shell[data-theme='munnicato-light'] .btn:disabled {
+  opacity: .48;
+}
+.workspace-shell[data-theme='munnicato-light'] .badge-success {
+  color: #17754f !important;
+  border-color: #9bdac0 !important;
+}
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-page .text-base-content\/60,
+.workspace-shell[data-theme='munnicato-light'] .vocabulary-page .text-base-content\/65,
+.workspace-shell[data-theme='munnicato-light'] .speaking-topics-page .text-base-content\/55 {
+  color: #586579 !important;
+}
+
+/* Pronunciation settings remain intentionally compact; browser speech is
+   client-only and requires no third-party audio or cloud processing. */
+.workspace-shell .vocabulary-pronunciation-toolbar {
+  gap: 0;
+  border-radius: 12px;
+}
+.workspace-shell .vocabulary-pronunciation-toolbar .daisy-select {
+  min-width: 0;
+}
+.workspace-shell .vocabulary-pronunciation-toolbar .daisy-select .daisy-select-list {
+  z-index: 90;
+}
+.workspace-shell .vocabulary-card-flip {
+  transform-origin: center center;
+  backface-visibility: hidden;
+  animation: vocab-next-word 340ms cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes vocab-next-word {
+  from { opacity: .52; transform: perspective(700px) rotateY(-65deg) translateY(5px); }
+  to { opacity: 1; transform: perspective(700px) rotateY(0) translateY(0); }
+}
+
+/* Full DaisyUI carousel: accessible horizontal snap with 3/2/1 cards. */
+.workspace-shell .topics-idea-carousel.carousel {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  padding: 3px 3px 12px;
+}
+.workspace-shell .topics-carousel-item.carousel-item {
+  display: flex !important;
+  flex: 0 0 calc((100% - 24px) / 3) !important;
+  min-width: 0;
+  width: calc((100% - 24px) / 3);
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
+.workspace-shell .topics-carousel-item .topics-browse-card {
+  width: 100%;
+  height: 100%;
+  min-height: 175px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+@media (max-width: 1100px) {
+  .workspace-shell .topics-carousel-item.carousel-item {
+    flex-basis: calc((100% - 12px) / 2) !important;
+    width: calc((100% - 12px) / 2);
+  }
+}
+@media (max-width: 700px) {
+  .workspace-shell .topics-carousel-item.carousel-item {
+    flex-basis: 90% !important;
+    width: 90%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell .vocabulary-card-flip { animation: none !important; }
+  .workspace-shell .settings-page input.toggle.toggle-primary,
+  .workspace-shell .settings-page input.toggle.toggle-primary::before { transition: none !important; }
+}

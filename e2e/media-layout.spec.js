@@ -80,21 +80,21 @@ test('audio player never clips its retry and help text after a stream error', as
   expect(layout.playerHeight).toBeGreaterThanOrEqual(layout.fullHeight - 1);
 });
 
-test('settings saves live at the top and never cover the lower account section', async ({
-  page,
-}) => {
+test('settings save dock stays flush with the viewport bottom without covering content', async ({ page }) => {
   await mockLibrary(page);
   await page.goto('/#settings');
-  await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
+  const dock = page.locator('.settings-save-dock');
+  await expect(dock).toBeVisible();
   await expect(page.getByRole('group', { name: 'Save learning settings' })).toBeVisible();
   await expect(page.locator('.settings-savebar')).toHaveCount(0);
+  const bottom = await dock.evaluate((node) => Math.abs(window.innerHeight - node.getBoundingClientRect().bottom));
+  expect(bottom).toBeLessThanOrEqual(2);
   await page.getByText('Account and privacy').scrollIntoViewIfNeeded();
-  const saveGroup = page.getByRole('group', { name: 'Save learning settings' });
-  await expect(saveGroup).toBeVisible();
-  const buttonRect = await saveGroup.boundingBox();
-  const accountRect = await page.getByText('Account and privacy').boundingBox();
-  expect(buttonRect.y + buttonRect.height).toBeLessThan(accountRect.y);
-  expect(await page.locator('#home').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe(
-    '0px',
-  );
+  await expect(dock).toBeVisible();
+  const rects = await page.evaluate(() => ({
+    dock: document.querySelector('.settings-save-dock').getBoundingClientRect().top,
+    account: document.querySelector('.settings-account-identity').getBoundingClientRect().bottom,
+  }));
+  expect(rects.account).toBeLessThanOrEqual(rects.dock + 1);
+  expect(await page.locator('#home').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('0px');
 });
