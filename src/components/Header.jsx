@@ -57,12 +57,26 @@ export default function Header({
   };
 
   return (
-    <header className="workspace-topbar navbar sticky top-0 z-40 border-b border-base-300 bg-base-100/95 backdrop-blur-md px-3 sm:px-4 md:px-5" aria-label="Workspace header">
+    <header
+      className="workspace-topbar navbar sticky top-0 z-40 border-b border-base-300 bg-base-100/95 backdrop-blur-md px-3 sm:px-4 md:px-5"
+      aria-label="Workspace header"
+    >
       <div className="navbar-start min-w-0 gap-2 sm:gap-3">
-        <button type="button" className="btn btn-ghost btn-sm btn-square md:hidden tooltip tooltip-bottom" data-tip="Open navigation" aria-label="Open navigation sidebar" onClick={openSidebar}>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm btn-square md:hidden tooltip tooltip-bottom"
+          data-tip="Open navigation"
+          aria-label="Open navigation sidebar"
+          onClick={openSidebar}
+        >
           <Menu size={18} />
         </button>
-        <button type="button" onClick={() => navigate('studio')} className="logo-link md:hidden" aria-label="Munnicato home">
+        <button
+          type="button"
+          onClick={() => navigate('studio')}
+          className="logo-link md:hidden"
+          aria-label="Munnicato home"
+        >
           <Logo />
         </button>
         <div className="topbar-location hidden min-w-0 items-center gap-3 md:flex">
@@ -78,7 +92,9 @@ export default function Header({
             {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
           </button>
           <span className="topbar-breadcrumb-root">Munnicato</span>
-          <span className="topbar-breadcrumb-divider" aria-hidden="true">/</span>
+          <span className="topbar-breadcrumb-divider" aria-hidden="true">
+            /
+          </span>
           <span className="topbar-breadcrumb-page">{currentPage?.label || 'Studio'}</span>
         </div>
       </div>
@@ -86,10 +102,19 @@ export default function Header({
       <div className="navbar-end gap-2 sm:gap-3">
         {status?.connected ? (
           <>
-            <span className="tooltip tooltip-bottom header-connection-indicator" data-tip="Google Drive connected" aria-label="Google Drive connected">
+            <span
+              className="tooltip tooltip-bottom header-connection-indicator"
+              data-tip="Google Drive connected"
+              aria-label="Google Drive connected"
+            >
               <span className="header-connection-dot" aria-hidden="true" />
             </span>
-            <div ref={profileRef} className={'dropdown dropdown-end profile-menu ' + (profileOpen ? 'dropdown-open' : '')}>
+            <div
+              ref={profileRef}
+              className={
+                'dropdown dropdown-end profile-menu ' + (profileOpen ? 'dropdown-open' : '')
+              }
+            >
               <button
                 type="button"
                 className="btn btn-ghost btn-sm profile-trigger"
@@ -99,11 +124,21 @@ export default function Header({
                 onClick={() => setProfileOpen((value) => !value)}
               >
                 {person?.picture ? (
-                  <img src={person.picture} referrerPolicy="no-referrer" alt="" className="profile-avatar" />
+                  <img
+                    src={person.picture}
+                    referrerPolicy="no-referrer"
+                    alt=""
+                    className="profile-avatar"
+                  />
                 ) : (
-                  <span className="profile-avatar profile-initial" aria-hidden="true">{initial}</span>
+                  <span className="profile-avatar profile-initial" aria-hidden="true">
+                    {initial}
+                  </span>
                 )}
-                <ChevronDown className={'profile-chevron ' + (profileOpen ? 'is-open' : '')} size={14} />
+                <ChevronDown
+                  className={'profile-chevron ' + (profileOpen ? 'is-open' : '')}
+                  size={14}
+                />
               </button>
               {profileOpen && (
                 <div
@@ -112,7 +147,9 @@ export default function Header({
                   aria-label="Profile"
                   onKeyDown={(event) => {
                     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                      const entries = [...event.currentTarget.querySelectorAll('[role="menuitem"]:not(:disabled)')];
+                      const entries = [
+                        ...event.currentTarget.querySelectorAll('[role="menuitem"]:not(:disabled)'),
+                      ];
                       const index = entries.indexOf(document.activeElement);
                       const delta = event.key === 'ArrowDown' ? 1 : -1;
                       if (entries.length) {
@@ -122,14 +159,26 @@ export default function Header({
                     }
                   }}
                 >
-                  <div className="profile-identity dropdown-reveal-item" style={{ '--menu-index': 0 }}>
-                    <span className="profile-identity-icon"><UserRound size={18} /></span>
+                  <div
+                    className="profile-identity dropdown-reveal-item"
+                    style={{ '--menu-index': 0 }}
+                  >
+                    <span className="profile-identity-icon">
+                      <UserRound size={18} />
+                    </span>
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-sm">{person?.name || 'Signed in'}</p>
-                      <p className="truncate text-xs text-base-content/60">{person?.email || 'Google account'}</p>
+                      <p className="truncate font-semibold text-sm">
+                        {person?.name || 'Signed in'}
+                      </p>
+                      <p className="truncate text-xs text-base-content/60">
+                        {person?.email || 'Google account'}
+                      </p>
                     </div>
                   </div>
-                  <div className="profile-account-status dropdown-reveal-item" style={{ '--menu-index': 1 }}>
+                  <div
+                    className="profile-account-status dropdown-reveal-item"
+                    style={{ '--menu-index': 1 }}
+                  >
                     <span className="h-2 w-2 rounded-full bg-success" />
                     Google Drive connected
                   </div>
@@ -138,10 +187,27 @@ export default function Header({
                       { icon: Settings2, label: 'Settings', action: openSettings },
                       { icon: Bell, label: 'Learning pop-ups', action: openSettings },
                       { icon: SunMoon, label: 'Theme and appearance', action: openSettings },
-                      { icon: LogOut, label: 'Sign out', action: () => { setProfileOpen(false); logout(); }, danger: true },
+                      {
+                        icon: LogOut,
+                        label: 'Sign out',
+                        action: () => {
+                          setProfileOpen(false);
+                          logout();
+                        },
+                        danger: true,
+                      },
                     ].map(({ icon: Icon, label, action, danger }, index) => (
-                      <li className="dropdown-reveal-item" style={{ '--menu-index': index + 2 }} key={label}>
-                        <button type="button" role="menuitem" className={'profile-menu-action ' + (danger ? 'text-error' : '')} onClick={action}>
+                      <li
+                        className="dropdown-reveal-item"
+                        style={{ '--menu-index': index + 2 }}
+                        key={label}
+                      >
+                        <button
+                          type="button"
+                          role="menuitem"
+                          className={'profile-menu-action ' + (danger ? 'text-error' : '')}
+                          onClick={action}
+                        >
                           <Icon size={15} aria-hidden="true" /> {label}
                         </button>
                       </li>
@@ -152,11 +218,18 @@ export default function Header({
             </div>
           </>
         ) : status && !status.oauthConfigured ? (
-          <button type="button" className="btn btn-primary btn-sm" disabled title="Google OAuth is not configured">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            disabled
+            title="Google OAuth is not configured"
+          >
             Sign in <ArrowRight size={15} />
           </button>
         ) : (
-          <a href="/auth/google" className="btn btn-primary btn-sm">Sign in <ArrowRight size={15} /></a>
+          <a href="/auth/google" className="btn btn-primary btn-sm">
+            Sign in <ArrowRight size={15} />
+          </a>
         )}
       </div>
     </header>
