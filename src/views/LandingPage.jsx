@@ -1,4 +1,4 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import {
   ArrowRight,
@@ -13,6 +13,8 @@ import {
   Lightbulb,
   LockKeyhole,
   Mic2,
+  Menu,
+  X,
   PanelTop,
   ShieldCheck,
   Sparkles,
@@ -157,6 +159,15 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
   const reveal = useReveal(reduced);
   const { scrollY } = useScroll();
   const [navCompact, setNavCompact] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
   useMotionValueEvent(scrollY, 'change', (y) => setNavCompact((old) => (y > 32 ? true : y < 14 ? false : old)));
   const openDestination = (destination) => {
     if (onOpenDestination) onOpenDestination(destination);
@@ -180,6 +191,10 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
       behavior: reduced ? 'instant' : 'smooth',
       block: 'start',
     });
+  const scrollFromMobile = (target) => {
+    setMobileMenuOpen(false);
+    scrollTo(target);
+  };
   return (
     <div className="ml-page" data-testid="landing-page">
       <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
@@ -222,6 +237,21 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
               FAQ
             </button>
           </nav>
+          <button type="button" className="ml-mobile-menu-toggle" aria-controls="landing-mobile-nav" aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMobileMenuOpen((open) => !open)}>
+            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+          </button>
+          {mobileMenuOpen ? (
+            <nav id="landing-mobile-nav" className="ml-mobile-menu" aria-label="Mobile website navigation">
+              {[
+                ['Platform', 'landing-features'],
+                ['Experience', 'landing-experience'],
+                ['How it works', 'landing-pipeline'],
+                ['FAQ', 'landing-faq'],
+              ].map(([label, id]) => (
+                <button key={id} type="button" onClick={() => scrollFromMobile(id)}>{label}</button>
+              ))}
+            </nav>
+          ) : null}
           <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
             {connected ? 'Open workspace' : 'Get started'}{' '}
             <ArrowUpRight size={16} aria-hidden="true" />
