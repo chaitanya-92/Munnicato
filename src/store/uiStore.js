@@ -60,16 +60,19 @@ export function useUiSelector(selector) {
 }
 
 export function useUiSetter(action) {
-  return useCallback((next) => {
-    const key = {
-      setTheme: 'theme',
-      setView: 'view',
-      setSidebarCollapsed: 'sidebarCollapsed',
-      setMobileNavOpen: 'mobileNavOpen',
-    }[action];
-    const value = typeof next === 'function' ? next(uiStore.getState()[key]) : next;
-    uiStore.dispatch(uiActions[action](value));
-  }, [action]);
+  return useCallback(
+    (next) => {
+      const key = {
+        setTheme: 'theme',
+        setView: 'view',
+        setSidebarCollapsed: 'sidebarCollapsed',
+        setMobileNavOpen: 'mobileNavOpen',
+      }[action];
+      const value = typeof next === 'function' ? next(uiStore.getState()[key]) : next;
+      uiStore.dispatch(uiActions[action](value));
+    },
+    [action],
+  );
 }
 
 if (typeof window !== 'undefined') {
