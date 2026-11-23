@@ -66,7 +66,7 @@ test('landing page renders lightweight React Bits animations with functional wor
   await expect(page.getByText('STORY PLAYER')).toBeVisible();
   await expect(page.getByText('CONNECT THROUGH CONVERSATION')).toBeVisible();
   await page.getByRole('button', { name: 'See how it works' }).click();
-  await expect(page.locator('#landing-features')).toBeInViewport();
+  await expect(page.locator('#landing-pipeline')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
@@ -93,6 +93,9 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   await slider.press('ArrowLeft');
   console.log('[dock] motion slider changed');
   expect(await page.evaluate(() => localStorage.getItem('munnicato-motion-intensity'))).toBe('65');
+  // Settings is intentionally explicit-save: navigation is guarded while edits are pending.
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect(page.locator('.settings-save-dock')).toHaveCount(0);
   console.log('[dock] navigating Insights');
   await dock.getByRole('button', { name: 'Insights' }).click({ timeout: 5000 });
   console.log('[dock] Insights selected');
