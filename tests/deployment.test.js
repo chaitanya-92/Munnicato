@@ -21,7 +21,9 @@ describe('Production Firestore sessions', () => {
     assert.throws(() => new FirestoreSessionStore('short'), /32/);
     const store = new FirestoreSessionStore('b'.repeat(48));
     const ciphertext = store.encode({ user: { id: '123' } });
-    assert.throws(() => store.decode(ciphertext.slice(0, -1) + 'A'));
+    const [iv, tag, body] = ciphertext.split('.');
+    const damagedTag = (tag[0] === 'A' ? 'B' : 'A') + tag.slice(1);
+    assert.throws(() => store.decode([iv, damagedTag, body].join('.')));
   });
 });
 
