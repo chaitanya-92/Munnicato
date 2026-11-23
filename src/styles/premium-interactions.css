@@ -540,3 +540,109 @@
   .ml-page .ml-faq-item .collapse-title,
   .modal .recording-choice.motion-card-option {transition:none!important;}
 }
+
+
+/* Structured speaking-skills navigation replaces the parallax field. */
+.ml-page .ml-skill-selector.ml-parallax-widget {
+  border-color:rgba(223,160,207,.18);
+  background:#1c1922;
+  box-shadow:none;
+}
+.ml-page .ml-skill-selector .ml-parallax-stage {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:10px;
+  height:auto;
+  min-height:0;
+  padding:22px 22px 17px;
+  overflow:visible;
+  touch-action:auto;
+  background:transparent;
+}
+.ml-page .ml-skill-selector .ml-parallax-pill.btn,
+.ml-page .ml-skill-selector .ml-parallax-pill.btn:is(:hover,.is-selected) {
+  position:relative;
+  inset:auto;
+  top:auto;
+  left:auto;
+  transform:none;
+  width:100%;
+  height:49px;
+  min-height:49px;
+  max-width:100%;
+  padding:0 15px!important;
+  margin:0;
+  background:transparent!important;
+  border:1px solid rgba(221,165,205,.16);
+  border-radius:10px!important;
+  color:#ebdce6;
+  box-shadow:none!important;
+  overflow:hidden;
+  font-size:12px;
+  font-weight:590;
+  letter-spacing:-.015em;
+  transition:border-color .2s ease,color .2s ease;
+}
+.ml-page .ml-skill-selector .ml-parallax-pill.btn.is-selected {
+  border-color:rgba(232,168,211,.3);
+  color:#ffe8f5;
+}
+.ml-page .ml-skill-selector .ml-parallax-pill .motion-pill-active {
+  inset:0;
+  border-radius:9px!important;
+  background:rgba(225,146,192,.1);
+  border-color:rgba(236,168,214,.18);
+}
+.ml-page .ml-skill-selector .ml-parallax-pill .motion-pill-hover {
+  inset:0;border-radius:9px!important;background:rgba(230,170,204,.06);
+}
+.ml-page .ml-skill-selector .ml-parallax-pill .motion-pill-content {
+  justify-content:flex-start;
+  width:100%;
+  gap:10px;
+}
+.ml-page .ml-skill-selector .ml-parallax-pill-dot,
+.ml-page .ml-skill-selector .ml-parallax-pill.is-selected .ml-parallax-pill-dot {
+  background:#d8a2bf;
+  box-shadow:none;
+  width:5px;
+  height:5px;
+}
+.ml-page .ml-skill-selector .ml-parallax-stage-footer {
+  display:flex;
+  grid-column:1/-1;
+  position:static;
+  inset:auto;
+  z-index:auto;
+  justify-content:space-between;
+  padding:8px 0 0;
+  margin:0;
+  border:0;
+  color:#99899a;
+}
+.ml-page .ml-skill-selector .ml-parallax-info {
+  min-height:177px;
+  background:transparent;
+  border-top:1px solid rgba(222,164,202,.15);
+}
+@media(max-width:620px) {
+  .ml-page .ml-skill-selector .ml-parallax-stage {
+    grid-template-columns:1fr;
+    height:auto;
+    min-height:0;
+    padding:15px;
+    gap:7px;
+  }
+  .ml-page .ml-skill-selector .ml-parallax-pill.btn {
+    height:43px;
+    min-height:43px;
+    width:100%;
+  }
+  .ml-page .ml-skill-selector .ml-parallax-stage-footer {display:none;}
+  .ml-page .ml-skill-selector .ml-parallax-info {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:17px;
+  }
+}
