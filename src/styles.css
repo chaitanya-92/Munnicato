@@ -3424,3 +3424,15 @@ html body :is(button:disabled, [aria-disabled='true']) * {
     flex-grow: 1;
   }
 }
+
+.delete-confirm-error {
+  margin: 0 18px 14px;
+  border-radius: 9px;
+  border: 1px solid #8a465d;
+  background: #472c38;
+  color: #ffd6e4;
+  font-size: 12px;
+  line-height: 1.5;
+  padding: 10px 12px;
+  overflow-wrap: anywhere;
+}
