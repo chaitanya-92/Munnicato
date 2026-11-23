@@ -134,6 +134,7 @@ export default function StudioView({
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
+  const [deviceIssue, setDeviceIssue] = useState('');
 
   const hasCamera = Boolean(stream);
   const isLive = phase === 'recording';
@@ -141,6 +142,12 @@ export default function StudioView({
   const busy = cameraBusy || saving || phase === 'processing';
   const hasMic = Boolean(stream?.getAudioTracks().some((track) => track.readyState === 'live'));
   const hasLevel = useMicrophoneLevel(stream, ['ready', 'recording'].includes(phase), meterRef);
+
+  // Permission errors remain actionable after the global toast dismisses.
+  useEffect(() => {
+    if (cameraError) setDeviceIssue(cameraError);
+    else if (cameraBusy || hasCamera) setDeviceIssue('');
+  }, [cameraError, cameraBusy, hasCamera]);
   const guideTitle = speakingTopic?.title || (topic ? (practiceMode?.id === 'free' ? 'Coaching practice' : practiceMode?.name || 'Coaching practice') : practiceMode?.name || 'Free practice');
   const guidePrompt = speakingTopic?.title
     ? 'Use this topic as your starting point. Speak in your own words.'
@@ -229,11 +236,11 @@ export default function StudioView({
                 <motion.div className="studio-preview-message studio-camera-off" initial={reduced ? false : { opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : 0.25 }}>
                   <div className="studio-camera-icon" aria-hidden="true"><VideoOff size={31} strokeWidth={1.5} /><span><Mic2 size={15} /></span></div>
                   <span className="studio-preview-overline">{cameraBusy ? 'CONNECTING DEVICES' : 'YOUR CAMERA IS OFF'}</span>
-                  <h2>{cameraBusy ? 'Preparing your studio…' : cameraError ? 'Camera connection needs attention' : 'Ready when you are.'}</h2>
-                  <p>{cameraBusy ? 'Allow camera and microphone access when your browser asks.' : cameraError || 'Enable your camera and microphone to start a private five-minute practice.'}</p>
+                  <h2>{cameraBusy ? 'Preparing your studio…' : deviceIssue ? 'Camera connection needs attention' : 'Ready when you are.'}</h2>
+                  <p>{cameraBusy ? 'Allow camera and microphone access when your browser asks.' : deviceIssue || 'Enable your camera and microphone to start a private five-minute practice.'}</p>
                   <button type="button" className="btn btn-primary studio-enable-camera" onClick={openCamera} disabled={cameraBusy || saving}>
                     {cameraBusy ? <span className="loading loading-spinner loading-sm" /> : <Camera size={17} />}
-                    {cameraBusy ? 'Connecting…' : cameraError ? 'Try camera again' : 'Enable camera'}
+                    {cameraBusy ? 'Connecting…' : deviceIssue ? 'Try camera again' : 'Enable camera'}
                   </button>
                   {!cameraBusy && <span className="studio-preview-privacy"><ShieldCheck size={13} /> Nothing is uploaded until you choose to save.</span>}
                 </motion.div>
