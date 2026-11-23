@@ -135,7 +135,10 @@ async function analyzeAudio(record, drive, file) {
           },
           {
             role: 'user',
-            content: (file.topic ? 'Speaking topic: ' + file.topic : 'Prompt: ' + file.prompt) + '\nTranscript: ' + text.slice(0, 25000),
+            content:
+              (file.topic ? 'Speaking topic: ' + file.topic : 'Prompt: ' + file.prompt) +
+              '\nTranscript: ' +
+              text.slice(0, 25000),
           },
         ],
       });
