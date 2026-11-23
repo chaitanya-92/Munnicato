@@ -61,7 +61,11 @@ export class FirestoreSessionStore extends session.Store {
       .then((snapshot) => {
         if (!snapshot.exists) return callback(null, null);
         const doc = snapshot.data();
-        if ((typeof doc.expiresAt?.toDate === 'function' ? doc.expiresAt.toDate().getTime() : new Date(doc.expiresAt).getTime()) <= Date.now()) {
+        if (
+          (typeof doc.expiresAt?.toDate === 'function'
+            ? doc.expiresAt.toDate().getTime()
+            : new Date(doc.expiresAt).getTime()) <= Date.now()
+        ) {
           this.destroy(sid, () => {});
           return callback(null, null);
         }
