@@ -9,6 +9,7 @@ import { measureAudioBlob } from './lib/audioAnalysis.js';
 import Header from './components/Header.jsx';
 import DeleteConfirm from './components/DeleteConfirm.jsx';
 import RecordingDetails from './components/RecordingDetails.jsx';
+import RecordingEditDialog from './components/RecordingEditDialog.jsx';
 import StudioView from './views/StudioView.jsx';
 import InsightsView from './views/InsightsView.jsx';
 import RecordingsView from './views/RecordingsView.jsx';
@@ -28,6 +29,7 @@ export default function App() {
       return isView(v) ? v : 'studio';
     }),
     [pendingDelete, setPendingDelete] = useState(null),
+    [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
     [practiceChoice, setPracticeChoice] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
@@ -498,6 +500,22 @@ export default function App() {
     );
   };
 
+  const editSavedRecording = (record) => {
+    setSelected(null);
+    setEditingRecord(record);
+  };
+  const saveRecordingDetails = async (record, changes) => {
+    const updated = await request('/api/recordings/' + encodeURIComponent(record.id), {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    });
+    setRecords((items) => items.map((item) => item.id === record.id ? updated : item));
+    setSelected((current) => current?.id === record.id ? updated : current);
+    setEditingRecord(null);
+    setMessage('Recording details saved.');
+  };
+
   const remove = async (r) => {
     if (deleting) return;
     setDeleting(true);
@@ -679,6 +697,9 @@ export default function App() {
                 loadingRecords={loadingRecords}
                 setSelected={setSelected}
                 navigate={navigate}
+                onCreate={() => setPracticeChoice({ mode: 'free', prompt: '' })}
+                onEdit={editSavedRecording}
+                onDelete={confirmDelete}
               />
             )}
           </motion.div>
@@ -730,6 +751,15 @@ export default function App() {
           record={selected}
           close={() => setSelected(null)}
           remove={confirmDelete}
+          edit={editSavedRecording}
+        />
+      )}
+      {editingRecord && (
+        <RecordingEditDialog
+          key={editingRecord.id}
+          record={editingRecord}
+          onClose={() => setEditingRecord(null)}
+          onSave={saveRecordingDetails}
         />
       )}
       {pendingDelete && (
