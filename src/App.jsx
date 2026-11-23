@@ -16,6 +16,7 @@ import VideoEditor from './components/VideoEditor.jsx';
 import RecordingModeDialog from './components/RecordingModeDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import PointerHand from './components/PointerHand.jsx';
+import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 import CoachView from './views/CoachView.jsx';
 import VocabularyView from './views/VocabularyView.jsx';
 import QuestionsView from './views/QuestionsView.jsx';
@@ -209,7 +210,10 @@ export default function App() {
       }
     } catch (e) {
       if (isCurrent()) {
-        setError('Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+        setStatus({ connected: false, oauthConfigured: false });
+        setError(import.meta.env.PROD
+          ? 'Munnicato is temporarily unavailable. Please try again shortly.'
+          : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
         setLibraryError('');
       }
     } finally {
@@ -529,6 +533,11 @@ export default function App() {
     todays = records.filter((r) => new Date(r.createdAt).toDateString() === today),
     rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null),
     avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
+  // Production is invite-only: no workspace UI or metadata is exposed to
+  // visitors before the approved Google session has been validated.
+  if (import.meta.env.PROD && !status?.connected) {
+    return <PrivateAccessGate checking={status === null} error={error} />;
+  }
   return (
     <div
       data-theme="munnicato"
