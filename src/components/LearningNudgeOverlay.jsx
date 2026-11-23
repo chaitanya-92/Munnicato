@@ -57,6 +57,7 @@ export default function LearningNudgeOverlay({
   const isTicker = presentation === 'ticker';
   const visible = (settings.enabled || previewing) && !paused;
   const cardTimer = Math.max(1, displaySeconds) * 1000;
+  const isMuted = muteUntil > Date.now();
 
   const selectNext = useCallback(
     (usePreview = false) => {
@@ -172,6 +173,10 @@ export default function LearningNudgeOverlay({
     setUnread(false);
   };
   const temporaryMute = () => {
+    if (muteUntil > Date.now()) {
+      setMuteUntil(0);
+      return;
+    }
     setMuteUntil(Date.now() + MUTE_MS);
     collapse();
   };
@@ -253,12 +258,12 @@ export default function LearningNudgeOverlay({
               <span className="learning-companion-mark"><BookOpen size={17} aria-hidden="true" /></span>
               <span className="learning-companion-compact-label">
                 <strong>Learning Companion</strong>
-                <small>{unread ? 'New suggestion ready' : 'Your practice companion'}</small>
+                <small>{isMuted ? 'Reminders muted · tap to review' : unread ? 'New suggestion ready' : 'Your practice companion'}</small>
               </span>
               {unread && <span className="learning-companion-indicator" aria-label="New suggestion" />}
               <ChevronUp size={15} aria-hidden="true" />
             </button>
-            <button type="button" className="learning-companion-compact-close" title="Mute for 15 minutes" aria-label="Mute Learning Companion for 15 minutes" onClick={temporaryMute}>
+            <button type="button" className="learning-companion-compact-close" title={isMuted ? 'Resume reminders' : 'Mute for 15 minutes'} aria-label={isMuted ? 'Resume Learning Companion reminders' : 'Mute Learning Companion for 15 minutes'} onClick={temporaryMute}>
               <BellOff size={15} aria-hidden="true" />
             </button>
           </div>
@@ -321,7 +326,7 @@ export default function LearningNudgeOverlay({
             </div>
             <div className="learning-companion-secondary">
               <button type="button" className="learning-nudge-link" onClick={() => navigateFromCompanion('settings')}><Settings2 size={14} /> Settings</button>
-              <button type="button" className="learning-nudge-link" onClick={temporaryMute}><Clock3 size={14} /> Mute 15 min</button>
+              <button type="button" className="learning-nudge-link" onClick={temporaryMute}><Clock3 size={14} /> {isMuted ? 'Resume reminders' : 'Mute 15 min'}</button>
               <button type="button" className="learning-nudge-link is-stop" onClick={onDisable}><BellOff size={14} /> Turn off</button>
             </div>
             <div className="learning-companion-progress" role="progressbar" aria-label="Learning suggestion time remaining" aria-valuemin={0} aria-valuemax={cardTimer} aria-valuenow={Math.round(remaining)}>
