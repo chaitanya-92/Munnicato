@@ -19,6 +19,16 @@
 - AI reports and progress dashboard with durable Firestore history
 - Single-page daisyUI styling (pink + white) with **Studio, Voice Recorder, Insights and Recordings** as internally switched views; no promotional footers\n- Motion for React animated view transitions (Framer Motion successor), not separate HTML pages\n- daisyUI dropdown menus for recording duration, webcam and microphone; daisyUI modal dialogs and toast notifications\n- Recordings page displays playable videos from private authenticated Google Drive streams, with search, pagination and feedback details
 
+## Audio and video libraries, privacy and request efficiency
+
+- **Video Recordings** (`#recordings`) and **Audio Recordings** (`#audio-recordings`) are separate sidebar pages with in-page tabs. Both filter the already-loaded authenticated library; switching tabs does not fetch recordings again.
+- Audio uses a dark custom player with seek, duration and speed. Audio files are **not fetched until the user initiates playback or seeks**. Video cards load a preview only near the viewport.
+- The browser's native video download and Picture-in-Picture controls are suppressed with `controlsList` and `disablePictureInPicture`; right-click media menus are disabled. **These are interface controls, not DRM**. A signed-in user who can stream a file can still obtain the bytes, and Google Drive remains the source of truth.
+- Learning preferences are now **drafted locally**. Switches, frequency controls, presentation style, and Restore defaults never submit an API request. **Save settings** sends one validated `PUT /api/settings` for the full snapshot; Discard reverts to the saved state. The profile menu routes to Settings instead of silently saving.
+- Identical in-flight metadata reads for status, library and settings share one request without caching data after completion. Manual recording-library refresh requests only the list unless session authentication has expired.
+- Recording previews no longer trigger a second full-media retry automatically on error; Retry is explicitly initiated by the user.
+- DaisyUI progress indicators include `loading-dots` for library retrieval, `loading-ring` for audio preparation, `loading-bars` for loading preferences, and `loading-spinner` for saving and refresh actions.
+
 ## Speaking topics, learning pop-ups and Settings
 
 - **Speaking Topics** (`#topics`) is a standalone catalogue of 66 five-minute discussion subjects with category, difficulty, a daily spotlight, a non-repeating random picker and saved topics. Subjects are **not coaching prompts**. Choose a topic, then choose video or voice in the existing recording-mode dialog.
