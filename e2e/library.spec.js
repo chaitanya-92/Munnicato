@@ -88,6 +88,6 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await expect(page.getByText('No matching recordings')).toBeVisible();
   await page.getByRole('button', { name: 'Clear search' }).click();
   await expect(page.getByRole('searchbox', { name: 'Search recordings' })).toHaveValue('');
-  await expect(page.getByText('Your recording library is ready')).toBeVisible();
+  await expect(page.getByText('Your video library is ready')).toBeVisible();
   expect(errors).toEqual([]);
 });
