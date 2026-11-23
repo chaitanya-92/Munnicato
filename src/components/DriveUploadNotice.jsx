@@ -95,20 +95,20 @@ export default function DriveUploadNotice({
           (action === 'admin_setup' ||
             action === 'manage_storage' ||
             issue.code === 'DRIVE_UPLOAD_INIT_FAILED') && (
-          <a
-            className="drive-upload-notice-button"
-            href={issue.helpUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {action === 'admin_setup'
-              ? 'Open Drive API enablement (app owner)'
-              : issue.code === 'DRIVE_UPLOAD_INIT_FAILED'
-                ? 'App owner: check Drive API settings'
-                : 'Manage Google storage'}
-            <ExternalLink size={14} />
-          </a>
-        )}
+            <a
+              className="drive-upload-notice-button"
+              href={issue.helpUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {action === 'admin_setup'
+                ? 'Open Drive API enablement (app owner)'
+                : issue.code === 'DRIVE_UPLOAD_INIT_FAILED'
+                  ? 'App owner: check Drive API settings'
+                  : 'Manage Google storage'}
+              <ExternalLink size={14} />
+            </a>
+          )}
         {typeof onRetry === 'function' && (
           <button
             type="button"
