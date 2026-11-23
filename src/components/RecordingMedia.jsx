@@ -322,7 +322,9 @@ export default function RecordingMedia({
           {unavailable && (
             <div className="recording-audio-error" role="alert">
               <AlertCircle size={15} className="shrink-0" />
-              <span>{mediaError || 'Playback unavailable.'} Retry or open the recording in Drive.</span>
+              <span>
+                {mediaError || 'Playback unavailable.'} Retry or open the recording in Drive.
+              </span>
             </div>
           )}
         </div>
@@ -398,7 +400,9 @@ export default function RecordingMedia({
                   setSlowPreview(false);
                   setAttempt((value) => value + 1);
                 }}
-              >Retry preview</button>
+              >
+                Retry preview
+              </button>
             </div>
           )}
         </div>
@@ -406,9 +410,7 @@ export default function RecordingMedia({
       {unavailable && (
         <div className="recording-preview-error" role="alert">
           <AlertCircle size={20} aria-hidden="true" />
-          <p>
-            {mediaError || 'Video preview unavailable.'}
-          </p>
+          <p>{mediaError || 'Video preview unavailable.'}</p>
           <div className="recording-preview-error-actions">
             <button
               type="button"
