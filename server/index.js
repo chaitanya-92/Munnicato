@@ -25,6 +25,8 @@ import { classifyFirestoreError } from './firestore-errors.js';
 import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
+import { gradeVerifiedQuestion } from './question-grading.js';
+import { BUILTIN_QUESTIONS } from '../src/config/questionAcademy.js';
 import { validateRecordingMetadata } from './recording-metadata.js';
 import {
   validateLearningSettings,
@@ -358,8 +360,15 @@ app.post('/api/question-academy/:id/attempts', guard, async (req, res, next) => 
   if (typeof response !== 'string' || !response.trim() || response.length > 2500)
     return res.status(400).json({ error: 'Provide a response of at most 2,500 characters.' });
   try {
+    const question =
+      BUILTIN_QUESTIONS.find((item) => item.id === req.params.id) ||
+      await firestoreQuestionAcademy.question(req.session.user.id, req.params.id);
+    if (!question) return res.status(404).json({ error: 'Question not found in your library.' });
+    const result = gradeVerifiedQuestion(question, response);
     res.status(201).set('Cache-Control', 'no-store').json(
-      await firestoreQuestionAcademy.addAttempt(req.session.user.id, req.params.id, response.trim()),
+      await firestoreQuestionAcademy.addAttempt(
+        req.session.user.id, req.params.id, response.trim(), result,
+      ),
     );
   } catch (error) {
     next(error);
