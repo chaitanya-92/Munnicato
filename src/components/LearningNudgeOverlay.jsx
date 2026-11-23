@@ -200,7 +200,6 @@ export default function LearningNudgeOverlay({
   return (
     <LayoutGroup id="learning-companion">
       <motion.aside
-        ref={rootRef}
         layout={!reduced}
         className={
           'learning-nudge-overlay learning-companion' +
