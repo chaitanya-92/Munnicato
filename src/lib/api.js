@@ -22,18 +22,25 @@ export function request(path, options = {}) {
   const method = String(options.method || 'GET').toUpperCase();
   // User-initiated POST/PATCH/DELETE or calls with custom headers, body or
   // abort signals must never be silently merged.
-  const canShare = method === 'GET' &&
+  const canShare =
+    method === 'GET' &&
     SHAREABLE_READS.has(path) &&
-    !options.signal && !options.body &&
-    !options.headers && !options.cache;
+    !options.signal &&
+    !options.body &&
+    !options.headers &&
+    !options.cache;
   if (!canShare) return performRequest(path, options);
   if (pendingReads.has(path)) return pendingReads.get(path);
   const task = performRequest(path, options);
   pendingReads.set(path, task);
   // Clean up on both success and error without producing an unhandled rejection.
   void task.then(
-    () => { if (pendingReads.get(path) === task) pendingReads.delete(path); },
-    () => { if (pendingReads.get(path) === task) pendingReads.delete(path); },
+    () => {
+      if (pendingReads.get(path) === task) pendingReads.delete(path);
+    },
+    () => {
+      if (pendingReads.get(path) === task) pendingReads.delete(path);
+    },
   );
   return task;
 }
