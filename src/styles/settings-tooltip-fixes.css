@@ -1,0 +1,198 @@
+/* Final component-level corrections for the Settings toolbar, vocabulary
+   layers, browser tooltips and opt-out suggestion. */
+
+/* DaisyUI's .stack grid algorithm was shrinking each word card to a few
+   pixels, forcing every character onto its own line. Use normal DaisyUI
+   .card components with two decorative, absolutely positioned backplates. */
+.workspace-shell .vocabulary-stack-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+@media (min-width: 768px) {
+  .workspace-shell .vocabulary-stack-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.workspace-shell .vocabulary-stack-grid > .vocabulary-stack:not(.stack) {
+  position: relative;
+  isolation: isolate;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  height: auto !important;
+  min-height: 280px;
+  padding: 0 8px 10px 0;
+  overflow: visible;
+  animation: card-deal-in 380ms cubic-bezier(.16, 1, .3, 1) both;
+  animation-delay: calc(var(--card-index, 0) * 75ms);
+}
+.workspace-shell .vocabulary-stack:not(.stack) > .vocabulary-stack-back {
+  position: absolute !important;
+  inset: 0 8px 10px 0;
+  z-index: 0;
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.workspace-shell .vocabulary-stack:not(.stack) > .vocabulary-stack-back-one {
+  transform: translate(4px, 5px) rotate(.5deg);
+  opacity: .78;
+}
+.workspace-shell .vocabulary-stack:not(.stack) > .vocabulary-stack-back-two {
+  transform: translate(8px, 9px) rotate(1deg);
+  opacity: .46;
+}
+.workspace-shell .vocabulary-stack:not(.stack) > .vocabulary-stack-card.card {
+  position: relative !important;
+  z-index: 2;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100%;
+  min-height: 280px;
+  margin: 0 !important;
+  grid-area: auto !important;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
+  border-radius: 12px;
+}
+.workspace-shell .vocabulary-stack-card :where(h2,p,div,span,button) {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+.workspace-shell .vocabulary-stack-card .btn { white-space: nowrap; }
+.workspace-shell .vocabulary-stack-grid .vocabulary-stack:hover > .vocabulary-stack-card {
+  transform: translateY(-3px);
+}
+@media (max-width: 767px) {
+  .workspace-shell .vocabulary-stack:not(.stack) > .vocabulary-stack-card.card {
+    min-height: 235px;
+  }
+}
+
+/* The settings status/actions occupy the real sticky page header directly
+   under the 64px navbar, without the legacy floating save panel. */
+.workspace-shell #home:has(.settings-page) { padding-top: 0 !important; padding-bottom: 0 !important; }
+.workspace-shell #home:has(.settings-page) > div { margin-top: 0 !important; }
+.workspace-shell .settings-page {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-bottom: 0 !important;
+}
+.workspace-shell .settings-page .settings-page-header {
+  position: sticky;
+  top: 64px !important;
+  z-index: 65;
+  margin: 0 0 10px !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--color-base-300);
+  border-radius: 0 0 10px 10px;
+  background: var(--color-base-100) !important;
+  color: var(--color-base-content);
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 7%);
+}
+.workspace-shell .settings-page .settings-header-right,
+.workspace-shell .settings-page .settings-header-actions {
+  background: transparent !important;
+}
+.workspace-shell .settings-page .settings-header-actions .btn:disabled {
+  opacity: .55;
+}
+
+/* A toast begins exactly below the navbar, with no 10-12px top gap.
+   Alert surfaces stay opaque; only button surfaces may be translucent. */
+.workspace-shell .app-toast-container {
+  inset-block-start: 64px !important;
+  top: 64px !important;
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+.workspace-shell .app-toast-container .app-toast.alert {
+  margin-top: 0 !important;
+  background: var(--color-base-100) !important;
+  color: var(--color-base-content) !important;
+  border: 1px solid var(--color-base-300);
+  opacity: 1 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  border-radius: 0 0 10px 10px;
+}
+
+/* A locally saved preference hides cosmetic daisyUI hints, but leaves
+   aria-labels and keyboard interaction intact for accessibility. */
+.workspace-shell[data-tooltips='off'] .tooltip::before,
+.workspace-shell[data-tooltips='off'] .tooltip::after {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+.workspace-shell .tooltip-preferences {
+  scroll-margin-top: 150px;
+  border-top: 1px solid var(--color-base-300);
+  padding-top: 12px;
+}
+
+/* Small, self-dismissable cookie-style helper after five tooltip openings. */
+.workspace-shell .tooltip-help-nudge.alert {
+  position: fixed;
+  left: 50%;
+  right: auto;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 165;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(540px, calc(100vw - 24px));
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 12px;
+  background: var(--color-base-100) !important;
+  color: var(--color-base-content) !important;
+  opacity: 1;
+  backdrop-filter: none;
+  box-shadow: 0 14px 42px rgb(0 0 0 / 26%);
+  animation: tooltip-optout-rise 220ms cubic-bezier(.16,1,.3,1) both;
+}
+.workspace-shell .tooltip-help-nudge .btn { flex-shrink: 0; }
+@keyframes tooltip-optout-rise {
+  from { opacity: 0; transform: translate(-50%, 11px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 540px) {
+  .workspace-shell .tooltip-help-nudge.alert { gap: 8px; padding: 10px; }
+  .workspace-shell .tooltip-help-nudge .btn { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell .tooltip-help-nudge.alert,
+  .workspace-shell .vocabulary-stack-grid > .vocabulary-stack:not(.stack) {
+    animation: none !important;
+  }
+}
