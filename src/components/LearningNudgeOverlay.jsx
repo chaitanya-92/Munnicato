@@ -189,7 +189,6 @@ export default function LearningNudgeOverlay({
   // reminders and Settings previews never do.
   useEffect(() => {
     if (expanded && expandedFromUserRef.current) {
-      expandedFromUserRef.current = false;
       requestAnimationFrame(() => collapseControlRef.current?.focus());
     } else if (!expanded && restoreOpenFocusRef.current) {
       restoreOpenFocusRef.current = false;
