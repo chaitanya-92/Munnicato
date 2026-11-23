@@ -33,7 +33,9 @@ export class FirestoreSessionStore extends session.Store {
       cipher.update(JSON.stringify(value), 'utf8'),
       cipher.final(),
     ]);
-    return [iv, cipher.getAuthTag(), ciphertext].map((part) => part.toString('base64url')).join('.');
+    return [iv, cipher.getAuthTag(), ciphertext]
+      .map((part) => part.toString('base64url'))
+      .join('.');
   }
 
   decode(value) {
@@ -42,10 +44,9 @@ export class FirestoreSessionStore extends session.Store {
     const decipher = crypto.createDecipheriv('aes-256-gcm', this.key, Buffer.from(iv, 'base64url'));
     decipher.setAuthTag(Buffer.from(tag, 'base64url'));
     return JSON.parse(
-      Buffer.concat([
-        decipher.update(Buffer.from(body, 'base64url')),
-        decipher.final(),
-      ]).toString('utf8'),
+      Buffer.concat([decipher.update(Buffer.from(body, 'base64url')), decipher.final()]).toString(
+        'utf8',
+      ),
     );
   }
 
@@ -55,7 +56,8 @@ export class FirestoreSessionStore extends session.Store {
   }
 
   get(sid, callback) {
-    this.document(sid).get()
+    this.document(sid)
+      .get()
       .then((snapshot) => {
         if (!snapshot.exists) return callback(null, null);
         const doc = snapshot.data();
@@ -69,24 +71,27 @@ export class FirestoreSessionStore extends session.Store {
   }
 
   set(sid, data, callback = () => {}) {
-    this.document(sid).set({
-      payload: this.encode(data),
-      expiresAt: new Date(this.expiry(data)),
-      updatedAt: new Date(),
-    })
+    this.document(sid)
+      .set({
+        payload: this.encode(data),
+        expiresAt: new Date(this.expiry(data)),
+        updatedAt: new Date(),
+      })
       .then(() => callback(null))
       .catch((error) => callback(error));
   }
 
   touch(sid, data, callback = () => {}) {
     // Extend the expiry without re-encrypting unchanged OAuth tokens.
-    this.document(sid).update({ expiresAt: new Date(this.expiry(data)) })
+    this.document(sid)
+      .update({ expiresAt: new Date(this.expiry(data)) })
       .then(() => callback(null))
       .catch((error) => callback(error));
   }
 
   destroy(sid, callback = () => {}) {
-    this.document(sid).delete()
+    this.document(sid)
+      .delete()
       .then(() => callback(null))
       .catch((error) => callback(error));
   }
