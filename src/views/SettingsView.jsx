@@ -75,8 +75,8 @@ export default function SettingsView({
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
   const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   return (
-    <section className="settings-page max-w-4xl mx-auto pt-5 pb-10 space-y-4" aria-label="Settings">
-      <header className="flex flex-wrap justify-between items-start gap-3">
+    <section className="settings-page max-w-4xl mx-auto pt-3 pb-0 mb-0 space-y-3" aria-label="Settings">
+      <header className="settings-page-header flex flex-wrap justify-between items-center gap-3">
         <div>
           <h1 className="text-xl font-semibold flex items-center gap-2">
             <Settings2 size={20} className="text-primary" /> Settings
@@ -85,6 +85,7 @@ export default function SettingsView({
             Control your learning experience, reminders and account.
           </p>
         </div>
+        <div className="settings-header-right">
         <span
           className="text-xs text-base-content/60 inline-flex items-center gap-1.5"
           role="status"
@@ -110,23 +111,7 @@ export default function SettingsView({
                   ? 'Unsaved changes'
                   : 'All changes saved'}
         </span>
-      </header>
-      {error && (
-        <div className="settings-sync-error" role="alert">
-          {error} Your changes are still local until you successfully save them.
-        </div>
-      )}
-
-      <div className="settings-savebar" role="group" aria-label="Save learning settings">
-        <div className="settings-savebar-copy">
-          <strong>{dirty ? 'You have unsaved changes' : 'Preferences are up to date'}</strong>
-          <span>
-            {dirty
-              ? 'Changes will not be applied to your account until you select Save settings.'
-              : 'Change any preference above to edit your learning experience.'}
-          </span>
-        </div>
-        <div className="settings-footer-actions">
+        <div className="settings-header-actions" role="group" aria-label="Save learning settings">
           <button
             type="button"
             className="btn btn-outline btn-sm"
@@ -145,7 +130,13 @@ export default function SettingsView({
             {saving ? 'Saving…' : 'Save settings'}
           </button>
         </div>
-      </div>
+        </div>
+      </header>
+      {error && (
+        <div className="settings-sync-error" role="alert">
+          {error} Your changes are still local until you successfully save them.
+        </div>
+      )}
 
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4">
         <div className="flex items-center gap-3">
