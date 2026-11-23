@@ -36,12 +36,12 @@ function RecordingDetails({ record, close, remove, edit }) {
               <Pencil size={14} /> Edit details
             </button>
             <a
-            className="btn btn-sm btn-outline rounded-lg"
-            href={record.driveUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open in Drive <ExternalLink size={14} />
+              className="btn btn-sm btn-outline rounded-lg"
+              href={record.driveUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Open in Drive <ExternalLink size={14} />
             </a>
           </div>
         </div>
