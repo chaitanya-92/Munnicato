@@ -45,10 +45,16 @@ export default function DriveAccessStatus({ connected }) {
           onClick={checkAccess}
           disabled={state.checking}
         >
+          {state.checking ? (
+            <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+          ) : (
+            <RefreshCw size={14} aria-hidden="true" />
+          )}
           {state.checking
-            ? <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-            : <RefreshCw size={14} aria-hidden="true" />}
-          {state.checking ? 'Checking Drive…' : state.checked ? 'Check Drive again' : 'Check Drive access'}
+            ? 'Checking Drive…'
+            : state.checked
+              ? 'Check Drive again'
+              : 'Check Drive access'}
         </button>
         {state.checked && !state.issue && !state.checking && (
           <span className="badge badge-success badge-outline gap-1" role="status">
@@ -61,9 +67,7 @@ export default function DriveAccessStatus({ connected }) {
           </span>
         )}
       </div>
-      {state.issue && (
-        <DriveUploadNotice issue={state.issue} preflight onRetry={checkAccess} />
-      )}
+      {state.issue && <DriveUploadNotice issue={state.issue} preflight onRetry={checkAccess} />}
     </div>
   );
 }
