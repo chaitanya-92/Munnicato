@@ -952,7 +952,10 @@ export default function App() {
         >
           <div
             role={error ? 'alert' : 'status'}
-            className={'alert app-toast ' + (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')}
+            className={
+              'alert app-toast ' +
+              (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')
+            }
           >
             <span className="text-sm">{error || message}</span>
             <button
