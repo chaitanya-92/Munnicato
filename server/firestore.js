@@ -104,6 +104,17 @@ export const firestoreLibrary = {
     if (!idPattern.test(record?.id)) throw Error('Invalid recording ID');
     await collection(userId).doc(record.id).create(record);
   },
+  async update(userId, id, changes) {
+    if (!idPattern.test(id)) return null;
+    const ref = collection(userId).doc(id);
+    const timestamp = new Date().toISOString();
+    return database().runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      if (!snapshot.exists) return null;
+      transaction.update(ref, { ...changes, updatedAt: timestamp });
+      return { ...snapshot.data(), ...changes, updatedAt: timestamp };
+    });
+  },
   async remove(userId, id) {
     if (!idPattern.test(id)) return false;
     await collection(userId).doc(id).delete();
