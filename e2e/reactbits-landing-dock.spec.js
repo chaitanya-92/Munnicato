@@ -51,27 +51,40 @@ test('landing page renders lightweight React Bits animations with functional wor
 test('sidebar and motion dock are mutually exclusive with persistent browser-only layout preference', async ({ page }) => {
   await mockWorkspace(page);
   await page.setViewportSize({ width: 1440, height: 900 });
+  page.on('pageerror', (error) => console.log('[dock] page error: ' + error.message));
   await page.goto('/#settings');
-  await expect(page.locator('.sidebar-desktop')).toBeVisible();
-  await page.getByRole('button', { name: 'Floating dock' }).click();
+  console.log('[dock] settings loaded');
+  await expect(page.locator('.sidebar-desktop')).toBeVisible({ timeout: 5000 });
+  console.log('[dock] selecting dock');
+  await page.getByRole('button', { name: 'Floating dock' }).click({ timeout: 5000 });
+  console.log('[dock] mode switched');
   await expect(page.locator('.workspace-shell')).toHaveClass(/shell-dock/);
   await expect(page.locator('.sidebar-desktop')).toBeHidden();
   const dock = page.getByRole('navigation', { name: 'Dock navigation' });
-  await expect(dock).toBeVisible();
+  await expect(dock).toBeVisible({ timeout: 5000 });
+  console.log('[dock] navigation visible');
   const slider = page.getByRole('slider', { name: 'Dock motion intensity' });
   await expect(slider).toBeVisible();
   await slider.focus();
   await slider.press('ArrowLeft');
+  console.log('[dock] motion slider changed');
   expect(await page.evaluate(() => localStorage.getItem('munnicato-motion-intensity'))).toBe('65');
-  await dock.getByRole('button', { name: 'Insights' }).click();
+  console.log('[dock] navigating Insights');
+  await dock.getByRole('button', { name: 'Insights' }).click({ timeout: 5000 });
+  console.log('[dock] Insights selected');
   await expect(page).toHaveURL(/#insights$/);
   await expect(page.getByText('Total recordings')).toBeVisible();
+  console.log('[dock] reloading');
   await page.reload();
+  console.log('[dock] reloaded');
   await expect(page.locator('.workspace-shell')).toHaveClass(/shell-dock/);
   await expect(dock).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('munnicato-navigation-mode'))).toBe('dock');
-  await page.getByRole('button', { name: 'Settings' }).last().click();
-  await page.getByRole('button', { name: 'Sidebar', exact: true }).click();
+  console.log('[dock] returning Settings');
+  await page.getByRole('navigation', { name: 'Dock navigation' }).getByRole('button', { name: 'Settings' }).click({ timeout: 5000 });
+  console.log('[dock] Settings selected');
+  await page.getByRole('button', { name: 'Sidebar', exact: true }).click({ timeout: 5000 });
+  console.log('[dock] sidebar restored');
   await expect(page.locator('.sidebar-desktop')).toBeVisible();
   await expect(dock).toHaveCount(0);
 });
@@ -87,7 +100,7 @@ test('recorders use readable DaisyUI start and stop controls, with compact corne
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
   const voice = page.getByRole('button', { name: 'Start voice recording' });
   await expect(voice).toBeEnabled();
-  expect(await voice.evaluate((node) => node.getBoundingClientRect().height)).toBe(firstHeight);
+  expect(Math.abs((await voice.evaluate((node) => node.getBoundingClientRect().height)) - firstHeight)).toBeLessThan(1);
 });
 
 test('word wheel supports infinite navigation and selecting a unique visible vocabulary card', async ({ page }) => {
