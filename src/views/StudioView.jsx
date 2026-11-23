@@ -131,6 +131,8 @@ export default function StudioView({
   const reduced = useReducedMotion();
   const previewRef = useRef(null);
   const meterRef = useRef(null);
+  const guideReopenRef = useRef(null);
+  const restoreGuideFocusRef = useRef(false);
   const [devicesOpen, setDevicesOpen] = useState(false);
   // Closing the guide is a layout preference, not a change to practice/recording state.
   // Session storage retains it when navigating away and returning during this browser session.
@@ -139,6 +141,7 @@ export default function StudioView({
     catch { return true; }
   });
   const changeGuide = (open) => {
+    if (!open) restoreGuideFocusRef.current = true;
     setGuideOpen(open);
     try { window.sessionStorage.setItem('munnicato-studio-guide', open ? 'open' : 'closed'); }
     catch { /* Browsers with storage restrictions still allow in-memory dismissal. */ }
@@ -147,6 +150,13 @@ export default function StudioView({
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
   const [deviceIssue, setDeviceIssue] = useState('');
+
+  useEffect(() => {
+    if (!guideOpen && restoreGuideFocusRef.current) {
+      guideReopenRef.current?.focus();
+      restoreGuideFocusRef.current = false;
+    }
+  }, [guideOpen]);
 
   const hasCamera = Boolean(stream);
   const isLive = phase === 'recording';
@@ -239,6 +249,7 @@ export default function StudioView({
                 <button
                   type="button"
                   className="btn btn-ghost btn-xs studio-guide-reopen"
+                  ref={guideReopenRef}
                   onClick={() => changeGuide(true)}
                   aria-controls="studio-session-guide"
                   aria-expanded={false}
