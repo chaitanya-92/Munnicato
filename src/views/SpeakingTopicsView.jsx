@@ -299,22 +299,22 @@ function ConversationCanvas({
       <motion.div
         key={current.id}
         className="atlas-canvas-body"
-          initial={reduced ? false : { opacity: 0, y: 9 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
-          transition={reduced ? NO_MOTION : { duration: 0.22 }}
-        >
-          <div className="atlas-canvas-meta">
-            <span>{current.category}</span>
-            <span className="atlas-meta-dot" aria-hidden="true" />
-            <span>{current.difficulty}</span>
-            {current.id === dailyId && <span className="atlas-daily-word">Today’s pick</span>}
-          </div>
-          <h2>{current.title}</h2>
-          <p className="atlas-canvas-description">
-            Take a position, tell a story, or explore both sides. Your perspective is the starting
-            point.
-          </p>
+        initial={reduced ? false : { opacity: 0, y: 9 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
+        transition={reduced ? NO_MOTION : { duration: 0.22 }}
+      >
+        <div className="atlas-canvas-meta">
+          <span>{current.category}</span>
+          <span className="atlas-meta-dot" aria-hidden="true" />
+          <span>{current.difficulty}</span>
+          {current.id === dailyId && <span className="atlas-daily-word">Today’s pick</span>}
+        </div>
+        <h2>{current.title}</h2>
+        <p className="atlas-canvas-description">
+          Take a position, tell a story, or explore both sides. Your perspective is the starting
+          point.
+        </p>
       </motion.div>
       <div className="atlas-canvas-bottom">
         <div className="atlas-canvas-rule" aria-hidden="true">
