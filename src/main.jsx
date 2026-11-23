@@ -7,6 +7,7 @@ import './styles.css';
 import './styles/library-polish.css';
 import './styles/ui-system.css';
 import './styles/playback-fixes.css';
+import './styles/interaction-polish.css';
 
 const container = document.getElementById('root');
 
