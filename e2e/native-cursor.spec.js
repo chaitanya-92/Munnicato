@@ -62,5 +62,11 @@ test('native mouse cursors remain visible across studio, navigation, profile and
   await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   await expect(page.locator('.munnicato-pointer-hand')).toHaveCount(0);
   await expect(page.locator('html')).not.toHaveAttribute('data-munnicato-pointer-hand', 'true');
+
+  await page.getByRole('button', { name: 'Recordings' }).click();
+  const recordingSearch = page.getByRole('searchbox', { name: 'Search recordings' });
+  await expect(recordingSearch).toBeVisible();
+  expect(await recordingSearch.evaluate((node) => getComputedStyle(node).cursor)).toBe('text');
+
   expect(errors).toEqual([]);
 });
