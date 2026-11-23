@@ -13,7 +13,7 @@
   --radius-field: 8px;
   min-height: 38px;
   height: 38px;
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: 620;
   gap: 7px;
   line-height: 1.12;
@@ -24,19 +24,19 @@
 .workspace-shell .btn.btn-sm:not(.btn-link) {
   min-height: 34px;
   height: 34px;
-  font-size: .78rem;
+  font-size: 0.78rem;
   padding-inline: 11px;
 }
 .workspace-shell .btn.btn-xs:not(.btn-link) {
   min-height: 29px;
   height: 29px;
-  font-size: .72rem;
+  font-size: 0.72rem;
   padding-inline: 8px;
 }
 .workspace-shell .btn.btn-lg:not(.btn-link) {
   min-height: 44px;
   height: 44px;
-  font-size: .9rem;
+  font-size: 0.9rem;
   padding-inline: 16px;
 }
 .workspace-shell .btn.btn-square,
@@ -48,17 +48,34 @@
   padding: 0 !important;
 }
 .workspace-shell .btn.btn-square.btn-sm,
-.workspace-shell .btn.btn-circle.btn-sm { width: 34px; min-width: 34px; max-width: 34px; }
+.workspace-shell .btn.btn-circle.btn-sm {
+  width: 34px;
+  min-width: 34px;
+  max-width: 34px;
+}
 .workspace-shell .btn.btn-square.btn-xs,
-.workspace-shell .btn.btn-circle.btn-xs { width: 29px; min-width: 29px; max-width: 29px; }
-.workspace-shell .btn:is(:disabled,[disabled]) { cursor: not-allowed; }
-.workspace-shell .btn:not(:disabled):not(.btn-disabled) { cursor: pointer; }
-.workspace-shell .settings-page .settings-save-dock .btn { border-radius: 7px !important; }
+.workspace-shell .btn.btn-circle.btn-xs {
+  width: 29px;
+  min-width: 29px;
+  max-width: 29px;
+}
+.workspace-shell .btn:is(:disabled, [disabled]) {
+  cursor: not-allowed;
+}
+.workspace-shell .btn:not(:disabled):not(.btn-disabled) {
+  cursor: pointer;
+}
+.workspace-shell .settings-page .settings-save-dock .btn {
+  border-radius: 7px !important;
+}
 
 /* Recorder actions use one consistent DaisyUI button in both recording flows.
    Disabled startup is explicit; Stop is only rendered while recording. */
 .workspace-shell .studio-record-main,
-.workspace-shell .voice-record-main { min-width: 144px; justify-content: center; }
+.workspace-shell .voice-record-main {
+  min-width: 144px;
+  justify-content: center;
+}
 .workspace-shell .studio-record-dot {
   display: inline-block;
   width: 11px;
@@ -76,11 +93,22 @@
 
 /* Optional desktop dock replaces, rather than overlaps, the sidebar. */
 @media (min-width: 768px) {
-  .workspace-shell.shell-dock { grid-template-columns: minmax(0,1fr) !important; }
-  .workspace-shell.shell-dock > .sidebar-desktop { display: none !important; }
-  .workspace-shell.shell-dock > .workspace-topbar { grid-column: 1 !important; }
-  .workspace-shell.shell-dock > #home { grid-column: 1 !important; padding-bottom: 128px !important; }
-  .workspace-shell.shell-dock .reactbits-dock-wrap { display: flex !important; }
+  .workspace-shell.shell-dock {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .workspace-shell.shell-dock > .sidebar-desktop {
+    display: none !important;
+  }
+  .workspace-shell.shell-dock > .workspace-topbar {
+    grid-column: 1 !important;
+  }
+  .workspace-shell.shell-dock > #home {
+    grid-column: 1 !important;
+    padding-bottom: 128px !important;
+  }
+  .workspace-shell.shell-dock .reactbits-dock-wrap {
+    display: flex !important;
+  }
 }
 .workspace-shell .topbar-brand-home {
   background: transparent;
@@ -90,11 +118,13 @@
   padding: 0;
   font: inherit;
 }
-.workspace-shell .topbar-brand-home:hover { color: var(--color-primary); }
+.workspace-shell .topbar-brand-home:hover {
+  color: var(--color-primary);
+}
 .workspace-shell .reactbits-dock-wrap {
   display: none !important;
   position: fixed;
-  bottom: max(16px, env(safe-area-inset-bottom,0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translateX(-50%);
   z-index: 98;
@@ -133,19 +163,21 @@
   transform-origin: bottom center;
   padding: 0 !important;
   border-radius: 10px !important;
-  background: color-mix(in srgb,var(--color-base-200) 85%,var(--color-base-100));
+  background: color-mix(in srgb, var(--color-base-200) 85%, var(--color-base-100));
   color: var(--color-base-content);
-  transition: background 160ms ease, color 160ms ease;
+  transition:
+    background 160ms ease,
+    color 160ms ease;
 }
 .workspace-shell .reactbits-dock-item:hover,
 .workspace-shell .reactbits-dock-item:focus-visible {
   z-index: 2;
-  background: color-mix(in srgb,var(--color-primary) 13%,var(--color-base-200));
+  background: color-mix(in srgb, var(--color-primary) 13%, var(--color-base-200));
   color: var(--color-primary);
 }
 .workspace-shell .reactbits-dock-item.is-current {
   color: var(--color-primary);
-  background: color-mix(in srgb,var(--color-primary) 16%,var(--color-base-200));
+  background: color-mix(in srgb, var(--color-primary) 16%, var(--color-base-200));
 }
 .workspace-shell .reactbits-dock-active-dot {
   position: absolute;
@@ -174,11 +206,13 @@
   font-size: 11px;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 150ms ease,transform 150ms ease;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
 }
-.workspace-shell .reactbits-dock-item[data-label]:is(:hover,:focus-visible)::before {
+.workspace-shell .reactbits-dock-item[data-label]:is(:hover, :focus-visible)::before {
   opacity: 1;
-  transform: translate(-50%,0);
+  transform: translate(-50%, 0);
 }
 .workspace-shell:has(.modal-open) .reactbits-dock-wrap,
 .workspace-shell:has([role='dialog'][aria-modal='true']) .reactbits-dock-wrap {
@@ -186,19 +220,41 @@
   pointer-events: none;
 }
 @media (max-width: 980px) {
-  .workspace-shell .reactbits-dock { gap: 3px; padding: 8px; }
-  .workspace-shell .reactbits-dock-item.btn { width: 38px; min-width: 35px; height: 38px; min-height: 38px; flex-basis: 38px; }
+  .workspace-shell .reactbits-dock {
+    gap: 3px;
+    padding: 8px;
+  }
+  .workspace-shell .reactbits-dock-item.btn {
+    width: 38px;
+    min-width: 35px;
+    height: 38px;
+    min-height: 38px;
+    flex-basis: 38px;
+  }
 }
 @media (max-width: 640px) {
-  .workspace-shell .studio-toolbar .studio-actions { width: 100%; }
-  .workspace-shell .studio-record-main { flex: 1 1 auto; }
+  .workspace-shell .studio-toolbar .studio-actions {
+    width: 100%;
+  }
+  .workspace-shell .studio-record-main {
+    flex: 1 1 auto;
+  }
 }
 
 /* DaisyUI segmentation for layout selection and React Bits elastic native range. */
-.workspace-shell .settings-page .navigation-mode-choice { display: inline-flex; max-width: 100%; }
-.workspace-shell .settings-page .navigation-mode-choice .btn { border-radius: 0 !important; }
-.workspace-shell .settings-page .navigation-mode-choice .btn:first-child { border-radius: 8px 0 0 8px !important; }
-.workspace-shell .settings-page .navigation-mode-choice .btn:last-child { border-radius: 0 8px 8px 0 !important; }
+.workspace-shell .settings-page .navigation-mode-choice {
+  display: inline-flex;
+  max-width: 100%;
+}
+.workspace-shell .settings-page .navigation-mode-choice .btn {
+  border-radius: 0 !important;
+}
+.workspace-shell .settings-page .navigation-mode-choice .btn:first-child {
+  border-radius: 8px 0 0 8px !important;
+}
+.workspace-shell .settings-page .navigation-mode-choice .btn:last-child {
+  border-radius: 0 8px 8px 0 !important;
+}
 .workspace-shell .reactbits-elastic-slider {
   padding: 14px;
   border: 1px solid var(--color-base-300);
@@ -220,13 +276,25 @@
   margin-top: 13px;
   color: var(--color-primary);
 }
-.workspace-shell .reactbits-elastic-groove { flex: 1; min-width: 0; }
-.workspace-shell .reactbits-elastic-groove .range { width: 100%; cursor: pointer; }
-.workspace-shell .reactbits-elastic-track > span { color: var(--color-base-content); }
+.workspace-shell .reactbits-elastic-groove {
+  flex: 1;
+  min-width: 0;
+}
+.workspace-shell .reactbits-elastic-groove .range {
+  width: 100%;
+  cursor: pointer;
+}
+.workspace-shell .reactbits-elastic-track > span {
+  color: var(--color-base-content);
+}
 
 /* Lightweight vocabulary word wheel. Seven visible DOM items instead
    of WebGL glyph atlases, reducing GPU pressure and providing native input. */
-.workspace-shell .reactbits-infinite-menu { gap: 13px; overflow: hidden; min-width: 0; }
+.workspace-shell .reactbits-infinite-menu {
+  gap: 13px;
+  overflow: hidden;
+  min-width: 0;
+}
 .workspace-shell .reactbits-infinite-track {
   display: flex;
   align-items: center;
@@ -254,7 +322,7 @@
   border: 1px solid var(--color-base-300);
   background: var(--color-base-200);
   color: var(--color-base-content);
-  font-size: .84rem;
+  font-size: 0.84rem;
   font-weight: 640;
   cursor: pointer;
   white-space: nowrap;
@@ -263,7 +331,7 @@
 .workspace-shell .reactbits-infinite-word.is-active {
   z-index: 3;
   border-color: var(--color-primary);
-  background: color-mix(in srgb,var(--color-primary) 15%,var(--color-base-100));
+  background: color-mix(in srgb, var(--color-primary) 15%, var(--color-base-100));
   color: var(--color-primary);
   box-shadow: 0 7px 24px rgb(0 0 0 / 12%);
 }
@@ -273,15 +341,27 @@
   background: var(--color-base-200);
   padding: 17px;
 }
-.workspace-shell .reactbits-infinite-track .btn { flex: none; }
+.workspace-shell .reactbits-infinite-track .btn {
+  flex: none;
+}
 @media (max-width: 700px) {
-  .workspace-shell .reactbits-infinite-track { gap: 4px; }
-  .workspace-shell .reactbits-infinite-word { width: 115px; font-size: .73rem; }
-  .workspace-shell .reactbits-infinite-wheel { height: 90px; }
+  .workspace-shell .reactbits-infinite-track {
+    gap: 4px;
+  }
+  .workspace-shell .reactbits-infinite-word {
+    width: 115px;
+    font-size: 0.73rem;
+  }
+  .workspace-shell .reactbits-infinite-wheel {
+    height: 90px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell .reactbits-dock-item,
   .workspace-shell .reactbits-dock-item[data-label]::before,
   .workspace-shell .reactbits-elastic-groove,
-  .workspace-shell .reactbits-infinite-word { animation: none !important; transition: none !important; }
+  .workspace-shell .reactbits-infinite-word {
+    animation: none !important;
+    transition: none !important;
+  }
 }
