@@ -31,7 +31,7 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
           </button>
         </div>
       </div>
-      <div className="insights-stat-grid grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+      <div className="insights-stat-grid grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 ui-cascade">
         {[
           ['Total recordings', records.length],
           ['Recorded today', todays.length + ' / 5'],
@@ -47,7 +47,7 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
           </div>
         ))}
       </div>
-      <div className="insights-panels grid lg:grid-cols-2 gap-4">
+      <div className="insights-panels grid lg:grid-cols-2 gap-4 ui-cascade">
         <div className="card bg-base-100 border border-base-300 p-4">
           <h3 className="font-bold mb-4">Five daily sessions</h3>
           {PRACTICE_MODES.slice(0, 5).map((m) => (
