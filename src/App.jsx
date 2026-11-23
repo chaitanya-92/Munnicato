@@ -569,7 +569,7 @@ export default function App() {
       setMessage(isAudioOnly ? 'Audio saved to Google Drive.' : 'Video saved to Google Drive.');
       retake();
       release();
-      navigate('recordings', true);
+      navigate(isAudioOnly ? 'audio-recordings' : 'recordings', true);
     } catch (e) {
       setUploadFailure({
         message: e.message || 'Could not save this recording. Please retry.',
@@ -669,7 +669,14 @@ export default function App() {
     setPracticeChoice(null);
   };
   const [visibleCount, setVisibleCount] = useState(12);
-  const filteredRecords = records.filter((r) =>
+  // Filter the one already-loaded library in memory. Switching Audio/Video tabs
+  // never performs an additional Firestore or Google Drive request.
+  const pageRecords = records.filter((r) =>
+    view === 'audio-recordings'
+      ? r.kind === 'audio' || r.mime?.startsWith('audio/')
+      : r.kind !== 'audio' && !r.mime?.startsWith('audio/'),
+  );
+  const filteredRecords = pageRecords.filter((r) =>
     [r.title, r.notes, r.prompt, r.topic, r.mode, r.kind]
       .filter(Boolean)
       .join(' ')
@@ -710,7 +717,7 @@ export default function App() {
         setMobileOpen={setMobileNavOpen}
       />
       <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
-        {libraryError && view === 'recordings' && (
+        {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
           <div className="library-warning mt-4" role="alert">
             <span>{libraryError}</span>
             <button type="button" className="btn btn-outline btn-sm" onClick={load}>
@@ -771,7 +778,7 @@ export default function App() {
                   setSelected(recording);
                   setSpeakingTopic(null);
                   setVoicePractice(null);
-                  navigate('recordings', true);
+                  navigate('audio-recordings', true);
                 }}
               />
             )}
@@ -819,9 +826,10 @@ export default function App() {
                 onPractice={setPracticeChoice}
               />
             )}
-            {view === 'recordings' && (
+            {['recordings', 'audio-recordings'].includes(view) && (
               <RecordingsView
-                records={records}
+                mediaType={view === 'audio-recordings' ? 'audio' : 'video'}
+                records={pageRecords}
                 filteredRecords={filteredRecords}
                 search={search}
                 setSearch={setSearch}
@@ -832,7 +840,7 @@ export default function App() {
                 loadingRecords={loadingRecords}
                 setSelected={setSelected}
                 navigate={navigate}
-                onCreate={() => setPracticeChoice({ mode: 'free', prompt: '' })}
+                onCreate={() => view === 'audio-recordings' ? navigate('voice') : setPracticeChoice({ mode: 'free', prompt: '' })}
                 onEdit={editSavedRecording}
                 onDelete={confirmDelete}
               />
