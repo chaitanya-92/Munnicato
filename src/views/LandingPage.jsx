@@ -305,8 +305,6 @@ export default function LandingPage({
 
       <main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
-          <div className="ml-hero-orb ml-orb-one" aria-hidden="true" />
-          <div className="ml-hero-orb ml-orb-two" aria-hidden="true" />
           <div className="ml-hero-inner">
             <AnimatedContent className="ml-hero-text" delay={0.08}>
               <div className="ml-eyebrow">
