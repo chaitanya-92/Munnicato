@@ -3254,3 +3254,159 @@ html body :is(button:disabled, [aria-disabled='true']) * {
 .drive-access-check svg {
   flex: 0 0 auto;
 }
+
+
+/* Recording library CRUD: compact actions and cohesive dark metadata modals. */
+.recordings-page .recording-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.recordings-page .recording-card-actions .btn {
+  min-height: 34px;
+  height: 34px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.recordings-page .recording-card-actions .recording-card-delete {
+  color: #f0a9b6;
+  border-color: #70424f;
+  background: #31252c;
+}
+.recordings-page .recording-card-actions .recording-card-delete:hover {
+  color: #fff;
+  border-color: #dd728e;
+  background: #683344;
+}
+.recordings-page .recording-card-notes {
+  padding: 8px 10px;
+  border: 1px solid #3b4250;
+  background: #272c35;
+  border-radius: 8px;
+  color: #d4dae4;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.recording-detail-notes {
+  border: 1px solid #39414c;
+  background: #242a32;
+  border-radius: 10px;
+  padding: 13px 15px;
+  color: #e1e6ee;
+}
+.recording-edit-modal,
+.recording-discard-modal {
+  background: #1e222a !important;
+  color: #f0f1f6 !important;
+  border: 1px solid #3a414d;
+  box-shadow: 0 28px 72px #0009;
+  border-radius: 16px;
+}
+.recording-edit-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #343a45;
+}
+.recording-edit-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.recording-edit-icon,
+.recording-discard-icon {
+  display: grid;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid #67415a;
+  border-radius: 10px;
+  background: #3a2938;
+  color: #efa3c6;
+}
+.recording-discard-icon {
+  border-color: #815267;
+  background: #48303b;
+  color: #ffc2d8;
+}
+.recording-edit-body {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 20px;
+}
+.recording-edit-label {
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 660;
+  color: #ebedf3;
+}
+.recording-edit-body .input,
+.recording-edit-body .textarea {
+  width: 100%;
+  background: #292e38 !important;
+  border: 1px solid #49515d !important;
+  color: #f4f5f8 !important;
+  border-radius: 9px;
+  font-size: 13px;
+  outline: none;
+}
+.recording-edit-body .input::placeholder,
+.recording-edit-body .textarea::placeholder { color: #9da6b5; }
+.recording-edit-body .input:focus,
+.recording-edit-body .textarea:focus {
+  border-color: #df79aa !important;
+  outline: 2px solid #c43b7850 !important;
+  outline-offset: 0;
+}
+.recording-edit-body .textarea { resize: vertical; min-height: 106px; }
+.recording-edit-counter {
+  text-align: right;
+  font-size: 11px;
+  color: #a8b1c0;
+  margin-top: 5px;
+}
+.recording-edit-info {
+  border-radius: 9px;
+  border: 1px solid #404754;
+  background: #282d37;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #bfc8d5;
+  margin-top: 14px;
+}
+.recording-edit-error {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid #8d455d;
+  background: #452b36;
+  color: #ffd8e4;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.recording-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+}
+.recording-edit-actions .btn,
+.recording-discard-modal .btn {
+  cursor: pointer;
+}
+.recording-edit-actions .btn:disabled { cursor: not-allowed; }
+@media (max-width: 420px) {
+  .recording-edit-header { padding: 15px; }
+  .recording-edit-body { padding: 15px; }
+  .recording-edit-actions .btn { flex: 1; }
+  .recordings-page .recording-card-actions .btn { flex-grow: 1; }
+}
