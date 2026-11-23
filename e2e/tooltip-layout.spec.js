@@ -113,37 +113,22 @@ test('five deliberate tooltip visits offer a short bottom opt-out card', async (
   );
 });
 
-test('settings toolbar and toast start directly below the navbar with solid surfaces', async ({
-  page,
-}) => {
+test('Settings action dock stays at bottom while toast stays below navbar', async ({ page }) => {
   await mockApp(page);
   await page.goto('/#settings');
-  const navbar = page.locator('.workspace-topbar');
-  const settingsHeader = page.locator('.settings-page-header');
-  await expect(settingsHeader).toBeVisible();
-  await settingsHeader.evaluate(() => window.scrollTo(0, 500));
-  await expect
-    .poll(async () =>
-      settingsHeader.evaluate((node) => {
-        const navbarBottom = document
-          .querySelector('.workspace-topbar')
-          .getBoundingClientRect().bottom;
-        const settingsTop = node.getBoundingClientRect().top;
-        return Math.round(Math.abs(settingsTop - navbarBottom));
-      }),
-    )
-    .toBeLessThanOrEqual(2);
+  const dock = page.locator('.settings-save-dock');
+  await expect(dock).toBeVisible();
+  const bottomGap = await dock.evaluate((node) => Math.abs(window.innerHeight - node.getBoundingClientRect().bottom));
+  expect(bottomGap).toBeLessThanOrEqual(2);
   await page.getByRole('switch', { name: 'Show tooltips' }).uncheck();
   await page.getByRole('button', { name: 'Save settings' }).click();
   const toast = page.getByTestId('app-toast-container');
   await expect(toast).toBeVisible();
-  const gap = await toast.evaluate((node) => {
-    const navBottom = document.querySelector('.workspace-topbar').getBoundingClientRect().bottom;
-    return Math.abs(node.getBoundingClientRect().top - navBottom);
-  });
+  const gap = await toast.evaluate((node) =>
+    Math.abs(node.getBoundingClientRect().top -
+      document.querySelector('.workspace-topbar').getBoundingClientRect().bottom),
+  );
   expect(gap).toBeLessThanOrEqual(2);
-  const alpha = await toast
-    .locator('.app-toast')
-    .evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(alpha).not.toMatch(/rgba\([^)]*,\s*0(?:\.\d+)?\s*\)$/);
+  const alpha = await toast.locator('.app-toast').evaluate((node) => getComputedStyle(node).backgroundColor);
+  expect(alpha).not.toMatch(/rgba\\([^)]*,\\s*0(?:\\.\\d+)?\\s*\\)$/);
 });
