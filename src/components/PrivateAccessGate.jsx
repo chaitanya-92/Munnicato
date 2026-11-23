@@ -6,7 +6,9 @@ import Logo from './Logo.jsx';
 export default function PrivateAccessGate({ checking = false, error = '' }) {
   return (
     <div data-theme="munnicato" className="private-access-shell">
-      <header className="private-access-header"><Logo /></header>
+      <header className="private-access-header">
+        <Logo />
+      </header>
       <main className="private-access-main">
         <div className="private-access-card">
           <div className="private-access-icon" aria-hidden="true">
@@ -15,10 +17,14 @@ export default function PrivateAccessGate({ checking = false, error = '' }) {
           <p className="private-access-eyebrow">INVITE-ONLY WORKSPACE</p>
           <h1>Practice privately. Improve confidently.</h1>
           <p className="private-access-description">
-            Munnicato is available only to approved Google accounts.
-            Your recordings stay in your own Google Drive.
+            Munnicato is available only to approved Google accounts. Your recordings stay in your
+            own Google Drive.
           </p>
-          {error && <div className="private-access-error" role="alert">{error}</div>}
+          {error && (
+            <div className="private-access-error" role="alert">
+              {error}
+            </div>
+          )}
           {checking ? (
             <div className="private-access-check" role="status">
               <LoaderCircle className="animate-spin" size={20} />
