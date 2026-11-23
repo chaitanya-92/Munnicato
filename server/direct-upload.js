@@ -48,6 +48,7 @@ export function validateDirectUpload(data) {
     duration: Math.round(duration),
     title: max(data.title || 'Practice', 80) || 'Practice',
     prompt: max(data.prompt, 1000),
+    topic: max(data.topic, 180),
     aiConsent: data.aiConsent === true,
     audioAnalysis: normalizeAudioAnalysis(
       typeof data.audioAnalysis === 'string'
@@ -69,6 +70,7 @@ function responseRecord(record) {
     mode: record.mode,
     title: record.title,
     prompt: record.prompt,
+    topic: record.topic || '',
     duration: record.duration,
     createdAt: record.createdAt,
     driveUrl: 'https://drive.google.com/file/d/' + record.driveFileId + '/view',
@@ -133,7 +135,7 @@ async function analyzeAudio(record, drive, file) {
           },
           {
             role: 'user',
-            content: 'Prompt: ' + file.prompt + '\nTranscript: ' + text.slice(0, 25000),
+            content: (file.topic ? 'Speaking topic: ' + file.topic : 'Prompt: ' + file.prompt) + '\nTranscript: ' + text.slice(0, 25000),
           },
         ],
       });
@@ -272,6 +274,7 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         title: pending.title,
         mode: pending.mode,
         prompt: pending.prompt,
+        topic: pending.topic || '',
         duration: pending.duration,
         kind: pending.kind,
         mime: pending.mime,
