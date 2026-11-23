@@ -1,7 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import DaisySelect from '../components/DaisySelect.jsx';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
   Bookmark,
   Clock3,
   Lightbulb,
@@ -35,6 +37,8 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
   const [savedOnly, setSavedOnly] = useState(false);
   const [currentId, setCurrentId] = useState(() => topicOfTheDay().id);
   const [favorites, setFavorites] = useState(() => readFavorites(userId));
+  const carouselRef = useRef(null);
+  const [carouselPosition, setCarouselPosition] = useState({ index: 0, prev: false, next: true });
 
   React.useEffect(() => {
     setFavorites(readFavorites(userId));
@@ -50,6 +54,43 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
       ),
     [category, difficulty, savedOnly, favorites],
   );
+  // DaisyUI's carousel provides CSS snap points; these buttons scroll its
+  // own track rather than navigating or fetching another page.
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return undefined;
+    el.scrollLeft = 0;
+    const update = () => {
+      const first = el.querySelector('.topics-carousel-item');
+      const stride = first ? first.getBoundingClientRect().width + 12 : el.clientWidth;
+      setCarouselPosition({
+        index: Math.min(Math.max(0, Math.round(el.scrollLeft / Math.max(1, stride))), Math.max(0, available.length - 1)),
+        prev: el.scrollLeft > 3,
+        next: el.scrollLeft + el.clientWidth < el.scrollWidth - 3,
+      });
+    };
+    const frame = requestAnimationFrame(update);
+    el.addEventListener('scroll', update, { passive: true });
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    observer?.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', update);
+      observer?.disconnect();
+    };
+  }, [available]);
+
+  const scrollCarousel = (direction) => {
+    const track = carouselRef.current;
+    if (!track) return;
+    const item = track.querySelector('.topics-carousel-item');
+    const delta = (item?.getBoundingClientRect().width || track.clientWidth) + 12;
+    track.scrollBy({
+      left: direction * delta,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
+  };
+
   const current = available.find((topic) => topic.id === currentId) || available[0];
   const daily = topicOfTheDay();
   const toggleSaved = (id) => {
@@ -218,66 +259,77 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
         )}
       </div>
 
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h2 className="font-semibold text-sm">Browse more ideas</h2>
-          <p className="text-xs text-base-content/55 mt-0.5">
-            Choose any topic, or use Surprise me for a random one.
+          <p className="text-xs text-base-content/65 mt-0.5">
+            Scroll or use the arrows to explore all matching speaking topics.
           </p>
         </div>
-        <span className="text-xs text-base-content/55">
-          {favorites.length} saved on this device
-        </span>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-base-content/65">
+            {available.length ? carouselPosition.index + 1 : 0} / {available.length}
+          </span>
+          <button
+            type="button"
+            className="btn btn-outline btn-square btn-sm"
+            aria-label="Previous speaking topics"
+            disabled={!carouselPosition.prev}
+            onClick={() => scrollCarousel(-1)}
+          ><ChevronLeft size={17} aria-hidden="true" /></button>
+          <button
+            type="button"
+            className="btn btn-outline btn-square btn-sm"
+            aria-label="Next speaking topics"
+            disabled={!carouselPosition.next}
+            onClick={() => scrollCarousel(1)}
+          ><ChevronRight size={17} aria-hidden="true" /></button>
+          <span className="text-xs text-base-content/60 ml-1">
+            {favorites.length} saved
+          </span>
+        </div>
       </div>
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3 ui-cascade">
-        {available.slice(0, 18).map((topic) => (
-          <article
-            key={topic.id}
-            className={'topics-browse-card card ' + (current?.id === topic.id ? 'is-selected' : '')}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <span className="text-[11px] text-primary font-semibold">
-                {topic.category} · {topic.difficulty}
-              </span>
-              <button
-                type="button"
-                className="btn btn-ghost btn-xs btn-square shrink-0 tooltip tooltip-left"
-                data-tip={favorites.includes(topic.id) ? 'Remove saved topic' : 'Save for later'}
-                onClick={() => toggleSaved(topic.id)}
-                aria-label={
-                  (favorites.includes(topic.id) ? 'Remove saved topic ' : 'Save topic ') +
-                  topic.title
-                }
-                aria-pressed={favorites.includes(topic.id)}
-              >
-                <Bookmark size={15} fill={favorites.includes(topic.id) ? 'currentColor' : 'none'} />
-              </button>
-            </div>
-            <h3 className="font-semibold text-sm leading-6 flex-1">{topic.title}</h3>
-            <div className="flex flex-wrap gap-2 mt-auto">
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm"
-                onClick={() => setCurrentId(topic.id)}
-              >
-                Select topic
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline btn-sm"
-                onClick={() => onPractice(topic)}
-              >
-                <Mic size={14} /> Talk now
-              </button>
-            </div>
-          </article>
+      <div
+        ref={carouselRef}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Browse more speaking ideas"
+        className="carousel carousel-center topics-idea-carousel w-full gap-3"
+        tabIndex={0}
+      >
+        {available.map((topic) => (
+          <div key={topic.id} className="carousel-item topics-carousel-item">
+            <article className={'topics-browse-card card w-full ' + (current?.id === topic.id ? 'is-selected' : '')}>
+              <div className="flex items-start justify-between gap-2">
+                <span className="text-[11px] text-primary font-semibold">
+                  {topic.category} · {topic.difficulty}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-xs btn-square shrink-0 tooltip tooltip-left"
+                  data-tip={favorites.includes(topic.id) ? 'Remove saved topic' : 'Save for later'}
+                  aria-label={(favorites.includes(topic.id) ? 'Remove saved topic ' : 'Save topic ') + topic.title}
+                  aria-pressed={favorites.includes(topic.id)}
+                  onClick={() => toggleSaved(topic.id)}
+                >
+                  <Bookmark size={15} fill={favorites.includes(topic.id) ? 'currentColor' : 'none'} />
+                </button>
+              </div>
+              <h3 className="font-semibold text-sm leading-6 flex-1">{topic.title}</h3>
+              <div className="flex flex-wrap gap-2 mt-auto">
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCurrentId(topic.id)}>
+                  Select topic
+                </button>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => onPractice(topic)}>
+                  <Mic size={14} /> Talk now
+                </button>
+              </div>
+            </article>
+          </div>
         ))}
       </div>
-      {available.length > 18 && (
-        <p className="text-xs text-base-content/55 text-center">
-          Select a category to explore the full collection of {SPEAKING_TOPICS.length} discussion
-          topics.
-        </p>
+      {available.length === 0 && (
+        <p className="text-xs text-base-content/65 text-center">No ideas match these filters.</p>
       )}
     </section>
   );
