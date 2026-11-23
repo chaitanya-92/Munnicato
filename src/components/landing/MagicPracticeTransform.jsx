@@ -105,7 +105,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
         <p>Small, intentional actions turn an ordinary conversation into a skill you can build.</p>
       </motion.div>
 
-      <div className="ml-transform-frame">
+      <div className={'ml-transform-frame' + (paused ? ' is-paused' : '')}>
         <div className="ml-transform-toolbar">
           <span className="ml-transform-breadcrumb">
             <span className="ml-transform-activity-dot" />
