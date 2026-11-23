@@ -7,6 +7,7 @@ import { recordingExtension } from './media-validation.js';
 import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
 import { normalizeAudioAnalysis } from './audio.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
+import { extractDriveResumableSessionUrl } from './drive-resumable.js';
 
 export const MAX_DIRECT_UPLOAD_BYTES = 125 * 1024 * 1024;
 const ALLOWED_MIMES = new Set([
@@ -179,14 +180,20 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         },
         data: { name, mimeType: options.mime, parents: [folder] },
       });
-      const sessionUrl = response.headers?.location;
-      if (
-        !sessionUrl ||
-        !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/i.test(sessionUrl)
-      ) {
-        const unavailable = new Error(
-          'Drive session endpoint did not return the expected Location header',
+      const sessionUrl = extractDriveResumableSessionUrl(response);
+      if (!sessionUrl) {
+        // Log only metadata, never the Location header: the URL itself is a
+        // short-lived bearer capability that can upload to the user's Drive.
+        console.error('[Drive upload session] status=%s headersApi=%s locationPresent=%s',
+          response.status,
+          typeof response.headers?.get === 'function' ? 'Headers' : 'object',
+          Boolean(
+            response.headers?.get?.('location') ||
+            response.headers?.location ||
+            response.headers?.Location
+          )
         );
+        const unavailable = new Error('Drive session endpoint did not return a valid Location header');
         unavailable.code = 'DRIVE_SESSION_MISSING';
         throw unavailable;
       }
