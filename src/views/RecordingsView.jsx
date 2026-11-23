@@ -119,7 +119,7 @@ export default function RecordingsView({
                     {new Date(r.createdAt).toLocaleString()} · {clock(r.duration || 0)}
                   </p>
                   <p className="line-clamp-2 text-xs text-base-content/70">
-                    {r.prompt || 'Speaking practice'}
+                    {r.topic || r.prompt || 'Speaking practice'}
                   </p>
                   {r.notes && (
                     <p className="recording-card-notes line-clamp-2">
