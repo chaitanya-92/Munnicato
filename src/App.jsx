@@ -821,6 +821,12 @@ export default function App() {
               if (status?.connected) navigate('voice');
               else window.location.assign('/#voice');
             }}
+            onOpenFeature={(route) => {
+              // Keep the public landing page accessible, but route feature clicks
+              // through the existing private-access gate.
+              if (status?.connected) navigate(route);
+              else window.location.assign('/#' + route);
+            }}
           />
         </React.Suspense>
       </div>
