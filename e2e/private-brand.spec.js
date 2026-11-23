@@ -15,10 +15,15 @@ function contrast(a, b) {
 }
 
 function rgb(value) {
-  return value.match(/\d+(?:\.\d+)?/g).slice(0, 3).map(Number);
+  return value
+    .match(/\d+(?:\.\d+)?/g)
+    .slice(0, 3)
+    .map(Number);
 }
 
-test('private sign-in header displays a high contrast logo on the dark top bar', async ({ page }) => {
+test('private sign-in header displays a high contrast logo on the dark top bar', async ({
+  page,
+}) => {
   await page.goto('/#studio');
   const colors = await page.evaluate(() => {
     // Exercise the same reusable Logo component and the production-only
