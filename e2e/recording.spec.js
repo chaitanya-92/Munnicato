@@ -212,7 +212,7 @@ test('profile opens on avatar click, shows account information and closes on esc
   await expect(page.getByRole('menu', { name: 'Profile' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Recordings' }).click();
   await expect(page.getByText('Your recordings could not be loaded.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
 });
 
 test('editor flips only footage, shows filter previews and allows moving a free crop', async ({
