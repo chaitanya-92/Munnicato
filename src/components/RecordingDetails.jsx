@@ -1,10 +1,10 @@
 import React from 'react';
 import AppModal from './AppModal.jsx';
-import { X, ExternalLink, Trash2 } from 'lucide-react';
+import { X, ExternalLink, Trash2, Pencil } from 'lucide-react';
 import Bar from './Bar.jsx';
 import RecordingReview from './RecordingReview.jsx';
 import { clock, totalScore } from '../lib/format.js';
-function RecordingDetails({ record, close, remove }) {
+function RecordingDetails({ record, close, remove, edit }) {
   return (
     <AppModal
       label="Recording details"
@@ -31,15 +31,26 @@ function RecordingDetails({ record, close, remove }) {
               {new Date(record.createdAt).toLocaleDateString()} · {clock(record.duration)}
             </p>
           </div>
-          <a
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className="btn btn-sm btn-outline" onClick={() => edit(record)}>
+              <Pencil size={14} /> Edit details
+            </button>
+            <a
             className="btn btn-sm btn-outline rounded-lg"
             href={record.driveUrl}
             target="_blank"
             rel="noreferrer"
           >
             Open in Drive <ExternalLink size={14} />
-          </a>
+            </a>
+          </div>
         </div>
+        {record.notes && (
+          <section className="recording-detail-notes">
+            <h4 className="text-sm font-semibold mb-2">My notes</h4>
+            <p className="text-sm whitespace-pre-wrap break-words">{record.notes}</p>
+          </section>
+        )}
         {record.metrics && (
           <div className="grid grid-cols-3 gap-2">
             {[
