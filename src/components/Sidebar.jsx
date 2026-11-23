@@ -4,9 +4,10 @@ import { NAV_ITEMS } from '../config/navigation.js';
 import Logo from './Logo.jsx';
 
 const NAV_GROUPS = [
-  { label: 'Practice', items: ['studio', 'voice', 'coach'] },
+  { label: 'Practice', items: ['studio', 'voice', 'coach', 'topics'] },
   { label: 'Learn', items: ['vocabulary', 'questions'] },
   { label: 'Your activity', items: ['insights', 'recordings'] },
+  { label: 'Account', items: ['settings'] },
 ];
 
 /**
