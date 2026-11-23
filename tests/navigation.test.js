@@ -17,10 +17,12 @@ test('sidebar entries are unique and have real routes', () => {
     'studio',
     'voice',
     'coach',
+    'topics',
     'vocabulary',
     'questions',
     'insights',
     'recordings',
+    'settings',
   ]);
   assert.equal(new Set(values).size, values.length);
   for (const entry of NAV_ITEMS) assert.equal(isView(entry.id), true);
@@ -59,6 +61,8 @@ test('Header and sidebar render without a missing React global', async () => {
     assert.match(header, /Munnicato/);
     assert.match(sidebar, /Voice Recorder/);
     assert.match(sidebar, /Coach/);
+    assert.match(sidebar, /Speaking Topics/);
+    assert.match(sidebar, /Settings/);
   } finally {
     await server.close();
   }
