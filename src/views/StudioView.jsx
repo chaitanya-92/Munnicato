@@ -19,6 +19,7 @@ export default function StudioView({
   status,
   cameraBusy,
   topic,
+  speakingTopic,
   phase,
   videoBlob,
   videoUrl,
@@ -94,7 +95,16 @@ export default function StudioView({
             </div>
           </div>
           <DriveAccessStatus connected={status?.connected} />
-          {topic && (
+          {speakingTopic && (
+            <div className="topic-recording-banner mb-3">
+              <div>
+                <p className="text-[11px] font-semibold text-primary uppercase tracking-wide">Your five-minute speaking topic</p>
+                <p className="text-sm font-semibold mt-1">{speakingTopic.title}</p>
+              </div>
+              <span className="badge badge-primary badge-outline whitespace-nowrap">5 min</span>
+            </div>
+          )}
+          {!speakingTopic && topic && (
             <div className="mb-3 rounded-lg border border-base-300 bg-base-200 px-3 py-2 text-xs leading-5">
               <span>
                 <strong className="font-semibold">Practice focus:</strong> {topic}
