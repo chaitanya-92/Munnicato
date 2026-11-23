@@ -71,6 +71,13 @@
   cursor: pointer;
 }
 
+.recording-skeleton-preview.is-audio {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(125deg, #2c2635, #252a35);
+}
+.recording-skeleton-preview.is-audio .loading { color: #df83b3; }
+
 /* Custom audio playback, styled for both cards and the review dialog. */
 .recording-media.recording-audio-player {
   position: relative;
