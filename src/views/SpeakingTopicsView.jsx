@@ -1,11 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Bookmark,
@@ -57,7 +52,10 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
   const suppressClickUntil = useRef(0);
   const lastWheel = useRef(0);
   const arcRef = useRef(null);
-  const selected = Math.max(0, topics.findIndex((topic) => topic.id === currentId));
+  const selected = Math.max(
+    0,
+    topics.findIndex((topic) => topic.id === currentId),
+  );
   const total = topics.length;
   const arcSlots = useMemo(() => {
     if (!total) return [];
@@ -134,7 +132,9 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
           <span className="atlas-eyebrow">DISCOVERY / 01</span>
           <h2>Find your next thought.</h2>
         </div>
-        <span className="atlas-arc-count" aria-label={total + ' matching topics'}>{total} topics</span>
+        <span className="atlas-arc-count" aria-label={total + ' matching topics'}>
+          {total} topics
+        </span>
       </div>
       <div
         ref={arcRef}
@@ -202,10 +202,20 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
       <div className="atlas-arc-footer">
         <span>Drag to explore · ↑ ↓ to navigate</span>
         <div className="atlas-arc-steppers">
-          <button type="button" aria-label="Previous conversation" disabled={total < 2} onClick={() => step(-1)}>
+          <button
+            type="button"
+            aria-label="Previous conversation"
+            disabled={total < 2}
+            onClick={() => step(-1)}
+          >
             <ChevronUp size={17} aria-hidden="true" />
           </button>
-          <button type="button" aria-label="Next conversation" disabled={total < 2} onClick={() => step(1)}>
+          <button
+            type="button"
+            aria-label="Next conversation"
+            disabled={total < 2}
+            onClick={() => step(1)}
+          >
             <ChevronDown size={17} aria-hidden="true" />
           </button>
         </div>
@@ -225,9 +235,20 @@ function SurpriseDeck({ onSurprise, disabled, nonce, reduced }) {
       aria-label="Surprise me with a random conversation"
     >
       <span className="atlas-surprise-visual" aria-hidden="true">
-        <motion.span animate={{ rotate: nonce % 2 ? -8 : -5, x: nonce % 2 ? -1 : 1 }} transition={reduced ? NO_MOTION : SPRING} />
-        <motion.span animate={{ rotate: nonce % 2 ? 6 : 4, x: nonce % 2 ? 2 : -2 }} transition={reduced ? NO_MOTION : SPRING} />
-        <motion.span key={nonce} initial={reduced ? false : { rotate: -8, y: -7 }} animate={{ rotate: 0, y: 0 }} transition={reduced ? NO_MOTION : SPRING}>
+        <motion.span
+          animate={{ rotate: nonce % 2 ? -8 : -5, x: nonce % 2 ? -1 : 1 }}
+          transition={reduced ? NO_MOTION : SPRING}
+        />
+        <motion.span
+          animate={{ rotate: nonce % 2 ? 6 : 4, x: nonce % 2 ? 2 : -2 }}
+          transition={reduced ? NO_MOTION : SPRING}
+        />
+        <motion.span
+          key={nonce}
+          initial={reduced ? false : { rotate: -8, y: -7 }}
+          animate={{ rotate: 0, y: 0 }}
+          transition={reduced ? NO_MOTION : SPRING}
+        >
           <Shuffle size={18} />
         </motion.span>
       </span>
@@ -240,7 +261,17 @@ function SurpriseDeck({ onSurprise, disabled, nonce, reduced }) {
   );
 }
 
-function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFocus, reduced, focusOpen, focusButtonRef }) {
+function ConversationCanvas({
+  current,
+  dailyId,
+  saved,
+  onSaved,
+  onPractice,
+  onFocus,
+  reduced,
+  focusOpen,
+  focusButtonRef,
+}) {
   if (!current) {
     return (
       <div className="atlas-canvas atlas-canvas-empty">
@@ -260,7 +291,9 @@ function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFo
     >
       <div className="atlas-canvas-top">
         <span className="atlas-eyebrow">THE CONVERSATION / 02</span>
-        <span className="atlas-canvas-duration"><Clock3 size={14} aria-hidden="true" /> 05 MIN</span>
+        <span className="atlas-canvas-duration">
+          <Clock3 size={14} aria-hidden="true" /> 05 MIN
+        </span>
       </div>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -272,20 +305,31 @@ function ConversationCanvas({ current, dailyId, saved, onSaved, onPractice, onFo
           transition={reduced ? NO_MOTION : { duration: 0.22 }}
         >
           <div className="atlas-canvas-meta">
-            <span>{current.category}</span><span className="atlas-meta-dot" aria-hidden="true" /><span>{current.difficulty}</span>
+            <span>{current.category}</span>
+            <span className="atlas-meta-dot" aria-hidden="true" />
+            <span>{current.difficulty}</span>
             {current.id === dailyId && <span className="atlas-daily-word">Today’s pick</span>}
           </div>
           <h2>{current.title}</h2>
           <p className="atlas-canvas-description">
-            Take a position, tell a story, or explore both sides. Your perspective is the starting point.
+            Take a position, tell a story, or explore both sides. Your perspective is the starting
+            point.
           </p>
         </motion.div>
       </AnimatePresence>
       <div className="atlas-canvas-bottom">
-        <div className="atlas-canvas-rule" aria-hidden="true"><span /></div>
-        <p><span>01</span> Think it through <span>02</span> Say it aloud <span>03</span> Reflect</p>
+        <div className="atlas-canvas-rule" aria-hidden="true">
+          <span />
+        </div>
+        <p>
+          <span>01</span> Think it through <span>02</span> Say it aloud <span>03</span> Reflect
+        </p>
         <div className="atlas-canvas-actions">
-          <button className="btn btn-primary atlas-practice-btn" type="button" onClick={() => onPractice(current)}>
+          <button
+            className="btn btn-primary atlas-practice-btn"
+            type="button"
+            onClick={() => onPractice(current)}
+          >
             Start speaking <ArrowRight size={16} aria-hidden="true" />
           </button>
           <button className="atlas-focus-btn" ref={focusButtonRef} type="button" onClick={onFocus}>
@@ -324,9 +368,11 @@ function FocusOverlay({ current, saved, onSaved, onPractice, onClose, reduced, c
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
       if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault(); last.focus();
+        event.preventDefault();
+        last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault(); first.focus();
+        event.preventDefault();
+        first.focus();
       }
     };
     document.addEventListener('keydown', onKey);
@@ -364,10 +410,14 @@ function FocusOverlay({ current, saved, onSaved, onPractice, onClose, reduced, c
             className="atlas-focus-close"
             onClick={onClose}
             aria-label="Close focus view"
-          ><X size={19} aria-hidden="true" /></button>
+          >
+            <X size={19} aria-hidden="true" />
+          </button>
         </div>
         <div className="atlas-focus-content">
-          <p className="atlas-focus-meta">{current.category} / {current.difficulty} / FIVE MINUTES</p>
+          <p className="atlas-focus-meta">
+            {current.category} / {current.difficulty} / FIVE MINUTES
+          </p>
           <h2>{current.title}</h2>
           <p>You don't need a perfect answer. Give yourself room to discover what you think.</p>
         </div>
@@ -380,7 +430,10 @@ function FocusOverlay({ current, saved, onSaved, onPractice, onClose, reduced, c
             className="atlas-focus-save"
             onClick={() => onSaved(current.id)}
             aria-pressed={saved}
-          ><Bookmark size={16} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved' : 'Save for later'}</button>
+          >
+            <Bookmark size={16} fill={saved ? 'currentColor' : 'none'} />{' '}
+            {saved ? 'Saved' : 'Save for later'}
+          </button>
         </div>
       </motion.div>
     </motion.div>,
@@ -415,7 +468,10 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
         (category === 'All' || topic.category === category) &&
         (difficulty === 'All' || topic.difficulty === difficulty) &&
         (!savedOnly || favorites.includes(topic.id)) &&
-        (!query || [topic.title, topic.category, topic.difficulty].some((part) => part.toLocaleLowerCase().includes(query))),
+        (!query ||
+          [topic.title, topic.category, topic.difficulty].some((part) =>
+            part.toLocaleLowerCase().includes(query),
+          )),
     );
   }, [category, difficulty, savedOnly, favorites, search]);
 
@@ -442,7 +498,10 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
     }
   };
   const resetFilters = () => {
-    setCategory('All'); setDifficulty('All'); setSavedOnly(false); setSearch('');
+    setCategory('All');
+    setDifficulty('All');
+    setSavedOnly(false);
+    setSearch('');
   };
   const showDaily = () => {
     resetFilters();
@@ -469,8 +528,8 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
     const viewport = indexRef.current;
     const row = currentItemRef.current;
     if (!row) return;
-    const top = row.getBoundingClientRect().top -
-      viewport.getBoundingClientRect().top + viewport.scrollTop;
+    const top =
+      row.getBoundingClientRect().top - viewport.getBoundingClientRect().top + viewport.scrollTop;
     const bottom = top + row.offsetHeight;
     if (top < viewport.scrollTop) {
       viewport.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
@@ -487,8 +546,12 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
       <section className="conversation-atlas" aria-label="Speaking topics">
         <header className="atlas-page-header">
           <div>
-            <div className="atlas-eyebrow atlas-page-eyebrow"><span aria-hidden="true" /> MUNNICATO / SPEAKING PRACTICE</div>
-            <h1>Conversation <em>Atlas.</em></h1>
+            <div className="atlas-eyebrow atlas-page-eyebrow">
+              <span aria-hidden="true" /> MUNNICATO / SPEAKING PRACTICE
+            </div>
+            <h1>
+              Conversation <em>Atlas.</em>
+            </h1>
             <p>Explore ideas worth talking about. Find a question. Make it yours.</p>
           </div>
           <div className="atlas-header-right">
@@ -497,7 +560,9 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
               <strong>Explore today’s pick</strong>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <span className="atlas-header-stat">{SPEAKING_TOPICS.length} QUESTIONS <i aria-hidden="true" /> 5 MIN / SESSION</span>
+            <span className="atlas-header-stat">
+              {SPEAKING_TOPICS.length} QUESTIONS <i aria-hidden="true" /> 5 MIN / SESSION
+            </span>
           </div>
         </header>
 
@@ -513,13 +578,40 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
               aria-label="Search speaking topics"
             />
             {search && (
-              <button type="button" onClick={() => { setSearch(''); searchRef.current?.focus(); }} aria-label="Clear search">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  searchRef.current?.focus();
+                }}
+                aria-label="Clear search"
+              >
                 <X size={16} aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className="atlas-select"><DaisySelect label="Topic category" value={category} options={TOPIC_CATEGORIES.map((value) => ({ value, label: value === 'All' ? 'All categories' : value }))} onChange={setCategory} /></div>
-          <div className="atlas-select"><DaisySelect label="Topic difficulty" value={difficulty} options={TOPIC_DIFFICULTIES.map((value) => ({ value, label: value === 'All' ? 'All levels' : value }))} onChange={setDifficulty} /></div>
+          <div className="atlas-select">
+            <DaisySelect
+              label="Topic category"
+              value={category}
+              options={TOPIC_CATEGORIES.map((value) => ({
+                value,
+                label: value === 'All' ? 'All categories' : value,
+              }))}
+              onChange={setCategory}
+            />
+          </div>
+          <div className="atlas-select">
+            <DaisySelect
+              label="Topic difficulty"
+              value={difficulty}
+              options={TOPIC_DIFFICULTIES.map((value) => ({
+                value,
+                label: value === 'All' ? 'All levels' : value,
+              }))}
+              onChange={setDifficulty}
+            />
+          </div>
           <button
             type="button"
             className={'atlas-saved-filter' + (savedOnly ? ' is-active' : '')}
@@ -527,14 +619,25 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             onClick={() => setSavedOnly((value) => !value)}
           >
             <Bookmark size={16} fill={savedOnly ? 'currentColor' : 'none'} aria-hidden="true" />
-            <span>Saved</span><small>{favorites.length}</small>
+            <span>Saved</span>
+            <small>{favorites.length}</small>
           </button>
         </div>
 
         <div className="atlas-main">
           <div className="atlas-discovery">
-            <ConversationArc topics={available} currentId={current?.id} onSelect={selectTopic} reduced={reduced} />
-            <SurpriseDeck onSurprise={surprise} disabled={available.length < 2} nonce={deckNonce} reduced={reduced} />
+            <ConversationArc
+              topics={available}
+              currentId={current?.id}
+              onSelect={selectTopic}
+              reduced={reduced}
+            />
+            <SurpriseDeck
+              onSurprise={surprise}
+              disabled={available.length < 2}
+              nonce={deckNonce}
+              reduced={reduced}
+            />
           </div>
 
           <ConversationCanvas
@@ -555,10 +658,16 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
                 <span className="atlas-eyebrow">THE INDEX / 03</span>
                 <h2>All conversations</h2>
               </div>
-              <span className="atlas-index-count" aria-live="polite">{available.length}</span>
+              <span className="atlas-index-count" aria-live="polite">
+                {available.length}
+              </span>
             </div>
             <div className="atlas-index-meta">
-              <span>{search || category !== 'All' || difficulty !== 'All' || savedOnly ? 'Matching conversations' : 'Full collection'}</span>
+              <span>
+                {search || category !== 'All' || difficulty !== 'All' || savedOnly
+                  ? 'Matching conversations'
+                  : 'Full collection'}
+              </span>
               <span>Select to explore</span>
             </div>
             <div className="atlas-index-scroll" ref={indexRef}>
@@ -587,17 +696,37 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
                               transition={reduced ? NO_MOTION : SPRING}
                             />
                           )}
-                          <button type="button" className="atlas-index-select" onClick={() => selectTopic(topic)} aria-current={active ? 'true' : undefined}>
-                            <span className="atlas-index-number">{String(SPEAKING_TOPICS.indexOf(topic) + 1).padStart(2, '0')}</span>
-                            <span className="atlas-index-label"><strong>{topic.title}</strong><small>{topic.category} · {topic.difficulty}</small></span>
+                          <button
+                            type="button"
+                            className="atlas-index-select"
+                            onClick={() => selectTopic(topic)}
+                            aria-current={active ? 'true' : undefined}
+                          >
+                            <span className="atlas-index-number">
+                              {String(SPEAKING_TOPICS.indexOf(topic) + 1).padStart(2, '0')}
+                            </span>
+                            <span className="atlas-index-label">
+                              <strong>{topic.title}</strong>
+                              <small>
+                                {topic.category} · {topic.difficulty}
+                              </small>
+                            </span>
                           </button>
                           <button
                             type="button"
                             className={'atlas-index-bookmark' + (isSaved ? ' is-saved' : '')}
-                            aria-label={(isSaved ? 'Remove saved topic ' : 'Save topic ') + topic.title}
+                            aria-label={
+                              (isSaved ? 'Remove saved topic ' : 'Save topic ') + topic.title
+                            }
                             aria-pressed={isSaved}
                             onClick={() => toggleSaved(topic.id)}
-                          ><Bookmark size={15} fill={isSaved ? 'currentColor' : 'none'} aria-hidden="true" /></button>
+                          >
+                            <Bookmark
+                              size={15}
+                              fill={isSaved ? 'currentColor' : 'none'}
+                              aria-hidden="true"
+                            />
+                          </button>
                         </motion.li>
                       );
                     })}
@@ -607,13 +736,17 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
                 <div className="atlas-index-empty">
                   <SlidersHorizontal size={20} aria-hidden="true" />
                   <p>No topics match your search or filters.</p>
-                  <button type="button" onClick={resetFilters}>Reset filters <ArrowRight size={14} /></button>
+                  <button type="button" onClick={resetFilters}>
+                    Reset filters <ArrowRight size={14} />
+                  </button>
                 </div>
               )}
             </div>
             <footer className="atlas-index-footer">
               <span>Every topic is an open-ended conversation.</span>
-              <button type="button" onClick={resetFilters}>Clear filters</button>
+              <button type="button" onClick={resetFilters}>
+                Clear filters
+              </button>
             </footer>
           </aside>
         </div>
@@ -625,7 +758,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             onPractice={onPractice}
             onClose={closeFocus}
             reduced={reduced}
-           />
+          />
         )}
       </section>
     </LayoutGroup>

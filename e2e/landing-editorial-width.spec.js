@@ -1,14 +1,20 @@
 import { test, expect } from '@playwright/test';
 
 async function mockLanding(page) {
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({ connected: false, oauthConfigured: true, user: null }),
-  }));
-  await page.route('**/api/recordings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: '[]',
-  }));
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ connected: false, oauthConfigured: true, user: null }),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    }),
+  );
 }
 
 for (const width of [1440, 1280]) {
@@ -18,9 +24,14 @@ for (const width of [1440, 1280]) {
     await page.goto('/#welcome');
     const geometry = await page.evaluate(() => {
       const selectors = [
-        '.ml-hero-inner', '.ml-journey-inner', '.ml-overview',
-        '.ml-pipeline-inner', '.ml-transform-frame', '.ml-feature-row',
-        '.ml-faq', '.ml-footer',
+        '.ml-hero-inner',
+        '.ml-journey-inner',
+        '.ml-overview',
+        '.ml-pipeline-inner',
+        '.ml-transform-frame',
+        '.ml-feature-row',
+        '.ml-faq',
+        '.ml-footer',
       ];
       return selectors.map((selector) => {
         const node = document.querySelector(selector);
@@ -32,10 +43,14 @@ for (const width of [1440, 1280]) {
     for (const block of geometry) {
       expect(block.missing, block.selector + ' is missing').not.toBe(true);
       expect(block.width, block.selector + ' exceeds the content grid').toBeLessThanOrEqual(1182);
-      expect(Math.abs(block.left - geometry[0].left), block.selector + ' left gutter misaligned')
-        .toBeLessThanOrEqual(3);
-      expect(Math.abs(block.right - geometry[0].right), block.selector + ' right gutter misaligned')
-        .toBeLessThanOrEqual(3);
+      expect(
+        Math.abs(block.left - geometry[0].left),
+        block.selector + ' left gutter misaligned',
+      ).toBeLessThanOrEqual(3);
+      expect(
+        Math.abs(block.right - geometry[0].right),
+        block.selector + ' right gutter misaligned',
+      ).toBeLessThanOrEqual(3);
     }
   });
 }
@@ -45,6 +60,7 @@ test('landing keeps a narrow viewport readable without horizontal scrolling', as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#welcome');
   await expect(page.getByRole('heading', { name: /Speak with clarity/ })).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
-    .toBeLessThanOrEqual(2);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+  ).toBeLessThanOrEqual(2);
 });

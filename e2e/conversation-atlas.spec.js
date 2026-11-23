@@ -1,24 +1,41 @@
 import { test, expect } from '@playwright/test';
 
 const preferences = {
-  enabled: false, words: true, phrases: true, questions: true,
-  intervalSeconds: 45, displaySeconds: 12, presentation: 'card',
+  enabled: false,
+  words: true,
+  phrases: true,
+  questions: true,
+  intervalSeconds: 45,
+  displaySeconds: 12,
+  presentation: 'card',
   pauseDuringRecording: true,
 };
 async function setup(page) {
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({
-      connected: true, oauthConfigured: true,
-      user: { id: 'atlas-qa', name: 'Atlas Tester', email: 'atlas@test.invalid' },
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { id: 'atlas-qa', name: 'Atlas Tester', email: 'atlas@test.invalid' },
+      }),
     }),
-  }));
-  await page.route('**/api/settings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: JSON.stringify(preferences),
-  }));
-  await page.route('**/api/recordings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: '[]',
-  }));
+  );
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(preferences),
+    }),
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    }),
+  );
 }
 const title = (page) => page.locator('.atlas-canvas-body h2');
 
@@ -39,7 +56,9 @@ test('Conversation Atlas uses real 66-item index and keyboard-responsive arc', a
   await expect(arc.locator('[aria-selected="true"]')).toHaveCount(1);
 });
 
-test('filter, search and saved-only index stay synchronized with selected canvas', async ({ page }) => {
+test('filter, search and saved-only index stay synchronized with selected canvas', async ({
+  page,
+}) => {
   await setup(page);
   await page.goto('/#topics');
   const search = page.getByRole('searchbox', { name: 'Search speaking topics' });
@@ -63,7 +82,9 @@ test('filter, search and saved-only index stay synchronized with selected canvas
   await expect(page.locator('.atlas-index-row')).toHaveCount(66);
 });
 
-test('true random Surprise Me avoids immediate repeats and preserves recorder chooser', async ({ page }) => {
+test('true random Surprise Me avoids immediate repeats and preserves recorder chooser', async ({
+  page,
+}) => {
   await setup(page);
   await page.goto('/#topics');
   const before = await title(page).textContent();
@@ -79,13 +100,17 @@ test('true random Surprise Me avoids immediate repeats and preserves recorder ch
   await expect(page.getByText(after, { exact: true })).toBeVisible();
 });
 
-test('Focus view morph has Escape, backdrop dismissal, and accessible actions', async ({ page }) => {
+test('Focus view morph has Escape, backdrop dismissal, and accessible actions', async ({
+  page,
+}) => {
   await setup(page);
   await page.goto('/#topics');
   await page.getByRole('button', { name: 'Focus view' }).click();
   const focus = page.getByRole('dialog', { name: 'Focused conversation' });
   await expect(focus).toBeVisible();
-  await expect(focus.getByRole('button', { name: 'Start a five-minute conversation' })).toBeVisible();
+  await expect(
+    focus.getByRole('button', { name: 'Start a five-minute conversation' }),
+  ).toBeVisible();
   await expect(focus.getByRole('button', { name: 'Save for later' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(focus).toHaveCount(0);
@@ -103,21 +128,29 @@ test('Category and difficulty filters return actual matching topic metadata', as
   await page.getByRole('combobox', { name: 'Topic difficulty' }).click();
   await page.getByRole('option', { name: 'Hard', exact: true }).click();
   await expect(page.locator('.atlas-index-row')).toHaveCount(2);
-  await expect(page.locator('.atlas-index-row .atlas-index-label small').first()).toContainText('Technology · Hard');
+  await expect(page.locator('.atlas-index-row .atlas-index-label small').first()).toContainText(
+    'Technology · Hard',
+  );
 });
 
 for (const viewport of [
-  { width: 1440, height: 900 }, { width: 1024, height: 768 },
-  { width: 820, height: 900 }, { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+  { width: 1024, height: 768 },
+  { width: 820, height: 900 },
+  { width: 390, height: 844 },
 ]) {
-  test('Atlas stays readable with no horizontal overflow at ' + viewport.width + 'px', async ({ page }) => {
-    await setup(page);
-    await page.setViewportSize(viewport);
-    await page.goto('/#topics');
-    await expect(page.getByRole('heading', { name: 'Conversation Atlas.' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Start speaking' })).toBeVisible();
-    await expect(page.locator('.atlas-index-row')).toHaveCount(66);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
-      .toBeLessThanOrEqual(2);
-  });
+  test(
+    'Atlas stays readable with no horizontal overflow at ' + viewport.width + 'px',
+    async ({ page }) => {
+      await setup(page);
+      await page.setViewportSize(viewport);
+      await page.goto('/#topics');
+      await expect(page.getByRole('heading', { name: 'Conversation Atlas.' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Start speaking' })).toBeVisible();
+      await expect(page.locator('.atlas-index-row')).toHaveCount(66);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+      ).toBeLessThanOrEqual(2);
+    },
+  );
 }

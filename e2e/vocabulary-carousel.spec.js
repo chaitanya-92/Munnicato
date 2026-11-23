@@ -111,7 +111,9 @@ test('pronunciation uses selectable installed browser voice and delivery profile
   expect(api.preferencesWrites()).toBe(0);
 });
 
-test('Conversation Atlas index exposes every topic and selects ideas without an old carousel', async ({ page }) => {
+test('Conversation Atlas index exposes every topic and selects ideas without an old carousel', async ({
+  page,
+}) => {
   await mockSession(page);
   await page.setViewportSize({ width: 1450, height: 900 });
   await page.goto('/#topics');
@@ -128,7 +130,6 @@ test('Conversation Atlas index exposes every topic and selects ideas without an 
   await chosen.locator('.atlas-index-select').click();
   await expect(canvas).toHaveText(selectedTitle);
 });
-
 
 test('every DaisyUI dropdown opens downward and constrains its own scrolling', async ({ page }) => {
   await mockSession(page);
