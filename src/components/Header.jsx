@@ -219,7 +219,6 @@ export default function Header({
             type="button"
             className="btn btn-primary btn-sm"
             disabled
-            title="Google OAuth is not configured"
           >
             Sign in <ArrowRight size={15} />
           </button>
