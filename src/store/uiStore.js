@@ -38,25 +38,37 @@ function initialState() {
 }
 
 export function uiReducer(state = initialState(), action) {
+  // Redux must return the SAME reference for no-op UI actions. Otherwise
+  // duplicate button/input events notify every subscribed part of the app.
   switch (action.type) {
     case 'ui/theme':
-      return THEMES.includes(action.value) ? { ...state, theme: action.value } : state;
+      return THEMES.includes(action.value) && state.theme !== action.value
+        ? { ...state, theme: action.value } : state;
     case 'ui/view':
-      return isView(action.value) ? { ...state, view: action.value } : state;
-    case 'ui/sidebar':
-      return { ...state, sidebarCollapsed: Boolean(action.value) };
-    case 'ui/mobile-navigation':
-      return { ...state, mobileNavOpen: Boolean(action.value) };
+      return isView(action.value) && state.view !== action.value
+        ? { ...state, view: action.value } : state;
+    case 'ui/sidebar': {
+      const next = Boolean(action.value);
+      return state.sidebarCollapsed === next ? state : { ...state, sidebarCollapsed: next };
+    }
+    case 'ui/mobile-navigation': {
+      const next = Boolean(action.value);
+      return state.mobileNavOpen === next ? state : { ...state, mobileNavOpen: next };
+    }
     case 'ui/navigation-mode':
-      return ['sidebar', 'dock'].includes(action.value)
-        ? { ...state, navigationMode: action.value }
-        : state;
-    case 'ui/motion-intensity':
-      return Number.isFinite(Number(action.value))
-        ? { ...state, motionIntensity: Math.min(100, Math.max(0, Number(action.value))) }
-        : state;
-    case 'ui/tooltip-preference':
-      return { ...state, tooltipEnabled: Boolean(action.value) };
+      return ['sidebar', 'dock'].includes(action.value) &&
+        state.navigationMode !== action.value
+        ? { ...state, navigationMode: action.value } : state;
+    case 'ui/motion-intensity': {
+      const raw = Number(action.value);
+      if (!Number.isFinite(raw)) return state;
+      const next = Math.min(100, Math.max(0, raw));
+      return next === state.motionIntensity ? state : { ...state, motionIntensity: next };
+    }
+    case 'ui/tooltip-preference': {
+      const next = Boolean(action.value);
+      return state.tooltipEnabled === next ? state : { ...state, tooltipEnabled: next };
+    }
     default:
       return state;
   }
