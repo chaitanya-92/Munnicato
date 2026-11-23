@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { PRACTICE_MODES } from './config/practice.js';
 import { request } from './lib/api.js';
+import { uploadRecordingDirect } from './lib/directUpload.js';
 import { totalScore } from './lib/format.js';
 import { measureAudioBlob } from './lib/audioAnalysis.js';
 import Header from './components/Header.jsx';
@@ -447,7 +448,18 @@ export default function App() {
     try {
       const measurement = await measureAudioBlob(audioBlob);
       if (measurement) fd.append('audioAnalysis', JSON.stringify(measurement));
-      const saved = await request('/api/recordings', { method: 'POST', body: fd });
+      const saved = import.meta.env.PROD
+        ? await uploadRecordingDirect({
+            blob: isAudioOnly ? audioBlob : videoBlob,
+            kind: isAudioOnly ? 'audio' : 'video',
+            title: isAudioOnly ? 'Extracted voice recording' : chosen.name,
+            prompt: topic || chosen.prompt,
+            mode,
+            duration: seconds || duration,
+            aiConsent,
+            audioAnalysis: measurement,
+          })
+        : await request('/api/recordings', { method: 'POST', body: fd });
       setRecords((r) => [saved, ...r]);
       setSelected(saved);
       setMessage(isAudioOnly ? 'Audio saved to Google Drive.' : 'Video saved to Google Drive.');
