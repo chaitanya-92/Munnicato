@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-test('native mouse cursors remain visible across studio, navigation, profile and disabled actions', async ({ page }) => {
+test('native mouse cursors remain visible across studio, navigation, profile and disabled actions', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/api/status', (route) =>
@@ -46,7 +48,9 @@ test('native mouse cursors remain visible across studio, navigation, profile and
 
   const startRecording = page.getByRole('button', { name: 'Start recording' });
   await expect(startRecording).toBeDisabled();
-  expect(await startRecording.evaluate((node) => getComputedStyle(node).cursor)).toBe('not-allowed');
+  expect(await startRecording.evaluate((node) => getComputedStyle(node).cursor)).toBe(
+    'not-allowed',
+  );
 
   await page.getByRole('button', { name: 'Open profile' }).click();
   const settings = page.getByRole('menuitem', { name: 'Settings' });
