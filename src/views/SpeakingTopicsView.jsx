@@ -128,7 +128,7 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
   };
 
   return (
-    <div className="atlas-arc">
+    <div className="atlas-arc" ref={arcRef}>
       <div className="atlas-arc-heading">
         <div>
           <span className="atlas-eyebrow">DISCOVERY / 01</span>
@@ -139,7 +139,6 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
         </span>
       </div>
       <div
-        ref={arcRef}
         className="atlas-arc-surface"
         role="listbox"
         tabIndex={0}
