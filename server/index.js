@@ -23,6 +23,7 @@ import { classifyFirestoreError } from './firestore-errors.js';
 import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
+import { validateRecordingMetadata } from './recording-metadata.js';
 
 const onVercel = Boolean(process.env.VERCEL);
 const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
@@ -107,6 +108,8 @@ const out = (r) => ({
   kind: r.kind || (r.mime?.startsWith('audio/') ? 'audio' : 'video'),
   mode: r.mode,
   prompt: r.prompt,
+  notes: r.notes || '',
+  updatedAt: r.updatedAt || null,
   duration: r.duration,
   createdAt: r.created_at || r.createdAt,
   mime: r.mime,
@@ -281,6 +284,32 @@ app.delete('/api/stories/:id', guard, async (req, res, next) => {
   try {
     await firestoreStories.remove(req.session.user.id, req.params.id);
     res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get('/api/recordings/:id', guard, async (req, res, next) => {
+  try {
+    const recording = await firestoreLibrary.recording(req.session.user.id, req.params.id);
+    if (!recording) return res.status(404).json({ error: 'Recording not found.' });
+    res.set('Cache-Control', 'no-store').json(out(recording));
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.patch('/api/recordings/:id', guard, async (req, res, next) => {
+  let changes;
+  try {
+    changes = validateRecordingMetadata(req.body);
+  } catch (error) {
+    return res.status(400).json({ error: error.message, code: 'INVALID_RECORDING_METADATA' });
+  }
+  try {
+    const updated = await firestoreLibrary.update(req.session.user.id, req.params.id, changes);
+    if (!updated) return res.status(404).json({ error: 'Recording not found.' });
+    res.set('Cache-Control', 'no-store').json(out(updated));
   } catch (error) {
     next(error);
   }
