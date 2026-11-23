@@ -116,7 +116,7 @@ export default function DriveUploadNotice({
             onClick={onRetry}
             disabled={disabled}
           >
-            <RefreshCw size={15} /> Retry saving
+            <RefreshCw size={15} /> {preflight ? 'Check again' : 'Retry saving'}
           </button>
         )}
       </div>
