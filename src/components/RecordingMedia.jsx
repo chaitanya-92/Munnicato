@@ -107,16 +107,26 @@ export default function RecordingMedia({
 
   const toggleAudio = () => {
     if (state === 'error') {
-      playWhenReady.current = true;
-      setAttempt((value) => value + 1);
+      // Retry is explicitly initiated by the user, not an automatic fallback.
       setState('loading');
       setActivated(true);
+      playWhenReady.current = false;
+      if (mediaRef.current) {
+        mediaRef.current.src = url;
+        mediaRef.current.load();
+        startPlayback();
+      }
       return;
     }
     if (!activated) {
-      playWhenReady.current = true;
+      // Call play() directly inside the click gesture, before React's next
+      // render. This avoids browsers rejecting an asynchronous autoplay from
+      // an onCanPlay event after the gesture has expired.
       setActivated(true);
       setState('loading');
+      playWhenReady.current = false;
+      if (mediaRef.current) mediaRef.current.src = url;
+      startPlayback();
       return;
     }
     if (mediaRef.current?.paused) startPlayback();
