@@ -528,7 +528,6 @@ app.get(
         {
           responseType: 'stream',
           headers: range ? { Range: range } : {},
-          timeout: 90000,
         },
       );
       const upstream = response.data;
