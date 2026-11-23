@@ -25,11 +25,11 @@ test('landing refresh starts flush with navbar, with no blank top strip', async 
   top = await header.evaluate((node) => node.getBoundingClientRect().top);
   expect(Math.abs(top)).toBeLessThanOrEqual(1);
   const spacing = await page.evaluate(() => ({
-    shell: getComputedStyle(document.querySelector('.landing-shell')),
-    page: getComputedStyle(document.querySelector('.ml-page')),
+    shellPadding: getComputedStyle(document.querySelector('.landing-shell')).paddingTop,
+    pagePadding: getComputedStyle(document.querySelector('.ml-page')).paddingTop,
   }));
-  expect(spacing.shell.paddingTop).toBe('0px');
-  expect(spacing.page.paddingTop).toBe('0px');
+  expect(spacing.shellPadding).toBe('0px');
+  expect(spacing.pagePadding).toBe('0px');
 });
 
 test('Magic Transform changes step without API calls and allows pause and play', async ({ page }) => {
