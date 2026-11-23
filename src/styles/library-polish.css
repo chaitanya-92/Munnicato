@@ -314,7 +314,7 @@
 }
 .settings-savebar {
   position: sticky;
-  bottom: 12px;
+  top: 72px;
   z-index: 15;
   display: flex;
   flex-wrap: wrap;
