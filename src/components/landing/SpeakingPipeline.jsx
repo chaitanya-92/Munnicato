@@ -9,8 +9,8 @@ import {
   Lightbulb,
   Mic2,
   RotateCcw,
-  Sparkles,
-  WandSparkles,
+  ShieldCheck,
+  GitBranch,
 } from 'lucide-react';
 
 // Original Munnicato workflow visualisation. This is a marketing demonstration,
@@ -63,7 +63,7 @@ const nodes = [
     detail:
       'If AI speech feedback is configured and you opt in, use it as an additional perspective. Otherwise, continue with your own review.',
     eyebrow: '04B / OPTIONAL',
-    icon: Sparkles,
+    icon: ShieldCheck,
     position: 'coach',
   },
 ];
@@ -98,7 +98,7 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
           transition={{ duration: reduced ? 0 : 0.65, ease: [0.2, 1, 0.3, 1] }}
         >
           <div className="ml-kicker">
-            <WandSparkles size={15} aria-hidden="true" /> THE MUNNICATO WORKFLOW
+            <GitBranch size={15} aria-hidden="true" /> THE MUNNICATO WORKFLOW
           </div>
           <h2 id="ml-pipeline-heading">
             Small steps. <em>A stronger voice.</em>

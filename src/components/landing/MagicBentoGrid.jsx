@@ -1,8 +1,9 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, AudioLines, Mic2, Play, Sparkles } from 'lucide-react';
+import { ArrowUpRight, AudioLines, Mic2, Play, Target } from 'lucide-react';
 
 const destinations = ['studio', 'voice', 'coach', 'vocabulary', 'topics', 'insights'];
+const featureLabels = ['ON CAMERA', 'VOICE PRACTICE', 'GUIDED COACHING', 'LANGUAGE', 'CONVERSATIONS', 'PROGRESS'];
 
 function BentoVisual({ index }) {
   switch (index) {
@@ -46,7 +47,7 @@ function BentoVisual({ index }) {
           <i />
           <i />
           <i />
-          <Sparkles size={22} />
+          <Target size={22} />
         </div>
       );
     case 3:
@@ -120,7 +121,7 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
             event.currentTarget.style.removeProperty('--ml-spot-x');
             event.currentTarget.style.removeProperty('--ml-spot-y');
           }}
-          whileHover={reduced ? undefined : { y: -3, transition: { duration: 0.22 } }}
+          whileHover={undefined}
           whileTap={reduced ? undefined : { scale: 0.992 }}
           initial={reduced ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -130,7 +131,7 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
         >
           <span className="ml-bento-surface">
             <span className="ml-bento-top">
-              <span>0{index + 1} / FEATURE</span>
+              <span>{featureLabels[index]}</span>
               <Icon size={18} aria-hidden="true" />
             </span>
             <BentoVisual index={index} />

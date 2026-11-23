@@ -7,7 +7,7 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import { ArrowUpRight, Headphones, Mic2, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Headphones, Mic2, Target } from 'lucide-react';
 
 const skills = [
   {
@@ -114,7 +114,7 @@ export default function SpeakingParallaxPills({ onOpenWorkspace }) {
     <div className="ml-parallax-widget">
       <div className="ml-parallax-heading">
         <span>
-          <Sparkles size={15} aria-hidden="true" /> SKILLS IN MOTION
+          <Target size={15} aria-hidden="true" /> SKILLS IN MOTION
         </span>
         <small>SELECT ANY SKILL</small>
       </div>

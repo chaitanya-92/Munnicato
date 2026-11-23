@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { BookOpen, ArrowRight, Target, GraduationCap } from 'lucide-react';
 import { COACH_EXERCISES, MASTERY_STAGES, getCoachFocus } from '../config/coaching.js';
 import StoryBank from '../components/StoryBank.jsx';
+import { AnimatedSegmentedControl, MotionContent } from '../components/motion/PremiumMotion.jsx';
 
 export default function CoachView({ records, connected, onPractice, onReview }) {
   const [skillFilter, setSkillFilter] = useState('All');
@@ -99,20 +100,15 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
             Choose an exercise, then record video or voice.
           </p>
         </div>
-        <div className="flex flex-wrap gap-1.5" aria-label="Filter exercises by skill">
-          {skills.map((skill) => (
-            <button
-              type="button"
-              key={skill}
-              className={'btn btn-sm ' + (skill === skillFilter ? 'btn-primary' : 'btn-outline')}
-              aria-pressed={skill === skillFilter}
-              onClick={() => setSkillFilter(skill)}
-            >
-              {skill}
-            </button>
-          ))}
-        </div>
-        <div className="grid md:grid-cols-2 gap-2 ui-cascade">
+        <AnimatedSegmentedControl
+          ariaLabel="Filter exercises by skill"
+          className="motion-filter-group coach-motion-filters"
+          itemClassName="motion-segmented-option"
+          items={skills.map((skill) => ({ value: skill, label: skill }))}
+          value={skillFilter}
+          onChange={setSkillFilter}
+        />
+        <MotionContent id={skillFilter} className="grid md:grid-cols-2 gap-2">
           {exercises.map((exercise) => (
             <article
               key={exercise.id}
@@ -134,7 +130,7 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
               </button>
             </article>
           ))}
-        </div>
+        </MotionContent>
       </section>
 
       <StoryBank connected={connected} onPractice={onPractice} />

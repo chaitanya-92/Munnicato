@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from 'motion/react';
+import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import {
   ArrowRight,
   AudioLines,
@@ -11,7 +12,6 @@ import {
   Lightbulb,
   Mic2,
   RotateCcw,
-  Sparkles,
 } from 'lucide-react';
 
 // An original transformation sequence illustrating the existing practice loop.
@@ -65,6 +65,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
   const reducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [hoveredStep, setHoveredStep] = useState(null);
   const [rotationKey, setRotationKey] = useState(0);
   const current = stages[step];
   const Icon = current.icon;
@@ -98,7 +99,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
         transition={{ duration: reducedMotion ? 0 : 0.6 }}
       >
         <span className="ml-kicker">
-          <Sparkles size={15} aria-hidden="true" /> PRACTICE BECOMES PROGRESS
+          <Mic2 size={15} aria-hidden="true" /> PRACTICE BECOMES PROGRESS
         </span>
         <h2 id="ml-transform-title">
           A little practice. <em>A meaningful difference.</em>
@@ -158,7 +159,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
           <div className="ml-transform-center" aria-hidden="true">
             <span className="ml-transform-bridge ml-transform-bridge-left" />
             <span className="ml-transform-engine">
-              <Sparkles size={30} />
+              <RotateCcw size={28} />
             </span>
             <span className="ml-transform-bridge ml-transform-bridge-right" />
           </div>
@@ -198,10 +199,12 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
           </div>
         </div>
 
+        <LayoutGroup id="munnicato-practice-transform">
         <div
           className="ml-transform-stage-picker"
           role="group"
           aria-label="Choose transformation stage"
+          onPointerLeave={() => setHoveredStep(null)}
         >
           {stages.map((stage, i) => {
             const StageIcon = stage.icon;
@@ -209,10 +212,14 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
               <button
                 key={stage.label}
                 type="button"
-                className={'ml-transform-stage' + (step === i ? ' is-active' : '')}
+                className={'ml-transform-stage motion-pill-item' + (step === i ? ' is-active' : '')}
+                onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHoveredStep(i); }}
+                onFocus={() => setHoveredStep(i)}
+                onBlur={() => setHoveredStep(null)}
                 aria-pressed={step === i}
                 onClick={() => selectStep(i)}
               >
+                <SlidingIndicator active={step === i} hovered={hoveredStep === i} rounded={false} />
                 <span className="ml-transform-stage-index">0{i + 1} / 04</span>
                 <span className="ml-transform-stage-title">
                   <StageIcon size={16} aria-hidden="true" />
@@ -225,6 +232,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
             );
           })}
         </div>
+        </LayoutGroup>
         <div className="ml-transform-bottom">
           <span>
             Illustrative flow · your actual progress comes from practice and saved recordings

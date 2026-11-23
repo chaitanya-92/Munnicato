@@ -1,4 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { LayoutGroup } from 'motion/react';
+import { SlidingIndicator } from './motion/PremiumMotion.jsx';
 import { X, Mic2 } from 'lucide-react';
 import { NAV_ITEMS } from '../config/navigation.js';
 import Logo from './Logo.jsx';
@@ -11,8 +13,11 @@ const NAV_GROUPS = [
 ];
 
 export function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
+  const groupId = useId();
+  const [hovered, setHovered] = useState(null);
   return (
-    <nav aria-label="Main navigation" className="sidebar-navigation">
+    <LayoutGroup id={'sidebar-' + groupId}>
+      <nav aria-label="Main navigation" className="sidebar-navigation" onPointerLeave={() => setHovered(null)}>
       {NAV_GROUPS.map((group, groupIndex) => (
         <section className="sidebar-group" key={group.label} aria-label={group.label}>
           {!collapsed && <p className="sidebar-group-label">{group.label}</p>}
@@ -31,22 +36,23 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                 >
                   <button
                     type="button"
-                    className={'sidebar-nav-item ' + (active ? 'is-active menu-active' : '')}
+                    className={'sidebar-nav-item motion-pill-item ' + (active ? 'is-active' : '')}
                     aria-label={collapsed ? label : undefined}
                     aria-current={active ? 'page' : undefined}
 
+                    onPointerEnter={(event) => { if (event.pointerType !== 'touch') setHovered(id); }}
+                    onFocus={() => setHovered(id)}
+                    onBlur={() => setHovered(null)}
                     onClick={() => {
                       const result = navigate(id);
                       if (result !== false) onNavigated?.();
                     }}
                   >
-                    <Icon
-                      size={18}
-                      strokeWidth={1.8}
-                      className="sidebar-nav-icon"
-                      aria-hidden="true"
-                    />
-                    {!collapsed && <span className="sidebar-nav-label">{label}</span>}
+                    <SlidingIndicator active={active} hovered={hovered === id} rounded={collapsed} />
+                    <span className="motion-pill-content">
+                      <Icon size={18} strokeWidth={1.8} className="sidebar-nav-icon" aria-hidden="true" />
+                      {!collapsed && <span className="sidebar-nav-label">{label}</span>}
+                    </span>
                   </button>
                 </li>
               );
@@ -55,6 +61,7 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
         </section>
       ))}
     </nav>
+    </LayoutGroup>
   );
 }
 
