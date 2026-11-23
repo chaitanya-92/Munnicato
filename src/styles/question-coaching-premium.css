@@ -1,0 +1,1317 @@
+/*
+ * Question Academy + Coaching Studio
+ * Original editorial design, using the Motion dependency that ships with Munnicato.
+ * No licensed React Bits Pro code or fake analytics are present.
+ */
+
+.workspace-shell .question-academy,
+.workspace-shell .coaching-studio {
+  --learning-ink: var(--color-base-content);
+  --learning-muted: color-mix(in srgb, var(--color-base-content) 61%, transparent);
+  --learning-faint: color-mix(in srgb, var(--color-base-content) 42%, transparent);
+  --learning-line: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+  --learning-surface: color-mix(in srgb, var(--color-base-100) 93%, var(--color-base-200));
+  --learning-raised: color-mix(in srgb, var(--color-base-200) 78%, var(--color-base-100));
+  --learning-rose: color-mix(in srgb, var(--color-primary) 67%, var(--color-base-content));
+  width: min(100%, 1350px);
+  min-width: 0;
+  margin: 0 auto;
+  padding: clamp(16px, 2.5vw, 30px) 0 48px;
+  color: var(--learning-ink);
+}
+.workspace-shell .question-academy *,
+.workspace-shell .question-academy *::before,
+.workspace-shell .question-academy *::after,
+.workspace-shell .coaching-studio *,
+.workspace-shell .coaching-studio *::before,
+.workspace-shell .coaching-studio *::after,
+.academy-focus-overlay *,
+.coaching-focus-overlay * {
+  box-sizing: border-box;
+}
+.workspace-shell .question-academy button:not(:disabled),
+.workspace-shell .coaching-studio button:not(:disabled),
+.academy-focus-panel button:not(:disabled),
+.coaching-focus-workspace button:not(:disabled) {
+  cursor: pointer;
+}
+.workspace-shell .question-academy :is(button,input,textarea,select):focus-visible,
+.workspace-shell .coaching-studio :is(button,input,textarea):focus-visible,
+.academy-focus-panel :is(button,input,textarea):focus-visible,
+.coaching-focus-workspace button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.workspace-shell .academy-kicker,
+.workspace-shell .coaching-kicker,
+.academy-focus-panel .academy-kicker,
+.coaching-focus-workspace .coaching-kicker {
+  color: var(--color-primary);
+  letter-spacing: .16em;
+  font-weight: 750;
+  font-size: 9px;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+.workspace-shell .academy-page-heading,
+.workspace-shell .coaching-page-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 0 2px 20px;
+}
+.workspace-shell .academy-page-heading h1,
+.workspace-shell .coaching-page-heading h1 {
+  font-size: clamp(36px, 4.15vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -.055em;
+  font-weight: 650;
+  margin: 10px 0;
+}
+.workspace-shell .academy-page-heading h1 em,
+.workspace-shell .coaching-page-heading h1 em {
+  font-style: normal;
+  color: color-mix(in srgb, var(--color-primary) 64%, var(--learning-ink));
+}
+.workspace-shell .academy-page-heading p,
+.workspace-shell .coaching-page-heading p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--learning-muted);
+  line-height: 1.6;
+}
+.workspace-shell .academy-heading-progress,
+.workspace-shell .coaching-heading-count {
+  display: grid;
+  min-width: 172px;
+  padding: 11px 4px 11px 19px;
+  border-left: 1px solid color-mix(in srgb, var(--color-primary) 48%, var(--learning-line));
+  gap: 3px;
+}
+.workspace-shell .academy-stat-label,
+.workspace-shell .coaching-heading-count > span {
+  color: var(--color-primary);
+  font-size: 9px;
+  letter-spacing: .13em;
+  font-weight: 715;
+}
+.workspace-shell .academy-heading-progress > strong {
+  font-size: 25px;
+  letter-spacing: -.05em;
+  line-height: 1.25;
+  font-weight: 670;
+}
+.workspace-shell .academy-heading-progress > strong > span {
+  color: var(--learning-muted);
+  font-size: 11px;
+  letter-spacing: 0;
+  font-weight: 530;
+}
+.workspace-shell .academy-heading-progress small,
+.workspace-shell .coaching-heading-count small {
+  color: var(--learning-faint);
+  font-size: 10px;
+}
+.workspace-shell .coaching-heading-count strong {
+  font-size: 26px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  font-weight: 670;
+}
+/* Every navigation/choice pill is an actual selection, not an always-moving decoration. */
+.workspace-shell .academy-tabs,
+.workspace-shell .coaching-resource-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--learning-line);
+  background: var(--learning-surface);
+  border-radius: 12px;
+  padding: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.workspace-shell .academy-tabs::-webkit-scrollbar,
+.workspace-shell .coaching-resource-tabs::-webkit-scrollbar {display:none;}
+.workspace-shell .academy-tabs > button,
+.workspace-shell .coaching-resource-tabs > button {
+  position: relative;
+  flex: 0 0 auto;
+  min-height: 37px;
+  padding: 9px 16px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--learning-muted);
+  font-weight: 620;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.workspace-shell .academy-tabs button > span:last-child,
+.workspace-shell .coaching-resource-tabs button > span:last-child {
+  position: relative;
+  z-index: 1;
+}
+.workspace-shell .academy-tab-indicator,
+.workspace-shell .coaching-resource-tabs button > span:first-child:not(:last-child) {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 17%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 11%, var(--learning-raised));
+  border-radius: 8px;
+  pointer-events: none;
+}
+.workspace-shell .academy-tabs > button.is-active,
+.workspace-shell .coaching-resource-tabs > button.is-active {color: var(--color-primary);}
+.workspace-shell .academy-status-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--learning-line);
+  border-radius: 9px;
+  font-size: 11px;
+  color: var(--learning-muted);
+  background: var(--learning-surface);
+}
+.workspace-shell .academy-status-note svg {color: var(--color-primary); flex-shrink: 0;}
+.workspace-shell .academy-status-note.is-error {color: var(--color-error);}
+.workspace-shell .academy-status-note button {margin-left:auto;}
+/* Question Academy — mission + queue = 65 / 35 */
+.workspace-shell .academy-daily {
+  display: grid;
+  grid-template-columns: minmax(0, 1.86fr) minmax(255px, 1fr);
+  gap: 13px;
+  margin-top: 15px;
+  align-items: stretch;
+}
+.workspace-shell .academy-mission {
+  min-width: 0;
+  min-height: 274px;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(19px, 2.3vw, 28px);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--learning-line));
+  border-radius: 15px;
+  background:
+    radial-gradient(ellipse 61% 65% at 78% 12%, color-mix(in srgb, var(--color-primary) 9%, transparent), transparent 92%),
+    var(--learning-surface);
+  isolation: isolate;
+}
+.workspace-shell .academy-mission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+}
+.workspace-shell .academy-mission-duration {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9px;
+  letter-spacing: .06em;
+  font-weight: 650;
+  color: var(--learning-faint);
+  white-space: nowrap;
+}
+.workspace-shell .academy-mission h2 {
+  font-size: clamp(24px, 2.9vw, 36px);
+  font-weight: 635;
+  letter-spacing: -.042em;
+  line-height: 1.2;
+  margin: 12px 0 8px;
+}
+.workspace-shell .academy-mission-description {
+  color: var(--learning-muted);
+  font-size: 11.5px;
+  line-height: 1.55;
+  margin: 0 0 15px;
+}
+.workspace-shell .academy-mission-contrast {
+  display: grid;
+  grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+  gap: 9px;
+}
+.workspace-shell .academy-mission-contrast > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 13px;
+  border: 1px solid var(--learning-line);
+  border-radius: 9px;
+  background: var(--learning-raised);
+}
+.workspace-shell .academy-mission-contrast > div:last-child {
+  background: color-mix(in srgb, var(--color-primary) 7%, var(--learning-raised));
+  border-color: color-mix(in srgb, var(--color-primary) 22%, var(--learning-line));
+}
+.workspace-shell .academy-mission-contrast small {
+  font-size: 9px;
+  letter-spacing: .1em;
+  font-weight: 700;
+  color: var(--learning-faint);
+}
+.workspace-shell .academy-mission-contrast > div:last-child small {color: var(--color-primary);}
+.workspace-shell .academy-mission-contrast strong {
+  font-weight: 550;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.workspace-shell .academy-mission-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+.workspace-shell .academy-mission-actions .btn,
+.workspace-shell .coaching-hero-actions .btn {
+  border-radius: 9px;
+  min-height: 41px;
+  height: 41px;
+  padding-inline: 17px;
+  font-size: 11px;
+  font-weight: 675;
+}
+.workspace-shell .academy-mission-actions > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--learning-muted);
+}
+.workspace-shell .academy-queue {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 274px;
+  padding: 17px;
+  border: 1px solid var(--learning-line);
+  border-radius: 14px;
+  background: var(--learning-surface);
+}
+.workspace-shell .academy-queue-heading {
+  display:flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 10px;
+}
+.workspace-shell .academy-queue-heading h2 {
+  font-size: 15px;
+  letter-spacing: -.02em;
+  font-weight: 660;
+  margin: 5px 0 0;
+}
+.workspace-shell .academy-queue-heading > strong {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 560;
+  font-size: 17px;
+  color: var(--color-primary);
+}
+.workspace-shell .academy-queue-progress {
+  height: 3px;
+  flex: 0 0 3px;
+  margin: 12px 0 8px;
+  border-radius: 9px;
+  background: var(--learning-line);
+  overflow: hidden;
+}
+.workspace-shell .academy-queue-progress > span {
+  height: 100%;
+  display: block;
+  background: var(--color-primary);
+  border-radius: inherit;
+  transition: width .25s ease;
+}
+.workspace-shell .academy-queue-scroll {
+  min-height: 0;
+  flex: 1;
+  max-height: 178px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.workspace-shell .academy-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 5px;
+  border: 0;
+  border-bottom: 1px solid var(--learning-line);
+  background: transparent;
+  text-align: left;
+  color: var(--learning-ink);
+}
+.workspace-shell .academy-queue-number {
+  color: var(--learning-faint);
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.workspace-shell .academy-queue-item > span:nth-child(2) {
+  display: grid;
+  gap: 3px;
+  flex:1;
+  min-width: 0;
+}
+.workspace-shell .academy-queue-item strong {
+  font-size: 11px;
+  font-weight: 630;
+  line-height: 1.35;
+}
+.workspace-shell .academy-queue-item small {
+  font-size: 9px;
+  color: var(--learning-faint);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.workspace-shell .academy-queue-item > svg {color: var(--learning-faint);}
+.workspace-shell .academy-queue-item > svg.is-complete {color: var(--color-success);}
+.workspace-shell .academy-queue-item:hover {color: var(--color-primary);}
+.workspace-shell .academy-queue-footer {
+  color: var(--learning-faint);
+  font-size: 9px;
+  line-height: 1.4;
+  padding-top: 9px;
+}
+.workspace-shell .academy-context-strip {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border: 1px solid var(--learning-line);
+  background: var(--learning-surface);
+  border-radius: 11px;
+  padding: 13px 16px;
+  margin-top: 15px;
+}
+.workspace-shell .academy-context-strip > svg {color: var(--color-primary);flex-shrink:0;}
+.workspace-shell .academy-context-strip strong {font-size:12px;font-weight:680;}
+.workspace-shell .academy-context-strip p {font-size:10.5px;color:var(--learning-muted);margin:4px 0 0;line-height:1.55;}
+/* Repository: collection rail, meaningful search, compact editorial results. */
+.workspace-shell .academy-repository {
+  border: 1px solid var(--learning-line);
+  background: var(--learning-surface);
+  border-radius: 14px;
+  margin-top: 15px;
+  padding: 19px;
+}
+.workspace-shell .academy-repository-head,
+.workspace-shell .coaching-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 17px;
+}
+.workspace-shell .academy-repository-head h2,
+.workspace-shell .coaching-section-heading h2 {
+  font-weight: 655;
+  font-size: 20px;
+  letter-spacing: -.035em;
+  margin: 6px 0 0;
+}
+.workspace-shell .academy-repository-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.workspace-shell .academy-repository-tools > span,
+.workspace-shell .coaching-exercise-count {
+  color: var(--learning-faint);
+  font-size: 10px;
+  margin-right: 5px;
+}
+.workspace-shell .academy-tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 11px;
+  min-height: 35px;
+  border-radius: 8px;
+  border: 1px solid var(--learning-line);
+  background: var(--learning-raised);
+  color: var(--learning-ink);
+  font-size: 10.5px;
+  font-weight: 610;
+}
+.workspace-shell .academy-tool-button:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--color-primary) 45%, var(--learning-line));
+}
+.workspace-shell .academy-tool-button:disabled {opacity:.4;cursor:not-allowed;}
+.workspace-shell .academy-import-status {color:var(--color-primary);font-size:11px;margin-top:10px;}
+.workspace-shell .academy-filters {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 0;
+}
+.workspace-shell .academy-search,
+.workspace-shell .coaching-search {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 39px;
+  gap: 10px;
+  flex: 1;
+  padding: 0 12px;
+  border: 1px solid var(--learning-line);
+  background: var(--learning-raised);
+  border-radius: 8px;
+  color: var(--learning-faint);
+}
+.workspace-shell .academy-search:focus-within,
+.workspace-shell .coaching-search:focus-within {
+  border-color: color-mix(in srgb, var(--color-primary) 53%, var(--learning-line));
+}
+.workspace-shell .academy-search input,
+.workspace-shell .coaching-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--learning-ink);
+  font-size: 11px;
+}
+.workspace-shell .academy-search input:focus-visible,
+.workspace-shell .coaching-search input:focus-visible {outline:0;}
+.workspace-shell .academy-search button,
+.workspace-shell .coaching-search button {
+  display:grid;place-items:center;border:0;color:var(--learning-muted);background:transparent;
+}
+.workspace-shell .academy-difficulties,
+.workspace-shell .coaching-category-scroll {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  border: 1px solid var(--learning-line);
+  background: var(--learning-raised);
+  padding: 4px;
+  border-radius: 9px;
+}
+.workspace-shell .academy-difficulties button,
+.workspace-shell .coaching-category-scroll button {
+  position:relative;
+  flex: 0 0 auto;
+  min-height: 31px;
+  border-radius: 7px;
+  border: 0;
+  padding: 7px 10px;
+  background: transparent;
+  color: var(--learning-muted);
+  font-size: 10.5px;
+}
+.workspace-shell .academy-difficulties button > span,
+.workspace-shell .coaching-category-highlight {
+  position:absolute;inset:0;z-index:0;
+  background: color-mix(in srgb, var(--color-primary) 10%, var(--learning-surface));
+  border: 1px solid color-mix(in srgb, var(--color-primary) 16%, var(--learning-line));
+  border-radius:7px;
+}
+.workspace-shell .academy-difficulties button strong,
+.workspace-shell .coaching-category-scroll button > span:last-child {position:relative;z-index:1;font-weight:620;}
+.workspace-shell .academy-difficulties button.is-active,
+.workspace-shell .coaching-category-scroll button.is-active {color:var(--color-primary);}
+.workspace-shell .academy-repository-grid {
+  display: grid;
+  grid-template-columns: minmax(160px, 210px) minmax(0, 1fr);
+  border: 1px solid var(--learning-line);
+  border-radius: 11px;
+  overflow: hidden;
+  min-height: 310px;
+}
+.workspace-shell .academy-collections {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  background: color-mix(in srgb, var(--color-base-200) 35%, var(--learning-surface));
+  border-right: 1px solid var(--learning-line);
+  padding: 15px 10px;
+}
+.workspace-shell .academy-rail-label {
+  padding: 1px 11px 10px;
+  color:var(--learning-faint);
+  font-size:9px;
+  letter-spacing:.13em;
+  font-weight:740;
+}
+.workspace-shell .academy-collections button {
+  position:relative;
+  min-height: 37px;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 11px;
+  background:transparent;
+  color:var(--learning-muted);
+  text-align:left;
+  border:0;
+  border-radius:8px;
+  font-size:10.5px;
+  font-weight:590;
+}
+.workspace-shell .academy-collections button > span:last-child {position:relative;z-index:1;}
+.workspace-shell .academy-collections button.is-current {color:var(--color-primary);}
+.workspace-shell .academy-collection-active {
+  position:absolute;
+  inset:0;
+  z-index:0;
+  border-radius:8px;
+  background:color-mix(in srgb,var(--color-primary) 11%,var(--learning-surface));
+}
+.workspace-shell .academy-results {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  min-height:310px;
+  background:var(--learning-surface);
+}
+.workspace-shell .academy-results-list {
+  display: grid;
+  flex:1;
+  align-content:start;
+  min-height: 0;
+  height: 340px;
+  max-height: 450px;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  padding: 7px;
+}
+.workspace-shell .academy-result {
+  min-width:0;
+  display:flex;
+  align-items:center;
+  border-bottom:1px solid var(--learning-line);
+  border-radius:6px;
+  background:transparent;
+}
+.workspace-shell .academy-result:hover {background:color-mix(in srgb,var(--color-primary) 5%,var(--learning-surface));}
+.workspace-shell .academy-result-open {
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  gap:5px;
+  min-width:0;
+  padding:13px 12px;
+  border:0;
+  background:transparent;
+  text-align:left;
+  color:var(--learning-ink);
+}
+.workspace-shell .academy-result-topic {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--color-primary);
+  font-size:9px;
+  line-height:1.35;
+}
+.workspace-shell .academy-result-topic i {width:3px;height:3px;border-radius:50%;background:var(--learning-muted);}
+.workspace-shell .academy-result-open > strong {font-weight:660;font-size:12.5px;line-height:1.4;}
+.workspace-shell .academy-result-open > small {
+  font-size:10.5px;
+  color:var(--learning-muted);
+  line-height:1.5;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  max-width:100%;
+}
+.workspace-shell .academy-result-footer {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  color:var(--learning-faint);
+  font-size:9px;
+}
+.workspace-shell .academy-result-completed {display:inline-flex;gap:5px;align-items:center;color:var(--color-success);}
+.workspace-shell .academy-result-side {display:flex;gap:4px;padding:0 12px 0 0;flex:0 0 auto;}
+.workspace-shell .academy-save,
+.workspace-shell .academy-open-arrow,
+.workspace-shell .academy-icon-action {
+  display:grid;
+  place-items:center;
+  width:33px;
+  height:33px;
+  flex:0 0 33px;
+  border:0;
+  border-radius:8px;
+  background:transparent;
+  color:var(--learning-muted);
+}
+.workspace-shell .academy-save.is-saved {color:var(--color-primary);}
+.workspace-shell .academy-save:hover,
+.workspace-shell .academy-open-arrow:hover {background:var(--learning-raised);color:var(--color-primary);}
+.workspace-shell .academy-pagination {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  border-top:1px solid var(--learning-line);
+  padding:11px 14px;
+  color:var(--learning-faint);
+  font-size:10px;
+}
+.workspace-shell .academy-pagination > div {display:flex;align-items:center;gap:9px;}
+.workspace-shell .academy-pagination button {
+  display:grid;place-items:center;width:27px;height:27px;padding:0;
+  background:var(--learning-raised);border:1px solid var(--learning-line);
+  border-radius:7px;color:var(--learning-ink);
+}
+.workspace-shell .academy-pagination button:disabled {opacity:.35;cursor:not-allowed;}
+.workspace-shell .academy-empty,
+.workspace-shell .coaching-empty {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  min-height:200px;
+  gap:10px;
+  text-align:center;
+  padding:25px;
+  color:var(--learning-muted);
+}
+.workspace-shell .academy-empty svg,
+.workspace-shell .coaching-empty svg {color:var(--color-primary);}
+.workspace-shell .academy-empty h3 {font-size:15px;font-weight:650;color:var(--learning-ink);}
+.workspace-shell .academy-empty p {font-size:11px;max-width:400px;line-height:1.65;}
+.workspace-shell .academy-empty button,
+.workspace-shell .coaching-empty button {border:0;color:var(--color-primary);font-size:11px;background:transparent;}
+.workspace-shell .academy-loading {display:flex;align-items:center;justify-content:center;min-height:200px;gap:10px;font-size:11px;color:var(--learning-muted);}
+.workspace-shell .academy-manual-form {
+  display:flex;flex-direction:column;gap:11px;
+  padding:15px;border:1px solid var(--learning-line);
+  border-radius:10px;background:var(--learning-raised);margin-top:14px;
+}
+.workspace-shell .academy-manual-heading {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.workspace-shell .academy-manual-heading strong {font-size:12px;}
+.workspace-shell .academy-manual-fields {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+}
+.workspace-shell .academy-manual-form label {display:grid;gap:6px;font-size:10.5px;font-weight:600;}
+.workspace-shell .academy-manual-form .input,
+.workspace-shell .academy-manual-form .select,
+.workspace-shell .academy-manual-form .textarea {
+  background:var(--learning-surface);color:var(--learning-ink);
+  border-color:var(--learning-line);font-size:11px;min-width:0;width:100%;border-radius:8px;
+}
+.workspace-shell .academy-form-actions {display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.workspace-shell .academy-form-actions small {font-size:10px;color:var(--learning-muted);}
+/* Question Focus Workspace: a direct transformation, not a tiny alert dialog. */
+.academy-focus-overlay,
+.coaching-focus-overlay {
+  position:fixed;
+  inset:0;
+  z-index:1350;
+  display:grid;
+  place-items:center;
+  padding:24px;
+  background:rgba(8,7,12,.86);
+  backdrop-filter:blur(7px);
+}
+.academy-focus-panel {
+  --learning-ink:#f3edf3;--learning-muted:#b8aabb;--learning-faint:#8e8294;
+  --learning-line:rgba(255,232,248,.12);
+  --learning-surface:#1b1921;--learning-raised:#25222c;
+  display:flex;
+  flex-direction:column;
+  width:min(100%,1110px);
+  height:min(87dvh,790px);
+  max-height:calc(100dvh - 42px);
+  background:var(--learning-surface);
+  border:1px solid rgba(229,148,190,.29);
+  color:var(--learning-ink);
+  border-radius:18px;
+  overflow:hidden;
+  box-shadow:0 30px 110px rgba(0,0,0,.52);
+}
+.academy-focus-top {
+  flex:0 0 auto;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:17px 25px;
+  border-bottom:1px solid var(--learning-line);
+}
+.academy-focus-identity {display:grid;gap:2px;}
+.academy-focus-subtitle {font-size:10px;color:var(--learning-muted);}
+.academy-focus-panel .academy-icon-action,
+.coaching-focus-workspace .coaching-icon-action {
+  display:grid;place-items:center;width:35px;height:35px;
+  background:var(--learning-raised,#25222c);
+  border:1px solid var(--learning-line,rgba(255,255,255,.12));
+  border-radius:9px;color:var(--learning-ink,#f3edf3);
+}
+.academy-focus-layout {
+  display:grid;
+  grid-template-columns:205px minmax(0,1fr);
+  flex:1;
+  min-height:0;
+}
+.academy-focus-rail {
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid var(--learning-line);
+  padding:24px 13px;
+  background:rgba(255,255,255,.018);
+}
+.academy-rail-caption {
+  font-size:9px;letter-spacing:.14em;color:var(--learning-faint);
+  font-weight:715;padding:0 12px 18px;
+}
+.academy-focus-rail ol {list-style:none;padding:0;margin:0;display:grid;gap:5px;}
+.academy-step {
+  display:flex;align-items:center;gap:11px;width:100%;
+  min-height:43px;padding:8px 11px;
+  color:var(--learning-muted);
+  text-align:left;
+  border-radius:9px;border:0;background:transparent;
+}
+.academy-step > span {
+  display:grid;place-items:center;
+  flex:0 0 26px;width:26px;height:26px;
+  border:1px solid var(--learning-line);border-radius:8px;
+  font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.academy-step strong {font-size:11px;font-weight:620;}
+.academy-step.is-active {
+  color:#f1c3da;
+  background:rgba(205,95,148,.12);
+}
+.academy-step.is-active > span {background:rgba(205,95,148,.15);border-color:rgba(205,95,148,.35);}
+.academy-step.is-past > span {color:#b4d9bb;}
+.academy-step:disabled {opacity:.3;cursor:not-allowed;}
+.academy-focus-sidebar-note {
+  display:flex;gap:8px;align-items:flex-start;
+  margin-top:auto;padding:15px 9px;
+  border-top:1px solid var(--learning-line);
+  color:var(--learning-faint);
+}
+.academy-focus-sidebar-note svg {color:#d3a0bb;flex-shrink:0;}
+.academy-focus-sidebar-note p {font-size:10px;line-height:1.6;margin:0;}
+.academy-focus-main {
+  overflow-y:auto;
+  min-height:0;
+  padding:clamp(23px,3.5vw,42px);
+  overscroll-behavior:contain;
+}
+.academy-focus-question {
+  padding-bottom:20px;
+  border-bottom:1px solid var(--learning-line);
+}
+.academy-focus-question h2 {
+  max-width:23ch;
+  font-size:clamp(25px,3.5vw,46px);
+  line-height:1.18;
+  font-weight:635;
+  letter-spacing:-.045em;
+  margin:10px 0 14px;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+.academy-focus-meta {display:flex;flex-wrap:wrap;gap:13px;color:var(--learning-faint);font-size:10px;}
+.academy-focus-stage {padding:22px 0 5px;max-width:750px;}
+.academy-focus-stage h3 {
+  font-size:20px;font-weight:640;letter-spacing:-.03em;
+  margin:8px 0 8px;color:var(--learning-ink);
+}
+.academy-focus-stage > div > p {
+  font-size:12px;line-height:1.7;color:var(--learning-muted);margin:0 0 14px;
+}
+.academy-contrast {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin:18px 0;
+}
+.academy-contrast > div,
+.academy-submitted-answer {
+  padding:16px;
+  border:1px solid var(--learning-line);
+  border-radius:10px;
+  background:var(--learning-raised);
+}
+.academy-contrast > div:nth-child(2) {background:rgba(205,95,148,.08);border-color:rgba(205,95,148,.25);}
+.academy-contrast small,
+.academy-submitted-answer small {
+  display:block;font-size:9px;font-weight:725;letter-spacing:.12em;color:var(--learning-faint);margin-bottom:8px;
+}
+.academy-contrast > div:nth-child(2) small {color:#d99abe;}
+.academy-contrast p,
+.academy-submitted-answer p {font-size:12px;line-height:1.6;margin:0;overflow-wrap:anywhere;}
+.academy-example {margin:16px 0;}
+.academy-example > p {
+  padding:11px 15px;
+  background:var(--learning-raised);
+  border-radius:8px;
+  color:var(--learning-muted);
+  font-size:12px;line-height:1.7;margin:9px 0 0;
+}
+.academy-text-button {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:0;background:transparent;color:#dba7c4;
+  padding:6px 1px;font-size:11px;font-weight:635;
+}
+.academy-text-button:hover {color:white;}
+.academy-key-note {
+  display:flex;align-items:flex-start;gap:9px;
+  border:1px solid var(--learning-line);border-radius:9px;
+  padding:12px 13px;margin:14px 0;
+  color:var(--learning-muted);font-size:11px;line-height:1.65;
+}
+.academy-key-note svg {color:#dca6be;flex:0 0 16px;margin-top:2px;}
+.academy-focus-next.btn {
+  min-height:43px;height:auto;
+  border-radius:9px;
+  padding:11px 18px;
+  font-size:11.5px;
+  margin-top:11px;
+}
+.academy-answer-label {display:grid;gap:8px;font-size:11px;color:var(--learning-ink);margin-top:14px;}
+.academy-focus-panel .academy-response-textarea,
+.academy-focus-panel .academy-response-input {
+  display:block;
+  min-width:0;width:100%;background:var(--learning-raised);
+  color:var(--learning-ink);border:1px solid var(--learning-line);
+  border-radius:10px;font-size:12px;line-height:1.7;
+  padding:14px 16px;
+}
+.academy-focus-panel .academy-response-textarea {min-height:165px;resize:vertical;}
+.academy-answer-tools {display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-top:8px;color:var(--learning-faint);font-size:10px;}
+.academy-answer-tools > div {display:flex;gap:15px;flex-wrap:wrap;}
+.academy-choices {border:0;padding:0;margin:15px 0;}
+.academy-choices legend {font-size:11px;font-weight:600;margin-bottom:9px;}
+.academy-choice {
+  display:flex;align-items:center;gap:12px;
+  padding:13px;border:1px solid var(--learning-line);
+  border-radius:9px;background:var(--learning-raised);
+  margin:7px 0;cursor:pointer;font-size:12px;
+}
+.academy-choice.is-selected {border-color:#bd729a;background:rgba(200,93,146,.11);}
+.academy-choice input {accent-color:#c56899;flex-shrink:0;}
+.academy-form-error {font-size:11px;color:#f39aaf;margin-top:9px;}
+.academy-feedback-hero {display:flex;align-items:center;gap:15px;margin:17px 0;color:#bad7c1;}
+.academy-feedback-hero h3 {color:var(--learning-ink);margin:0;}
+.academy-feedback-hero p {font-size:11px;line-height:1.55;color:var(--learning-muted);margin:4px 0;}
+.academy-attempts {max-height:250px;overflow-y:auto;overscroll-behavior:contain;margin:15px 0;}
+.academy-attempt {padding:13px;border:1px solid var(--learning-line);background:var(--learning-raised);border-radius:9px;margin-bottom:8px;}
+.academy-attempt time {font-size:9px;color:var(--learning-faint);}
+.academy-attempt p {font-size:12px;line-height:1.65;margin:7px 0 0;overflow-wrap:anywhere;}
+.academy-empty-note {font-size:11px;color:var(--learning-faint);}
+/* Coaching Studio – compact evidence-driven hero, tactile catalog. */
+.workspace-shell .coaching-feature-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.82fr) minmax(260px,1fr);
+  align-items:stretch;
+  gap:13px;
+  margin-bottom:19px;
+}
+.workspace-shell .coaching-training-hero {
+  min-width:0;
+  min-height:255px;
+  display:flex;
+  padding:clamp(22px,2.7vw,34px);
+  border:1px solid color-mix(in srgb,var(--color-primary) 27%,var(--learning-line));
+  border-radius:15px;
+  background:
+    radial-gradient(ellipse 65% 70% at 83% 8%,color-mix(in srgb,var(--color-primary) 9%,transparent),transparent 95%),
+    var(--learning-surface);
+}
+.workspace-shell .coaching-training-hero > div {display:flex;flex-direction:column;width:100%;}
+.workspace-shell .coaching-training-hero h2 {
+  max-width:18ch;
+  font-size:clamp(29px,3.1vw,42px);
+  font-weight:645;
+  line-height:1.16;
+  letter-spacing:-.048em;
+  margin:12px 0;
+}
+.workspace-shell .coaching-training-hero h2 em,
+.coaching-focus-workspace h2 em {
+  color:var(--color-primary,#e6a0c5);font-style:normal;
+}
+.workspace-shell .coaching-hero-description {
+  color:var(--learning-muted);
+  max-width:600px;
+  font-size:12px;
+  line-height:1.75;
+  margin:0 0 15px;
+}
+.workspace-shell .coaching-hero-meta,
+.workspace-shell .coaching-hero-stats {
+  display:flex;align-items:center;gap:11px 22px;flex-wrap:wrap;
+  color:var(--learning-muted);
+  font-size:10.5px;
+}
+.workspace-shell .coaching-hero-meta > span {display:flex;align-items:center;gap:7px;}
+.workspace-shell .coaching-hero-meta svg {color:var(--color-primary);}
+.workspace-shell .coaching-hero-stats span {display:grid;gap:3px;}
+.workspace-shell .coaching-hero-stats strong {color:var(--learning-ink);font-weight:660;font-size:11px;}
+.workspace-shell .coaching-hero-title {display:flex;align-items:start;justify-content:space-between;gap:12px;}
+.workspace-shell .coaching-analyzed-count {
+  flex:0 0 auto;
+  padding:8px 10px;border:1px solid var(--learning-line);
+  border-radius:7px;color:var(--color-primary);font-size:9px;
+}
+.workspace-shell .coaching-hero-actions {
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  margin-top:auto;padding-top:18px;
+}
+.workspace-shell .coaching-hero-actions small {font-size:10px;color:var(--learning-faint);}
+.workspace-shell .coaching-plain-action {
+  display:inline-flex;align-items:center;gap:6px;
+  border:0;background:transparent;color:var(--color-primary);
+  font-size:11px;font-weight:630;
+}
+.workspace-shell .coaching-journey {
+  display:flex;flex-direction:column;
+  min-width:0;padding:20px;
+  border:1px solid var(--learning-line);
+  border-radius:14px;background:var(--learning-surface);
+}
+.workspace-shell .coaching-journey h2 {
+  font-size:17px;letter-spacing:-.03em;font-weight:665;margin:5px 0 13px;
+}
+.workspace-shell .coaching-journey ol {
+  display:flex;flex-direction:column;gap:0;list-style:none;margin:0;padding:0;
+}
+.workspace-shell .coaching-journey li {display:flex;align-items:center;gap:11px;min-height:52px;position:relative;}
+.workspace-shell .coaching-journey li:not(:last-child)::after {
+  content:"";position:absolute;left:16px;top:44px;bottom:-10px;width:1px;
+  background:color-mix(in srgb,var(--color-primary) 24%,var(--learning-line));
+}
+.workspace-shell .coaching-journey-mark {
+  display:grid;place-items:center;width:33px;height:33px;flex:0 0 33px;
+  border:1px solid color-mix(in srgb,var(--color-primary) 21%,var(--learning-line));
+  border-radius:9px;
+  color:var(--color-primary);background:var(--learning-raised);
+}
+.workspace-shell .coaching-journey li > div:nth-child(2) {display:grid;gap:2px;flex:1;min-width:0;}
+.workspace-shell .coaching-journey li strong {font-size:11px;font-weight:660;}
+.workspace-shell .coaching-journey li small {font-size:9.5px;color:var(--learning-faint);}
+.workspace-shell .coaching-journey-index {
+  color:var(--learning-faint);font-size:10px;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.workspace-shell .coaching-journey > p {
+  border-top:1px solid var(--learning-line);padding-top:11px;
+  color:var(--learning-faint);font-size:9.5px;line-height:1.5;margin:auto 0 0;
+}
+.workspace-shell .coaching-library {
+  border:1px solid var(--learning-line);
+  border-radius:14px;
+  padding:20px;
+  background:var(--learning-surface);
+}
+.workspace-shell .coaching-section-heading p {
+  font-size:11px;color:var(--learning-muted);
+  line-height:1.5;margin:7px 0 0;
+}
+.workspace-shell .coaching-library-controls {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:11px;
+  margin:17px 0;
+}
+.workspace-shell .coaching-category-scroll {
+  flex:1;
+  min-width:0;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  white-space:nowrap;
+}
+.workspace-shell .coaching-category-scroll::-webkit-scrollbar {display:none;}
+.workspace-shell .coaching-category-scroll button {padding-inline:11px;min-height:34px;}
+.workspace-shell .coaching-search {
+  flex:0 1 240px;
+  max-width:265px;
+  min-width:130px;
+  height:41px;
+}
+.workspace-shell .coaching-exercise-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
+  align-items:stretch;
+  min-height:140px;
+}
+.workspace-shell .coaching-exercise-card {
+  display:flex;
+  flex-direction:column;
+  gap:11px;
+  min-width:0;
+  min-height:188px;
+  padding:18px;
+  border:1px solid var(--learning-line);
+  border-radius:12px;
+  background:var(--learning-raised);
+}
+.workspace-shell .coaching-exercise-card:hover {
+  border-color:color-mix(in srgb,var(--color-primary) 29%,var(--learning-line));
+  background:color-mix(in srgb,var(--color-primary) 4%,var(--learning-raised));
+}
+.workspace-shell .coaching-exercise-card-top {display:flex;align-items:center;justify-content:space-between;gap:7px;}
+.workspace-shell .coaching-exercise-icon {
+  display:grid;place-items:center;
+  flex:0 0 40px;width:40px;height:40px;
+  border:1px solid color-mix(in srgb,var(--color-primary) 23%,var(--learning-line));
+  background:color-mix(in srgb,var(--color-primary) 8%,var(--learning-surface));
+  border-radius:11px;color:var(--color-primary);
+}
+.workspace-shell .coaching-exercise-category {
+  font-size:9px;letter-spacing:.08em;font-weight:675;
+  color:var(--learning-faint);
+}
+.workspace-shell .coaching-exercise-card h3 {
+  font-size:16px;font-weight:660;
+  letter-spacing:-.025em;line-height:1.3;margin:0;
+}
+.workspace-shell .coaching-exercise-card > p {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+  font-size:11px;line-height:1.65;color:var(--learning-muted);margin:0;
+}
+.workspace-shell .coaching-exercise-open {
+  display:flex;align-items:center;justify-content:space-between;gap:9px;
+  margin-top:auto;padding:11px 0 0;
+  border:0;border-top:1px solid var(--learning-line);
+  background:transparent;color:var(--color-primary);
+  font-size:10.5px;font-weight:680;text-align:left;
+}
+.workspace-shell .coaching-resource-section {
+  margin-top:16px;
+}
+.workspace-shell .coaching-resource-section .coaching-resource-tabs {margin-bottom:10px;}
+.workspace-shell .coaching-resource-section > div:last-child {
+  border:1px solid var(--learning-line);
+  border-radius:12px;
+  background:var(--learning-surface);
+  padding:11px 16px 16px;
+}
+.workspace-shell .coaching-resource-section .story-bank,
+.workspace-shell .coaching-resource-section .card {box-shadow:none;}
+.workspace-shell .coaching-mastery {
+  padding:18px 8px;
+  display:grid;
+  grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr);
+  gap:25px;
+}
+.workspace-shell .coaching-mastery h2 {font-size:23px;font-weight:650;letter-spacing:-.03em;margin:7px 0;}
+.workspace-shell .coaching-mastery p {font-size:11px;line-height:1.65;color:var(--learning-muted);}
+.workspace-shell .coaching-mastery ol {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:7px;
+  list-style:none;padding:0;margin:0;
+}
+.workspace-shell .coaching-mastery li {
+  display:flex;align-items:center;gap:11px;padding:12px;
+  border:1px solid var(--learning-line);border-radius:8px;
+}
+.workspace-shell .coaching-mastery li span {
+  font-size:10px;color:var(--color-primary);
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+.workspace-shell .coaching-mastery li strong {font-size:11px;font-weight:610;}
+/* A cinematic yet functional Studio — full instructions and clear recorder actions. */
+.coaching-focus-workspace {
+  --learning-ink:#f5eef4;--learning-muted:#bcaebd;
+  --learning-faint:#9b8f9d;--learning-line:rgba(255,234,248,.13);
+  --learning-surface:#1c1922;--learning-raised:#27232d;
+  width:min(100%,1000px);
+  max-height:calc(100dvh - 48px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  border:1px solid rgba(228,150,189,.3);
+  border-radius:17px;
+  background:var(--learning-surface);
+  color:var(--learning-ink);
+  box-shadow:0 30px 110px rgba(0,0,0,.52);
+}
+.coaching-focus-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  border-bottom:1px solid var(--learning-line);
+  padding:16px 22px;
+}
+.coaching-focus-content {padding:clamp(25px,4.3vw,52px);}
+.coaching-exercise-tag {
+  display:inline-flex;align-items:center;gap:8px;
+  color:#d99fbd;font-size:12px;font-weight:640;
+}
+.coaching-focus-content h2 {
+  font-size:clamp(36px,5vw,66px);
+  line-height:1.1;letter-spacing:-.058em;font-weight:650;
+  margin:18px 0 12px;max-width:18ch;
+}
+.coaching-focus-lead {
+  color:var(--learning-muted);
+  font-size:13px;line-height:1.7;margin:0 0 28px;
+}
+.coaching-focus-brief {
+  display:grid;
+  grid-template-columns:.8fr 1.2fr;
+  gap:12px;
+  margin-bottom:23px;
+}
+.coaching-focus-brief > div {
+  min-height:150px;
+  padding:20px;
+  border:1px solid var(--learning-line);
+  border-radius:11px;
+  background:var(--learning-raised);
+}
+.coaching-focus-brief > div:last-child {background:rgba(205,95,148,.065);border-color:rgba(205,95,148,.22);}
+.coaching-focus-brief > div > span {color:#cf98b6;font-size:9px;letter-spacing:.13em;font-weight:715;}
+.coaching-focus-brief h3 {font-size:17px;font-weight:660;margin:10px 0 8px;}
+.coaching-focus-brief p {color:var(--learning-muted);font-size:12px;line-height:1.75;margin:0;}
+.coaching-focus-flow {
+  display:flex;align-items:center;justify-content:center;gap:17px;
+  padding:16px 0 22px;
+}
+.coaching-focus-flow > div {display:grid;justify-items:center;gap:6px;text-align:center;min-width:100px;}
+.coaching-focus-flow > div svg {color:#d89cbb;}
+.coaching-focus-flow strong {font-size:11px;}
+.coaching-focus-flow small {color:var(--learning-faint);font-size:9px;}
+.coaching-focus-flow > svg {color:var(--learning-faint);flex-shrink:0;}
+.coaching-focus-footer {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:20px;
+  border-top:1px solid var(--learning-line);
+  padding-top:20px;
+}
+.coaching-focus-footer p {color:var(--learning-muted);font-size:11px;margin:5px 0 0;}
+.coaching-record-actions {display:flex;align-items:center;flex-wrap:wrap;gap:9px;}
+.coaching-record-actions .btn {min-height:44px;height:44px;border-radius:9px;padding:0 19px;font-size:11px;}
+.coaching-back-link {
+  display:flex;align-items:center;gap:9px;
+  margin-top:18px;border:0;background:transparent;color:#dc9fbe;
+  font-size:11px;font-weight:620;
+}
+/* End-to-end responsive behavior: there is no forced body clipping on mobile. */
+@media (max-width:1100px) {
+  .workspace-shell .academy-manual-fields {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .workspace-shell .coaching-feature-grid {grid-template-columns:minmax(0,1.4fr) minmax(245px,.9fr);}
+  .workspace-shell .coaching-exercise-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+  .workspace-shell .academy-daily {grid-template-columns:minmax(0,1.5fr) minmax(240px,1fr);}
+}
+@media (max-width:810px) {
+  .workspace-shell .question-academy,
+  .workspace-shell .coaching-studio {padding:18px 0 75px;}
+  .workspace-shell .academy-page-heading,
+  .workspace-shell .coaching-page-heading {align-items:start;}
+  .workspace-shell .academy-daily,
+  .workspace-shell .coaching-feature-grid {grid-template-columns:1fr;}
+  .workspace-shell .academy-queue {min-height:215px;}
+  .workspace-shell .academy-queue-scroll {max-height:200px;}
+  .workspace-shell .academy-repository-grid {grid-template-columns:minmax(140px,.32fr) minmax(0,1fr);}
+  .workspace-shell .academy-filters {flex-wrap:wrap;}
+  .workspace-shell .academy-difficulties {max-width:100%;overflow-x:auto;}
+  .workspace-shell .coaching-journey {min-height:0;}
+  .workspace-shell .coaching-journey ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+  .workspace-shell .coaching-journey li {flex-wrap:wrap;min-height:0;}
+  .workspace-shell .coaching-journey li:not(:last-child)::after {display:none;}
+  .workspace-shell .coaching-library-controls {flex-wrap:wrap;}
+  .workspace-shell .coaching-category-scroll {flex:1 1 100%;}
+  .workspace-shell .coaching-search {max-width:none;flex:1 1 100%;}
+}
+@media (max-width:600px) {
+  .workspace-shell .academy-page-heading,
+  .workspace-shell .coaching-page-heading {gap:12px;}
+  .workspace-shell .academy-page-heading h1,
+  .workspace-shell .coaching-page-heading h1 {font-size:37px;}
+  .workspace-shell .academy-heading-progress,
+  .workspace-shell .coaching-heading-count {min-width:0;padding:8px 0 8px 10px;}
+  .workspace-shell .academy-heading-progress > strong,
+  .workspace-shell .coaching-heading-count > strong {font-size:17px;}
+  .workspace-shell .academy-stat-label,
+  .workspace-shell .coaching-heading-count > span {font-size:8px;}
+  .workspace-shell .academy-tabs {width:100%;white-space:nowrap;}
+  .workspace-shell .academy-tabs button {padding:8px 12px;}
+  .workspace-shell .academy-mission-contrast {grid-template-columns:1fr;}
+  .workspace-shell .academy-mission {padding:18px;}
+  .workspace-shell .academy-mission-actions > span {flex:1 1 100%;}
+  .workspace-shell .academy-repository {padding:12px;}
+  .workspace-shell .academy-repository-head,
+  .workspace-shell .coaching-section-heading {flex-direction:column;align-items:start;}
+  .workspace-shell .academy-repository-tools {gap:6px;}
+  .workspace-shell .academy-search {flex:1 1 100%;}
+  .workspace-shell .academy-repository-grid {grid-template-columns:1fr;}
+  .workspace-shell .academy-collections {
+    flex-direction:row;
+    overflow-x:auto;
+    border-right:0;border-bottom:1px solid var(--learning-line);
+    padding:7px;scrollbar-width:none;
+  }
+  .workspace-shell .academy-collections::-webkit-scrollbar {display:none;}
+  .workspace-shell .academy-collections .academy-rail-label {display:none;}
+  .workspace-shell .academy-collections button {width:auto;min-width:max-content;padding:8px 11px;}
+  .workspace-shell .academy-results-list {height:350px;}
+  .workspace-shell .academy-manual-fields {grid-template-columns:1fr 1fr;}
+  .academy-focus-overlay,
+  .coaching-focus-overlay {padding:0;}
+  .academy-focus-panel,
+  .coaching-focus-workspace {
+    height:100dvh;max-height:100dvh;
+    width:100%;border-radius:0;
+    border-left:0;border-right:0;
+  }
+  .academy-focus-top {padding:13px 18px;}
+  .academy-focus-layout {grid-template-columns:1fr;display:flex;flex-direction:column;}
+  .academy-focus-rail {
+    flex:0 0 auto;
+    padding:10px 13px;
+    border-right:0;border-bottom:1px solid var(--learning-line);
+  }
+  .academy-rail-caption,
+  .academy-focus-sidebar-note {display:none;}
+  .academy-focus-rail ol {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;}
+  .academy-step {
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+    min-height:50px;padding:5px 3px;
+  }
+  .academy-step strong {font-size:9px;}
+  .academy-step > span {width:22px;height:22px;flex-basis:22px;}
+  .academy-focus-main {padding:21px;flex:1;min-height:0;}
+  .academy-focus-question h2 {font-size:29px;}
+  .academy-contrast {grid-template-columns:1fr;}
+  .coaching-focus-content {padding:28px 21px;}
+  .coaching-focus-content h2 {font-size:37px;}
+  .coaching-focus-brief {grid-template-columns:1fr;}
+  .coaching-focus-brief > div {min-height:0;}
+  .coaching-focus-flow {gap:5px;justify-content:space-between;}
+  .coaching-focus-flow > div {min-width:0;flex:1;}
+  .coaching-focus-flow small {font-size:8px;}
+  .coaching-record-actions {width:100%;}
+  .coaching-record-actions .btn {flex:1;}
+  .workspace-shell .coaching-exercise-grid {grid-template-columns:1fr;}
+  .workspace-shell .coaching-exercise-card {min-height:176px;}
+  .workspace-shell .coaching-mastery {grid-template-columns:1fr;}
+  .workspace-shell .coaching-mastery ol {grid-template-columns:1fr;}
+  .workspace-shell .coaching-journey ol {grid-template-columns:1fr;gap:4px;}
+  .workspace-shell .coaching-journey li {flex-wrap:nowrap;min-height:43px;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .workspace-shell .academy-queue-progress > span {transition:none;}
+}
