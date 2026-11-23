@@ -1,25 +1,41 @@
 import { test, expect } from '@playwright/test';
 
-test('speaking topics reach the existing voice recorder without becoming coach prompts', async ({ page }) => {
+test('speaking topics reach the existing voice recorder without becoming coach prompts', async ({
+  page,
+}) => {
   const pageErrors = [];
   page.on('pageerror', (error) => pageErrors.push(error.message));
   const preferences = {
-    enabled: false, words: true, phrases: true, questions: true,
-    intervalSeconds: 45, displaySeconds: 12,
-    presentation: 'card', pauseDuringRecording: true,
+    enabled: false,
+    words: true,
+    phrases: true,
+    questions: true,
+    intervalSeconds: 45,
+    displaySeconds: 12,
+    presentation: 'card',
+    pauseDuringRecording: true,
   };
 
   await page.route('**/api/status', (route) =>
     route.fulfill({
-      status: 200, contentType: 'application/json',
-      body: JSON.stringify({ connected: true, oauthConfigured: true, user: { id: '123456', name: 'Test User', email: 'example@gmail.com' } }),
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { id: '123456', name: 'Test User', email: 'example@gmail.com' },
+      }),
     }),
   );
   await page.route('**/api/recordings', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
   );
   await page.route('**/api/settings', async (route) =>
-    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(preferences) }),
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(preferences),
+    }),
   );
 
   await page.goto('/#topics');
@@ -41,17 +57,29 @@ test('speaking topics reach the existing voice recorder without becoming coach p
   expect(pageErrors).toEqual([]);
 });
 
-test('account settings can enable, preview and disable recurring learning cards', async ({ page }) => {
+test('account settings can enable, preview and disable recurring learning cards', async ({
+  page,
+}) => {
   let preferences = {
-    enabled: false, words: true, phrases: true, questions: true,
-    intervalSeconds: 45, displaySeconds: 12,
-    presentation: 'card', pauseDuringRecording: true,
+    enabled: false,
+    words: true,
+    phrases: true,
+    questions: true,
+    intervalSeconds: 45,
+    displaySeconds: 12,
+    presentation: 'card',
+    pauseDuringRecording: true,
   };
   const saved = [];
   await page.route('**/api/status', (route) =>
     route.fulfill({
-      status: 200, contentType: 'application/json',
-      body: JSON.stringify({ connected: true, oauthConfigured: true, user: { id: '123456', name: 'Test User', email: 'example@gmail.com' } }),
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected: true,
+        oauthConfigured: true,
+        user: { id: '123456', name: 'Test User', email: 'example@gmail.com' },
+      }),
     }),
   );
   await page.route('**/api/recordings', (route) =>
@@ -62,7 +90,11 @@ test('account settings can enable, preview and disable recurring learning cards'
       preferences = route.request().postDataJSON();
       saved.push(preferences);
     }
-    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(preferences) });
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(preferences),
+    });
   });
 
   await page.goto('/#settings');
