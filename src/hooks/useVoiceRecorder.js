@@ -7,6 +7,9 @@ export default function useVoiceRecorder() {
   const [phase, setPhase] = useState('idle');
   const [elapsed, setElapsed] = useState(0);
   const [audioBlob, setAudioBlob] = useState(null);
+  // Expose the existing authorized MediaStream to visualization only.
+  // The recorder remains the sole owner of getUserMedia and the tracks.
+  const [stream, setStream] = useState(null);
   const [error, setError] = useState('');
   const recorderRef = useRef(null);
   const streamRef = useRef(null);
@@ -25,6 +28,7 @@ export default function useVoiceRecorder() {
     }
     streamRef.current?.getTracks().forEach((track) => track.stop());
     streamRef.current = null;
+    setStream(null);
   }, []);
 
   const start = async () => {
@@ -51,6 +55,7 @@ export default function useVoiceRecorder() {
         return;
       }
       streamRef.current = stream;
+      setStream(stream);
 
       const mimeType = AUDIO_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
@@ -91,6 +96,7 @@ export default function useVoiceRecorder() {
       if (!mountedRef.current || request !== requestRef.current) return;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
+      setStream(null);
       setError(cause?.message || 'Could not open the microphone.');
       setPhase('idle');
     }
@@ -130,5 +136,5 @@ export default function useVoiceRecorder() {
     };
   }, []);
 
-  return { phase, elapsed, audioBlob, previewUrl, error, setError, start, stop, reset };
+  return { phase, elapsed, audioBlob, previewUrl, error, setError, start, stop, reset, stream, maxSeconds: MAX_SECONDS };
 }
