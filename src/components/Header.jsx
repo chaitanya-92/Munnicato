@@ -9,7 +9,6 @@ import {
   PanelLeftOpen,
   Settings2,
   Bell,
-  BellOff,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
@@ -21,9 +20,6 @@ function Header({
   collapsed,
   toggleCollapsed,
   view,
-  nudgesEnabled = false,
-  settingsLoading = false,
-  toggleNudges,
 }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
@@ -151,14 +147,12 @@ function Header({
                     type="button"
                     role="menuitem"
                     className="profile-logout profile-settings-link"
-                    disabled={settingsLoading}
                     onClick={() => {
-                      toggleNudges?.();
                       setProfileOpen(false);
+                      navigate('settings');
                     }}
                   >
-                    {nudgesEnabled ? <BellOff size={16} /> : <Bell size={16} />}
-                    {nudgesEnabled ? 'Turn off learning pop-ups' : 'Turn on learning pop-ups'}
+                    <Bell size={16} /> Manage learning pop-ups
                   </button>
                   <div className="profile-settings-divider" role="separator" />
                   <button
