@@ -9,11 +9,19 @@ import { normalizeAudioAnalysis } from './audio.js';
 
 export const MAX_DIRECT_UPLOAD_BYTES = 125 * 1024 * 1024;
 const ALLOWED_MIMES = new Set([
-  'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/mpeg',
-  'video/webm', 'video/mp4',
+  'audio/webm',
+  'audio/mp4',
+  'audio/ogg',
+  'audio/wav',
+  'audio/mpeg',
+  'video/webm',
+  'video/mp4',
 ]);
 const IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const max = (n, limit) => String(n ?? '').trim().slice(0, limit);
+const max = (n, limit) =>
+  String(n ?? '')
+    .trim()
+    .slice(0, limit);
 
 export function validateDirectUpload(data) {
   const mime = max(data.mime, 100).split(';')[0].toLowerCase();
@@ -31,7 +39,9 @@ export function validateDirectUpload(data) {
     throw new Error('Invalid recording duration');
   }
   return {
-    kind, mime, size,
+    kind,
+    mime,
+    size,
     mode: data.mode,
     duration: Math.round(duration),
     title: max(data.title || 'Practice', 80) || 'Practice',
@@ -47,11 +57,18 @@ function pendingUploads(uid) {
 
 function responseRecord(record) {
   return {
-    id: record.id, kind: record.kind, mime: record.mime, mode: record.mode,
-    title: record.title, prompt: record.prompt, duration: record.duration,
+    id: record.id,
+    kind: record.kind,
+    mime: record.mime,
+    mode: record.mode,
+    title: record.title,
+    prompt: record.prompt,
+    duration: record.duration,
     createdAt: record.createdAt,
     driveUrl: 'https://drive.google.com/file/d/' + record.driveFileId + '/view',
-    analysis: record.analysis, transcript: record.transcript, metrics: record.metrics,
+    analysis: record.analysis,
+    transcript: record.transcript,
+    metrics: record.metrics,
     analysisError: record.analysisError,
     transcriptSegments: record.transcriptSegments || [],
     findings: record.findings || [],
@@ -70,7 +87,8 @@ async function analyzeAudio(record, drive, file) {
     return;
   }
   if (file.kind !== 'audio') {
-    record.analysisError = 'Recording saved. For AI transcript feedback, use the voice-only recorder.';
+    record.analysisError =
+      'Recording saved. For AI transcript feedback, use the voice-only recorder.';
     return;
   }
   if (file.size > 24 * 1024 * 1024) {
@@ -104,9 +122,13 @@ async function analyzeAudio(record, drive, file) {
         messages: [
           {
             role: 'system',
-            content: 'Evaluate TRANSCRIPT TEXT only; never claim to assess voice, confidence, pronunciation, emotion, or physical appearance. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths, improvements, nextExercise, corrections ({original,better,why}). Cite transcript evidence.',
+            content:
+              'Evaluate TRANSCRIPT TEXT only; never claim to assess voice, confidence, pronunciation, emotion, or physical appearance. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths, improvements, nextExercise, corrections ({original,better,why}). Cite transcript evidence.',
           },
-          { role: 'user', content: 'Prompt: ' + file.prompt + '\nTranscript: ' + text.slice(0, 25000) },
+          {
+            role: 'user',
+            content: 'Prompt: ' + file.prompt + '\nTranscript: ' + text.slice(0, 25000),
+          },
         ],
       });
       record.analysis = safeReport(JSON.parse(answer.choices[0].message.content || '{}'));
@@ -131,8 +153,12 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
       const drive = google.drive({ version: 'v3', auth: oauthClient(req) });
       const root = await findOrCreateFolder(drive, 'Munnicato');
       const folder = await findOrCreateFolder(drive, 'Recordings', root);
-      const name = new Date().toISOString().replace(/[:.]/g, '-') + '_' + id +
-        '.' + recordingExtension(options.mime);
+      const name =
+        new Date().toISOString().replace(/[:.]/g, '-') +
+        '_' +
+        id +
+        '.' +
+        recordingExtension(options.mime);
       // Google records the Origin when creating a resumable session. The
       // browser can then upload directly, avoiding the Vercel body limit.
       const response = await oauthClient(req).request({
@@ -147,19 +173,31 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         data: { name, mimeType: options.mime, parents: [folder] },
       });
       const sessionUrl = response.headers?.location;
-      if (!sessionUrl || !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/i.test(sessionUrl)) {
+      if (
+        !sessionUrl ||
+        !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/i.test(sessionUrl)
+      ) {
         throw new Error('Google Drive did not return a resumable upload session');
       }
-      await pendingUploads(req.session.user.id).doc(id).create({
-        ...options, id, folder, name,
-        startedAt: new Date().toISOString(),
-        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-      });
+      await pendingUploads(req.session.user.id)
+        .doc(id)
+        .create({
+          ...options,
+          id,
+          folder,
+          name,
+          startedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        });
       res.set('Cache-Control', 'no-store');
       res.json({ uploadId: id, sessionUrl });
     } catch (error) {
       console.error('Drive upload initialization failed:', error?.code || error?.name || 'unknown');
-      next(new Error('Could not prepare a secure Google Drive upload. Check Drive permissions and retry.'));
+      next(
+        new Error(
+          'Could not prepare a secure Google Drive upload. Check Drive permissions and retry.',
+        ),
+      );
     }
   });
 
@@ -182,21 +220,41 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         return res.status(410).json({ error: 'Upload session expired; please retry.' });
       }
       const drive = google.drive({ version: 'v3', auth: oauthClient(req) });
-      const uploaded = (await drive.files.get({
-        fileId, fields: 'id,name,mimeType,size,parents,trashed',
-      })).data;
-      if (uploaded.trashed || uploaded.name !== pending.name ||
-          uploaded.mimeType !== pending.mime ||
-          !uploaded.parents?.includes(pending.folder) ||
-          Number(uploaded.size) !== pending.size) {
-        return res.status(403).json({ error: 'Uploaded Drive file does not match the authorized recording.' });
+      const uploaded = (
+        await drive.files.get({
+          fileId,
+          fields: 'id,name,mimeType,size,parents,trashed',
+        })
+      ).data;
+      if (
+        uploaded.trashed ||
+        uploaded.name !== pending.name ||
+        uploaded.mimeType !== pending.mime ||
+        !uploaded.parents?.includes(pending.folder) ||
+        Number(uploaded.size) !== pending.size
+      ) {
+        return res
+          .status(403)
+          .json({ error: 'Uploaded Drive file does not match the authorized recording.' });
       }
       const record = {
-        id: uploadId, userId: uid, title: pending.title, mode: pending.mode,
-        prompt: pending.prompt, duration: pending.duration, kind: pending.kind,
-        mime: pending.mime, driveFileId: fileId, createdAt: new Date().toISOString(),
-        transcript: null, transcriptSegments: [], findings: [], analysisVersion: 2,
-        audioAnalysis: pending.audioAnalysis, analysis: null, metrics: null,
+        id: uploadId,
+        userId: uid,
+        title: pending.title,
+        mode: pending.mode,
+        prompt: pending.prompt,
+        duration: pending.duration,
+        kind: pending.kind,
+        mime: pending.mime,
+        driveFileId: fileId,
+        createdAt: new Date().toISOString(),
+        transcript: null,
+        transcriptSegments: [],
+        findings: [],
+        analysisVersion: 2,
+        audioAnalysis: pending.audioAnalysis,
+        analysis: null,
+        metrics: null,
         analysisError: null,
       };
       await analyzeAudio(record, drive, pending);
