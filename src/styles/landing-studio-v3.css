@@ -1,0 +1,332 @@
+/* Landing studio v3 — visual changes remain scoped to the public landing page.
+   No third-party Pro implementation/source or WebGL shaders. */
+.ml-page .ml-floating-header {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  width: 100%;
+  height: 92px;
+  padding: 12px 20px 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  pointer-events: none;
+}
+.ml-page .ml-floating-navbar {
+  width: 100%;
+  height: auto;
+  max-width: 1190px;
+  min-height: 66px;
+  padding: 0 22px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  border: 1px solid rgb(238 181 220 / 20%);
+  border-radius: 999px;
+  background: rgb(31 26 38 / 83%);
+  box-shadow: 0 12px 38px rgb(0 0 0 / 30%), inset 0 1px rgb(255 255 255 / 7%);
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  pointer-events: auto;
+}
+.ml-page .ml-floating-header.is-compact .ml-floating-navbar {
+  background: rgb(22 19 28 / 94%);
+  box-shadow: 0 8px 26px rgb(0 0 0 / 25%);
+}
+.ml-page .ml-floating-links {display:flex;gap:5px;min-width:0;}
+.ml-page .ml-floating-links .btn {border-radius:20px!important;min-height:32px;height:32px;font-size:12px;padding:0 12px;font-weight:510;}
+.ml-page .ml-floating-links .btn:hover {background:#473348;color:#fceafa;}
+.ml-page .ml-floating-actions {display:flex;align-items:center;justify-content:flex-end;gap:8px;min-width:0;}
+.ml-page .ml-floating-actions .ml-header-cta {
+  border-radius:22px!important;min-height:36px;height:36px;
+  padding:0 15px;white-space:nowrap;font-size:12px;font-weight:600;
+}
+.ml-page .ml-navbar-menu-toggle {display:none;min-height:35px;height:35px;width:35px;padding:0;}
+.ml-page .ml-floating-mobile-menu {display:none;pointer-events:auto;}
+.ml-page .ml-brand .brand-wordmark {font-size:1.04rem;}
+.ml-page :is(#landing-features,#landing-experience,#landing-pipeline,#landing-transform,#landing-faq) {
+  scroll-margin-top: 102px;
+}
+
+/* Premium but restrained two-column hero */
+.ml-page .ml-hero {
+  min-height:0;
+  padding:57px 28px 38px;
+  background:radial-gradient(ellipse at 74% 32%,#392035 0%,transparent 43%),#121018;
+}
+.ml-page .ml-hero-inner {
+  max-width:1240px;
+  gap:clamp(30px,4vw,70px);
+  grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+}
+.ml-page .ml-hero h1 {
+  font-size:clamp(2.95rem,4.2vw,4.55rem);
+  font-weight:620;
+  line-height:1.12;
+  letter-spacing:-.055em;
+  max-width:610px;
+}
+.ml-page .ml-split-text {display:inline;letter-spacing:inherit;}
+.ml-page .ml-split-word {display:inline-block;white-space:nowrap;overflow:hidden;vertical-align:bottom;}
+.ml-page .ml-split-word-inner {display:inline-block;will-change:transform,opacity;}
+.ml-page .ml-hero h1 .gradient-text {display:inline-flex;max-width:100%;font-weight:inherit;}
+.ml-page .ml-hero-text > p {color:#c4bac7;max-width:520px;font-size:1rem;line-height:1.7;}
+.ml-page .ml-hero-actions {margin-top:26px;gap:11px;}
+.ml-page .ml-magnet {display:inline-flex;flex:0 0 auto;}
+.ml-page .ml-magnet > .btn {width:100%;}
+.ml-page .ml-btn-main {font-weight:590;font-size:12px;min-height:42px;height:42px;padding-inline:16px;}
+.ml-page .ml-hero-visual {padding:13px 0 18px;}
+.ml-page .ml-hero-preview {
+  min-height:0;overflow:hidden;
+  border:1px solid #634763;
+  border-radius:16px;
+  box-shadow:0 24px 64px #0007;
+  background:linear-gradient(150deg,#241b29,#18161f);
+  transform:none;
+}
+.ml-page .ml-hero-preview:hover {box-shadow:0 28px 70px #0008;border-color:#91648c;}
+.ml-page .ml-window-toolbar {min-height:56px;background:#241d29;}
+.ml-page .ml-window-body {padding:17px;}
+.ml-page .ml-window-stage {
+  min-height:288px;overflow:hidden;isolation:isolate;position:relative;
+  background:radial-gradient(ellipse at 50% 55%,#54304c 0%,#251b2b 48%,#211a28 100%);
+  border-radius:11px;
+}
+.ml-page .ml-window-stage::before {z-index:-1;}
+.ml-page .ml-voice-strands {
+  position:absolute;inset:8% 0 0;z-index:-1;overflow:hidden;
+  pointer-events:none;opacity:.88;
+  mask-image:linear-gradient(to bottom,transparent,#000 18%,#000 79%,transparent);
+}
+.ml-page .ml-voice-strands svg {position:absolute;inset:0;width:100%;height:100%;}
+.ml-page .ml-strands-glow {
+  position:absolute;inset:20% 28%;border-radius:50%;
+  background:#9f568d3b;filter:blur(39px);
+}
+.ml-page .ml-window-record {position:relative;z-index:2;}
+.ml-page .ml-window-stage-center {position:relative;z-index:2;gap:8px;}
+.ml-page .ml-window-stage-center strong {font-size:1.12rem;font-weight:580;}
+.ml-page .ml-window-audio {position:relative;z-index:2;opacity:.72;max-width:80%;margin-inline:auto;}
+.ml-page .ml-window-progress > div {background:#2b2330;}
+.ml-page .ml-hero-float {border-radius:9px;background:#28202d;color:#f5c9e2;border-color:#755576;box-shadow:0 6px 26px #0006;}
+.ml-page .ml-hero-trust {color:#b5a4b9;margin-top:17px;}
+.ml-page .ml-hero-bottom {margin:46px auto 0;max-width:1240px;align-items:center;}
+.ml-page .ml-hero-scroll-marker {
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;min-width:33px;min-height:48px;
+  padding:4px;background:transparent;border:0;color:#e6a4ca;border-radius:7px;
+}
+.ml-page .ml-hero-scroll-marker:hover {background:#382b39;}
+.ml-page .ml-hero-scroll-line {
+  width:1px;height:25px;display:block;
+  background:linear-gradient(180deg,transparent,#e9a0cc);
+}
+.ml-page .ml-hero-scroll-marker svg {opacity:.84;}
+
+/* Choose / Speak / Reflect / Improve replaces redundant four counters. */
+.ml-page .ml-journey {
+  width:100%;
+  background:#17121b;border-block:1px solid #382c39;
+}
+.ml-page .ml-journey-inner {max-width:1275px;margin:auto;padding:37px 28px 31px;}
+.ml-page .ml-journey-title {text-align:center;max-width:700px;margin:0 auto 25px;}
+.ml-page .ml-journey-title h2 {
+  margin:7px 0;font-size:clamp(1.65rem,2.35vw,2.25rem);
+  font-weight:575;letter-spacing:-.04em;line-height:1.2;
+}
+.ml-page .ml-journey-title p {color:#b8acbb;font-size:12px;}
+.ml-page .ml-journey-stages {display:flex;align-items:center;gap:0;width:100%;}
+.ml-page .ml-journey-step {
+  position:relative;display:flex;flex:1 1 0;min-width:0;align-items:center;gap:12px;
+  padding:16px 10px;background:transparent;border:1px solid transparent;
+  border-radius:11px;text-align:left;color:#f5ebf3;
+  transition:background .18s,border-color .18s;
+}
+.ml-page .ml-journey-step:hover,.ml-page .ml-journey-step.is-selected {
+  background:#2e222f;border-color:#634260;
+}
+.ml-page .ml-journey-icon {
+  width:42px;height:42px;flex:none;display:grid;place-items:center;border:1px solid #714a6a;
+  background:#442b40;border-radius:11px;color:#eeb6d6;
+}
+.ml-page .ml-journey-step-text {display:flex;flex-direction:column;gap:4px;min-width:0;}
+.ml-page .ml-journey-step-text strong {font-size:14px;font-weight:590;}
+.ml-page .ml-journey-step-text small {font-size:10px;color:#bcb0c0;line-height:1.45;}
+.ml-page .ml-journey-selected {position:absolute;right:6px;top:7px;color:#e2a8d0;}
+.ml-page .ml-journey-connector {display:block;position:relative;flex:0 0 5%;height:1px;background:#61405d;}
+.ml-page .ml-journey-connector-beam {
+  position:absolute;inset:0;display:block;transform-origin:left center;
+  background:linear-gradient(90deg,#da79ae,#f5c0de);
+  box-shadow:0 0 9px #b85f9655;
+}
+.ml-page .ml-journey-bottom {
+  display:flex;justify-content:space-between;align-items:center;gap:30px;
+  padding-top:20px;margin-top:18px;border-top:1px solid #413244;
+}
+.ml-page .ml-journey-bottom p {font-size:12px;line-height:1.6;color:#c8bacb;max-width:760px;}
+.ml-page .ml-journey-bottom p strong {font-weight:620;color:#f3c2dd;}
+.ml-page .ml-journey-action {white-space:nowrap;border-radius:8px!important;min-height:36px;height:36px;}
+
+/* Magic Bento: six real features, interactive cursor edge light and no fake numbers. */
+.ml-page .ml-overview {max-width:1290px;padding:73px 26px 86px;}
+.ml-page .ml-section-intro {margin-bottom:29px;}
+.ml-page .ml-section-intro h2 {font-size:clamp(2rem,3.1vw,3.3rem);}
+.ml-page .ml-magic-bento {
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:13px;
+}
+.ml-page .ml-bento-card {
+  --spot-x:50%;--spot-y:50%;
+  position:relative;isolation:isolate;
+  min-width:0;min-height:245px;grid-column:span 3;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+  padding:19px;text-align:left;
+  background:linear-gradient(145deg,#241b29,#1c1923 72%);color:#f4ecf4;
+  border:1px solid #504053;border-radius:13px;
+  box-shadow:none;overflow:hidden;cursor:pointer;
+  transition:border-color .2s ease,box-shadow .2s ease;
+}
+.ml-page .ml-bento-card::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;
+  background:radial-gradient(280px circle at var(--spot-x) var(--spot-y),#d48bb32a,transparent 62%);
+  transition:opacity .2s;
+}
+.ml-page .ml-bento-card:hover::before,.ml-page .ml-bento-card:focus-visible::before {opacity:1;}
+.ml-page .ml-bento-card:hover,.ml-page .ml-bento-card:focus-visible {
+  border-color:#b47fa7;box-shadow:0 9px 24px #0004;
+}
+.ml-page .ml-bento-card--wide {grid-column:span 6;}
+.ml-page .ml-bento-card-heading {position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.ml-page .ml-bento-card-heading > span {display:flex;gap:8px;align-items:center;font-size:11px;font-weight:560;color:#e6b0cf;}
+.ml-page .ml-bento-card-heading svg {flex:none;}
+.ml-page .ml-bento-open {color:#a68ea8;transition:transform .2s,color .2s;}
+.ml-page .ml-bento-card:hover .ml-bento-open {transform:translate(2px,-2px);color:#ffd3e9;}
+.ml-page .ml-bento-card-copy {position:relative;z-index:2;margin-top:auto;max-width:330px;}
+.ml-page .ml-bento-card-copy h3 {font-size:clamp(1.08rem,1.5vw,1.48rem);font-weight:575;line-height:1.25;letter-spacing:-.03em;margin:0 0 7px;}
+.ml-page .ml-bento-card-copy p {font-size:11.5px;line-height:1.58;color:#b9aebf;max-width:290px;}
+.ml-page .ml-bento-card--wide .ml-bento-card-copy {max-width:280px;}
+.ml-page .ml-bento-studio-visual {position:absolute;top:51px;right:18px;width:48%;height:145px;z-index:1;}
+.ml-page .ml-bento-camera-frame {
+  position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;
+  border:1px solid #93688d;border-radius:11px;background:radial-gradient(circle,#62415e,#332439 73%);
+}
+.ml-page .ml-bento-record-dot {position:absolute;top:9px;left:10px;color:#f3b6d8;font-size:8px;font-weight:730;letter-spacing:.1em;}
+.ml-page .ml-bento-camera-orb {display:grid;place-items:center;color:#e8a6cd;}
+.ml-page .ml-bento-camera-caption {position:absolute;bottom:9px;left:10px;color:#c6a2ba;font-size:8px;letter-spacing:.13em;}
+.ml-page .ml-bento-studio-bubble {
+  display:flex;align-items:center;gap:5px;position:absolute;right:-6px;bottom:-10px;
+  background:#302437;border:1px solid #8b5c80;border-radius:7px;padding:6px 8px;
+  font-size:10px;color:#f4cde0;box-shadow:0 7px 16px #0005;
+}
+.ml-page .ml-bento-wave {height:54px;display:flex;align-items:center;justify-content:center;gap:4px;margin:14px auto 17px;}
+.ml-page .ml-bento-wave i {
+  display:block;width:3px;height:var(--height);background:#d988b5;border-radius:3px;
+  animation:ml-bento-wave 1.2s ease-in-out var(--delay) infinite alternate;
+}
+.ml-page .ml-bento-coach-art {display:flex;flex-direction:column;gap:7px;margin:12px 0 17px;}
+.ml-page .ml-bento-coach-art span {
+  display:flex;align-items:center;gap:8px;padding:6px 9px;
+  border:1px solid #49384b;background:#29232e;border-radius:7px;
+  font-size:10px;color:#d7c5d8;
+}
+.ml-page .ml-bento-coach-art svg {color:#d792bd;}
+.ml-page .ml-bento-word-art {display:flex;flex-direction:column;gap:3px;align-items:flex-start;margin:16px 0 22px;}
+.ml-page .ml-bento-word-art > span {font-size:27px;color:#eaa4d0;letter-spacing:-.04em;}
+.ml-page .ml-bento-word-art > small {font-size:10px;color:#b9adbf;}
+.ml-page .ml-bento-topic-art {margin:14px 0 20px;display:flex;flex-direction:column;gap:8px;}
+.ml-page .ml-bento-topic-art span {font-size:12px;color:#e8dbe8;line-height:1.4;}
+.ml-page .ml-bento-topic-art small {font-size:9px;color:#b790af;}
+.ml-page .ml-bento-insight-art {
+  position:absolute;top:53px;right:20px;width:47%;height:148px;
+  display:flex;flex-direction:column;gap:4px;
+  background:#29212e;border-radius:9px;border:1px solid #5a4058;padding:11px;
+}
+.ml-page .ml-bento-insight-header {display:flex;justify-content:space-between;font-size:9px;color:#dfadcb;letter-spacing:.06em;}
+.ml-page .ml-bento-insight-art svg {width:100%;height:86px;}
+.ml-page .ml-bento-chart-note {font-size:8px;color:#ae9bad;}
+
+/* Align the studio delivery statement and playable preview cards */
+.ml-page .ml-feature-row {min-height:0;align-items:center;gap:clamp(35px,5vw,75px);padding-block:71px;}
+.ml-page .ml-feature-copy {padding-block:8px;}
+.ml-page .ml-feature-copy h2 {margin:17px 0 17px;font-size:clamp(2.15rem,3.15vw,3.4rem);line-height:1.17;font-weight:570;}
+.ml-page .ml-feature-copy > p {font-size:14px;line-height:1.76;}
+.ml-page .ml-feature-list {margin-top:22px;gap:11px;}
+.ml-page .ml-feature-visual {display:flex;flex-direction:column;justify-content:center;min-width:0;}
+.ml-page .ml-visual-two {gap:12px;align-items:stretch;}
+.ml-page .ml-feature-visual .ml-voice-pill--feature {margin:0 0 15px auto;}
+.ml-page .muni-media-panel {min-height:330px;}
+.ml-page .ml-transform-section {padding-block:77px;}
+.ml-page .ml-transform-heading h2 {font-size:clamp(2.1rem,3.2vw,3.35rem);font-weight:570;}
+.ml-page .ml-final-call {padding-block:76px;}
+@keyframes ml-bento-wave {from{transform:scaleY(.46);opacity:.55;}to{transform:scaleY(1.06);opacity:1;}}
+@media(max-width:1000px){
+  .ml-page .ml-journey-stages {flex-wrap:wrap;gap:8px;}
+  .ml-page .ml-journey-step {flex:1 0 calc(50% - 20px);}
+  .ml-page .ml-journey-connector {display:none;}
+  .ml-page .ml-magic-bento {grid-template-columns:repeat(6,minmax(0,1fr));}
+  .ml-page .ml-bento-card {grid-column:span 3;}
+  .ml-page .ml-bento-card--wide {grid-column:span 6;}
+}
+@media(max-width:760px){
+  .ml-page .ml-floating-header {height:80px;padding:10px 13px 0;}
+  .ml-page .ml-floating-navbar {min-height:60px;padding:0 15px;grid-template-columns:1fr auto;gap:10px;}
+  .ml-page .ml-floating-links {display:none;}
+  .ml-page .ml-navbar-menu-toggle {display:inline-flex;}
+  .ml-page .ml-floating-mobile-menu {
+    position:absolute;top:76px;left:13px;right:13px;
+    display:flex;flex-direction:column;gap:3px;max-width:720px;margin:auto;
+    padding:11px;border:1px solid #725373;border-radius:15px;
+    background:rgb(30 24 36 / 97%);box-shadow:0 19px 40px #0008;
+    backdrop-filter:blur(18px);
+  }
+  .ml-page .ml-floating-mobile-menu button {
+    border:0;border-radius:9px;background:transparent;color:#f4e8f5;
+    min-height:42px;padding:9px 13px;font-size:13px;text-align:left;
+  }
+  .ml-page .ml-floating-mobile-menu button:hover {background:#453247;}
+  .ml-page .ml-hero {padding:51px 17px 40px;}
+  .ml-page .ml-hero-inner {grid-template-columns:1fr;max-width:660px;gap:40px;}
+  .ml-page .ml-hero-text {text-align:center;}
+  .ml-page .ml-hero h1 {margin-inline:auto;font-size:clamp(2.25rem,8.8vw,3.7rem);}
+  .ml-page .ml-hero-text > p {margin-inline:auto;}
+  .ml-page .ml-hero-actions,.ml-page .ml-hero-trust {justify-content:center;}
+  .ml-page .ml-hero-preview {width:100%;max-width:650px;margin:auto;}
+  .ml-page .ml-hero-bottom {margin-top:43px;}
+  .ml-page .ml-journey-inner {padding:30px 18px;}
+  .ml-page .ml-overview {padding:61px 18px 65px;}
+  .ml-page .ml-feature-row,.ml-page .ml-feature-row.is-reverse {padding:61px 18px;grid-template-columns:1fr;gap:24px;}
+  .ml-page .ml-feature-copy {max-width:620px;}
+  .ml-page .ml-magic-bento {gap:11px;}
+}
+@media(max-width:520px){
+  .ml-page .ml-header-cta {font-size:11px!important;padding-inline:11px!important;}
+  .ml-page .ml-brand .brand-wordmark {font-size:14px!important;}
+  .ml-page .ml-hero h1 {font-size:clamp(2.05rem,8.4vw,2.75rem);}
+  .ml-page .ml-hero-visual {padding:8px 0 18px;}
+  .ml-page .ml-window-stage {min-height:247px;}
+  .ml-page .ml-window-body {padding:11px;}
+  .ml-page .ml-window-progress > div {padding:9px;}
+  .ml-page .ml-journey-stages {display:grid;grid-template-columns:1fr;gap:6px;}
+  .ml-page .ml-journey-step {width:100%;padding:11px;}
+  .ml-page .ml-journey-bottom {flex-direction:column;align-items:flex-start;gap:13px;}
+  .ml-page .ml-magic-bento {grid-template-columns:1fr;}
+  .ml-page .ml-bento-card,.ml-page .ml-bento-card--wide {grid-column:1;min-height:222px;}
+  .ml-page .ml-bento-card--voice,.ml-page .ml-bento-card--coach,.ml-page .ml-bento-card--vocabulary,.ml-page .ml-bento-card--topics {min-height:200px;}
+  .ml-page .ml-bento-studio-visual {width:47%;right:14px;top:49px;height:133px;}
+  .ml-page .ml-bento-insight-art {width:47%;right:14px;top:45px;height:124px;}
+  .ml-page .ml-bento-card--wide .ml-bento-card-copy {max-width:47%;}
+  .ml-page .ml-bento-card-copy h3 {font-size:1.15rem;}
+  .ml-page .ml-bento-card-copy p {font-size:11px;}
+  .ml-page .ml-feature-copy h2 {font-size:clamp(2rem,7.4vw,2.8rem);}
+}
+@media(prefers-reduced-motion:reduce){
+  .ml-page .ml-bento-wave i {animation:none!important;}
+  .ml-page .ml-bento-card,
+  .ml-page .ml-floating-navbar,
+  .ml-page .ml-journey-step {transition:none!important;}
+}
