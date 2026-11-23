@@ -139,15 +139,6 @@ export default function LearningNudgeOverlay({
     setPreviewing(false);
   }, [remaining, expanded, held, isTicker]);
 
-  useEffect(() => {
-    if (!settings.enabled && !previewing) {
-      setExpanded(false);
-      setTickerVisible(false);
-      setHistory([]);
-      setUnread(false);
-    }
-  }, [settings.enabled, previewing]);
-
   const show = () => {
     if (!active) return;
     setSelected(0);
@@ -218,6 +209,9 @@ export default function LearningNudgeOverlay({
       >
         {!expanded && !isTicker ? (
           <div className="learning-companion-compact">
+            <span role="status" aria-live="polite" className="sr-only">
+              {unread ? 'A new learning suggestion is ready.' : ''}
+            </span>
             <button
               type="button"
               className="learning-companion-open"
