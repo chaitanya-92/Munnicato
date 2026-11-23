@@ -1,74 +1,34 @@
-import React, { useLayoutEffect } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
+import React, { useLayoutEffect, useState } from 'react';
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
-  BookOpen,
   CheckCircle2,
   ChevronDown,
-  CircleDot,
   Clock3,
-  GraduationCap,
   Headphones,
-  Lightbulb,
   LockKeyhole,
   Mic2,
   PanelTop,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
-  Video,
-  WandSparkles,
 } from 'lucide-react';
-import CountUp from '../components/reactbits/CountUp.jsx';
 import GradientText from '../components/reactbits/GradientText.jsx';
 import Logo from '../components/Logo.jsx';
-import {
-  Globe,
-  InstrumentDial,
-  ParticleChart,
-  SimpleGraph,
-} from '../components/landing/DataMediaBasics.jsx';
-import { SignalMap, WaveformPlayer } from '../components/landing/DataMediaScenes.jsx';
+import { InstrumentDial, ParticleChart, SimpleGraph } from '../components/landing/DataMediaBasics.jsx';
+import { WaveformPlayer } from '../components/landing/DataMediaScenes.jsx';
 import MagicPracticeTransform from '../components/landing/MagicPracticeTransform.jsx';
 import SpeakingParallaxPills from '../components/landing/SpeakingParallaxPills.jsx';
 import SpeakingPipeline from '../components/landing/SpeakingPipeline.jsx';
 import CommunicationLogoLoop from '../components/landing/CommunicationLogoLoop.jsx';
 import VoicePill from '../components/landing/VoicePill.jsx';
-
-const highlights = [
-  {
-    icon: Video,
-    heading: 'Video Studio',
-    text: 'Practice in front of your camera. Replay and review how you deliver each idea.',
-  },
-  {
-    icon: Mic2,
-    heading: 'Voice Recorder',
-    text: 'Keep the camera off and work on articulation, pacing and vocal clarity.',
-  },
-  {
-    icon: GraduationCap,
-    heading: 'Focused Coach',
-    text: 'Pick one improvement target and follow an actionable speaking drill.',
-  },
-  {
-    icon: BookOpen,
-    heading: 'Daily Vocabulary',
-    text: 'Hear useful words, make your own sentences and revisit them.',
-  },
-  {
-    icon: Lightbulb,
-    heading: 'Speaking Topics',
-    text: 'Explore conversation prompts and talk through them for five minutes.',
-  },
-  {
-    icon: TrendingUp,
-    heading: 'Progress & Insights',
-    text: 'Review your own sessions and track your practice over time.',
-  },
-];
+import SplitText from '../components/reactbits/SplitText.jsx';
+import AnimatedContent from '../components/reactbits/AnimatedContent.jsx';
+import Magnet from '../components/reactbits/Magnet.jsx';
+import StudioStrands from '../components/reactbits/StudioStrands.jsx';
+import MagicBento from '../components/landing/MagicBento.jsx';
+import CommunicationJourney from '../components/landing/CommunicationJourney.jsx';
 
 const questions = [
   {
@@ -150,10 +110,17 @@ function ShowcaseFeature({
   );
 }
 
-export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = false }) {
+export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenFeature, connected = false }) {
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
-  const { scrollYProgress } = useScroll();
+  const { scrollY, scrollYProgress } = useScroll();
+  const [navCondensed, setNavCondensed] = useState(false);
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    setNavCondensed((previous) => {
+      const next = latest > 72;
+      return next === previous ? previous : next;
+    });
+  });
   const progressScale = useSpring(scrollYProgress, { stiffness: 110, damping: 32, mass: 0.25 });
   useLayoutEffect(() => {
     // Direct navigation and reload of #welcome should start at the hero,
@@ -174,7 +141,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
     });
   return (
     <div className="ml-page" data-testid="landing-page">
-      <header className="ml-header">
+      <motion.header className={'ml-header' + (navCondensed ? ' is-condensed' : '')} layout="position">
         <motion.div
           className="ml-scroll-progress"
           style={{ scaleX: progressScale }}
@@ -224,7 +191,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
             <ArrowUpRight size={16} aria-hidden="true" />
           </button>
         </div>
-      </header>
+      </motion.header>
 
       <main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
@@ -236,38 +203,11 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
                 <span className="ml-pulse-dot" /> YOUR COMMUNICATION, REIMAGINED
               </div>
               <h1 id="landing-main-title">
+                <span className="ml-line-clip"><SplitText text="Speak with clarity." delay={0.16} /></span>
                 <span className="ml-line-clip">
-                  <motion.span
-                    className="ml-line-content"
-                    initial={reduced ? false : { opacity: 0, y: '105%' }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: reduced ? 0 : 0.85,
-                      ease: [0.16, 1, 0.3, 1],
-                      delay: 0.12,
-                    }}
-                  >
-                    Speak with clarity.
-                  </motion.span>
-                </span>
-                <span className="ml-line-clip">
-                  <motion.span
-                    className="ml-line-content"
-                    initial={reduced ? false : { opacity: 0, y: '105%' }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{
-                      duration: reduced ? 0 : 0.95,
-                      ease: [0.16, 1, 0.3, 1],
-                      delay: 0.3,
-                    }}
-                  >
-                    <GradientText
-                      colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
-                      animationSpeed={7}
-                    >
-                      Make it count.
-                    </GradientText>
-                  </motion.span>
+                  <GradientText colors={['#efa8d3','#cab6ec','#f1b1d3']} animationSpeed={10}>
+                    Make it count.
+                  </GradientText>
                 </span>
               </h1>
               <p>
@@ -275,14 +215,12 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
                 everyday conversations into a skill you can strengthen.
               </p>
               <div className="ml-hero-actions">
-                <button
-                  type="button"
-                  className="btn btn-primary ml-btn-main"
-                  onClick={onOpenWorkspace}
-                >
-                  <Mic2 size={18} aria-hidden="true" /> Start your first session{' '}
-                  <ArrowRight size={18} aria-hidden="true" />
-                </button>
+                <Magnet>
+                  <button type="button" className="btn btn-primary ml-btn-main" onClick={onOpenWorkspace}>
+                    <Mic2 size={18} aria-hidden="true" /> Start your first session
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </button>
+                </Magnet>
                 <button
                   type="button"
                   className="btn btn-outline ml-btn-main ml-btn-secondary"
@@ -296,7 +234,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
                 <LockKeyhole size={16} aria-hidden="true" /> Invite-only workspace
               </div>
             </motion.div>
-            <div className="ml-hero-visual">
+            <AnimatedContent className="ml-hero-visual" distance={20}>
               <motion.div
                 {...reveal}
                 whileHover={reduced ? undefined : { y: -6, transition: { duration: 0.24 } }}
@@ -315,6 +253,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
                 </div>
                 <div className="ml-window-body">
                   <div className="ml-window-stage">
+                    <StudioStrands />
                     <div className="ml-window-record">
                       <span /> SESSION READY
                     </div>
@@ -368,31 +307,17 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
                 <Sparkles size={15} /> Practice with intention
               </span>
               <VoicePill variant="hero" onOpenVoice={onOpenVoice} />
-            </div>
+            </AnimatedContent>
           </div>
           <div className="ml-hero-bottom">
             <span>YOUR VOICE IS WORTH WORKING ON</span>
-            <span className="ml-hero-scroll">
-              SCROLL TO EXPLORE <ChevronDown size={15} />
-            </span>
+            <button type="button" className="ml-hero-scroll ml-scroll-indicator" onClick={() => scrollTo('landing-features')} aria-label="Scroll to Platform section">
+              <span className="ml-scroll-line" aria-hidden="true" /> Explore the platform
+            </button>
           </div>
         </section>
 
-        <section className="ml-metrics" aria-label="What Munnicato offers">
-          {[
-            { to: 2, label: 'Recording formats', suffix: '' },
-            { to: 5, label: 'Minutes per focus session', suffix: '' },
-            { to: 3, label: 'Vocabulary cards per day', suffix: '' },
-            { to: 5, label: 'Daily practice slots', suffix: '' },
-          ].map((item) => (
-            <div key={item.label} className="ml-metric">
-              <strong>
-                <CountUp to={item.to} duration={1.1} suffix={item.suffix} />
-              </strong>
-              <span>{item.label}</span>
-            </div>
-          ))}
-        </section>
+        <CommunicationJourney />
 
         <CommunicationLogoLoop />
 
@@ -409,26 +334,7 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
               text="Everything connects: thoughtful prompts, clear recording tools, focused feedback and a simple routine you can return to."
             />
           </motion.div>
-          <div className="ml-overview-grid">
-            {highlights.map(({ icon: Icon, heading, text }, i) => (
-              <motion.article
-                {...reveal}
-                transition={{ ...reveal.transition, delay: reduced ? 0 : (i % 3) * 0.1 }}
-                key={heading}
-                className="ml-overview-card"
-              >
-                <div className="ml-overview-card-top">
-                  <span>0{i + 1} / FEATURE</span>
-                  <Icon size={20} aria-hidden="true" />
-                </div>
-                <h3>{heading}</h3>
-                <p>{text}</p>
-                <span className="ml-overview-arrow">
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </span>
-              </motion.article>
-            ))}
-          </div>
+          <MagicBento onOpenFeature={onOpenFeature} />
         </section>
 
         <SpeakingPipeline onOpenWorkspace={onOpenWorkspace} />
@@ -480,29 +386,8 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
             </div>
           </ShowcaseFeature>
 
-          <section className="ml-map-section" aria-labelledby="ml-map-title">
-            <motion.div {...reveal} className="ml-map-heading">
-              <div>
-                <span className="ml-kicker">
-                  <CircleDot size={15} aria-hidden="true" /> 03 / REAL-LIFE CONFIDENCE
-                </span>
-                <h2 id="ml-map-title">
-                  One voice. <em>Every kind of conversation.</em>
-                </h2>
-                <p>
-                  Interview. Present. Explain. Listen. Build the skills that carry from one
-                  conversation to the next.
-                </p>
-              </div>
-              <div className="ml-map-tag">Communication is a skill for every setting.</div>
-            </motion.div>
-            <motion.div {...reveal} className="ml-wide-visual">
-              <SignalMap />
-            </motion.div>
-          </section>
-
           <ShowcaseFeature
-            overline="04 / STORYTELLING & PRESENCE"
+            overline="03 / STORYTELLING & PRESENCE"
             title={
               <>
                 Make your message <em>stay with people.</em>
@@ -519,24 +404,6 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, connected = 
             <SpeakingParallaxPills onOpenWorkspace={onOpenWorkspace} />
           </ShowcaseFeature>
 
-          <ShowcaseFeature
-            reverse
-            overline="05 / YOUR WORLD"
-            title={
-              <>
-                What you practice here <em>travels with you.</em>
-              </>
-            }
-            text="From a classroom explanation to a meeting or a difficult conversation, improve the foundation you bring to every room."
-            features={[
-              'Speaking prompts for ordinary and professional situations',
-              'Three daily vocabulary words with pronunciation',
-              'Daily practice without public leaderboards',
-            ]}
-            illustrationLabel="Animated conceptual globe for practice settings"
-          >
-            <Globe />
-          </ShowcaseFeature>
         </div>
 
         <section id="landing-faq" className="ml-faq" aria-labelledby="ml-faq-title">
