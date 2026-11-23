@@ -30,6 +30,7 @@ import QuestionsView from './views/QuestionsView.jsx';
 import SpeakingTopicsView from './views/SpeakingTopicsView.jsx';
 import SettingsView from './views/SettingsView.jsx';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
+import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
 import { isView } from './config/navigation.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 export default function App() {
@@ -41,6 +42,9 @@ export default function App() {
   const setSidebarCollapsed = useUiSetter('setSidebarCollapsed');
   const mobileNavOpen = useUiSelector((state) => state.mobileNavOpen);
   const setMobileNavOpen = useUiSetter('setMobileNavOpen');
+  const tooltipEnabled = useUiSelector((state) => state.tooltipEnabled);
+  const setTooltipEnabled = useUiSetter('setTooltipEnabled');
+  const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
   const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
@@ -91,7 +95,8 @@ export default function App() {
   const settingsAccountRef = useRef(null);
   settingsAccountRef.current = status?.connected ? status?.user?.id : null;
   const unsavedLearningSettings =
-    JSON.stringify(learningDraft) !== JSON.stringify(learningSettings);
+    JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
+    tooltipDraft !== tooltipEnabled;
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
 
@@ -133,7 +138,7 @@ export default function App() {
 
   // Draft changes are local. Only the Save settings button sends a PUT.
   const saveLearningSettings = async (draft) => {
-    if (!status?.connected || learningSettingsLoading || learningSettingsSaving) return false;
+    if (learningSettingsLoading || learningSettingsSaving) return false;
     let validated;
     try {
       validated = validateLearningSettings(draft);
@@ -141,7 +146,19 @@ export default function App() {
       setLearningSettingsError(cause.message);
       return false;
     }
-    if (JSON.stringify(validated) === JSON.stringify(learningSettings)) return true;
+    const cloudChanged = JSON.stringify(validated) !== JSON.stringify(learningSettings);
+    const tooltipChanged = tooltipDraft !== tooltipEnabled;
+    if (!cloudChanged && !tooltipChanged) return true;
+
+    // Tooltip visibility is a browser-only UI setting. Saving only this
+    // preference must never issue a redundant settings PUT request.
+    if (!cloudChanged) {
+      setTooltipEnabled(tooltipDraft);
+      setLearningSettingsError('');
+      setMessage('Tooltip preference saved.');
+      return true;
+    }
+    if (!status?.connected) return false;
     const userId = status.user.id;
     setLearningSettingsSaving(true);
     setLearningSettingsError('');
@@ -156,6 +173,9 @@ export default function App() {
       setLearningSettings(normalized);
       setLearningDraft(normalized);
       setNudgeSuppressed(false);
+      // Commit local-only preferences after the cloud save succeeds, avoiding
+      // half-saved Settings state if the cloud request failed.
+      if (tooltipChanged) setTooltipEnabled(tooltipDraft);
       setMessage('Settings saved successfully.');
       return true;
     } catch (cause) {
@@ -753,6 +773,7 @@ export default function App() {
     <div
       data-theme={theme}
       className={'workspace-shell min-h-screen' + (sidebarCollapsed ? ' shell-collapsed' : '')}
+      data-tooltips={tooltipEnabled ? 'on' : 'off'}
     >
       <Header
         status={status}
@@ -856,10 +877,14 @@ export default function App() {
                 onSidebarCollapsed={setSidebarCollapsed}
                 theme={theme}
                 onThemeChange={setTheme}
+                tooltipEnabled={tooltipDraft}
+                savedTooltipEnabled={tooltipEnabled}
+                onTooltipChange={setTooltipDraft}
                 onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}
                 onSave={() => saveLearningSettings(learningDraft)}
                 onDiscard={() => {
                   setLearningDraft({ ...learningSettings });
+                  setTooltipDraft(tooltipEnabled);
                   setLearningSettingsError('');
                 }}
                 onPreview={(draft) => {
@@ -921,6 +946,22 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </main>
+      <TooltipHelpNudge
+        enabled={tooltipEnabled}
+        onOpenSettings={() => {
+          const result = navigate('settings');
+          if (result !== false) {
+            window.setTimeout(() => {
+              document.getElementById('tooltip-preferences')?.scrollIntoView({
+                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  ? 'auto'
+                  : 'smooth',
+                block: 'start',
+              });
+            }, 250);
+          }
+        }}
+      />
       <LearningNudgeOverlay
         settings={{ ...learningSettings, enabled: learningSettings.enabled && !nudgeSuppressed }}
         paused={
