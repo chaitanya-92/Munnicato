@@ -5,6 +5,7 @@ import App from './App.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 import './styles/library-polish.css';
+import './styles/ui-system.css';
 
 const container = document.getElementById('root');
 
