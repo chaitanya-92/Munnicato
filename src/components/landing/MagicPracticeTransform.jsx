@@ -65,9 +65,10 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
   const reducedMotion = useReducedMotion();
   const [step, setStep] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [manualHold, setManualHold] = useState(false);
   const current = stages[step];
   const Icon = current.icon;
-  const autoplay = inView && !paused && !reducedMotion;
+  const autoplay = inView && !paused && !manualHold && !reducedMotion;
 
   useEffect(() => {
     if (!autoplay) return undefined;
@@ -75,9 +76,16 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
     return () => window.clearInterval(interval);
   }, [autoplay]);
 
+  useEffect(() => {
+    if (!manualHold) return undefined;
+    // Clicking a tab should not permanently disable auto-rotation.
+    const timeout = window.setTimeout(() => setManualHold(false), 8000);
+    return () => window.clearTimeout(timeout);
+  }, [manualHold, step]);
+
   const selectStep = (index) => {
     setStep(index);
-    setPaused(true);
+    setManualHold(true);
   };
 
   return (
