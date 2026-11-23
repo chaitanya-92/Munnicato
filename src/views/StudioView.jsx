@@ -57,7 +57,7 @@ export default function StudioView({
           </span>
         </div>
       )}
-      <section id="studio" className="studio-workspace w-full pt-4 pb-5">
+      <section id="studio" className="studio-workspace w-full pt-4 pb-5 ui-reveal">
         <div className="card border border-base-300 bg-base-100 p-4 sm:p-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <div>
