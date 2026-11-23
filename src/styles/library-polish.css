@@ -29,20 +29,28 @@
   font-weight: 650;
   cursor: pointer;
 }
-.recording-library-tab:hover { color: #fff; background: #2b313b; }
+.recording-library-tab:hover {
+  color: #fff;
+  background: #2b313b;
+}
 .recording-library-tab.is-active,
 .recording-library-tab[aria-selected='true'] {
   background: #3b2938;
   color: #ffd4e8;
   border-color: #80516d;
 }
-.recording-library-tab:focus-visible { outline: 2px solid #e780b0; outline-offset: 3px; }
+.recording-library-tab:focus-visible {
+  outline: 2px solid #e780b0;
+  outline-offset: 3px;
+}
 .recordings-page .recordings-grid > article.card {
   min-width: 0;
   background: #1f232b;
   border-color: #39404b;
   border-radius: 13px;
-  transition: border-color 180ms, box-shadow 180ms;
+  transition:
+    border-color 180ms,
+    box-shadow 180ms;
 }
 .recordings-page .recordings-grid > article.card:hover {
   border-color: #674961;
@@ -55,8 +63,13 @@
   gap: 9px;
   padding: 14px;
 }
-.recordings-page .recording-card-actions { margin-top: auto !important; padding-top: 12px; }
-.recordings-page .recording-card-actions .btn { cursor: pointer; }
+.recordings-page .recording-card-actions {
+  margin-top: auto !important;
+  padding-top: 12px;
+}
+.recordings-page .recording-card-actions .btn {
+  cursor: pointer;
+}
 
 /* Custom audio playback, styled for both cards and the review dialog. */
 .recording-media.recording-audio-player {
@@ -117,10 +130,24 @@
   background: #472d41;
   color: #f39ac4;
 }
-.recording-audio-heading-text { display: flex; flex-direction: column; min-width: 0; gap: 3px; }
-.recording-audio-heading-text strong { font-size: 13px; font-weight: 700; }
-.recording-audio-heading-text small { font-size: 11px; color: #a6adbc; }
-.recording-audio-volume-icon { margin-left: auto; color: #bd9eb5; }
+.recording-audio-heading-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+.recording-audio-heading-text strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.recording-audio-heading-text small {
+  font-size: 11px;
+  color: #a6adbc;
+}
+.recording-audio-volume-icon {
+  margin-left: auto;
+  color: #bd9eb5;
+}
 .recording-audio-waveform {
   display: flex;
   align-items: center;
@@ -162,10 +189,15 @@
   color: #fff;
   cursor: pointer;
 }
-.recording-audio-play:hover { background: #d34c87; }
+.recording-audio-play:hover {
+  background: #d34c87;
+}
 .recording-audio-play:focus-visible,
 .recording-audio-speed:focus-visible,
-.recording-audio-seek:focus-visible { outline: 2px solid #ffafd2; outline-offset: 3px; }
+.recording-audio-seek:focus-visible {
+  outline: 2px solid #ffafd2;
+  outline-offset: 3px;
+}
 .recording-audio-time {
   min-width: 29px;
   font-size: 11px;
@@ -180,7 +212,10 @@
   accent-color: #ef80b0;
   cursor: pointer;
 }
-.recording-audio-seek:disabled { opacity: 0.4; cursor: not-allowed; }
+.recording-audio-seek:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
 .recording-audio-speed {
   flex: 0 0 auto;
   min-width: 36px;
@@ -193,7 +228,9 @@
   font-weight: 700;
   cursor: pointer;
 }
-.recording-audio-speed:hover { background: #484051; }
+.recording-audio-speed:hover {
+  background: #484051;
+}
 .recording-audio-error {
   display: flex;
   gap: 7px;
@@ -202,7 +239,9 @@
   font-size: 11px;
   line-height: 1.4;
 }
-.recording-video-player video { width: 100%; }
+.recording-video-player video {
+  width: 100%;
+}
 .recording-video-player video::-webkit-media-controls-picture-in-picture-button {
   display: none !important;
 }
@@ -240,7 +279,9 @@
   border: 1px solid #5a6474;
   border-radius: 999px;
   background: #303743;
-  transition: background-color 150ms, border-color 150ms;
+  transition:
+    background-color 150ms,
+    border-color 150ms;
   pointer-events: none;
 }
 .settings-page .settings-switch-thumb {
@@ -251,7 +292,9 @@
   background: #d9dfe9;
   box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
   transform: translateX(0);
-  transition: transform 150ms, background-color 150ms;
+  transition:
+    transform 150ms,
+    background-color 150ms;
 }
 .settings-page .settings-switch.is-on .settings-switch-track {
   background: #c43b78;
@@ -266,7 +309,9 @@
   outline-offset: 3px;
 }
 .settings-page .settings-switch-input:disabled,
-.settings-page .settings-switch-input:disabled + .settings-switch-track { cursor: not-allowed; }
+.settings-page .settings-switch-input:disabled + .settings-switch-track {
+  cursor: not-allowed;
+}
 .settings-savebar {
   position: sticky;
   bottom: 12px;
@@ -288,9 +333,18 @@
   flex-direction: column;
   gap: 5px;
 }
-.settings-savebar-copy strong { font-size: 13px; color: #f5e7ee; }
-.settings-savebar-copy span { font-size: 11px; line-height: 1.5; color: #b7adbb; }
-.settings-savebar .settings-footer-actions { padding: 0; }
+.settings-savebar-copy strong {
+  font-size: 13px;
+  color: #f5e7ee;
+}
+.settings-savebar-copy span {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #b7adbb;
+}
+.settings-savebar .settings-footer-actions {
+  padding: 0;
+}
 
 /* Review: compact modal, neutral analysis notice and true dark metrics. */
 [data-theme='munnicato'] .recording-details-modal {
@@ -311,7 +365,10 @@
   gap: 10px;
   min-width: 0;
 }
-.recording-details-subtitle { color: #aeb6c5; font-size: 11px; }
+.recording-details-subtitle {
+  color: #aeb6c5;
+  font-size: 11px;
+}
 .recording-details-section {
   padding: 16px;
   border: 1px solid #383f4b;
@@ -325,14 +382,51 @@
   align-items: flex-start;
   justify-content: space-between;
 }
-.recording-details-info h4 { font-size: 13px; font-weight: 700; color: #f2f2f5; }
-.recording-details-info p { color: #abb5c4; font-size: 12px; }
-.recording-review-tabs { background: #252a33; border: 1px solid #404753; border-radius: 10px; }
-.recording-review-tabs .tab { color: #b7beca; border-radius: 8px; }
-.recording-review-tabs .tab.tab-active { color: #f7dce9; background: #4a3040; border: 1px solid #86536c; }
-.recording-review-empty { display: flex; flex-direction: column; gap: 8px; align-items: center; padding: 24px 14px; border: 1px dashed #4b5261; border-radius: 10px; background: #252a34; color: #afbaca; text-align: center; font-size: 12px; }
-.recording-review-empty strong { color: #e7eaf1; font-size: 13px; }
-.recording-details-metrics { display: grid; gap: 9px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.recording-details-info h4 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f2f2f5;
+}
+.recording-details-info p {
+  color: #abb5c4;
+  font-size: 12px;
+}
+.recording-review-tabs {
+  background: #252a33;
+  border: 1px solid #404753;
+  border-radius: 10px;
+}
+.recording-review-tabs .tab {
+  color: #b7beca;
+  border-radius: 8px;
+}
+.recording-review-tabs .tab.tab-active {
+  color: #f7dce9;
+  background: #4a3040;
+  border: 1px solid #86536c;
+}
+.recording-review-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 24px 14px;
+  border: 1px dashed #4b5261;
+  border-radius: 10px;
+  background: #252a34;
+  color: #afbaca;
+  text-align: center;
+  font-size: 12px;
+}
+.recording-review-empty strong {
+  color: #e7eaf1;
+  font-size: 13px;
+}
+.recording-details-metrics {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .recording-details-metric {
   display: flex;
   flex-direction: column;
@@ -343,14 +437,46 @@
   border-radius: 9px;
   background: #2b303a;
 }
-.recording-details-metric strong { font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; color: #f4f1f6; }
-.recording-details-metric span { font-size: 11px; color: #afb8c5; }
-.recording-details-feedback { background: #272832; border: 1px solid #5a3c52; border-radius: 11px; padding: 16px; }
-.recording-details-feedback h4 { font-size: 15px; font-weight: 700; }
-.recording-details-feedback p { color: #d1c9d3; line-height: 1.65; }
-.recording-feedback-list { padding: 14px; border: 1px solid #3e4550; border-radius: 10px; background: #272c35; }
-.recording-feedback-list h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
-.recording-feedback-list p { color: #cfd5df; font-size: 12px; line-height: 1.6; }
+.recording-details-metric strong {
+  font-size: 20px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #f4f1f6;
+}
+.recording-details-metric span {
+  font-size: 11px;
+  color: #afb8c5;
+}
+.recording-details-feedback {
+  background: #272832;
+  border: 1px solid #5a3c52;
+  border-radius: 11px;
+  padding: 16px;
+}
+.recording-details-feedback h4 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.recording-details-feedback p {
+  color: #d1c9d3;
+  line-height: 1.65;
+}
+.recording-feedback-list {
+  padding: 14px;
+  border: 1px solid #3e4550;
+  border-radius: 10px;
+  background: #272c35;
+}
+.recording-feedback-list h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.recording-feedback-list p {
+  color: #cfd5df;
+  font-size: 12px;
+  line-height: 1.6;
+}
 .recording-details-notice {
   display: flex;
   align-items: flex-start;
@@ -374,19 +500,45 @@
   padding-top: 12px;
 }
 @media (max-width: 560px) {
-  .recording-library-tabbar { width: 100%; }
-  .recording-library-tab { flex: 1 1 auto; padding: 9px 10px; }
-  .recording-audio-content { padding: 12px; }
-  .recording-audio-waveform { height: 42px; }
-  .recording-audio-controls { gap: 5px; padding: 6px; }
-  .recording-audio-speed { min-width: 28px; font-size: 10px; }
-  .recording-details-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .settings-savebar { bottom: 6px; padding: 12px; }
-  .settings-savebar .settings-footer-actions { width: 100%; }
-  .settings-savebar .btn { flex: 1; }
+  .recording-library-tabbar {
+    width: 100%;
+  }
+  .recording-library-tab {
+    flex: 1 1 auto;
+    padding: 9px 10px;
+  }
+  .recording-audio-content {
+    padding: 12px;
+  }
+  .recording-audio-waveform {
+    height: 42px;
+  }
+  .recording-audio-controls {
+    gap: 5px;
+    padding: 6px;
+  }
+  .recording-audio-speed {
+    min-width: 28px;
+    font-size: 10px;
+  }
+  .recording-details-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings-savebar {
+    bottom: 6px;
+    padding: 12px;
+  }
+  .settings-savebar .settings-footer-actions {
+    width: 100%;
+  }
+  .settings-savebar .btn {
+    flex: 1;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .recordings-page .recordings-grid > article.card,
   .settings-page .settings-switch-track,
-  .settings-page .settings-switch-thumb { transition: none; }
+  .settings-page .settings-switch-thumb {
+    transition: none;
+  }
 }
