@@ -159,6 +159,7 @@ export default function LearningNudgeOverlay({
     if (expandedFromUserRef.current) restoreOpenFocusRef.current = true;
     expandedFromUserRef.current = false;
     setExpanded(false);
+    if (previewing) setPreviewing(false);
     if (isTicker) setTickerVisible(false);
   };
   const dismiss = () => {
@@ -182,6 +183,7 @@ export default function LearningNudgeOverlay({
   };
   const navigateFromCompanion = (target) => {
     setExpanded(false);
+    setPreviewing(false);
     expandedFromUserRef.current = false;
     if (isTicker) setTickerVisible(false);
     if (target === 'settings') onOpenSettings();
