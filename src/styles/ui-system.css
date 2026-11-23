@@ -789,3 +789,28 @@ html[data-theme='munnicato-light'] #root,
     transition: none;
   }
 }
+
+
+/* The public access gate also respects the user's locally selected theme. */
+.private-access-shell[data-theme='munnicato-light'] {
+  background: #f8f9fb;
+  color: #222a37;
+}
+.private-access-shell[data-theme='munnicato-light'] .private-access-header {
+  background: #fff;
+  border-bottom: 1px solid #e1e6ef;
+  color: #283345;
+}
+.private-access-shell[data-theme='munnicato-light'] .private-access-header .brand-wordmark {
+  color: #273042;
+}
+.private-access-shell[data-theme='munnicato-light'] .private-access-card {
+  color: #253144;
+  background: #fff;
+  border-color: #e2e7ef;
+  box-shadow: 0 20px 50px rgb(15 27 42 / 8%);
+}
+.private-access-shell[data-theme='munnicato-light'] .private-access-description,
+.private-access-shell[data-theme='munnicato-light'] .private-access-footnote {
+  color: #586577;
+}
