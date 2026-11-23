@@ -3255,7 +3255,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   flex: 0 0 auto;
 }
 
-
 /* Recording library CRUD: compact actions and cohesive dark metadata modals. */
 .recordings-page .recording-card-actions {
   display: flex;
@@ -3357,14 +3356,19 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   outline: none;
 }
 .recording-edit-body .input::placeholder,
-.recording-edit-body .textarea::placeholder { color: #9da6b5; }
+.recording-edit-body .textarea::placeholder {
+  color: #9da6b5;
+}
 .recording-edit-body .input:focus,
 .recording-edit-body .textarea:focus {
   border-color: #df79aa !important;
   outline: 2px solid #c43b7850 !important;
   outline-offset: 0;
 }
-.recording-edit-body .textarea { resize: vertical; min-height: 106px; }
+.recording-edit-body .textarea {
+  resize: vertical;
+  min-height: 106px;
+}
 .recording-edit-counter {
   text-align: right;
   font-size: 11px;
@@ -3403,10 +3407,20 @@ html body :is(button:disabled, [aria-disabled='true']) * {
 .recording-discard-modal .btn {
   cursor: pointer;
 }
-.recording-edit-actions .btn:disabled { cursor: not-allowed; }
+.recording-edit-actions .btn:disabled {
+  cursor: not-allowed;
+}
 @media (max-width: 420px) {
-  .recording-edit-header { padding: 15px; }
-  .recording-edit-body { padding: 15px; }
-  .recording-edit-actions .btn { flex: 1; }
-  .recordings-page .recording-card-actions .btn { flex-grow: 1; }
+  .recording-edit-header {
+    padding: 15px;
+  }
+  .recording-edit-body {
+    padding: 15px;
+  }
+  .recording-edit-actions .btn {
+    flex: 1;
+  }
+  .recordings-page .recording-card-actions .btn {
+    flex-grow: 1;
+  }
 }
