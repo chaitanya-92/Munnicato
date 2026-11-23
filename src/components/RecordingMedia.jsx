@@ -125,7 +125,10 @@ export default function RecordingMedia({
       if (!size) throw new Error('Google Drive returned an empty recording.');
       if (request !== requestId.current) return;
       const blob = new Blob(chunks, {
-        type: record.mime || response.headers.get('content-type') || (audioOnly ? 'audio/webm' : 'video/webm'),
+        type:
+          record.mime ||
+          response.headers.get('content-type') ||
+          (audioOnly ? 'audio/webm' : 'video/webm'),
       });
       const localUrl = URL.createObjectURL(blob);
       if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
@@ -216,7 +219,9 @@ export default function RecordingMedia({
         muted={muted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
         className={audioOnly ? 'recording-audio' : 'recording-video'}
-        aria-label={(audioOnly ? 'Play voice recording: ' : 'Play video recording: ') + record.title}
+        aria-label={
+          (audioOnly ? 'Play voice recording: ' : 'Play video recording: ') + record.title
+        }
         onError={onFailure}
         onLoadedMetadata={(event) => {
           seek(event.currentTarget);
@@ -226,7 +231,11 @@ export default function RecordingMedia({
         onCanPlay={(event) => onReady(event.currentTarget)}
       />
       {loading && (
-        <div className="recording-preview-skeleton" role="status" aria-label="Preparing recording preview">
+        <div
+          className="recording-preview-skeleton"
+          role="status"
+          aria-label="Preparing recording preview"
+        >
           {audioOnly ? (
             <div className="recording-preview-audio-track" aria-hidden="true">
               <span />
@@ -253,7 +262,12 @@ export default function RecordingMedia({
               <RefreshCw size={13} /> Retry
             </button>
             {record.driveUrl && (
-              <a href={record.driveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs">
+              <a
+                href={record.driveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost btn-xs"
+              >
                 Drive <ExternalLink size={13} />
               </a>
             )}
