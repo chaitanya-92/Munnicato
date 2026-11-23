@@ -19,6 +19,12 @@ body:has(.landing-shell),
   background: #0f1015;
 }
 .landing-shell { display:flow-root; }
+.landing-shell .landing-load-skeleton {
+  margin:0;min-height:100dvh;padding:0;
+  display:grid;place-items:center;
+  background:#0f1015;color:#e8bbd5;font-size:12px;
+}
+
 .ml-page .ml-header { top:0; margin:0; }
 .ml-page :is(#landing-features,#landing-experience,#landing-faq,#landing-pipeline,#landing-transform) {
   scroll-margin-top: 84px;
@@ -169,7 +175,7 @@ body:has(.landing-shell),
 .ml-parallax-pill-dot {flex:none;width:7px;height:7px;background:#e2a2c7;border-radius:50%;box-shadow:0 0 9px #e2a2c755;}
 .ml-parallax-pill.is-selected .ml-parallax-pill-dot {background:#fff;box-shadow:0 0 12px #fff8;}
 .ml-parallax-pill-1 {left:5%;top:9%;width:49%;}
-.ml-parallax-pill-2 {left:52%;top:24%;width:43%;background:#4d344b!important;}
+.ml-parallax-pill-2 {left:52%;top:24%;width:43%;background:#4d344b;}
 .ml-parallax-pill-3 {left:16%;top:39%;width:60%;}
 .ml-parallax-pill-4 {left:4%;top:58%;width:49%;background:#4d344b!important;}
 .ml-parallax-pill-5 {left:53%;top:66%;width:43%;}
