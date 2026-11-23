@@ -38,7 +38,11 @@ export function AnimatedContent({ children, className = '', delay = 0, amount = 
       initial={reduced ? false : { opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount }}
-      transition={{ duration: reduced ? 0 : 0.65, delay: reduced ? 0 : delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{
+        duration: reduced ? 0 : 0.65,
+        delay: reduced ? 0 : delay,
+        ease: [0.16, 1, 0.3, 1],
+      }}
     >
       {children}
     </motion.div>

@@ -36,7 +36,9 @@ export default function CommunicationFlow() {
             >
               <span className="ml-journey-icon">
                 <Icon size={19} aria-hidden="true" />
-                {index === 3 ? <Check className="ml-journey-check" size={10} aria-hidden="true" /> : null}
+                {index === 3 ? (
+                  <Check className="ml-journey-check" size={10} aria-hidden="true" />
+                ) : null}
               </span>
               <span className="ml-journey-label">{title}</span>
               <span className="ml-journey-caption">{detail}</span>

@@ -278,7 +278,7 @@ void main() {
 }
 `;
 
-const hexToRgb = hex => {
+const hexToRgb = (hex) => {
   let h = String(hex).replace('#', '').trim();
   if (h.length === 3) h = h.replace(/(.)/g, '$1$1');
   const v = parseInt(h.slice(0, 6), 16);
@@ -295,7 +295,7 @@ const compile = (gl, type, source) => {
   return shader;
 };
 
-const createProgram = gl => {
+const createProgram = (gl) => {
   const program = gl.createProgram();
   gl.attachShader(program, compile(gl, gl.VERTEX_SHADER, VERT));
   gl.attachShader(program, compile(gl, gl.FRAGMENT_SHADER, FRAG));
@@ -310,14 +310,22 @@ const smooth = (a, b, x) => {
   return k * k * (3 - 2 * k);
 };
 
-const speech = t => {
+const speech = (t) => {
   const phrase = smooth(-0.8, -0.3, 0.6 * Math.sin(t * 2.7) + 0.5 * Math.sin(t * 1.53 + 1.2));
   const syllable = Math.max(0, Math.sin(t * 17 + 1.6 * Math.sin(t * 5.3)));
   const stress = 0.6 + 0.4 * Math.sin(t * 3.7 + 0.7);
   return phrase * (0.35 + 0.65 * syllable) * (0.25 + stress);
 };
 
-const DEFAULT_COLORS = ['#d95b56', '#ba5046', '#ffa24c', '#ffe0b3', '#93f1ff', '#3569fa', '#193d9b'];
+const DEFAULT_COLORS = [
+  '#d95b56',
+  '#ba5046',
+  '#ffa24c',
+  '#ffe0b3',
+  '#93f1ff',
+  '#3569fa',
+  '#193d9b',
+];
 
 export default function Strands({
   colors = DEFAULT_COLORS,
@@ -348,7 +356,7 @@ export default function Strands({
   lightMode = false,
   maxDevicePixelRatio = 2,
   className = '',
-  style
+  style,
 }) {
   const containerRef = useRef(null);
   const propsRef = useRef(null);
@@ -379,7 +387,7 @@ export default function Strands({
     clickPulse,
     intro,
     lightMode,
-    maxDevicePixelRatio
+    maxDevicePixelRatio,
   };
 
   useEffect(() => {
@@ -390,7 +398,11 @@ export default function Strands({
     canvas.style.width = '100%';
     canvas.style.height = '100%';
     canvas.setAttribute('aria-hidden', 'true');
-    const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false });
+    const gl = canvas.getContext('webgl2', {
+      alpha: true,
+      premultipliedAlpha: true,
+      antialias: false,
+    });
     if (!gl) return;
     container.appendChild(canvas);
 
@@ -422,7 +434,7 @@ export default function Strands({
       'uIntro',
       'uPulse',
       'uLight',
-      'uOpacity'
+      'uOpacity',
     ];
     const setup = () => {
       const next = createProgram(gl);
@@ -434,7 +446,7 @@ export default function Strands({
       gl.enableVertexAttribArray(0);
       gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.useProgram(next);
-      loc = Object.fromEntries(names.map(name => [name, gl.getUniformLocation(next, name)]));
+      loc = Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(next, name)]));
       gl.disable(gl.BLEND);
       gl.clearColor(0, 0, 0, 0);
       return true;
@@ -445,7 +457,9 @@ export default function Strands({
     }
 
     const query =
-      typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
     const st = {
       clock: 0,
       pace: 0,
@@ -467,11 +481,14 @@ export default function Strands({
       height: 0,
       speechT: 0,
       paletteKey: '',
-      palette: { flat: new Float32Array(MAX_COLORS * 3), count: 1 }
+      palette: { flat: new Float32Array(MAX_COLORS * 3), count: 1 },
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, Math.max(0.5, propsRef.current.maxDevicePixelRatio));
+      const dpr = Math.min(
+        window.devicePixelRatio || 1,
+        Math.max(0.5, propsRef.current.maxDevicePixelRatio),
+      );
       const w = Math.max(1, Math.round(container.clientWidth * dpr));
       const h = Math.max(1, Math.round(container.clientHeight * dpr));
       if (w !== st.width || h !== st.height) {
@@ -482,7 +499,7 @@ export default function Strands({
       }
     };
 
-    const updatePalette = list => {
+    const updatePalette = (list) => {
       const key = list.join(',');
       if (key === st.paletteKey) return;
       st.paletteKey = key;
@@ -495,7 +512,7 @@ export default function Strands({
         const f = t - a;
         flat.set(
           rgb[a].map((c, k) => c + (rgb[b][k] - c) * f),
-          i * 3
+          i * 3,
         );
       }
       st.palette = { flat, count: ROLES };
@@ -513,7 +530,7 @@ export default function Strands({
         loc.uMotion,
         (0.26 * Math.sin(0.53 * c) + 0.1 * Math.sin(1.19 * c + 1.3)) * sway,
         1 + (0.06 * Math.sin(0.71 * c) + 0.035 * Math.sin(1.37 * c + 0.4)) * sway,
-        0.06 * Math.sin(0.41 * c + 2) * sway
+        0.06 * Math.sin(0.41 * c + 2) * sway,
       );
       gl.uniform1f(loc.uLevel, clamp(st.activity, 0, 1));
       gl.uniform3fv(loc.uColors, st.palette.flat);
@@ -542,7 +559,7 @@ export default function Strands({
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
 
-    const frame = now => {
+    const frame = (now) => {
       st.raf = 0;
       const p = propsRef.current;
       const dt = st.last ? clamp((now - st.last) / 1000, 0, 0.05) : 0;
@@ -555,16 +572,27 @@ export default function Strands({
       } else {
         st.intro = 1;
       }
-      st.hover += (st.hoverTarget - st.hover) * (1 - Math.exp(-dt / (st.hoverTarget > st.hover ? 0.25 : 0.6)));
-      for (let i = 0; i < 2; i++) st.lean[i] += (st.leanTarget[i] - st.lean[i]) * (1 - Math.exp(-dt / 0.35));
+      st.hover +=
+        (st.hoverTarget - st.hover) *
+        (1 - Math.exp(-dt / (st.hoverTarget > st.hover ? 0.25 : 0.6)));
+      for (let i = 0; i < 2; i++)
+        st.lean[i] += (st.leanTarget[i] - st.lean[i]) * (1 - Math.exp(-dt / 0.35));
       st.pulseV += (-170 * st.pulse - 14 * st.pulseV) * dt;
       st.pulse += st.pulseV * dt;
       st.burst *= Math.exp(-dt / 0.45);
       if (p.listening && !reduced) st.speechT += dt;
       const voice =
-        typeof p.level === 'number' ? clamp(p.level, 0, 1) : p.listening && !reduced ? speech(st.speechT) : 0;
-      const target = Math.min(1.2, Math.max(clamp(p.energy, 0, 1), voice) + st.hover * 0.18 + st.burst);
-      st.activity += (target - st.activity) * (1 - Math.exp(-dt / (target > st.activity ? 0.12 : 0.4)));
+        typeof p.level === 'number'
+          ? clamp(p.level, 0, 1)
+          : p.listening && !reduced
+            ? speech(st.speechT)
+            : 0;
+      const target = Math.min(
+        1.2,
+        Math.max(clamp(p.energy, 0, 1), voice) + st.hover * 0.18 + st.burst,
+      );
+      st.activity +=
+        (target - st.activity) * (1 - Math.exp(-dt / (target > st.activity ? 0.12 : 0.4)));
       st.pace += (Math.min(1, st.activity) - st.pace) * (1 - Math.exp(-dt / 0.8));
       if (!reduced) {
         st.clock += dt * p.speed * (0.6 + 1.6 * st.pace);
@@ -579,7 +607,8 @@ export default function Strands({
         Math.abs(st.hover - st.hoverTarget) < 1e-3 &&
         Math.abs(st.lean[0] - st.leanTarget[0]) < 1e-3 &&
         Math.abs(st.lean[1] - st.leanTarget[1]) < 1e-3;
-      if (st.visible && !document.hidden && !st.lost && !settled) st.raf = requestAnimationFrame(frame);
+      if (st.visible && !document.hidden && !st.lost && !settled)
+        st.raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {
@@ -589,13 +618,16 @@ export default function Strands({
       }
     };
 
-    const local = e => {
+    const local = (e) => {
       const r = container.getBoundingClientRect();
       const m = Math.min(r.width, r.height) || 1;
-      return [(e.clientX - r.left - r.width / 2) / (m / 2), (e.clientY - r.top - r.height / 2) / (m / 2)];
+      return [
+        (e.clientX - r.left - r.width / 2) / (m / 2),
+        (e.clientY - r.top - r.height / 2) / (m / 2),
+      ];
     };
 
-    const onMove = e => {
+    const onMove = (e) => {
       if (!propsRef.current.interactive) return;
       const [x, y] = local(e);
       st.hoverTarget = clamp(1.6 - Math.hypot(x, y), 0, 1);
@@ -616,7 +648,7 @@ export default function Strands({
       wake();
     };
 
-    const onLost = e => {
+    const onLost = (e) => {
       e.preventDefault();
       st.lost = true;
       if (st.raf) cancelAnimationFrame(st.raf);
@@ -643,7 +675,7 @@ export default function Strands({
 
     let intersection = null;
     if (typeof IntersectionObserver !== 'undefined') {
-      intersection = new IntersectionObserver(entries => {
+      intersection = new IntersectionObserver((entries) => {
         st.visible = entries[entries.length - 1].isIntersecting;
         if (st.visible) wake();
       });
@@ -672,5 +704,7 @@ export default function Strands({
     };
   }, []);
 
-  return <div ref={containerRef} className={`strands-container ${className}`.trim()} style={style} />;
+  return (
+    <div ref={containerRef} className={`strands-container ${className}`.trim()} style={style} />
+  );
 }

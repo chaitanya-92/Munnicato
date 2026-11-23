@@ -154,7 +154,12 @@ function ShowcaseFeature({
   );
 }
 
-export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestination, connected = false }) {
+export default function LandingPage({
+  onOpenWorkspace,
+  onOpenVoice,
+  onOpenDestination,
+  connected = false,
+}) {
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
   const { scrollY } = useScroll();
@@ -168,7 +173,9 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
-  useMotionValueEvent(scrollY, 'change', (y) => setNavCompact((old) => (y > 32 ? true : y < 14 ? false : old)));
+  useMotionValueEvent(scrollY, 'change', (y) =>
+    setNavCompact((old) => (y > 32 ? true : y < 14 ? false : old)),
+  );
   const openDestination = (destination) => {
     if (onOpenDestination) onOpenDestination(destination);
     else if (destination === 'voice') onOpenVoice();
@@ -198,7 +205,11 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
   return (
     <div className="ml-page" data-testid="landing-page">
       <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
-        <motion.div layout transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }} className="ml-header-inner">
+        <motion.div
+          layout
+          transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+          className="ml-header-inner"
+        >
           <button
             type="button"
             className="ml-brand"
@@ -237,18 +248,31 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
               FAQ
             </button>
           </nav>
-          <button type="button" className="ml-mobile-menu-toggle" aria-controls="landing-mobile-nav" aria-expanded={mobileMenuOpen} aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'} onClick={() => setMobileMenuOpen((open) => !open)}>
+          <button
+            type="button"
+            className="ml-mobile-menu-toggle"
+            aria-controls="landing-mobile-nav"
+            aria-expanded={mobileMenuOpen}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
             {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
           {mobileMenuOpen ? (
-            <nav id="landing-mobile-nav" className="ml-mobile-menu" aria-label="Mobile website navigation">
+            <nav
+              id="landing-mobile-nav"
+              className="ml-mobile-menu"
+              aria-label="Mobile website navigation"
+            >
               {[
                 ['Platform', 'landing-features'],
                 ['Experience', 'landing-experience'],
                 ['How it works', 'landing-pipeline'],
                 ['FAQ', 'landing-faq'],
               ].map(([label, id]) => (
-                <button key={id} type="button" onClick={() => scrollFromMobile(id)}>{label}</button>
+                <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
+                  {label}
+                </button>
               ))}
             </nav>
           ) : null}
@@ -269,9 +293,14 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
                 <span className="ml-pulse-dot" /> YOUR COMMUNICATION, REIMAGINED
               </div>
               <h1 id="landing-main-title">
-                <span className="ml-hero-headline-line"><SplitText text="Speak with clarity." delay={0.12} /></span>
                 <span className="ml-hero-headline-line">
-                  <GradientText colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']} animationSpeed={7}>
+                  <SplitText text="Speak with clarity." delay={0.12} />
+                </span>
+                <span className="ml-hero-headline-line">
+                  <GradientText
+                    colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
+                    animationSpeed={7}
+                  >
                     <SplitText text="Make it count." delay={0.35} />
                   </GradientText>
                 </span>
@@ -281,9 +310,19 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
                 everyday conversations into a skill you can strengthen.
               </p>
               <div className="ml-hero-actions">
-                <Magnet padding={92} magnetStrength={7} maxOffset={12} wrapperClassName="ml-hero-magnet">
-                  <button type="button" className="btn btn-primary ml-btn-main" onClick={onOpenWorkspace}>
-                    <Mic2 size={18} aria-hidden="true" /> Start your first session <ArrowRight size={18} aria-hidden="true" />
+                <Magnet
+                  padding={92}
+                  magnetStrength={7}
+                  maxOffset={12}
+                  wrapperClassName="ml-hero-magnet"
+                >
+                  <button
+                    type="button"
+                    className="btn btn-primary ml-btn-main"
+                    onClick={onOpenWorkspace}
+                  >
+                    <Mic2 size={18} aria-hidden="true" /> Start your first session{' '}
+                    <ArrowRight size={18} aria-hidden="true" />
                   </button>
                 </Magnet>
                 <button
@@ -323,20 +362,22 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
                     </div>
                     <div className="ml-window-stage-center">
                       <div className="ml-window-strands" aria-hidden="true">
-                          {!reduced ? (
-                            <Strands
-                              colors={['#eca2cd', '#be9bf0', '#f8c7e0']}
-                              count={3}
-                              speed={0.56}
-                              glow={0.45}
-                              energy={0.45}
-                              glassSize={0.92}
-                              interactive={false}
-                              clickPulse={false}
-                              maxDevicePixelRatio={1.25}
-                            />
-                          ) : <Mic2 size={44} strokeWidth={1.4} />}
-                        </div>
+                        {!reduced ? (
+                          <Strands
+                            colors={['#eca2cd', '#be9bf0', '#f8c7e0']}
+                            count={3}
+                            speed={0.56}
+                            glow={0.45}
+                            energy={0.45}
+                            glassSize={0.92}
+                            interactive={false}
+                            clickPulse={false}
+                            maxDevicePixelRatio={1.25}
+                          />
+                        ) : (
+                          <Mic2 size={44} strokeWidth={1.4} />
+                        )}
+                      </div>
                       <strong>Own the conversation.</strong>
                       <p>Record · Reflect · Improve</p>
                     </div>
@@ -387,7 +428,12 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
           </div>
           <div className="ml-hero-bottom">
             <span>YOUR VOICE IS WORTH WORKING ON</span>
-            <button type="button" className="ml-hero-scroll ml-scroll-cue" onClick={() => scrollTo('landing-features')} aria-label="Scroll to explore the platform">
+            <button
+              type="button"
+              className="ml-hero-scroll ml-scroll-cue"
+              onClick={() => scrollTo('landing-features')}
+              aria-label="Scroll to explore the platform"
+            >
               <span className="ml-scroll-cue-line" aria-hidden="true" />
               <span>EXPLORE PLATFORM</span>
             </button>
@@ -479,7 +525,6 @@ export default function LandingPage({ onOpenWorkspace, onOpenVoice, onOpenDestin
           >
             <SpeakingParallaxPills onOpenWorkspace={onOpenWorkspace} />
           </ShowcaseFeature>
-
         </div>
 
         <section id="landing-faq" className="ml-faq" aria-labelledby="ml-faq-title">
