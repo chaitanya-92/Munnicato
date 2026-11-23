@@ -2982,8 +2982,16 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   padding: 20px clamp(20px, 5vw, 72px);
   display: flex;
   align-items: center;
-  border-bottom: 1px solid #2a2e37;
-  background: #111318c4;
+  border-bottom: 1px solid #292d36;
+  background: #111318;
+  color: #f4f5f8;
+}
+.private-access-header .brand-wordmark {
+  color: #f4f5f8;
+}
+.private-access-header .brand-mark {
+  background: #c43b78;
+  color: #fff;
 }
 .private-access-main {
   flex: 1;
