@@ -19,6 +19,16 @@
 - AI reports and progress dashboard with durable Firestore history
 - Single-page daisyUI styling (pink + white) with **Studio, Voice Recorder, Insights and Recordings** as internally switched views; no promotional footers\n- Motion for React animated view transitions (Framer Motion successor), not separate HTML pages\n- daisyUI dropdown menus for recording duration, webcam and microphone; daisyUI modal dialogs and toast notifications\n- Recordings page displays playable videos from private authenticated Google Drive streams, with search, pagination and feedback details
 
+## Speaking topics, learning pop-ups and Settings
+
+- **Speaking Topics** (`#topics`) is a standalone catalogue of 66 five-minute discussion subjects with category, difficulty, a daily spotlight, a non-repeating random picker and saved topics. Subjects are **not coaching prompts**. Choose a topic, then choose video or voice in the existing recording-mode dialog.
+- A selected subject is carried into Studio or Voice Recorder and saved as the independent `topic` property in Firestore. It is shown in Recordings and recording review. Traditional coaching exercises continue using `prompt`.
+- **Learning pop-ups** use the curated vocabulary from Daily Vocabulary, existing questioning skills from Better Questions and an additional library of useful conversation phrases. Each card includes meaning, an example sentence and a link to a learning page.
+- **Settings** (`#settings`) is linked from the sidebar and the Google profile menu. Users can switch reminders on/off, choose words / phrases / better questions, set a 20–300 second interval, select a floating card or bottom ticker, change the display duration, preview a sample, and pause learning pop-ups during recording. A **Turn off** action is always present on each card.
+- Pop-ups are off by default and never use browser push notifications. They disappear when signing out, opening a dialog, or when paused for active recording. Reduced-motion preferences are respected.
+- Authenticated `GET /api/settings` and `PUT /api/settings` persist validated settings in `users/{googleUserId}/preferences/learning` in Firestore. Settings are scoped to each signed-in account; no new secrets or API keys are needed.
+- Topic bookmarks use per-user **local browser storage**, rather than being synced between devices. Compact-sidebar state remains session-local.
+
 ## Set up Firebase Firestore (cloud)
 
 1. Open [Firebase Console](https://console.firebase.google.com/), create a project **or add Firebase to your existing Munnicato Google Cloud project**.
