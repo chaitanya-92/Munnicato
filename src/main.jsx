@@ -6,6 +6,7 @@ import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 import './styles/library-polish.css';
 import './styles/ui-system.css';
+import './styles/playback-fixes.css';
 
 const container = document.getElementById('root');
 
