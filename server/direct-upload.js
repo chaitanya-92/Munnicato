@@ -184,16 +184,19 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
       if (!sessionUrl) {
         // Log only metadata, never the Location header: the URL itself is a
         // short-lived bearer capability that can upload to the user's Drive.
-        console.error('[Drive upload session] status=%s headersApi=%s locationPresent=%s',
+        console.error(
+          '[Drive upload session] status=%s headersApi=%s locationPresent=%s',
           response.status,
           typeof response.headers?.get === 'function' ? 'Headers' : 'object',
           Boolean(
             response.headers?.get?.('location') ||
             response.headers?.location ||
-            response.headers?.Location
-          )
+            response.headers?.Location,
+          ),
         );
-        const unavailable = new Error('Drive session endpoint did not return a valid Location header');
+        const unavailable = new Error(
+          'Drive session endpoint did not return a valid Location header',
+        );
         unavailable.code = 'DRIVE_SESSION_MISSING';
         throw unavailable;
       }
