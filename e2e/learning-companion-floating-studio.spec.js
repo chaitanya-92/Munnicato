@@ -66,7 +66,11 @@ for (const viewport of [
     await expect(panel.getByRole('combobox', { name: 'Camera device' })).toBeVisible();
     await expect(panel.getByRole('combobox', { name: 'Microphone device' })).toBeVisible();
     await expect(page.locator('.studio-floating-panel')).toHaveCount(1);
-    await feedback.click();
+    if (viewport.width < 700) {
+      await panel.getByRole('button', { name: 'AI feedback' }).click();
+    } else {
+      await feedback.click();
+    }
     const ai = page.getByRole('dialog', { name: 'AI feedback preferences' });
     await expect(ai).toBeVisible();
     await expect(panel).toHaveCount(0);
