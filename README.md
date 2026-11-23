@@ -29,6 +29,13 @@
 - Recording previews no longer trigger a second full-media retry automatically on error; Retry is explicitly initiated by the user.
 - DaisyUI progress indicators include `loading-dots` for library retrieval, `loading-ring` for audio preparation, `loading-bars` for loading preferences, and `loading-spinner` for saving and refresh actions.
 
+## Drive access and motion policy
+
+- Visiting **Studio**, **Voice Recorder**, or other pages **does not call** `GET /api/drive/readiness`. The optional check now lives in **Settings → Account and privacy → Check Drive access** and runs only when clicked. Saving still performs normal server-side Drive permission checks; upload failure actions and recovery links remain available.
+- On desktop the **Munnicato logo stays in the top-left header row**, aligned with the 64px DaisyUI navbar. The expanded sidebar shows labels without browser-title popups; collapsed destination icons show only short page-name tooltips. The collapse/expand button has an accessible name but no tooltip.
+- DaisyUI menus, dropdowns, drawer, native toggles, alerts, modals, tabs, progress, cards and stacks share compact colors, focus states and sequential "plate" reveal motion. Motion applies only to suitable appearing content; active media/record controls never wait for an animation. Reduced-motion preferences disable decorative effects.
+- Device menus have a bounded scroll container and lock background scrolling while open. The new regressions in `e2e/navigation-drive-polish.spec.js` check the logo alignment, short tooltips, reduced motion and absence of unsolicited Drive checks.
+
 ## Playback reliability and Settings save controls
 
 - Video previews retain their skeleton while Drive is slow. A timeout is not treated as proof of a corrupt file; after 20 seconds a manual Retry option appears. Genuine media errors explain loading/decoding uncertainty and allow opening the original in Drive.
