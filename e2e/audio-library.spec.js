@@ -73,15 +73,15 @@ test('audio and video libraries have independent pages without duplicate list re
 
   await page.goto('/#recordings');
   await expect(page.getByRole('heading', { name: 'Video Recordings' })).toBeVisible();
-  await expect(page.getByText('First video practice')).toBeVisible();
-  await expect(page.getByText('First voice practice')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'First video practice' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'First voice practice' })).toHaveCount(0);
   await expect.poll(() => libraryReads).toBe(1);
 
   await page.getByRole('tab', { name: 'Audio recordings' }).click();
   await expect(page).toHaveURL(/#audio-recordings$/);
   await expect(page.getByRole('heading', { name: 'Audio Recordings' })).toBeVisible();
-  await expect(page.getByText('First voice practice')).toBeVisible();
-  await expect(page.getByText('First video practice')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'First voice practice' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'First video practice' })).toHaveCount(0);
   expect(audioStreamReads).toBe(0);
 
   await page.getByRole('button', { name: 'Play audio' }).click();
