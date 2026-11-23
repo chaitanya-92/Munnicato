@@ -18,6 +18,7 @@ import {
   UserRound,
   LogOut,
   Eye,
+  EyeOff,
   AlertCircle,
   Moon,
   Sun,
@@ -64,15 +65,19 @@ export default function SettingsView({
   onSidebarCollapsed,
   theme,
   onThemeChange,
+  tooltipEnabled,
+  savedTooltipEnabled,
+  onTooltipChange,
   onChange,
   onPreview,
   onSignOut,
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
-  const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
+  const cloudDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
+  const dirty = cloudDirty || tooltipEnabled !== savedTooltipEnabled;
   return (
     <section
-      className="settings-page max-w-4xl mx-auto pt-3 pb-0 mb-0 space-y-3"
+      className="settings-page max-w-4xl mx-auto pt-0 pb-0 mb-0 space-y-3"
       aria-label="Settings"
     >
       <header className="settings-page-header flex flex-wrap justify-between items-center gap-3">
@@ -122,7 +127,7 @@ export default function SettingsView({
             <button
               type="button"
               className="btn btn-primary btn-sm settings-save-button"
-              disabled={loading || saving || !dirty || !status?.connected}
+              disabled={loading || saving || !dirty || (cloudDirty && !status?.connected)}
               onClick={onSave}
             >
               {saving ? (
@@ -348,6 +353,23 @@ export default function SettingsView({
           onChange={onSidebarCollapsed}
           icon={LayoutPanelTop}
         />
+        <div id="tooltip-preferences" className="space-y-2 tooltip-preferences">
+          <div className="flex items-center gap-2">
+            <h3 className="font-semibold text-sm">Tooltip preferences</h3>
+            <span className="badge badge-ghost badge-sm">Display hints</span>
+          </div>
+          <SettingToggle
+            label="Show tooltips"
+            description="Show short labels when hovering over icons and controls. Turn this off to hide visual hints; accessible button names stay available."
+            checked={tooltipEnabled}
+            onChange={onTooltipChange}
+            icon={tooltipEnabled ? Eye : EyeOff}
+          />
+          <p className="text-xs text-base-content/55">
+            Your choice is saved in this browser only when you press Save settings.
+            No Google Drive or settings API request is needed for tooltip-only changes.
+          </p>
+        </div>
       </div>
 
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4 ui-reveal">
