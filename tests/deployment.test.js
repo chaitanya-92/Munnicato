@@ -27,8 +27,13 @@ describe('Production Firestore sessions', () => {
 
 describe('Direct-to-Drive Vercel upload validation', () => {
   const valid = {
-    kind: 'video', mime: 'video/webm;codecs=vp8,opus', size: 2048,
-    mode: 'free', title: 'Test', prompt: 'Speak', duration: 120,
+    kind: 'video',
+    mime: 'video/webm;codecs=vp8,opus',
+    size: 2048,
+    mode: 'free',
+    title: 'Test',
+    prompt: 'Speak',
+    duration: 120,
   };
 
   it('accepts genuine recording metadata and normalizes the MIME type', () => {
