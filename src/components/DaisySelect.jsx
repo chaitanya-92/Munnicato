@@ -18,7 +18,10 @@ export default function DaisySelect({
   const triggerRef = useRef(null);
   const optionRefs = useRef([]);
   const listId = useId();
-  const activeIndex = Math.max(0, options.findIndex((option) => option.value === value));
+  const activeIndex = Math.max(
+    0,
+    options.findIndex((option) => option.value === value),
+  );
   const selected = options.find((option) => option.value === value);
 
   useEffect(() => {
@@ -71,7 +74,12 @@ export default function DaisySelect({
   };
 
   return (
-    <div ref={rootRef} className={'dropdown dropdown-bottom w-full daisy-select ' + (open ? 'dropdown-open ' : '') + className}>
+    <div
+      ref={rootRef}
+      className={
+        'dropdown dropdown-bottom w-full daisy-select ' + (open ? 'dropdown-open ' : '') + className
+      }
+    >
       <button
         ref={triggerRef}
         type="button"
@@ -91,14 +99,29 @@ export default function DaisySelect({
         }}
       >
         <span className="truncate">{selected?.label ?? String(value)}</span>
-        <ChevronDown size={14} className={'shrink-0 daisy-select-chevron ' + (open ? 'is-open' : '')} aria-hidden="true" />
+        <ChevronDown
+          size={14}
+          className={'shrink-0 daisy-select-chevron ' + (open ? 'is-open' : '')}
+          aria-hidden="true"
+        />
       </button>
       {open && !disabled && (
-        <ul id={listId} className="dropdown-content menu menu-sm daisy-select-list" role="listbox" aria-label={label}>
+        <ul
+          id={listId}
+          className="dropdown-content menu menu-sm daisy-select-list"
+          role="listbox"
+          aria-label={label}
+        >
           {options.map((option, index) => (
-            <li key={option.value} className="dropdown-reveal-item" style={{ '--menu-index': Math.min(index, 10) }}>
+            <li
+              key={option.value}
+              className="dropdown-reveal-item"
+              style={{ '--menu-index': Math.min(index, 10) }}
+            >
               <button
-                ref={(node) => { optionRefs.current[index] = node; }}
+                ref={(node) => {
+                  optionRefs.current[index] = node;
+                }}
                 type="button"
                 role="option"
                 aria-selected={value === option.value}
@@ -107,7 +130,9 @@ export default function DaisySelect({
                 className={'daisy-select-option ' + (value === option.value ? 'is-selected' : '')}
               >
                 <span>{option.label}</span>
-                {value === option.value && <Check size={14} aria-hidden="true" className="ml-auto text-primary" />}
+                {value === option.value && (
+                  <Check size={14} aria-hidden="true" className="ml-auto text-primary" />
+                )}
               </button>
             </li>
           ))}
