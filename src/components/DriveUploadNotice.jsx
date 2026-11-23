@@ -31,7 +31,11 @@ export default function DriveUploadNotice({
     <section className="drive-upload-notice" role="alert" aria-label="Google Drive upload problem">
       <div className="drive-upload-notice-heading">
         <ShieldAlert size={18} aria-hidden="true" />
-        <strong>{preflight ? 'Google Drive connection needs attention' : 'Recording not saved to Google Drive'}</strong>
+        <strong>
+          {preflight
+            ? 'Google Drive connection needs attention'
+            : 'Recording not saved to Google Drive'}
+        </strong>
       </div>
       <p>{issue.message}</p>
 
@@ -47,8 +51,8 @@ export default function DriveUploadNotice({
 
       {needsReauth && (
         <p className="drive-upload-notice-hint">
-          Reconnecting opens Google in another tab, so this page stays open.
-          Approve Munnicato’s Drive file permission, then return and
+          Reconnecting opens Google in another tab, so this page stays open. Approve Munnicato’s
+          Drive file permission, then return and
           {preflight ? ' recheck access.' : ' retry saving.'}
         </p>
       )}
