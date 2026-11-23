@@ -3134,6 +3134,24 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   flex: 0 0 auto;
   margin-top: 2px;
 }
+.drive-upload-inline-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ffb2d4;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.drive-upload-inline-link:hover {
+  color: #ffe0ee;
+}
+.drive-upload-inline-link:focus-visible {
+  outline: 2px solid #ffb2d4;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
 .drive-upload-notice-hint {
   color: #efcadb;
 }
