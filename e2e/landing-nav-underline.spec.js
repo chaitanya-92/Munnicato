@@ -52,9 +52,10 @@ test('desktop navbar uses aligned editorial links and a sliding underline, not a
   expect(appearance.border).toBe('0px');
 });
 
-test('mobile navigation stays usable at narrow widths', async ({ page }) => {
+for (const viewport of [{ width: 820, height: 900 }, { width: 390, height: 844 }]) {
+test('compact navigation remains usable at ' + viewport.width + 'px', async ({ page }) => {
   await mockLanding(page);
-  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setViewportSize(viewport);
   await page.goto('/#welcome');
   const menu = page.getByRole('button', { name: 'Open navigation menu' });
   await expect(menu).toBeVisible();
@@ -65,3 +66,4 @@ test('mobile navigation stays usable at narrow widths', async ({ page }) => {
   await expect(page.getByRole('navigation', { name: 'Mobile website navigation' })).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(2);
 });
+}
