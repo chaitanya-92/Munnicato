@@ -292,7 +292,7 @@ export default function QuestionsView({ connected, userId = 'guest', onPractice,
           ))}
         </nav>
         {!connected && <div className="academy-status-note" role="status"><Info size={15}/>
-          You can browse the starter Academy. Sign in to save questions, attempts and imports across devices.
+          You can browse the curated Question Academy. Sign in to save questions, attempts and imports across devices.
         </div>}
         {error && <div className="academy-status-note is-error" role="alert"><Info size={15}/>{error}
           <button type="button" className="academy-text-button" onClick={()=>setError('')} aria-label="Dismiss Academy error"><X size={14}/></button></div>}
