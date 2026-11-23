@@ -1,9 +1,10 @@
 import { QUESTION_SKILLS, dailyLearning, localDateKey } from './dailyLearning.js';
+import { UNIFIED_QUESTIONNAIRE_QUESTIONS } from './unifiedQuestionnaire.js';
 
 /*
  * These are the 12 existing curated Munnicato question skills, now exposed as
- * stable library records. Missing Grammar Book or imported source content is
- * never fabricated or given unofficial answer keys.
+ * stable library records. The supplied Unified Questionnaire is seeded
+ * exactly; its unspecified official answer keys remain unverified.
  */
 export const QUESTION_TYPES = ['communication', 'multiple-choice', 'fill-blank', 'expression'];
 export const QUESTION_COLLECTIONS = [
@@ -35,36 +36,10 @@ export const CORE_QUESTIONS = QUESTION_SKILLS.map((skill, index) => ({
   collections: ['Question Library', ...(index < 7 ? ['Daily Communication Challenges'] : [])],
 }));
 
-// Starter practice authored for the Academy; explicitly NOT a transcription of
-// the absent Unified Questionnaire/Grammar Book specification.
-const STARTER = [
-  { topic: 'WH-question formation', title: 'Build a specific WH question', text: 'Write a question beginning with "why" that asks someone to explain a decision.', type: 'fill-blank' },
-  { topic: 'WH-question formation', title: 'Ask about a location', text: 'Complete the question: "_____ did the meeting take place?"', type: 'fill-blank' },
-  { topic: 'Tenses', title: 'Present and past', text: 'Rewrite this sentence in the past tense: "I explain my idea clearly."', type: 'fill-blank' },
-  { topic: 'Tenses', title: 'Talk about an ongoing action', text: 'Describe something you are doing right now using present continuous tense.', type: 'communication' },
-  { topic: 'Subject–verb agreement', title: 'Agree with the subject', text: 'Choose the sentence you think is grammatically correct.', type: 'multiple-choice', options: ['She work every day.', 'She works every day.', 'She working every day.'] },
-  { topic: 'Subject–verb agreement', title: 'A singular subject', text: 'Complete: "The team _____ prepared for the meeting."', type: 'fill-blank' },
-  { topic: 'Conversational expressions', title: 'Clarify with care', text: 'Write a polite request asking a colleague to explain what they mean.', type: 'expression' },
-  { topic: 'Conversational expressions', title: 'Transition between ideas', text: 'Write a short sentence that smoothly introduces a contrasting perspective.', type: 'expression' },
-];
+// Preserve every question from the supplied Unified Questionnaire specification
+// exactly as written alongside the original daily coaching skill prompts.
+export const BUILTIN_QUESTIONS = [...CORE_QUESTIONS, ...UNIFIED_QUESTIONNAIRE_QUESTIONS];
 
-export const STARTER_QUESTIONS = STARTER.map((item, index) => ({
-  id: 'starter-' + String(index + 1).padStart(2, '0'),
-  ...item,
-  category: item.topic === 'Conversational expressions' ? 'Conversation' : 'Grammar',
-  difficulty: index >= 6 ? 'Intermediate' : 'Foundation',
-  source: 'Munnicato Academy Starter Exercises',
-  sourceType: 'starter',
-  date: null,
-  options: item.options || [],
-  answerKey: null, // No officially verified key has been supplied.
-  keyVerified: false,
-  explanation: null,
-  relatedMaterial: null,
-  collections: ['Question Library', ...(index < 6 ? ['Grammar Book'] : [])],
-}));
-
-export const BUILTIN_QUESTIONS = [...CORE_QUESTIONS, ...STARTER_QUESTIONS];
 export const getDailyAcademyQuestion = (date = localDateKey()) => {
   const skill = dailyLearning(date).question;
   return CORE_QUESTIONS.find((item) => item.title === skill.title) || CORE_QUESTIONS[0];
