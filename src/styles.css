@@ -3197,3 +3197,18 @@ html body :is(button:disabled, [aria-disabled='true']) * {
     flex: 1 1 100%;
   }
 }
+
+
+.drive-access-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid #414855;
+  border-radius: 8px;
+  background: #282d35;
+  color: #bdc6d1;
+  font-size: 12px;
+}
+.drive-access-check svg { flex: 0 0 auto; }
