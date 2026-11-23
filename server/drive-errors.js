@@ -118,6 +118,7 @@ export function classifyDriveUploadError(error, stage = 'start', projectId) {
     status: httpStatus === 400 ? 502 : 503,
     code: stage === 'save_pending' ? 'UPLOAD_METADATA_FAILED' : 'DRIVE_UPLOAD_INIT_FAILED',
     action: stage === 'save_pending' ? 'contact_admin' : 'retry',
+    ...(stage !== 'save_pending' ? { helpUrl: googleDriveApiSetupUrl(projectId) } : {}),
     error:
       stage === 'save_pending'
         ? 'Google Drive was contacted, but the upload session could not be saved. Please contact the Munnicato administrator.'
