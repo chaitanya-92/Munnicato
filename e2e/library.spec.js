@@ -72,6 +72,8 @@ test('authenticated library can search, review, seek transcript and delete a rec
 
   const dialog = page.getByRole('dialog').first();
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByText('Speaking statistics')).toBeVisible();
+  await expect(dialog.getByText('AI feedback unavailable')).toBeVisible();
   await dialog.getByRole('tab', { name: 'Transcript' }).click();
   await expect(dialog.getByText('Transcript review')).toBeVisible();
   await expect(dialog.getByText('Transcript-supported observations')).toBeVisible();
