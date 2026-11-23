@@ -56,6 +56,7 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
   const captured = useRef(false);
   const suppressClickUntil = useRef(0);
   const lastWheel = useRef(0);
+  const arcRef = useRef(null);
   const selected = Math.max(0, topics.findIndex((topic) => topic.id === currentId));
   const total = topics.length;
   const arcSlots = useMemo(() => {
@@ -91,6 +92,25 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
   };
+  useEffect(() => {
+    const element = arcRef.current;
+    if (!element || total < 2) return undefined;
+    // Native non-passive listener is intentional: React's synthetic wheel
+    // handler may be passive, causing scroll and throwing preventDefault
+    // warnings when a keyboard-focused user scrolls the arc.
+    const handleWheel = (event) => {
+      if (!element.contains(document.activeElement)) return;
+      if (Math.abs(event.deltaY) < 4) return;
+      event.preventDefault();
+      if (Date.now() - lastWheel.current < 230) return;
+      lastWheel.current = Date.now();
+      const index = wrapIndex(selected + Math.sign(event.deltaY), total);
+      onSelect(topics[index]);
+    };
+    element.addEventListener('wheel', handleWheel, { passive: false });
+    return () => element.removeEventListener('wheel', handleWheel);
+  }, [topics, total, selected, onSelect]);
+
   const handleKeys = (event) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
       event.preventDefault();
@@ -117,6 +137,7 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
         <span className="atlas-arc-count" aria-label={total + ' matching topics'}>{total} topics</span>
       </div>
       <div
+        ref={arcRef}
         className="atlas-arc-surface"
         role="listbox"
         tabIndex={0}
@@ -144,15 +165,6 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
           drag.current = null;
           captured.current = false;
           setOffsetY(0);
-        }}
-        onWheel={(event) => {
-          // Only capture wheel-navigation while the user has deliberately
-          // focused the arc; normal page scrolling otherwise remains intact.
-          if (!event.currentTarget.contains(document.activeElement) || total < 2) return;
-          event.preventDefault();
-          if (Date.now() - lastWheel.current < 230 || Math.abs(event.deltaY) < 4) return;
-          lastWheel.current = Date.now();
-          step(Math.sign(event.deltaY));
         }}
       >
         <span className="atlas-arc-track" aria-hidden="true" />
