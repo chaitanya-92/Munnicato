@@ -205,6 +205,7 @@
   color: var(--studio-soft);
 }
 .workspace-shell #studio .studio-preview-label svg { color:var(--color-primary); }
+.workspace-shell #studio .studio-preview-label {text-transform:uppercase;}
 .workspace-shell #studio .studio-preview-local {
   padding: 4px 9px;
   border-radius: 6px;
@@ -812,7 +813,7 @@
   .workspace-shell #studio .studio-preview-shell {padding:7px;border-radius:14px;}
   .workspace-shell #studio .studio-preview-topline {padding:5px 4px 10px;gap:6px;flex-wrap:wrap;}
   .workspace-shell #studio .studio-preview-local {font-size:8px;}
-  .workspace-shell #studio.studio-premium .studio-preview {border-radius:10px;aspect-ratio:16/10;}
+  .workspace-shell #studio.studio-premium .studio-preview {border-radius:10px;aspect-ratio:16/9;}
   .workspace-shell #studio .studio-preview-message {padding:12px;gap:7px;}
   .workspace-shell #studio .studio-camera-icon {height:46px;width:46px;border-radius:14px;margin:0;}
   .workspace-shell #studio .studio-camera-icon > svg {width:23px;}
@@ -839,6 +840,10 @@
   .workspace-shell #studio .studio-guide-steps {grid-template-columns:1fr;}
   .workspace-shell #studio .studio-guide-step {min-height:48px;}
   .workspace-shell .app-toast-container {inset-inline-end:14px !important;}
+}
+@media (max-width: 420px) {
+  .workspace-shell #studio .studio-preview-privacy,
+  .workspace-shell #studio .studio-preview-overline {display:none;}
 }
 @media (max-width: 390px) {
   .workspace-shell #studio .studio-dock-settings span {display:none;}
