@@ -14,6 +14,7 @@ import {
 } from '../config/questionAcademy.js';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import useQuestionAcademy from '../hooks/useQuestionAcademy.js';
+import { request } from '../lib/api.js';
 import QuestionFocusWorkspace from '../components/QuestionFocusWorkspace.jsx';
 
 const TABS = ['Today', 'Question Library', 'Grammar Book', 'Revision'];
@@ -143,15 +144,28 @@ export default function QuestionsView({ connected, userId = 'guest', onPractice,
       if (Array.isArray(data)) stored = data;
     } catch { /* Browser storage is optional. */ }
     const ids = new Set(questions.map((question)=>question.id));
+    const remote = Array.isArray(legacyDaily.academyQuestionIds)
+      ? legacyDaily.academyQuestionIds.filter((id)=>ids.has(id)) : [];
     const valid = stored.filter((id)=>ids.has(id));
-    const next = valid.length
-      ? valid
+    const next = remote.length ? remote : valid.length ? valid
       : [todayQuestion.id, ...getDailyQuestionQueue(questions, progress, date).map((question)=>question.id)]
           .filter((id, index, array)=>array.indexOf(id)===index).slice(0, 6);
     setQueueIds(next);
     setQueueDate(key);
     try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* unchanged in memory */ }
-  }, [loaded, userId, date, queueDate, questions, progress, todayQuestion]);
+    if (connected && !remote.length) {
+      request('/api/daily-learning/' + date + '/academy-queue', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ questionIds: next }),
+      }).then((value)=>{
+        if (!Array.isArray(value.questionIds)) return;
+        const pinned = value.questionIds.filter((id)=>ids.has(id));
+        if (!pinned.length) return;
+        setQueueIds(pinned);
+        try { localStorage.setItem(key, JSON.stringify(pinned)); } catch { /* optional */ }
+      }).catch((cause)=>setError(cause.message || 'Could not sync today’s question queue.'));
+    }
+  }, [loaded, connected, userId, date, queueDate, questions, progress, todayQuestion, legacyDaily.academyQuestionIds, setError]);
 
   const queue = useMemo(
     () => queueIds.map((id)=>questions.find((question)=>question.id===id)).filter(Boolean),
