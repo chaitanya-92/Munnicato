@@ -220,9 +220,10 @@ export default function SettingsView({
               onChange={(value) => onChange({ intervalSeconds: value })}
               options={NUDGE_INTERVALS.map((seconds) => ({
                 value: seconds,
-                label: seconds < 60
-                  ? seconds + ' seconds'
-                  : seconds / 60 + (seconds === 60 ? ' minute' : ' minutes'),
+                label:
+                  seconds < 60
+                    ? seconds + ' seconds'
+                    : seconds / 60 + (seconds === 60 ? ' minute' : ' minutes'),
               }))}
             />
           </div>
@@ -235,7 +236,10 @@ export default function SettingsView({
               disabled={loading || saving}
               value={settings.displaySeconds}
               onChange={(value) => onChange({ displaySeconds: value })}
-              options={NUDGE_DURATIONS.map((seconds) => ({ value: seconds, label: seconds + ' seconds' }))}
+              options={NUDGE_DURATIONS.map((seconds) => ({
+                value: seconds,
+                label: seconds + ' seconds',
+              }))}
             />
           </div>
         </div>
