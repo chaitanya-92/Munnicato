@@ -76,7 +76,7 @@ export default function StoryBank({ connected, onPractice }) {
 
   return (
     <section
-      className="card bg-base-100 border border-base-300 p-4 md:p-5 space-y-3"
+      className="card bg-base-100 border border-base-300 p-4 md:p-5 space-y-3 ui-reveal"
       aria-label="Story Bank"
     >
       <div className="flex items-center justify-between gap-3">
@@ -160,9 +160,9 @@ export default function StoryBank({ connected, onPractice }) {
           </div>
         </form>
       )}
-      <div className="grid sm:grid-cols-2 gap-2">
+      <div className="grid sm:grid-cols-2 gap-2 ui-cascade">
         {stories.map((story) => (
-          <article key={story.id} className="border border-base-300 rounded-lg p-3 space-y-2">
+          <article key={story.id} className="card story-bank-card p-3 space-y-2">
             <h3 className="font-medium text-sm">{story.title}</h3>
             <p className="text-xs text-base-content/65 line-clamp-2">
               {story.what || story.meaning || 'Story ready to develop'}
