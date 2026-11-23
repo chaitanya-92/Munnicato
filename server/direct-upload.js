@@ -1,0 +1,214 @@
+import crypto from 'node:crypto';
+import { google } from 'googleapis';
+import OpenAI, { toFile } from 'openai';
+import { database, firestoreLibrary } from './firestore.js';
+import { findOrCreateFolder } from './drive-library.js';
+import { recordingExtension } from './media-validation.js';
+import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
+import { normalizeAudioAnalysis } from './audio.js';
+
+export const MAX_DIRECT_UPLOAD_BYTES = 125 * 1024 * 1024;
+const ALLOWED_MIMES = new Set([
+  'audio/webm', 'audio/mp4', 'audio/ogg', 'audio/wav', 'audio/mpeg',
+  'video/webm', 'video/mp4',
+]);
+const IDENTIFIER = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const max = (n, limit) => String(n ?? '').trim().slice(0, limit);
+
+export function validateDirectUpload(data) {
+  const mime = max(data.mime, 100).split(';')[0].toLowerCase();
+  const kind = data.kind === 'audio' ? 'audio' : data.kind === 'video' ? 'video' : null;
+  const size = Number(data.size);
+  if (!kind || !ALLOWED_MIMES.has(mime) || !mime.startsWith(kind + '/')) {
+    throw new Error('Unsupported recording format');
+  }
+  if (!Number.isSafeInteger(size) || size < 12 || size > MAX_DIRECT_UPLOAD_BYTES) {
+    throw new Error('Recording must be smaller than 125 MB');
+  }
+  if (!MODES.some((mode) => mode.id === data.mode)) throw new Error('Invalid practice mode');
+  const duration = Number(data.duration);
+  if (!Number.isFinite(duration) || duration < 1 || duration > 1800) {
+    throw new Error('Invalid recording duration');
+  }
+  return {
+    kind, mime, size,
+    mode: data.mode,
+    duration: Math.round(duration),
+    title: max(data.title || 'Practice', 80) || 'Practice',
+    prompt: max(data.prompt, 1000),
+    aiConsent: data.aiConsent === true,
+    audioAnalysis: normalizeAudioAnalysis(data.audioAnalysis),
+  };
+}
+
+function pendingUploads(uid) {
+  return database().collection('users').doc(uid).collection('pendingUploads');
+}
+
+function responseRecord(record) {
+  return {
+    id: record.id, kind: record.kind, mime: record.mime, mode: record.mode,
+    title: record.title, prompt: record.prompt, duration: record.duration,
+    createdAt: record.createdAt,
+    driveUrl: 'https://drive.google.com/file/d/' + record.driveFileId + '/view',
+    analysis: record.analysis, transcript: record.transcript, metrics: record.metrics,
+    analysisError: record.analysisError,
+    transcriptSegments: record.transcriptSegments || [],
+    findings: record.findings || [],
+    analysisVersion: record.analysisVersion || 2,
+    audioAnalysis: record.audioAnalysis || null,
+  };
+}
+
+async function analyzeAudio(record, drive, file) {
+  if (!file.aiConsent) {
+    record.analysisError = 'Recording saved without AI analysis, as requested.';
+    return;
+  }
+  if (!process.env.OPENAI_API_KEY) {
+    record.analysisError = 'Recording saved; AI feedback is not configured.';
+    return;
+  }
+  if (file.kind !== 'audio') {
+    record.analysisError = 'Recording saved. For AI transcript feedback, use the voice-only recorder.';
+    return;
+  }
+  if (file.size > 24 * 1024 * 1024) {
+    record.analysisError = 'Recording saved. Audio is too large for the transcription provider.';
+    return;
+  }
+  try {
+    const download = await drive.files.get(
+      { fileId: record.driveFileId, alt: 'media' },
+      { responseType: 'arraybuffer', timeout: 60000, maxContentLength: 26 * 1024 * 1024 },
+    );
+    const buffer = Buffer.from(download.data);
+    const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
+    const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
+    const transcription = await ai.audio.transcriptions.create({
+      model,
+      file: await toFile(buffer, 'audio.' + recordingExtension(file.mime), { type: file.mime }),
+      ...(model === 'whisper-1'
+        ? { response_format: 'verbose_json', timestamp_granularities: ['segment'] }
+        : {}),
+    });
+    const text = transcription.text || '';
+    record.transcript = text;
+    record.transcriptSegments = transcriptSegments(transcription.segments);
+    record.findings = transcriptFindings(record.transcriptSegments);
+    record.metrics = metrics(text, file.duration);
+    if (text.trim()) {
+      const answer = await ai.chat.completions.create({
+        model: process.env.OPENAI_EVALUATION_MODEL || 'gpt-4o-mini',
+        response_format: { type: 'json_object' },
+        messages: [
+          {
+            role: 'system',
+            content: 'Evaluate TRANSCRIPT TEXT only; never claim to assess voice, confidence, pronunciation, emotion, or physical appearance. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths, improvements, nextExercise, corrections ({original,better,why}). Cite transcript evidence.',
+          },
+          { role: 'user', content: 'Prompt: ' + file.prompt + '\nTranscript: ' + text.slice(0, 25000) },
+        ],
+      });
+      record.analysis = safeReport(JSON.parse(answer.choices[0].message.content || '{}'));
+    }
+  } catch (error) {
+    // Never log tokens, response body, or the session URL.
+    console.error('Optional recording analysis failed:', error?.code || error?.name || 'unknown');
+    record.analysisError = 'Recording saved; AI feedback is temporarily unavailable.';
+  }
+}
+
+export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
+  app.post('/api/uploads/start', guard, async (req, res, next) => {
+    let options;
+    try {
+      options = validateDirectUpload(req.body || {});
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+    try {
+      const id = crypto.randomUUID();
+      const drive = google.drive({ version: 'v3', auth: oauthClient(req) });
+      const root = await findOrCreateFolder(drive, 'Munnicato');
+      const folder = await findOrCreateFolder(drive, 'Recordings', root);
+      const name = new Date().toISOString().replace(/[:.]/g, '-') + '_' + id +
+        '.' + recordingExtension(options.mime);
+      // Google records the Origin when creating a resumable session. The
+      // browser can then upload directly, avoiding the Vercel body limit.
+      const response = await oauthClient(req).request({
+        url: 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name,mimeType,size,parents',
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json; charset=UTF-8',
+          'X-Upload-Content-Type': options.mime,
+          'X-Upload-Content-Length': String(options.size),
+          Origin: frontend,
+        },
+        data: { name, mimeType: options.mime, parents: [folder] },
+      });
+      const sessionUrl = response.headers?.location;
+      if (!sessionUrl || !/^https:\/\/www\.googleapis\.com\/upload\/drive\/v3\/files\?/i.test(sessionUrl)) {
+        throw new Error('Google Drive did not return a resumable upload session');
+      }
+      await pendingUploads(req.session.user.id).doc(id).create({
+        ...options, id, folder, name,
+        startedAt: new Date().toISOString(),
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      });
+      res.set('Cache-Control', 'no-store');
+      res.json({ uploadId: id, sessionUrl });
+    } catch (error) {
+      console.error('Drive upload initialization failed:', error?.code || error?.name || 'unknown');
+      next(new Error('Could not prepare a secure Google Drive upload. Check Drive permissions and retry.'));
+    }
+  });
+
+  app.post('/api/uploads/complete', guard, async (req, res, next) => {
+    const uploadId = String(req.body?.uploadId || '');
+    const fileId = String(req.body?.fileId || '');
+    if (!IDENTIFIER.test(uploadId) || !/^[a-zA-Z0-9_-]{8,200}$/.test(fileId)) {
+      return res.status(400).json({ error: 'Invalid uploaded recording reference' });
+    }
+    try {
+      const uid = req.session.user.id;
+      const snapshot = await pendingUploads(uid).doc(uploadId).get();
+      if (!snapshot.exists) {
+        const existing = await firestoreLibrary.recording(uid, uploadId);
+        if (existing && existing.driveFileId === fileId) return res.json(responseRecord(existing));
+        return res.status(404).json({ error: 'Upload session expired; please retry the upload.' });
+      }
+      const pending = snapshot.data();
+      if (new Date(pending.expiresAt?.toDate?.() || pending.expiresAt).getTime() < Date.now()) {
+        return res.status(410).json({ error: 'Upload session expired; please retry.' });
+      }
+      const drive = google.drive({ version: 'v3', auth: oauthClient(req) });
+      const uploaded = (await drive.files.get({
+        fileId, fields: 'id,name,mimeType,size,parents,trashed',
+      })).data;
+      if (uploaded.trashed || uploaded.name !== pending.name ||
+          uploaded.mimeType !== pending.mime ||
+          !uploaded.parents?.includes(pending.folder) ||
+          Number(uploaded.size) !== pending.size) {
+        return res.status(403).json({ error: 'Uploaded Drive file does not match the authorized recording.' });
+      }
+      const record = {
+        id: uploadId, userId: uid, title: pending.title, mode: pending.mode,
+        prompt: pending.prompt, duration: pending.duration, kind: pending.kind,
+        mime: pending.mime, driveFileId: fileId, createdAt: new Date().toISOString(),
+        transcript: null, transcriptSegments: [], findings: [], analysisVersion: 2,
+        audioAnalysis: pending.audioAnalysis, analysis: null, metrics: null,
+        analysisError: null,
+      };
+      await analyzeAudio(record, drive, pending);
+      try {
+        await firestoreLibrary.add(uid, record);
+      } catch (error) {
+        if (error.code !== 6 && error.code !== 'already-exists') throw error;
+      }
+      await pendingUploads(uid).doc(uploadId).delete();
+      res.status(201).json(responseRecord(record));
+    } catch (error) {
+      next(error);
+    }
+  });
+}
