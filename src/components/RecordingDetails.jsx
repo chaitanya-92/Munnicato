@@ -26,7 +26,11 @@ function RecordingDetails({ record, close, remove, edit }) {
         <RecordingReview record={record} />
         <div className="flex justify-between gap-3 flex-wrap">
           <div>
-            <p className="text-sm font-semibold">{record.prompt}</p>
+            {record.topic ? (
+              <p className="text-sm font-semibold"><span className="text-primary">Speaking topic:</span> {record.topic}</p>
+            ) : (
+              <p className="text-sm font-semibold">{record.prompt}</p>
+            )}
             <p className="text-xs text-[#947b8a]">
               {new Date(record.createdAt).toLocaleDateString()} · {clock(record.duration)}
             </p>
