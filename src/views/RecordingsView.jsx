@@ -37,12 +37,22 @@ export default function RecordingsView({
   const title = audioPage ? 'Audio Recordings' : 'Video Recordings';
   const EmptyIcon = audioPage ? Mic2 : Video;
   return (
-    <section id="library" className={"recordings-page mt-5 w-full " + (audioPage ? "is-audio-library" : "is-video-library")} aria-busy={loadingRecords}>
+    <section
+      id="library"
+      className={
+        'recordings-page mt-5 w-full ' + (audioPage ? 'is-audio-library' : 'is-video-library')
+      }
+      aria-busy={loadingRecords}
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <Heading
           small={null}
           title={title}
-          detail={audioPage ? "Listen to your voice sessions and revisit your speaking feedback." : "Watch your practice videos and review speaking feedback."}
+          detail={
+            audioPage
+              ? 'Listen to your voice sessions and revisit your speaking feedback.'
+              : 'Watch your practice videos and review speaking feedback.'
+          }
         />
         <div className="flex flex-wrap gap-2 items-center">
           {status?.connected && (
@@ -97,8 +107,24 @@ export default function RecordingsView({
         </div>
       </div>
       <div className="recording-library-tabbar" role="tablist" aria-label="Recording library type">
-        <button type="button" role="tab" aria-selected={!audioPage} className={"recording-library-tab " + (!audioPage ? "is-active" : "")} onClick={() => navigate("recordings")}><Video size={16} /> Video recordings</button>
-        <button type="button" role="tab" aria-selected={audioPage} className={"recording-library-tab " + (audioPage ? "is-active" : "")} onClick={() => navigate("audio-recordings")}><Mic2 size={16} /> Audio recordings</button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!audioPage}
+          className={'recording-library-tab ' + (!audioPage ? 'is-active' : '')}
+          onClick={() => navigate('recordings')}
+        >
+          <Video size={16} /> Video recordings
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={audioPage}
+          className={'recording-library-tab ' + (audioPage ? 'is-active' : '')}
+          onClick={() => navigate('audio-recordings')}
+        >
+          <Mic2 size={16} /> Audio recordings
+        </button>
       </div>
       {loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
@@ -182,7 +208,9 @@ export default function RecordingsView({
               >
                 <div className="card-body gap-4">
                   <div>
-                    <h3 className="text-base font-semibold">Your {audioPage ? "voice" : "video"} library</h3>
+                    <h3 className="text-base font-semibold">
+                      Your {audioPage ? 'voice' : 'video'} library
+                    </h3>
                     <p className="text-xs text-base-content/60 mt-1">
                       Review sessions, practise again, and monitor your progress.
                     </p>
@@ -208,7 +236,8 @@ export default function RecordingsView({
                     </div>
                   </div>
                   <p className="text-xs text-base-content/65 leading-relaxed">
-                    Your recordings are stored privately in Google Drive. Open a session to review it or manage its details.
+                    Your recordings are stored privately in Google Drive. Open a session to review
+                    it or manage its details.
                   </p>
                   <button
                     type="button"
@@ -238,13 +267,19 @@ export default function RecordingsView({
           <div className="card-body items-center text-center py-14">
             <EmptyIcon size={33} className="text-primary mb-2" />
             <h3 className="card-title">
-              {search ? 'No matching recordings' : audioPage ? 'Your audio library is ready' : 'Your video library is ready'}
+              {search
+                ? 'No matching recordings'
+                : audioPage
+                  ? 'Your audio library is ready'
+                  : 'Your video library is ready'}
             </h3>
             <p className="text-sm text-base-content/60">
               {search
                 ? 'Try a different search term.'
                 : status?.connected
-                  ? audioPage ? 'Record your first voice session to see it here.' : 'Record your first video session to see it here.'
+                  ? audioPage
+                    ? 'Record your first voice session to see it here.'
+                    : 'Record your first video session to see it here.'
                   : 'Sign in with an approved Google account to view recordings.'}
             </p>
             <div className="card-actions mt-3">
@@ -253,7 +288,7 @@ export default function RecordingsView({
                 className="btn btn-primary"
                 onClick={status?.connected ? onCreate : () => navigate('studio')}
               >
-                {status?.connected ? audioPage ? 'Record audio' : 'Record video' : 'Open studio'}
+                {status?.connected ? (audioPage ? 'Record audio' : 'Record video') : 'Open studio'}
               </button>
             </div>
           </div>
