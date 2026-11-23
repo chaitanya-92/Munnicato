@@ -211,9 +211,11 @@ export default function App() {
     } catch (e) {
       if (isCurrent()) {
         setStatus({ connected: false, oauthConfigured: false });
-        setError(import.meta.env.PROD
-          ? 'Munnicato is temporarily unavailable. Please try again shortly.'
-          : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+        setError(
+          import.meta.env.PROD
+            ? 'Munnicato is temporarily unavailable. Please try again shortly.'
+            : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.',
+        );
         setLibraryError('');
       }
     } finally {
