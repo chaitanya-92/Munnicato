@@ -19,6 +19,11 @@ import {
   X,
 } from 'lucide-react';
 
+import UnderstandStage from '../features/question-academy/focus/UnderstandStage.jsx';
+import AnswerStage from '../features/question-academy/focus/AnswerStage.jsx';
+import FeedbackStage from '../features/question-academy/focus/FeedbackStage.jsx';
+import ReviewStage from '../features/question-academy/focus/ReviewStage.jsx';
+
 const STAGES = ['Understand', 'Answer', 'Feedback', 'Review'];
 const MOTION = { type: 'spring', stiffness: 390, damping: 35 };
 
@@ -239,260 +244,21 @@ export default function QuestionFocusWorkspace({
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
                 transition={{ duration: reduced ? 0 : 0.22 }}
               >
-                {stage === 0 && (
-                  <div className="academy-understand">
-                    <span className="academy-kicker">01 / UNDERSTAND</span>
-                    <h3>Build the intention before the answer.</h3>
-                    <p>
-                      {question.pattern
-                        ? 'Understand the difference between the vague question and a clear, purposeful structure.'
-                        : 'Read the prompt and decide what a clear, relevant answer should communicate.'}
-                    </p>
-                    {question.weak && (
-                      <div className="academy-contrast">
-                        <div>
-                          <small>INSTEAD OF</small>
-                          <p>“{question.weak}”</p>
-                        </div>
-                        <div>
-                          <small>BETTER STRUCTURE</small>
-                          <p>{question.pattern}</p>
-                        </div>
-                      </div>
-                    )}
-                    {question.example && (
-                      <div className="academy-example">
-                        <button
-                          type="button"
-                          onClick={() => setReveal((old) => !old)}
-                          aria-expanded={reveal}
-                          className="academy-text-button"
-                        >
-                          <BookOpen size={15} /> {reveal ? 'Hide example' : 'Reveal an example'}
-                        </button>
-                        {reveal && <p>“{question.example}”</p>}
-                      </div>
-                    )}
-                    {unverified && question.type !== 'communication' && (
-                      <div className="academy-key-note">
-                        <Info size={16} /> No verified answer key is available for this exercise.
-                        Submissions are tracked without automatic grading.
-                      </div>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-primary academy-focus-next"
-                      onClick={() => setStage(1)}
-                    >
-                      Write your answer <ArrowRight size={17} />
-                    </button>
-                  </div>
-                )}
-                {stage === 1 && (
-                  <div className="academy-answer">
-                    <span className="academy-kicker">02 / ANSWER</span>
-                    <h3>Work through your response.</h3>
-                    <p>Take your time. Drafts remain available when you return to this question.</p>
-                    {isChoice ? (
-                      <fieldset className="academy-choices">
-                        <legend>Select one response</legend>
-                        {options.map((option, index) => (
-                          <label
-                            key={index}
-                            className={'academy-choice' + (answer === option ? ' is-selected' : '')}
-                          >
-                            <input
-                              type="radio"
-                              name="academy-choice"
-                              checked={answer === option}
-                              onChange={() => setAnswer(option)}
-                            />
-                            <span>{option}</span>
-                          </label>
-                        ))}
-                      </fieldset>
-                    ) : question.type === 'fill-blank' ? (
-                      <label className="academy-answer-label">
-                        Your answer
-                        <input
-                          className="input input-bordered academy-response-input"
-                          type="text"
-                          maxLength={2500}
-                          value={answer}
-                          placeholder="Enter your answer…"
-                          onChange={(event) => setAnswer(event.target.value)}
-                          onBlur={() => onDraftBlur(question.id, answer)}
-                        />
-                      </label>
-                    ) : (
-                      <label className="academy-answer-label">
-                        Your response
-                        <textarea
-                          className="textarea textarea-bordered academy-response-textarea"
-                          maxLength={2500}
-                          rows={6}
-                          value={answer}
-                          placeholder="A clear, thoughtful response in your own words…"
-                          onChange={(event) => setAnswer(event.target.value)}
-                          onBlur={() => onDraftBlur(question.id, answer)}
-                        />
-                      </label>
-                    )}
-                    <div className="academy-answer-tools">
-                      <span>{answer.length}/2500 characters</span>
-                      {supportsVoice && (
-                        <div>
-                          <button
-                            type="button"
-                            className="academy-text-button"
-                            onClick={() => record('video')}
-                          >
-                            <Video size={15} /> Record video
-                          </button>
-                          <button
-                            type="button"
-                            className="academy-text-button"
-                            onClick={() => record('audio')}
-                          >
-                            <Headphones size={15} /> Record audio
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                    {!connected && (
-                      <div className="academy-key-note">
-                        <Info size={16} /> Sign in with an approved account to save and complete
-                        this answer.
-                      </div>
-                    )}
-                    {localError && (
-                      <p role="alert" className="academy-form-error">
-                        {localError}
-                      </p>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn-primary academy-focus-next"
-                      disabled={!connected || saving || !answer.trim()}
-                      onClick={complete}
-                    >
-                      {saving ? (
-                        <span className="loading loading-spinner loading-xs" />
-                      ) : (
-                        <Send size={15} />
-                      )}
-                      Submit practice
-                    </button>
-                  </div>
-                )}
-                {stage === 2 && (
-                  <div className="academy-feedback">
-                    <span className="academy-kicker">03 / FEEDBACK</span>
-                    <div className="academy-feedback-hero">
-                      <CheckCircle2 size={24} />
-                      <div>
-                        <h3>Practice submitted.</h3>
-                        <p>Your response has been saved to your personal attempt history.</p>
-                      </div>
-                    </div>
-                    {submission?.correctness === true || submission?.correctness === false ? (
-                      <div
-                        className={
-                          'academy-graded-note' +
-                          (submission.correctness ? ' is-correct' : ' is-incorrect')
-                        }
-                      >
-                        {submission.correctness ? <CheckCircle2 size={20} /> : <Info size={20} />}
-                        <div>
-                          <strong>
-                            {submission.correctness
-                              ? 'Matches the verified reference.'
-                              : 'Compare with the verified reference.'}
-                          </strong>
-                          <p>Reference answer: {submission.referenceAnswer}</p>
-                          {submission.explanation && <p>{submission.explanation}</p>}
-                          <small>Verification source: {submission.verificationSource}</small>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="academy-key-note">
-                        <Info size={16} />
-                        {question.type === 'communication' || question.type === 'expression'
-                          ? 'Automatic writing feedback is not configured. No confidence, pronunciation or quality scores have been inferred.'
-                          : 'No verified answer key is connected for this exercise. Your response is saved without a correctness label.'}
-                      </div>
-                    )}
-                    <div className="academy-submitted-answer">
-                      <small>YOUR SUBMISSION</small>
-                      <p>{submission?.response || answer}</p>
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-primary academy-focus-next"
-                      onClick={() => setStage(3)}
-                    >
-                      Review attempts <ArrowRight size={16} />
-                    </button>
-                  </div>
-                )}
-                {stage === 3 && (
-                  <div className="academy-review">
-                    <span className="academy-kicker">04 / REVIEW</span>
-                    <h3>Learn from repetition.</h3>
-                    <p>
-                      Compare how you approached this question over time. No unverified scores are
-                      displayed.
-                    </p>
-                    <div className="academy-attempts academy-scroll">
-                      {attemptLoading ? (
-                        <span
-                          className="loading loading-spinner loading-sm"
-                          role="status"
-                          aria-label="Loading attempts"
-                        />
-                      ) : attempts.length ? (
-                        attempts.map((attempt) => (
-                          <article key={attempt.id} className="academy-attempt">
-                            <time>{new Date(attempt.createdAt).toLocaleString()}</time>
-                            {attempt.correctness != null && (
-                              <span
-                                className={
-                                  'academy-attempt-mark' +
-                                  (attempt.correctness ? ' is-right' : ' is-wrong')
-                                }
-                              >
-                                {attempt.correctness
-                                  ? 'Matches verified key'
-                                  : 'Review verified reference'}
-                              </span>
-                            )}
-                            <p>{attempt.response}</p>
-                            {attempt.referenceAnswer && attempt.correctness === false && (
-                              <small>Verified reference: {attempt.referenceAnswer}</small>
-                            )}
-                          </article>
-                        ))
-                      ) : (
-                        <p className="academy-empty-note">No previous saved attempts.</p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="btn btn-primary academy-focus-next"
-                      onClick={() => {
-                        setStage(1);
-                        setSubmission(null);
-                        setAnswer('');
-                        onDraftChange(question.id, '');
-                      }}
-                    >
-                      <RotateCcw size={16} /> Try again
-                    </button>
-                    <button type="button" className="academy-text-button" onClick={close}>
-                      <ArrowLeft size={15} /> Back to library
-                    </button>
-                  </div>
-                )}
+                {stage === 0 && <UnderstandStage question={question}
+                  unverified={unverified} reveal={reveal} setReveal={setReveal}
+                  setStage={setStage}/>}
+                {stage === 1 && <AnswerStage question={question}
+                  answer={answer} setAnswer={setAnswer}
+                  options={options} isChoice={isChoice} supportsVoice={supportsVoice}
+                  record={record} connected={connected} saving={saving}
+                  localError={localError} complete={complete}
+                  onDraftBlur={onDraftBlur}/>}
+                {stage === 2 && <FeedbackStage submission={submission}
+                  question={question} answer={answer} setStage={setStage}/>}
+                {stage === 3 && <ReviewStage attemptLoading={attemptLoading}
+                  attempts={attempts} setStage={setStage} setSubmission={setSubmission}
+                  setAnswer={setAnswer} onDraftChange={onDraftChange}
+                  question={question} close={close}/>}
               </motion.div>
             </AnimatePresence>
           </div>
