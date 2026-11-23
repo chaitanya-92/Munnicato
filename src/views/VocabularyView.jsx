@@ -48,11 +48,7 @@ export default function VocabularyView({ connected, onPractice }) {
         {words.map((word, index) => {
           const done = state.practicedWords.includes(word.word.toLowerCase());
           return (
-            <div
-              key={word.word}
-              className="vocabulary-stack"
-              style={{ '--card-index': index }}
-            >
+            <div key={word.word} className="vocabulary-stack" style={{ '--card-index': index }}>
               <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
               <div className="vocabulary-stack-back vocabulary-stack-back-one" aria-hidden="true" />
               <article className="card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3">
