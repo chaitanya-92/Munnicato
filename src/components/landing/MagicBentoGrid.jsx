@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, AudioLines, Mic2, Play, Target } from 'lucide-react';
 
 const destinations = ['studio', 'voice', 'coach', 'vocabulary', 'topics', 'insights'];
+const featureLabels = ['ON CAMERA', 'VOICE PRACTICE', 'GUIDED COACHING', 'LANGUAGE', 'CONVERSATIONS', 'PROGRESS'];
 
 function BentoVisual({ index }) {
   switch (index) {
@@ -130,7 +131,7 @@ export default function MagicBentoGrid({ items, onOpenDestination }) {
         >
           <span className="ml-bento-surface">
             <span className="ml-bento-top">
-              <span>0{index + 1} / FEATURE</span>
+              <span>{featureLabels[index]}</span>
               <Icon size={18} aria-hidden="true" />
             </span>
             <BentoVisual index={index} />
