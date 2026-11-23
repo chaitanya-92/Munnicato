@@ -97,9 +97,14 @@
   bottom: max(16px, env(safe-area-inset-bottom,0px));
   left: 50%;
   transform: translateX(-50%);
-  z-index: 74;
+  z-index: 98;
   max-width: calc(100vw - 24px);
   pointer-events: none;
+}
+.workspace-shell .reactbits-dock-wrap.is-settings {
+  /* The sticky Settings save dock stays flush with the bottom; the
+     navigation dock floats safely above it instead of capturing clicks. */
+  bottom: max(88px, calc(88px + env(safe-area-inset-bottom, 0px)));
 }
 .workspace-shell .reactbits-dock {
   display: flex;
