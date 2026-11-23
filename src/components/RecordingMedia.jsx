@@ -44,6 +44,8 @@ export default function RecordingMedia({
   const [duration, setDuration] = useState(Number(record.duration) || 0);
   const [speed, setSpeed] = useState(1);
   const [audioMuted, setAudioMuted] = useState(Boolean(muted));
+  const [mediaError, setMediaError] = useState('');
+  const [slowPreview, setSlowPreview] = useState(false);
 
   useEffect(() => {
     setActivated(false);
@@ -54,6 +56,8 @@ export default function RecordingMedia({
     setVisible(!compact);
     playWhenReady.current = false;
     pendingSeek.current = null;
+    setMediaError('');
+    setSlowPreview(false);
   }, [url, audioOnly, compact, record.duration]);
 
   useEffect(() => {
@@ -77,10 +81,12 @@ export default function RecordingMedia({
     return () => observer.disconnect();
   }, [audioOnly, compact, url]);
 
-  // Never leave an empty video placeholder spinning indefinitely.
+  // Slow Drive responses are not proof of an unsupported file. Keep the
+  // skeleton and expose an explicit retry instead of falsely labeling a
+  // playable recording broken after a 20-second timeout.
   useEffect(() => {
     if (audioOnly || !visible || state !== 'loading') return undefined;
-    const timeout = window.setTimeout(() => setState('error'), 20000);
+    const timeout = window.setTimeout(() => setSlowPreview(true), 20000);
     return () => window.clearTimeout(timeout);
   }, [audioOnly, visible, state, attempt]);
 
@@ -108,31 +114,25 @@ export default function RecordingMedia({
   };
 
   const toggleAudio = () => {
-    if (state === 'error') {
-      // Retry is explicitly initiated by the user, not an automatic fallback.
-      setState('loading');
+    const media = mediaRef.current;
+    if (!media) return;
+    if (!activated || state === 'error') {
+      // React does not also assign src on re-render: one intentional click
+      // produces one stream request (rather than a duplicate src reload).
       setActivated(true);
+      setState('loading');
+      setMediaError('');
       playWhenReady.current = false;
-      if (mediaRef.current) {
-        mediaRef.current.src = url;
-        mediaRef.current.load();
-        startPlayback();
+      media.preload = 'auto';
+      if (state === 'error' || !media.getAttribute('src')) {
+        media.src = url;
+        media.load();
       }
-      return;
-    }
-    if (!activated) {
-      // Call play() directly inside the click gesture, before React's next
-      // render. This avoids browsers rejecting an asynchronous autoplay from
-      // an onCanPlay event after the gesture has expired.
-      setActivated(true);
-      setState('loading');
-      playWhenReady.current = false;
-      if (mediaRef.current) mediaRef.current.src = url;
       startPlayback();
       return;
     }
-    if (mediaRef.current?.paused) startPlayback();
-    else mediaRef.current?.pause();
+    if (media.paused) startPlayback();
+    else media.pause();
   };
 
   const onSeek = (value) => {
@@ -142,6 +142,11 @@ export default function RecordingMedia({
       setActivated(true);
       setState('loading');
       playWhenReady.current = false;
+      if (mediaRef.current) {
+        mediaRef.current.preload = 'auto';
+        mediaRef.current.src = url;
+        mediaRef.current.load();
+      }
     }
     if (mediaRef.current?.readyState >= 1) {
       mediaRef.current.currentTime = seconds;
@@ -181,8 +186,7 @@ export default function RecordingMedia({
         <audio
           key={url + ':' + attempt}
           ref={mediaRef}
-          src={activated ? url : undefined}
-          preload={activated ? 'auto' : 'none'}
+          preload="none"
           controls={false}
           muted={audioMuted}
           controlsList="nodownload noplaybackrate noremoteplayback"
@@ -213,7 +217,15 @@ export default function RecordingMedia({
               startPlayback();
             }
           }}
-          onError={() => {
+          onError={(event) => {
+            const code = event.currentTarget.error?.code;
+            setMediaError(
+              code === 4
+                ? 'This audio format cannot be decoded by your browser.'
+                : code === 3
+                  ? 'The recording could not be decoded.'
+                  : 'The recording stream could not be loaded from Drive.',
+            );
             setState('error');
             setPlaying(false);
             playWhenReady.current = false;
@@ -309,8 +321,8 @@ export default function RecordingMedia({
           </div>
           {unavailable && (
             <div className="recording-audio-error" role="alert">
-              <AlertCircle size={15} /> Unable to play this recording. Try again or open it in
-              Google Drive.
+              <AlertCircle size={15} className="shrink-0" />
+              <span>{mediaError || 'Playback unavailable.'} Retry or open the recording in Drive.</span>
             </div>
           )}
         </div>
@@ -344,12 +356,25 @@ export default function RecordingMedia({
         onContextMenu={(event) => event.preventDefault()}
         onLoadedData={(event) => {
           setState('ready');
+          setMediaError('');
+          setSlowPreview(false);
           onMediaElement?.(event.currentTarget);
         }}
         onCanPlay={(event) => {
           if (event.currentTarget.readyState >= 2) setState('ready');
         }}
-        onError={() => setState('error')}
+        onError={(event) => {
+          const code = event.currentTarget.error?.code;
+          setMediaError(
+            code === 4
+              ? 'This video format cannot be played in your browser.'
+              : code === 3
+                ? 'The saved video could not be decoded.'
+                : 'The recording stream was unavailable. Check your Drive access and retry.',
+          );
+          setState('error');
+          setSlowPreview(false);
+        }}
       />
       {pending && (
         <div
@@ -363,13 +388,26 @@ export default function RecordingMedia({
           <span className="recording-preview-progress" aria-hidden="true" />
           <span className="recording-preview-control" aria-hidden="true" />
           <span className="sr-only">Loading {record.title}</span>
+          {slowPreview && (
+            <div className="recording-preview-slow" role="status">
+              <span>Preview is taking longer than expected.</span>
+              <button
+                type="button"
+                className="btn btn-outline btn-xs"
+                onClick={() => {
+                  setSlowPreview(false);
+                  setAttempt((value) => value + 1);
+                }}
+              >Retry preview</button>
+            </div>
+          )}
         </div>
       )}
       {unavailable && (
         <div className="recording-preview-error" role="alert">
           <AlertCircle size={20} aria-hidden="true" />
           <p>
-            Video preview unavailable. It may be an unsupported format or a temporary Drive error.
+            {mediaError || 'Video preview unavailable.'}
           </p>
           <div className="recording-preview-error-actions">
             <button
@@ -378,6 +416,8 @@ export default function RecordingMedia({
               onClick={() => {
                 setState('loading');
                 setVisible(true);
+                setMediaError('');
+                setSlowPreview(false);
                 setAttempt((value) => value + 1);
               }}
             >
