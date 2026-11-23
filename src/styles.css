@@ -3892,3 +3892,83 @@ html
     transition: none;
   }
 }
+
+
+/* Production render recovery screen: safe fallback if the app cannot render. */
+.app-recovery-screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 15%, #30202c 0%, #15171d 55%, #101216 100%);
+  color: #f0f1f5;
+}
+.app-recovery-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  width: min(100%, 480px);
+  border: 1px solid #45404a;
+  border-radius: 18px;
+  padding: clamp(22px, 4vw, 35px);
+  background: #1f2128;
+  box-shadow: 0 20px 65px rgb(0 0 0 / 30%);
+}
+.app-recovery-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #85516a;
+  border-radius: 12px;
+  color: #f1a0c3;
+  background: #3f2a38;
+}
+.app-recovery-brand {
+  margin: 2px 0 0;
+  color: #ef9fc4;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.app-recovery-panel h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.app-recovery-panel > p:not(.app-recovery-brand) {
+  margin: 0;
+  color: #c2cad6;
+  font-size: 14px;
+  line-height: 1.7;
+}
+.app-recovery-panel .app-recovery-note {
+  color: #e7c9d6 !important;
+  font-size: 12px !important;
+}
+.app-recovery-reload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #d95491;
+  border-radius: 9px;
+  background: #c43b78;
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+.app-recovery-reload:hover {
+  border-color: #f287b7;
+  background: #ac2d67;
+}
+.app-recovery-reload:focus-visible {
+  outline: 2px solid #f5b0ce;
+  outline-offset: 3px;
+}
