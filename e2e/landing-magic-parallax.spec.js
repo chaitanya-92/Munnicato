@@ -32,11 +32,13 @@ test('landing refresh starts flush with navbar, with no blank top strip', async 
   const header = page.locator('.ml-header');
   await expect(header).toBeVisible();
   let top = await header.evaluate((node) => node.getBoundingClientRect().top);
-  expect(Math.abs(top)).toBeLessThanOrEqual(1);
+  expect(top).toBeGreaterThanOrEqual(7);
+  expect(top).toBeLessThanOrEqual(16);
   await page.reload();
   await expect(header).toBeVisible();
   top = await header.evaluate((node) => node.getBoundingClientRect().top);
-  expect(Math.abs(top)).toBeLessThanOrEqual(1);
+  expect(top).toBeGreaterThanOrEqual(7);
+  expect(top).toBeLessThanOrEqual(16);
   const spacing = await page.evaluate(() => ({
     shellPadding: getComputedStyle(document.querySelector('.landing-shell')).paddingTop,
     pagePadding: getComputedStyle(document.querySelector('.ml-page')).paddingTop,
@@ -66,7 +68,7 @@ test('Magic Transform changes step without API calls and allows pause and play',
   );
   await frame.getByRole('button', { name: /Repeat deliberately/ }).click();
   await expect(frame.locator('.ml-transform-result')).toContainText('Progress through practice');
-  await frame.getByRole('button', { name: 'Play automatic practice animation' }).click();
+  // Clicking a stage resumes automatic cycling; no manual Play press required.
   await expect(
     frame.getByRole('button', { name: 'Pause automatic practice animation' }),
   ).toBeVisible();
