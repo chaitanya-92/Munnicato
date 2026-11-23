@@ -29,6 +29,15 @@
 - Recording previews no longer trigger a second full-media retry automatically on error; Retry is explicitly initiated by the user.
 - DaisyUI progress indicators include `loading-dots` for library retrieval, `loading-ring` for audio preparation, `loading-bars` for loading preferences, and `loading-spinner` for saving and refresh actions.
 
+## Playback reliability and Settings save controls
+
+- Video previews retain their skeleton while Drive is slow. A timeout is not treated as proof of a corrupt file; after 20 seconds a manual Retry option appears. Genuine media errors explain loading/decoding uncertainty and allow opening the original in Drive.
+- Audio playback is user-initiated and assigns its source only once. Audio cards grow vertically to fit the timeline, playback speed/mute controls and error text; none should be clipped by a 16:9 preview constraint.
+- The authenticated media proxy forwards Drive byte ranges and partial-content headers. On abort or disconnect it tears down the upstream stream, avoiding continued Drive downloads.
+- New video uploads are validated locally for a decodable frame before opening a Google Drive upload session. This prevents newly saved blank/corrupt recordings, but **cannot repair a previously corrupted video**.
+- Settings uses a compact sticky page header containing **Save settings** and **Discard changes** buttons. The previous full-width bottom overlay is removed, along with excess bottom padding. The existing single explicit settings-save API call remains unchanged.
+- Regression checks: `tests/local-playback-validation.test.js` and `e2e/media-layout.spec.js`. Authenticated playback still requires browser/device testing with the actual recording file and connected Drive account.
+
 ## DaisyUI design system and Redux UI state
 
 - Shared navigation now uses **DaisyUI navbar, dropdown, menu, tooltips, and mobile drawer**. Dropdown options appear sequentially (with reduced-motion support). While a dropdown is open the document stops scrolling and only the dropdown's bounded menu can scroll.
