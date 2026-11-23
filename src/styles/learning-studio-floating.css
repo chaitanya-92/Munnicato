@@ -345,6 +345,38 @@
   border-radius: 8px;
 }
 .studio-floating-close:hover {background: var(--color-base-200);}
+.studio-floating-switcher {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  margin-top: 12px;
+  border: 1px solid color-mix(in srgb, var(--color-base-content) 11%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--color-base-200) 70%, var(--color-base-100));
+}
+.studio-floating-switcher button {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 33px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 650;
+  background: transparent;
+  color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
+}
+.studio-floating-switcher button.is-active {
+  color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100));
+  box-shadow: 0 1px 8px rgb(0 0 0 / 10%);
+}
+.studio-floating-switcher button:disabled {opacity: .32;cursor:not-allowed;}
 .studio-floating-body {padding-top: 13px;}
 .studio-floating-description {
   color: color-mix(in srgb, var(--color-base-content) 65%, transparent);
