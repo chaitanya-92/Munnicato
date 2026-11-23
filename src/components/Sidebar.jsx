@@ -24,8 +24,8 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
       >
         {NAV_GROUPS.map((group, groupIndex) => (
           <section className="sidebar-group" key={group.label} aria-label={group.label}>
-            {!collapsed && <p className="sidebar-group-label">{group.label}</p>}
-            {collapsed && <span className="sidebar-group-divider" aria-hidden="true" />}
+            <p className="sidebar-group-label" aria-hidden={collapsed}>{group.label}</p>
+            <span className="sidebar-group-divider" aria-hidden="true" />
             <ul className="menu sidebar-group-items p-0 gap-1" aria-label={group.label}>
               {group.items.map((id, itemIndex) => {
                 const item = NAV_ITEMS.find((entry) => entry.id === id);
@@ -43,7 +43,6 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                       className={'sidebar-nav-item motion-pill-item ' + (active ? 'is-active' : '')}
                       aria-label={collapsed ? label : undefined}
                       aria-current={active ? 'page' : undefined}
-
                       onPointerEnter={(event) => {
                         if (event.pointerType !== 'touch') setHovered(id);
                       }}
@@ -66,7 +65,7 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                           className="sidebar-nav-icon"
                           aria-hidden="true"
                         />
-                        {!collapsed && <span className="sidebar-nav-label">{label}</span>}
+                        <span className="sidebar-nav-label" aria-hidden={collapsed}>{label}</span>
                       </span>
                     </button>
                   </li>
@@ -89,13 +88,14 @@ function SidebarHeader({ collapsed, navigate }) {
         onClick={() => navigate('welcome')}
         aria-label="Munnicato home"
       >
-        {collapsed ? (
+        <span className="sidebar-logo-expanded" aria-hidden={collapsed}>
+          <Logo />
+        </span>
+        <span className="sidebar-logo-compact" aria-hidden={!collapsed}>
           <span className="brand-mark sidebar-brand-icon">
             <Mic2 size={17} aria-hidden="true" />
           </span>
-        ) : (
-          <Logo />
-        )}
+        </span>
       </button>
     </div>
   );
