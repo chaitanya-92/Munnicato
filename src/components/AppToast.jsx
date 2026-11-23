@@ -27,7 +27,7 @@ function AppToast({ error, message, onDismiss }) {
       window.removeEventListener('resize', align);
       window.removeEventListener('scroll', align);
     };
-  }, []);
+  }, [Boolean(error || message)]);
 
   if (!error && !message) return null;
   return (
