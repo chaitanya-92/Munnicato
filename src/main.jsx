@@ -23,6 +23,7 @@ import './styles/premium-interactions.css';
 import './styles/voice-capsule.css';
 import './styles/studio-one-screen.css';
 import './styles/header-dock-polish.css';
+import './styles/nav-studio-refinement.css';
 
 const container = document.getElementById('root');
 
