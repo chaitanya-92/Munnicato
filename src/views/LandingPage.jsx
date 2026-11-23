@@ -254,7 +254,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
                 <button
                   type="button"
                   className="btn btn-outline ml-btn-main ml-btn-secondary"
-                  onClick={() => scrollTo('landing-features')}
+                  onClick={() => scrollTo('landing-pipeline')}
                 >
                   See how it works <ChevronDown size={18} aria-hidden="true" />
                 </button>
