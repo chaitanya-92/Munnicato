@@ -205,12 +205,6 @@ export function Globe() {
   );
 }
 
-const particleSeeds = Array.from({ length: 58 }, (_, i) => ({
-  x: 8 + ((i * 47 + Math.floor(i / 7) * 19) % 84),
-  y: 10 + ((i * 29 + Math.floor(i / 5) * 13) % 80),
-  size: 3 + ((i * 11) % 9),
-  a: 0.28 + (i % 5) * 0.12,
-}));
 const particleModes = [
   { title: 'Voice', description: 'Articulation, vocal pacing and intentional pauses' },
   { title: 'Message', description: 'Structuring thoughts and telling clearer stories' },
