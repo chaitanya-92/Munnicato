@@ -345,18 +345,18 @@
  * Expanded error/device states retain normal scrolling for safe recovery.
  */
 @media (min-width: 1024px) and (min-height: 690px) {
-  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message)) {
+  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message, #studio .studio-local-note)) {
     height: 100dvh;
     min-height: 100dvh;
     overflow: clip;
   }
-  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message)) #home {
+  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message, #studio .studio-local-note)) #home {
     height: calc(100dvh - 64px);
     min-height: 0;
     padding-bottom: 0 !important;
     overflow: clip;
   }
-  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message)) .workspace-page-frame {
+  .workspace-shell:has(#studio):not(:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message, #studio .studio-local-note)) .workspace-page-frame {
     min-height: 0;
   }
   .workspace-shell #studio.studio-premium {
@@ -385,15 +385,22 @@
     min-height: 59px;
   }
 }
+/* Narrow desktops can force the device/record dock into two rows, so reserve
+ * more vertical room for the controls while keeping the preview 16:9. */
+@media (min-width: 1024px) and (max-width: 1139px) and (min-height: 690px) {
+  .workspace-shell #studio.studio-premium {
+    max-width: min(100%, calc(177.78dvh - 375px));
+  }
+}
 /* Device setup and upload recovery must remain reachable, rather than be
  * clipped by the one-screen mode. */
 @media (min-width: 1024px) and (min-height: 690px) {
-  .workspace-shell:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message) {
+  .workspace-shell:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message, #studio .studio-local-note) {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
   }
-  .workspace-shell:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message) #home {
+  .workspace-shell:has(#studio .studio-device-panel, #studio .drive-upload-notice, #studio .studio-inline-alert, #studio .studio-inline-message, #studio .studio-local-note) #home {
     height: auto;
     min-height: calc(100dvh - 64px);
     padding-bottom: 24px !important;
