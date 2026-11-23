@@ -56,48 +56,48 @@ export default function VocabularyView({ connected, onPractice }) {
               <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
               <div className="vocabulary-stack-back vocabulary-stack-back-one" aria-hidden="true" />
               <article className="card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <BookOpen size={17} className="text-primary" />
-                <span
-                  className={
-                    'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')
-                  }
-                >
-                  {done ? 'Practiced' : 'Today'}
-                </span>
-              </div>
-              <div>
-                <h2 className="text-lg font-semibold">{word.word}</h2>
-                <p className="text-sm text-base-content/65 mt-1">{word.meaning}</p>
-              </div>
-              <div className="rounded-lg bg-base-200 p-3 text-sm italic">“{word.example}”</div>
-              <p className="text-xs text-base-content/65">{word.prompt}</p>
-              <div className="flex gap-2 flex-wrap mt-auto">
-                <button
-                  type="button"
-                  className="btn btn-outline btn-sm tooltip tooltip-top"
-                  data-tip={'Hear how to pronounce ' + word.word}
-                  onClick={() => speak(word.word)}
-                  aria-label={'Hear ' + word.word}
-                >
-                  <Volume2 size={15} /> Hear
-                </button>
-                <button
-                  type="button"
-                  disabled={saving || loading || !connected}
-                  onClick={() =>
-                    save({
-                      practicedWords: done
-                        ? state.practicedWords.filter((w) => w !== word.word.toLowerCase())
-                        : [...state.practicedWords, word.word.toLowerCase()],
-                    })
-                  }
-                  className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
-                >
-                  <Check size={14} />
-                  {done ? 'Undo' : 'Mark practiced'}
-                </button>
-              </div>
+                <div className="flex items-center justify-between gap-2">
+                  <BookOpen size={17} className="text-primary" />
+                  <span
+                    className={
+                      'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')
+                    }
+                  >
+                    {done ? 'Practiced' : 'Today'}
+                  </span>
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold">{word.word}</h2>
+                  <p className="text-sm text-base-content/65 mt-1">{word.meaning}</p>
+                </div>
+                <div className="rounded-lg bg-base-200 p-3 text-sm italic">“{word.example}”</div>
+                <p className="text-xs text-base-content/65">{word.prompt}</p>
+                <div className="flex gap-2 flex-wrap mt-auto">
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm tooltip tooltip-top"
+                    data-tip={'Hear how to pronounce ' + word.word}
+                    onClick={() => speak(word.word)}
+                    aria-label={'Hear ' + word.word}
+                  >
+                    <Volume2 size={15} /> Hear
+                  </button>
+                  <button
+                    type="button"
+                    disabled={saving || loading || !connected}
+                    onClick={() =>
+                      save({
+                        practicedWords: done
+                          ? state.practicedWords.filter((w) => w !== word.word.toLowerCase())
+                          : [...state.practicedWords, word.word.toLowerCase()],
+                      })
+                    }
+                    className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
+                  >
+                    <Check size={14} />
+                    {done ? 'Undo' : 'Mark practiced'}
+                  </button>
+                </div>
               </article>
             </div>
           );
