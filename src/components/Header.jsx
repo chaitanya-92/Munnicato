@@ -7,10 +7,13 @@ import {
   ChevronDown,
   PanelLeftClose,
   PanelLeftOpen,
+  Settings2,
+  Bell,
+  BellOff,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
-function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollapsed, view }) {
+function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollapsed, view, nudgesEnabled = false, settingsLoading = false, toggleNudges }) {
   const [profileOpen, setProfileOpen] = useState(false);
   const profileRef = useRef(null);
   useEffect(() => {
@@ -122,6 +125,31 @@ function Header({ status, logout, navigate, openSidebar, collapsed, toggleCollap
                   <div className="profile-account-status">
                     <span className="h-2 w-2 rounded-full bg-success" /> Google Drive connected
                   </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="profile-logout profile-settings-link"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      navigate('settings');
+                    }}
+                  >
+                    <Settings2 size={16} /> Settings
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="profile-logout profile-settings-link"
+                    disabled={settingsLoading}
+                    onClick={() => {
+                      toggleNudges?.();
+                      setProfileOpen(false);
+                    }}
+                  >
+                    {nudgesEnabled ? <BellOff size={16} /> : <Bell size={16} />}
+                    {nudgesEnabled ? 'Turn off learning pop-ups' : 'Turn on learning pop-ups'}
+                  </button>
+                  <div className="profile-settings-divider" role="separator" />
                   <button
                     type="button"
                     role="menuitem"
