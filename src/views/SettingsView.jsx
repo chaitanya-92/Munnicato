@@ -1,4 +1,6 @@
 import React from 'react';
+import { LayoutGroup } from 'motion/react';
+import { AnimatedSegmentedControl, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
 import DaisySelect from '../components/DaisySelect.jsx';
 import DriveAccessStatus from '../components/DriveAccessStatus.jsx';
 import ElasticSlider from '../components/reactbits/ElasticSlider.jsx';
@@ -14,7 +16,8 @@ import {
   RotateCcw,
   Settings2,
   ShieldCheck,
-  Sparkles,
+  BellRing,
+  PanelBottom,
   Type,
   UserRound,
   LogOut,
@@ -81,6 +84,8 @@ export default function SettingsView({
   onSignOut,
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
+  const [themeHover, setThemeHover] = React.useState(null);
+  const [styleHover, setStyleHover] = React.useState(null);
   React.useEffect(() => {
     if (!focusTooltips) return undefined;
     const frame = window.requestAnimationFrame(() => {
@@ -217,35 +222,30 @@ export default function SettingsView({
           <p className="text-xs font-semibold mb-2 flex gap-1.5 items-center">
             <LayoutPanelTop size={14} /> Display style
           </p>
-          <div className="grid gap-2 sm:grid-cols-2 ui-cascade">
-            {[
-              {
-                id: 'card',
-                title: 'Floating card',
-                caption: 'A lively pop-up at the bottom right',
-              },
-              {
-                id: 'ticker',
-                title: 'Bottom ticker',
-                caption: 'A compact animated learning banner',
-              },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                disabled={loading || saving}
-                aria-pressed={settings.presentation === item.id}
-                onClick={() => onChange({ presentation: item.id })}
-                className={
-                  'settings-style-choice card ' +
-                  (settings.presentation === item.id ? 'is-selected' : '')
-                }
-              >
-                <span className="font-semibold text-sm">{item.title}</span>
-                <span className="text-xs text-base-content/60">{item.caption}</span>
-              </button>
-            ))}
-          </div>
+          <LayoutGroup id="munnicato-settings-presentation">
+            <div className="grid gap-2 sm:grid-cols-2" onPointerLeave={() => setStyleHover(null)}>
+              {[
+                { id: 'card', title: 'Floating card', caption: 'A lively pop-up at the bottom right' },
+                { id: 'ticker', title: 'Bottom ticker', caption: 'A compact animated learning banner' },
+              ].map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  disabled={loading || saving}
+                  aria-pressed={settings.presentation === item.id}
+                  onClick={() => onChange({ presentation: item.id })}
+                  onPointerEnter={(event) => { if (event.pointerType !== 'touch') setStyleHover(item.id); }}
+                  onFocus={() => setStyleHover(item.id)}
+                  onBlur={() => setStyleHover(null)}
+                  className={'settings-style-choice card motion-card-option ' + (settings.presentation === item.id ? 'is-selected' : '')}
+                >
+                  <SlidingIndicator active={settings.presentation === item.id} hovered={styleHover === item.id} rounded={false} />
+                  <span className="font-semibold text-sm">{item.title}</span>
+                  <span className="text-xs text-base-content/60">{item.caption}</span>
+                </button>
+              ))}
+            </div>
+          </LayoutGroup>
         </div>
         <SettingToggle
           label="Pause during recordings"
@@ -262,7 +262,7 @@ export default function SettingsView({
             disabled={loading || saving}
             onClick={() => onPreview(settings)}
           >
-            <Sparkles size={15} /> Show sample pop-up
+            <BellRing size={15} /> Show sample pop-up
           </button>
           <button
             type="button"
@@ -284,33 +284,26 @@ export default function SettingsView({
         <h2 className="font-semibold text-base">Workspace appearance</h2>
         <fieldset className="space-y-2" aria-label="Color theme">
           <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
-          <div
-            className="join w-full max-w-sm theme-chooser"
-            role="radiogroup"
-            aria-label="Color theme"
-          >
-            {[
-              { value: 'munnicato', label: 'Dark', icon: Moon },
-              { value: 'munnicato-light', label: 'Light', icon: Sun },
-            ].map(({ value, label, icon: Icon }) => (
-              <label
-                key={value}
-                className={'join-item theme-choice ' + (theme === value ? 'is-active' : '')}
-              >
-                <input
-                  type="radio"
-                  className="theme-controller sr-only"
-                  name="munnicato-color-theme"
-                  value={value}
-                  checked={theme === value}
-                  onChange={() => onThemeChange(value)}
-                  aria-label={label + ' theme'}
-                />
-                <Icon size={16} aria-hidden="true" />
-                <span>{label}</span>
-              </label>
-            ))}
-          </div>
+          <LayoutGroup id="munnicato-settings-theme">
+            <div className="join w-full max-w-sm theme-chooser" role="radiogroup" aria-label="Color theme" onPointerLeave={() => setThemeHover(null)}>
+              {[
+                { value: 'munnicato', label: 'Dark', icon: Moon },
+                { value: 'munnicato-light', label: 'Light', icon: Sun },
+              ].map(({ value, label, icon: Icon }) => (
+                <label
+                  key={value}
+                  className={'join-item theme-choice motion-pill-item ' + (theme === value ? 'is-active' : '')}
+                  onPointerEnter={(event) => { if (event.pointerType !== 'touch') setThemeHover(value); }}
+                  onFocus={() => setThemeHover(value)}
+                  onBlur={() => setThemeHover(null)}
+                >
+                  <SlidingIndicator active={theme === value} hovered={themeHover === value} rounded={false} />
+                  <input type="radio" className="theme-controller sr-only" name="munnicato-color-theme" value={value} checked={theme === value} onChange={() => onThemeChange(value)} aria-label={label + ' theme'} />
+                  <span className="motion-pill-content"><Icon size={16} aria-hidden="true" /><span>{label}</span></span>
+                </label>
+              ))}
+            </div>
+          </LayoutGroup>
           <p className="text-xs text-base-content/55">
             Theme applies immediately and is remembered in this browser. It does not call the
             settings API.
@@ -319,34 +312,18 @@ export default function SettingsView({
         <div className="divider my-0" aria-hidden="true" />
         <fieldset className="space-y-2" aria-label="Desktop navigation layout">
           <legend className="text-xs font-semibold text-base-content/75">Desktop navigation</legend>
-          <div
+          <AnimatedSegmentedControl
+            ariaLabel="Desktop navigation style"
             className="join navigation-mode-choice"
-            role="group"
-            aria-label="Desktop navigation style"
-          >
-            <button
-              type="button"
-              aria-pressed={navigationMode === 'sidebar'}
-              className={
-                'btn btn-sm join-item ' +
-                (navigationMode === 'sidebar' ? 'btn-primary' : 'btn-outline')
-              }
-              onClick={() => onNavigationModeChange?.('sidebar')}
-            >
-              <LayoutPanelTop size={15} aria-hidden="true" /> Sidebar
-            </button>
-            <button
-              type="button"
-              aria-pressed={navigationMode === 'dock'}
-              className={
-                'btn btn-sm join-item ' +
-                (navigationMode === 'dock' ? 'btn-primary' : 'btn-outline')
-              }
-              onClick={() => onNavigationModeChange?.('dock')}
-            >
-              <Sparkles size={15} aria-hidden="true" /> Floating dock
-            </button>
-          </div>
+            itemClassName="btn btn-sm join-item motion-segmented-option"
+            items={[
+              { value: 'sidebar', label: 'Sidebar', icon: LayoutPanelTop },
+              { value: 'dock', label: 'Floating dock', icon: PanelBottom },
+            ]}
+            value={navigationMode}
+            onChange={(next) => onNavigationModeChange?.(next)}
+            rounded={false}
+          />
           <p className="text-xs text-base-content/60">
             Choose a classic sidebar or a magnifying React Bits-style dock. Mobile always keeps the
             accessible menu.
