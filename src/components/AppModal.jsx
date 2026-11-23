@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { createPortal } from 'react-dom';
 import { useUiSelector } from '../store/uiStore.js';
 
@@ -12,6 +13,7 @@ let originalBodyOverflow = '';
 
 export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
   const theme = useUiSelector((state) => state.theme);
+  const reduce = useReducedMotion();
   const innerRef = useRef(null);
   const portalRoot = useRef(null);
   if (!portalRoot.current) portalRoot.current = document.createElement('div');
@@ -89,9 +91,16 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       aria-modal="true"
       aria-label={label}
     >
-      <div ref={innerRef} tabIndex={-1} className={'modal-box ' + className}>
+      <motion.div
+        ref={innerRef}
+        tabIndex={-1}
+        className={'modal-box ' + className}
+        initial={reduce ? false : { opacity: 0, y: 8, scale: 0.99 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={reduce ? { duration: 0 } : { duration: 0.22, ease: [0.2, 0.75, 0.25, 1] }}
+      >
         {children}
-      </div>
+      </motion.div>
       <button
         type="button"
         className="modal-backdrop"
