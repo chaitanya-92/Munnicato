@@ -2905,17 +2905,19 @@ html body :is(button:disabled, [aria-disabled='true']) * {
 
 /* Preserve an I-beam in editable controls even inside a clickable label.
    This uses the browser's standard CSS cursor, never a drawn cursor image. */
-html body :is(
-  input[type='text'],
-  input[type='search'],
-  input[type='email'],
-  input[type='password'],
-  input[type='url'],
-  input[type='tel'],
-  input[type='number'],
-  textarea,
-  [contenteditable='true']
-):not(:disabled):not([aria-disabled='true']) {
+html
+  body
+  :is(
+    input[type='text'],
+    input[type='search'],
+    input[type='email'],
+    input[type='password'],
+    input[type='url'],
+    input[type='tel'],
+    input[type='number'],
+    textarea,
+    [contenteditable='true']
+  ):not(:disabled):not([aria-disabled='true']) {
   cursor: text;
 }
 
