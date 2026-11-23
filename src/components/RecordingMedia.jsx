@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AlertCircle, AudioLines, ExternalLink, Pause, Play, RefreshCw, Volume2 } from 'lucide-react';
+import {
+  AlertCircle,
+  AudioLines,
+  ExternalLink,
+  Pause,
+  Play,
+  RefreshCw,
+  Volume2,
+} from 'lucide-react';
 import { clock } from '../lib/format.js';
 
 /**
@@ -52,12 +60,15 @@ export default function RecordingMedia({
     }
     const node = containerRef.current;
     if (!node) return undefined;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((entry) => entry.isIntersecting)) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: '120px 0px' });
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
     observer.observe(node);
     return () => observer.disconnect();
   }, [audioOnly, compact, url]);
@@ -124,7 +135,8 @@ export default function RecordingMedia({
 
   useEffect(() => {
     const media = mediaRef.current;
-    if (!audioOnly || !media || seekSeconds == null || !Number.isFinite(Number(seekSeconds))) return;
+    if (!audioOnly || !media || seekSeconds == null || !Number.isFinite(Number(seekSeconds)))
+      return;
     setActivated(true);
     playWhenReady.current = true;
     if (media.readyState >= 1) {
@@ -140,7 +152,13 @@ export default function RecordingMedia({
 
   if (audioOnly) {
     return (
-      <div ref={containerRef} className={'recording-media recording-audio-player ' + (compact ? 'is-compact ' : '') + 'is-audio'} aria-busy={pending}>
+      <div
+        ref={containerRef}
+        className={
+          'recording-media recording-audio-player ' + (compact ? 'is-compact ' : '') + 'is-audio'
+        }
+        aria-busy={pending}
+      >
         <audio
           key={url + ':' + attempt}
           ref={mediaRef}
@@ -182,7 +200,9 @@ export default function RecordingMedia({
         />
         <div className="recording-audio-content">
           <div className="recording-audio-heading">
-            <span className="recording-audio-symbol"><AudioLines size={20} /></span>
+            <span className="recording-audio-symbol">
+              <AudioLines size={20} />
+            </span>
             <span className="recording-audio-heading-text">
               <strong>Voice playback</strong>
               <small>Private session · {clock(Math.round(safeDuration))}</small>
@@ -191,7 +211,7 @@ export default function RecordingMedia({
           </div>
           <div className="recording-audio-waveform" aria-hidden="true">
             {Array.from({ length: 34 }, (_, index) => (
-              <i key={index} style={{ height: (18 + ((index * 19 + 11) % 46)) + '%' }} />
+              <i key={index} style={{ height: 18 + ((index * 19 + 11) % 46) + '%' }} />
             ))}
           </div>
           <div className="recording-audio-controls">
@@ -199,14 +219,24 @@ export default function RecordingMedia({
               type="button"
               className="recording-audio-play"
               onClick={toggleAudio}
-              aria-label={playing ? 'Pause audio' : state === 'error' ? 'Retry audio' : 'Play audio'}
+              aria-label={
+                playing ? 'Pause audio' : state === 'error' ? 'Retry audio' : 'Play audio'
+              }
               aria-pressed={playing}
             >
-              {pending ? <span className="loading loading-ring loading-sm" /> :
-                playing ? <Pause size={17} fill="currentColor" /> :
-                  unavailable ? <RefreshCw size={17} /> : <Play size={17} fill="currentColor" />}
+              {pending ? (
+                <span className="loading loading-ring loading-sm" />
+              ) : playing ? (
+                <Pause size={17} fill="currentColor" />
+              ) : unavailable ? (
+                <RefreshCw size={17} />
+              ) : (
+                <Play size={17} fill="currentColor" />
+              )}
             </button>
-            <span className="recording-audio-time" aria-label="Elapsed playback time">{clock(Math.floor(currentTime))}</span>
+            <span className="recording-audio-time" aria-label="Elapsed playback time">
+              {clock(Math.floor(currentTime))}
+            </span>
             <input
               className="recording-audio-seek"
               type="range"
@@ -218,7 +248,9 @@ export default function RecordingMedia({
               aria-label="Seek audio recording"
               disabled={pending || unavailable}
             />
-            <span className="recording-audio-time" aria-label="Total recording time">{clock(Math.ceil(safeDuration))}</span>
+            <span className="recording-audio-time" aria-label="Total recording time">
+              {clock(Math.ceil(safeDuration))}
+            </span>
             <button
               type="button"
               className="recording-audio-speed"
@@ -234,7 +266,8 @@ export default function RecordingMedia({
           </div>
           {unavailable && (
             <div className="recording-audio-error" role="alert">
-              <AlertCircle size={15} /> Unable to play this recording. Try again or open it in Google Drive.
+              <AlertCircle size={15} /> Unable to play this recording. Try again or open it in
+              Google Drive.
             </div>
           )}
         </div>
@@ -243,7 +276,15 @@ export default function RecordingMedia({
   }
 
   return (
-    <div ref={containerRef} className={'recording-media recording-video-player is-video ' + (compact ? 'is-compact ' : '') + (pending || unavailable ? 'is-pending' : '')} aria-busy={pending}>
+    <div
+      ref={containerRef}
+      className={
+        'recording-media recording-video-player is-video ' +
+        (compact ? 'is-compact ' : '') +
+        (pending || unavailable ? 'is-pending' : '')
+      }
+      aria-busy={pending}
+    >
       <video
         key={url + ':' + attempt}
         ref={mediaRef}
@@ -268,8 +309,14 @@ export default function RecordingMedia({
         onError={() => setState('error')}
       />
       {pending && (
-        <div className="recording-preview-skeleton" role="status" aria-label="Preparing video preview">
-          <span className="recording-preview-play" aria-hidden="true"><Play size={19} fill="currentColor" /></span>
+        <div
+          className="recording-preview-skeleton"
+          role="status"
+          aria-label="Preparing video preview"
+        >
+          <span className="recording-preview-play" aria-hidden="true">
+            <Play size={19} fill="currentColor" />
+          </span>
           <span className="recording-preview-progress" aria-hidden="true" />
           <span className="recording-preview-control" aria-hidden="true" />
           <span className="sr-only">Loading {record.title}</span>
@@ -278,14 +325,31 @@ export default function RecordingMedia({
       {unavailable && (
         <div className="recording-preview-error" role="alert">
           <AlertCircle size={20} aria-hidden="true" />
-          <p>Video preview unavailable. It may be an unsupported format or a temporary Drive error.</p>
+          <p>
+            Video preview unavailable. It may be an unsupported format or a temporary Drive error.
+          </p>
           <div className="recording-preview-error-actions">
-            <button type="button" className="btn btn-outline btn-xs" onClick={() => {
-              setState('loading');
-              setVisible(true);
-              setAttempt((value) => value + 1);
-            }}><RefreshCw size={14} /> Retry</button>
-            {record.driveUrl && <a href={record.driveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs">Open in Drive <ExternalLink size={13} /></a>}
+            <button
+              type="button"
+              className="btn btn-outline btn-xs"
+              onClick={() => {
+                setState('loading');
+                setVisible(true);
+                setAttempt((value) => value + 1);
+              }}
+            >
+              <RefreshCw size={14} /> Retry
+            </button>
+            {record.driveUrl && (
+              <a
+                href={record.driveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-ghost btn-xs"
+              >
+                Open in Drive <ExternalLink size={13} />
+              </a>
+            )}
           </div>
         </div>
       )}
