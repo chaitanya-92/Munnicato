@@ -10,52 +10,45 @@ const NAV_GROUPS = [
   { label: 'Account', items: ['settings'] },
 ];
 
-/**
- * Navigation deliberately does not use daisyUI's .menu/.btn classes:
- * those component selectors add their own grid, padding and min-width rules,
- * which caused the icon rail to render differently from the expanded sidebar.
- */
-function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
+export function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   return (
     <nav aria-label="Main navigation" className="sidebar-navigation">
-      {NAV_GROUPS.map((group) => (
-        <div className="sidebar-group" key={group.label}>
+      {NAV_GROUPS.map((group, groupIndex) => (
+        <section className="sidebar-group" key={group.label} aria-label={group.label}>
           {!collapsed && <p className="sidebar-group-label">{group.label}</p>}
           {collapsed && <span className="sidebar-group-divider" aria-hidden="true" />}
-          <div className="sidebar-group-items">
-            {group.items.map((id) => {
+          <ul className="menu sidebar-group-items p-0 gap-1" aria-label={group.label}>
+            {group.items.map((id, itemIndex) => {
               const item = NAV_ITEMS.find((entry) => entry.id === id);
               if (!item) return null;
-              const { label, icon: Icon } = item;
+              const { label, description, icon: Icon } = item;
               const active = view === id;
               return (
-                <button
+                <li
                   key={id}
-                  type="button"
-                  className={'sidebar-nav-item' + (active ? ' is-active' : '')}
-                  aria-label={collapsed ? label : undefined}
-                  aria-current={active ? 'page' : undefined}
-                  title={collapsed ? label : undefined}
-                  onClick={() => {
-                    const result = navigate(id);
-                    if (result !== false) onNavigated?.();
-                  }}
+                  className={'sidebar-nav-entry ' + (collapsed ? 'tooltip tooltip-right' : '')}
+                  data-tip={collapsed ? label + ' · ' + description : undefined}
+                  style={{ '--nav-index': groupIndex * 4 + itemIndex }}
                 >
-                  <Icon
-                    size={19}
-                    strokeWidth={1.9}
-                    className="sidebar-nav-icon"
-                    aria-hidden="true"
-                  />
-                  {!collapsed && <span className="sidebar-nav-label">{label}</span>}
-                  {active && !collapsed && (
-                    <span className="sidebar-active-dot" aria-hidden="true" />
-                  )}
-                </button>
+                  <button
+                    type="button"
+                    className={'sidebar-nav-item ' + (active ? 'is-active menu-active' : '')}
+                    aria-label={collapsed ? label : undefined}
+                    aria-current={active ? 'page' : undefined}
+                    title={!collapsed ? description : undefined}
+                    onClick={() => {
+                      const result = navigate(id);
+                      if (result !== false) onNavigated?.();
+                    }}
+                  >
+                    <Icon size={18} strokeWidth={1.8} className="sidebar-nav-icon" aria-hidden="true" />
+                    {!collapsed && <span className="sidebar-nav-label">{label}</span>}
+                  </button>
+                </li>
               );
             })}
-          </div>
-        </div>
+          </ul>
+        </section>
       ))}
     </nav>
   );
@@ -72,12 +65,8 @@ function SidebarHeader({ collapsed, navigate }) {
         title="Munnicato home"
       >
         {collapsed ? (
-          <span className="brand-mark sidebar-brand-icon">
-            <Mic2 size={17} aria-hidden="true" />
-          </span>
-        ) : (
-          <Logo />
-        )}
+          <span className="brand-mark sidebar-brand-icon"><Mic2 size={17} aria-hidden="true" /></span>
+        ) : <Logo />}
       </button>
     </div>
   );
@@ -85,10 +74,13 @@ function SidebarHeader({ collapsed, navigate }) {
 
 export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobileOpen }) {
   const closeRef = useRef(null);
+  const drawerId = 'munnicato-mobile-navigation';
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileOpen) return undefined;
     const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (event) => {
       if (event.key === 'Escape') setMobileOpen(false);
     };
@@ -96,70 +88,58 @@ export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobi
     closeRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKeyDown);
+      document.body.style.overflow = previousOverflow;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus();
       }
     };
   }, [mobileOpen, setMobileOpen]);
 
-  useEffect(() => {
-    if (!mobileOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileOpen]);
-
   return (
     <>
       <aside
+        id="desktop-workspace-navigation"
         aria-label="Workspace navigation"
-        className={'sidebar-desktop' + (collapsed ? ' is-collapsed' : '')}
+        className={'sidebar-desktop ' + (collapsed ? 'is-collapsed' : '')}
       >
         <SidebarHeader collapsed={collapsed} navigate={navigate} />
         <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
       </aside>
 
-      {mobileOpen && (
-        <div className="sidebar-mobile-layer md:hidden">
-          <button
-            type="button"
-            className="sidebar-mobile-overlay"
-            aria-label="Close navigation"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside aria-label="Mobile navigation" className="sidebar-mobile-panel">
-            <div className="sidebar-mobile-header">
-              <button
-                type="button"
-                className="logo-link"
-                onClick={() => {
-                  navigate('studio');
-                  setMobileOpen(false);
-                }}
-                aria-label="Munnicato home"
-              >
-                <Logo />
-              </button>
-              <button
-                type="button"
-                ref={closeRef}
-                className="sidebar-toggle"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close sidebar"
-              >
-                <X size={19} />
-              </button>
-            </div>
-            <NavigationLinks
-              view={view}
-              navigate={navigate}
-              onNavigated={() => setMobileOpen(false)}
-            />
-          </aside>
+      <div className="drawer sidebar-mobile-layer md:hidden">
+        <input
+          id={drawerId}
+          type="checkbox"
+          className="drawer-toggle"
+          checked={mobileOpen}
+          onChange={(event) => setMobileOpen(event.target.checked)}
+          aria-label="Mobile navigation drawer"
+        />
+        <div className="drawer-content" aria-hidden="true" />
+        <div className="drawer-side">
+          <label htmlFor={drawerId} className="drawer-overlay" aria-label="Close navigation" />
+          {mobileOpen && (
+            <aside aria-label="Mobile navigation" className="sidebar-mobile-panel">
+              <div className="sidebar-mobile-header">
+                <button
+                  type="button"
+                  className="logo-link"
+                  onClick={() => { navigate('studio'); setMobileOpen(false); }}
+                  aria-label="Munnicato home"
+                ><Logo /></button>
+                <button
+                  type="button"
+                  ref={closeRef}
+                  className="btn btn-ghost btn-sm btn-square"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close sidebar"
+                ><X size={18} /></button>
+              </div>
+              <NavigationLinks view={view} navigate={navigate} onNavigated={() => setMobileOpen(false)} />
+            </aside>
+          )}
         </div>
-      )}
+      </div>
     </>
   );
 }
