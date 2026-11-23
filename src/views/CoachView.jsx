@@ -33,8 +33,16 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
         </div>
         <div className="flex items-center gap-4">
           <div
-            className={analyzedSessions ? 'radial-progress text-primary shrink-0' : 'coach-baseline-empty shrink-0'}
-            style={analyzedSessions ? { '--value': baselinePercent, '--size': '3.3rem', '--thickness': '4px' } : undefined}
+            className={
+              analyzedSessions
+                ? 'radial-progress text-primary shrink-0'
+                : 'coach-baseline-empty shrink-0'
+            }
+            style={
+              analyzedSessions
+                ? { '--value': baselinePercent, '--size': '3.3rem', '--thickness': '4px' }
+                : undefined
+            }
             role="progressbar"
             aria-valuenow={baselinePercent}
             aria-valuemin={0}
