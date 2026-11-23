@@ -2,7 +2,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractDriveResumableSessionUrl } from '../server/drive-resumable.js';
 
-const safe = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=redacted-id';
+const safe =
+  'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&upload_id=redacted-id';
 
 describe('Google Drive resumable session header', () => {
   it('reads WHATWG Headers returned by newer Google auth clients', () => {
@@ -16,12 +17,20 @@ describe('Google Drive resumable session header', () => {
   });
 
   it('reads plain object header maps returned by legacy Google clients', () => {
-    assert.equal(extractDriveResumableSessionUrl({
-      status: 200, headers: { location: safe },
-    }), safe);
-    assert.equal(extractDriveResumableSessionUrl({
-      status: 200, headers: { Location: safe },
-    }), safe);
+    assert.equal(
+      extractDriveResumableSessionUrl({
+        status: 200,
+        headers: { location: safe },
+      }),
+      safe,
+    );
+    assert.equal(
+      extractDriveResumableSessionUrl({
+        status: 200,
+        headers: { Location: safe },
+      }),
+      safe,
+    );
   });
 
   it('rejects invalid or missing Location values without leaking upload capabilities', () => {
@@ -35,9 +44,13 @@ describe('Google Drive resumable session header', () => {
       'https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable',
       'javascript:alert(1)',
     ]) {
-      assert.equal(extractDriveResumableSessionUrl({
-        status: 200, headers: { location: value },
-      }), null);
+      assert.equal(
+        extractDriveResumableSessionUrl({
+          status: 200,
+          headers: { location: value },
+        }),
+        null,
+      );
     }
   });
 
