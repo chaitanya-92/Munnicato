@@ -130,7 +130,7 @@ export default function RecordingsView({
         <RecordingsSkeleton mediaType={mediaType} />
       ) : filteredRecords.length ? (
         <>
-          <div className="recordings-grid grid sm:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div className="recordings-grid grid sm:grid-cols-2 xl:grid-cols-3 gap-3 ui-cascade">
             {filteredRecords.slice(0, visibleCount).map((r) => (
               <article
                 key={r.id}
