@@ -460,3 +460,63 @@
   .ml-page .ml-floating-header .ml-header-inner,
   .ml-page .ml-bento-card {transition:none!important;}
 }
+
+
+/* Mobile navigation remains available even when the desktop capsule condenses. */
+.ml-page .ml-mobile-menu-toggle { display:none; }
+.ml-page .ml-mobile-menu {
+  position:absolute;
+  z-index:111;
+  top:calc(100% + 8px);
+  right:12px;
+  display:flex;
+  flex-direction:column;
+  gap:3px;
+  min-width:190px;
+  padding:8px;
+  border:1px solid rgba(232,169,212,.24);
+  border-radius:14px;
+  background:rgba(27,21,34,.96);
+  box-shadow:0 20px 42px rgba(0,0,0,.42);
+  backdrop-filter:blur(20px);
+}
+.ml-page .ml-mobile-menu button {
+  border:0;
+  border-radius:8px;
+  padding:10px 12px;
+  text-align:left;
+  font-size:12px;
+  color:#f7e5f1;
+  background:transparent;
+  cursor:pointer;
+}
+.ml-page .ml-mobile-menu button:is(:hover,:focus-visible) {
+  background:rgba(215,115,174,.17);
+  outline:0;
+}
+@media (max-width:650px) {
+  .ml-page .ml-floating-header .ml-header-inner,
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    position:relative;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    gap:6px;
+  }
+  .ml-page .ml-mobile-menu-toggle {
+    display:grid;
+    place-items:center;
+    grid-column:2;
+    grid-row:1;
+    width:34px;
+    height:34px;
+    border:1px solid rgba(242,160,212,.23);
+    border-radius:10px;
+    color:#f3d6e7;
+    background:rgba(244,177,216,.06);
+    cursor:pointer;
+  }
+  .ml-page .ml-floating-header .ml-header-cta {grid-column:3;grid-row:1;}
+  .ml-page .ml-mobile-menu-toggle:focus-visible {outline:2px solid #ffb4dc;outline-offset:2px;}
+}
+@media (min-width:651px) {
+  .ml-page .ml-mobile-menu {display:none;}
+}
