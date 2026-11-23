@@ -87,7 +87,8 @@ export default function App() {
   const settingsLoadId = useRef(0);
   const settingsAccountRef = useRef(null);
   settingsAccountRef.current = status?.connected ? status?.user?.id : null;
-  const unsavedLearningSettings = JSON.stringify(learningDraft) !== JSON.stringify(learningSettings);
+  const unsavedLearningSettings =
+    JSON.stringify(learningDraft) !== JSON.stringify(learningSettings);
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
   useEffect(() => {
@@ -235,9 +236,23 @@ export default function App() {
       const hasUnsavedVideo =
         next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
-      if ((currentUnsavedSettings && next !== 'settings') || hasUnsavedVideo || hasUnsavedVoice || currentSaving || currentEditing) {
-        window.history.replaceState(null, '', '#' + (currentUnsavedSettings ? 'settings' : currentVoiceBusy ? 'voice' : 'studio'));
-        setError(currentUnsavedSettings ? 'Save or discard settings changes before navigating.' : 'Save or discard your current recording before switching views.');
+      if (
+        (currentUnsavedSettings && next !== 'settings') ||
+        hasUnsavedVideo ||
+        hasUnsavedVoice ||
+        currentSaving ||
+        currentEditing
+      ) {
+        window.history.replaceState(
+          null,
+          '',
+          '#' + (currentUnsavedSettings ? 'settings' : currentVoiceBusy ? 'voice' : 'studio'),
+        );
+        setError(
+          currentUnsavedSettings
+            ? 'Save or discard settings changes before navigating.'
+            : 'Save or discard your current recording before switching views.',
+        );
         return;
       }
       if (next !== 'studio') {
@@ -813,7 +828,10 @@ export default function App() {
                 onSidebarCollapsed={setSidebarCollapsed}
                 onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}
                 onSave={() => saveLearningSettings(learningDraft)}
-                onDiscard={() => { setLearningDraft({ ...learningSettings }); setLearningSettingsError(''); }}
+                onDiscard={() => {
+                  setLearningDraft({ ...learningSettings });
+                  setLearningSettingsError('');
+                }}
                 onPreview={() => setPreviewNudgeVersion((value) => value + 1)}
                 onSignOut={logout}
               />
@@ -883,7 +901,14 @@ export default function App() {
             (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
         }
         previewVersion={previewNudgeVersion}
-        onDisable={() => { setNudgeSuppressed(true); setLearningDraft((current) => ({ ...current, enabled: false })); setMessage('Learning pop-ups paused. Save your preference in Settings to turn them off permanently.'); navigate('settings'); }}
+        onDisable={() => {
+          setNudgeSuppressed(true);
+          setLearningDraft((current) => ({ ...current, enabled: false }));
+          setMessage(
+            'Learning pop-ups paused. Save your preference in Settings to turn them off permanently.',
+          );
+          navigate('settings');
+        }}
         onOpenSettings={() => navigate('settings')}
         onOpenLearning={(target) => navigate(target)}
       />
