@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import DaisySelect from '../components/DaisySelect.jsx';
 import {
   ArrowRight,
   Bookmark,
@@ -115,36 +116,24 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
           <span className="text-xs text-base-content/60">{available.length} topics</span>
         </div>
         <div className="grid sm:grid-cols-3 gap-3">
-          <label className="text-xs flex flex-col gap-1.5">
+          <div className="text-xs flex flex-col gap-1.5">
             <span className="font-medium text-base-content/70">Category</span>
-            <select
-              className="select select-bordered w-full"
-              aria-label="Topic category"
+            <DaisySelect
+              label="Topic category"
               value={category}
-              onChange={(event) => setCategory(event.target.value)}
-            >
-              {TOPIC_CATEGORIES.map((value) => (
-                <option value={value} key={value}>
-                  {value === 'All' ? 'All categories' : value}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="text-xs flex flex-col gap-1.5">
+              options={TOPIC_CATEGORIES.map((value) => ({ value, label: value === 'All' ? 'All categories' : value }))}
+              onChange={setCategory}
+            />
+          </div>
+          <div className="text-xs flex flex-col gap-1.5">
             <span className="font-medium text-base-content/70">Difficulty</span>
-            <select
-              className="select select-bordered w-full"
-              aria-label="Topic difficulty"
+            <DaisySelect
+              label="Topic difficulty"
               value={difficulty}
-              onChange={(event) => setDifficulty(event.target.value)}
-            >
-              {TOPIC_DIFFICULTIES.map((value) => (
-                <option value={value} key={value}>
-                  {value === 'All' ? 'All levels' : value}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={TOPIC_DIFFICULTIES.map((value) => ({ value, label: value === 'All' ? 'All levels' : value }))}
+              onChange={setDifficulty}
+            />
+          </div>
           <div className="flex items-end">
             <button
               type="button"
