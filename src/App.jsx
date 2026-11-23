@@ -31,6 +31,7 @@ import SpeakingTopicsView from './views/SpeakingTopicsView.jsx';
 import SettingsView from './views/SettingsView.jsx';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
+import TooltipLayer from './components/TooltipLayer.jsx';
 import { isView } from './config/navigation.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
@@ -1076,6 +1077,7 @@ export default function App() {
           </div>
         </div>
       )}
+      {tooltipEnabled && <TooltipLayer />}
       {practiceChoice && (
         <RecordingModeDialog
           exercise={practiceChoice}
