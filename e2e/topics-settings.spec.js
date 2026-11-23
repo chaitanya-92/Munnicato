@@ -102,15 +102,26 @@ test('account settings can enable, preview and disable recurring learning cards'
   const toggle = page.getByRole('checkbox', { name: 'Continuous learning pop-ups' });
   await expect(toggle).not.toBeChecked();
   await toggle.check();
-  await expect.poll(() => saved.length).toBeGreaterThan(0);
+  await page.getByRole('combobox', { name: 'Popup frequency' }).selectOption('20');
+  await page.getByRole('button', { name: 'Bottom ticker' }).click();
+  // Local changes must not trigger any API writes until explicit Save.
+  expect(saved).toHaveLength(0);
+  await expect(page.getByText('You have unsaved changes')).toBeVisible();
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect.poll(() => saved.length).toBe(1);
   await expect.poll(() => preferences.enabled).toBe(true);
+  expect(preferences.intervalSeconds).toBe(20);
+  expect(preferences.presentation).toBe('ticker');
   await page.getByRole('button', { name: 'Show sample pop-up' }).click();
   const nudge = page.locator('.learning-nudge-overlay');
   await expect(nudge).toBeVisible();
   await expect(nudge.locator('.learning-nudge-meaning')).not.toBeEmpty();
   await expect(nudge.locator('.learning-nudge-example')).not.toBeEmpty();
   await nudge.getByRole('button', { name: 'Turn off' }).click();
-  await expect.poll(() => preferences.enabled).toBe(false);
   await expect(toggle).not.toBeChecked();
+  expect(saved).toHaveLength(1);
+  await page.getByRole('button', { name: 'Save settings' }).click();
+  await expect.poll(() => saved.length).toBe(2);
+  await expect.poll(() => preferences.enabled).toBe(false);
   await expect(nudge).toHaveCount(0);
 });
