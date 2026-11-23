@@ -37,12 +37,15 @@ function storePreference(key, value) {
 }
 function recommendedVoice(voices) {
   const english = voices.filter((voice) => voice.lang.toLowerCase().startsWith('en'));
-  const naturalNames = /natural|enhanced|premium|samantha|alex|daniel|karen|jenny|aria|google us english|google uk english/i;
-  return english.find((voice) => naturalNames.test(voice.name)) ||
+  const naturalNames =
+    /natural|enhanced|premium|samantha|alex|daniel|karen|jenny|aria|google us english|google uk english/i;
+  return (
+    english.find((voice) => naturalNames.test(voice.name)) ||
     english.find((voice) => voice.localService && voice.lang === 'en-US') ||
     english.find((voice) => voice.lang === 'en-US') ||
     english[0] ||
-    null;
+    null
+  );
 }
 
 export default function VocabularyView({ connected, onPractice }) {
@@ -50,8 +53,12 @@ export default function VocabularyView({ connected, onPractice }) {
   const [deck, setDeck] = useState(() => readVocabularyDeck(date));
   const [practiceSentence, setPracticeSentence] = useState('');
   const [voices, setVoices] = useState([]);
-  const [voiceUri, setVoiceUri] = useState(() => readPreference('munnicato-pronunciation-voice', 'auto'));
-  const [delivery, setDelivery] = useState(() => readPreference('munnicato-pronunciation-delivery', 'natural'));
+  const [voiceUri, setVoiceUri] = useState(() =>
+    readPreference('munnicato-pronunciation-voice', 'auto'),
+  );
+  const [delivery, setDelivery] = useState(() =>
+    readPreference('munnicato-pronunciation-delivery', 'natural'),
+  );
   const [pronunciationError, setPronunciationError] = useState('');
 
   useEffect(() => setDeck(readVocabularyDeck(date)), [date]);
@@ -59,7 +66,8 @@ export default function VocabularyView({ connected, onPractice }) {
     if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
     const synth = window.speechSynthesis;
     const refresh = () => {
-      const english = synth.getVoices()
+      const english = synth
+        .getVoices()
         .filter((voice) => voice.lang.toLowerCase().startsWith('en'))
         .sort((a, b) => a.name.localeCompare(b.name));
       setVoices(english);
@@ -94,8 +102,8 @@ export default function VocabularyView({ connected, onPractice }) {
     const synth = window.speechSynthesis;
     synth.cancel();
     const utterance = new window.SpeechSynthesisUtterance(text);
-    const selected = voices.find((voice) => voice.voiceURI === voiceUri) ||
-      recommendedVoice(voices);
+    const selected =
+      voices.find((voice) => voice.voiceURI === voiceUri) || recommendedVoice(voices);
     if (selected) {
       utterance.voice = selected;
       utterance.lang = selected.lang;
@@ -123,7 +131,10 @@ export default function VocabularyView({ connected, onPractice }) {
   ];
 
   return (
-    <section className="vocabulary-page max-w-5xl mx-auto pt-5 pb-8 space-y-4" aria-label="Daily vocabulary">
+    <section
+      className="vocabulary-page max-w-5xl mx-auto pt-5 pb-8 space-y-4"
+      aria-label="Daily vocabulary"
+    >
       <header className="flex justify-between items-center gap-3 flex-wrap">
         <div>
           <h1 className="text-lg font-semibold">Daily Vocabulary</h1>
@@ -149,14 +160,20 @@ export default function VocabularyView({ connected, onPractice }) {
         <div className="flex items-center gap-2 text-xs font-semibold">
           <Headphones size={16} className="text-primary" aria-hidden="true" />
           Pronunciation
-          <span className="text-base-content/60 font-normal">Uses voices installed in your browser</span>
+          <span className="text-base-content/60 font-normal">
+            Uses voices installed in your browser
+          </span>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 mt-3">
           <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
             Voice
             <DaisySelect
               label="Pronunciation voice"
-              value={voiceUri === 'auto' || voices.some((voice) => voice.voiceURI === voiceUri) ? voiceUri : 'auto'}
+              value={
+                voiceUri === 'auto' || voices.some((voice) => voice.voiceURI === voiceUri)
+                  ? voiceUri
+                  : 'auto'
+              }
               onChange={(value) => {
                 setVoiceUri(value);
                 storePreference('munnicato-pronunciation-voice', value);
@@ -177,14 +194,22 @@ export default function VocabularyView({ connected, onPractice }) {
             />
           </label>
         </div>
-        {pronunciationError && <p role="alert" className="text-xs text-error mt-2">{pronunciationError}</p>}
+        {pronunciationError && (
+          <p role="alert" className="text-xs text-error mt-2">
+            {pronunciationError}
+          </p>
+        )}
       </div>
       {!connected && (
         <p className="alert text-xs bg-base-200 border border-base-300">
           Sign in to save your daily vocabulary progress. You can still browse and replace cards.
         </p>
       )}
-      {error && <p role="alert" className="learning-inline-error text-xs">{error}</p>}
+      {error && (
+        <p role="alert" className="learning-inline-error text-xs">
+          {error}
+        </p>
+      )}
       <div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
         {words.map((word, index) => {
           const done = state.practicedWords.includes(word.word.toLowerCase());
@@ -192,10 +217,17 @@ export default function VocabularyView({ connected, onPractice }) {
             <div key={index} className="vocabulary-stack" style={{ '--card-index': index }}>
               <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
               <div className="vocabulary-stack-back vocabulary-stack-back-one" aria-hidden="true" />
-              <article key={word.word} className="card vocabulary-stack-card vocabulary-card-flip bg-base-100 border border-base-300 p-4 space-y-3">
+              <article
+                key={word.word}
+                className="card vocabulary-stack-card vocabulary-card-flip bg-base-100 border border-base-300 p-4 space-y-3"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <BookOpen size={17} className="text-primary" aria-hidden="true" />
-                  <span className={'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')}>
+                  <span
+                    className={
+                      'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')
+                    }
+                  >
                     {done ? 'Practiced' : 'New word'}
                   </span>
                 </div>
@@ -236,7 +268,9 @@ export default function VocabularyView({ connected, onPractice }) {
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      onClick={() => updateDeck(nextVocabularyCard(deck, index, state.practicedWords))}
+                      onClick={() =>
+                        updateDeck(nextVocabularyCard(deck, index, state.practicedWords))
+                      }
                       aria-label={'Next word after ' + word.word}
                     >
                       Next word <ArrowRight size={14} aria-hidden="true" />
@@ -269,7 +303,8 @@ export default function VocabularyView({ connected, onPractice }) {
             onClick={() =>
               onPractice({
                 mode: 'free',
-                prompt: 'Say this sentence naturally, then explain it in your own words: ' +
+                prompt:
+                  'Say this sentence naturally, then explain it in your own words: ' +
                   practiceSentence.trim(),
               })
             }
@@ -279,8 +314,8 @@ export default function VocabularyView({ connected, onPractice }) {
         </div>
       </section>
       <p className="text-[11px] text-base-content/60">
-        Replacing cards changes only this browser's daily deck. Previously practiced words remain
-        in your learning history; a replacement does not trigger an API request.
+        Replacing cards changes only this browser's daily deck. Previously practiced words remain in
+        your learning history; a replacement does not trigger an API request.
       </p>
     </section>
   );

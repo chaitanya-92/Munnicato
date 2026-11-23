@@ -123,17 +123,23 @@ test('Settings action dock stays at bottom while toast stays below navbar', asyn
   await page.goto('/#settings');
   const dock = page.locator('.settings-save-dock');
   await expect(dock).toBeVisible();
-  const bottomGap = await dock.evaluate((node) => Math.abs(window.innerHeight - node.getBoundingClientRect().bottom));
+  const bottomGap = await dock.evaluate((node) =>
+    Math.abs(window.innerHeight - node.getBoundingClientRect().bottom),
+  );
   expect(bottomGap).toBeLessThanOrEqual(2);
   await page.getByRole('switch', { name: 'Show tooltips' }).uncheck();
   await page.getByRole('button', { name: 'Save settings' }).click();
   const toast = page.getByTestId('app-toast-container');
   await expect(toast).toBeVisible();
   const gap = await toast.evaluate((node) =>
-    Math.abs(node.getBoundingClientRect().top -
-      document.querySelector('.workspace-topbar').getBoundingClientRect().bottom),
+    Math.abs(
+      node.getBoundingClientRect().top -
+        document.querySelector('.workspace-topbar').getBoundingClientRect().bottom,
+    ),
   );
   expect(gap).toBeLessThanOrEqual(2);
-  const alpha = await toast.locator('.app-toast').evaluate((node) => getComputedStyle(node).backgroundColor);
+  const alpha = await toast
+    .locator('.app-toast')
+    .evaluate((node) => getComputedStyle(node).backgroundColor);
   expect(alpha).not.toMatch(/rgba\\([^)]*,\\s*0(?:\\.\\d+)?\\s*\\)$/);
 });

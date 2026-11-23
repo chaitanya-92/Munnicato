@@ -42,21 +42,21 @@ export function writeVocabularyDeck(date, deck, storage = globalThis?.localStora
 function pickNext(deck, exclude, practicedWords) {
   const practiced = new Set(practicedWords.map((value) => value.toLowerCase()));
   const start = deck.cursor;
-  const candidates = Array.from({ length: WORDS.length }, (_, offset) =>
-    (start + offset) % WORDS.length,
+  const candidates = Array.from(
+    { length: WORDS.length },
+    (_, offset) => (start + offset) % WORDS.length,
   );
   const choose = (avoidPracticed, avoidCurrent) =>
     candidates.find((index) => {
       const word = WORDS[index].word;
-      return !exclude.has(word) &&
+      return (
+        !exclude.has(word) &&
         (!avoidCurrent || !deck.cards.includes(word)) &&
-        (!avoidPracticed || !practiced.has(word.toLowerCase()));
+        (!avoidPracticed || !practiced.has(word.toLowerCase()))
+      );
     });
   const index =
-    choose(true, true) ??
-    choose(false, true) ??
-    choose(true, false) ??
-    choose(false, false);
+    choose(true, true) ?? choose(false, true) ?? choose(true, false) ?? choose(false, false);
   if (index === undefined) return null;
   return { word: WORDS[index].word, cursor: (index + 1) % WORDS.length };
 }

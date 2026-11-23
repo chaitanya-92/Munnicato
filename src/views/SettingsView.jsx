@@ -399,16 +399,24 @@ export default function SettingsView({
           {loading || saving ? (
             <span className="loading loading-spinner loading-xs" aria-hidden="true" />
           ) : error || dirty ? (
-            <AlertCircle size={15} aria-hidden="true" className={error ? 'text-error' : 'text-warning'} />
+            <AlertCircle
+              size={15}
+              aria-hidden="true"
+              className={error ? 'text-error' : 'text-warning'}
+            />
           ) : (
             <Check size={15} aria-hidden="true" className="text-success" />
           )}
           <span>
-            {loading ? 'Loading preferences' :
-              saving ? 'Saving preferences' :
-              error ? 'Save failed — retry' :
-              dirty ? 'Unsaved changes' :
-              'All changes saved'}
+            {loading
+              ? 'Loading preferences'
+              : saving
+                ? 'Saving preferences'
+                : error
+                  ? 'Save failed — retry'
+                  : dirty
+                    ? 'Unsaved changes'
+                    : 'All changes saved'}
           </span>
         </div>
         <div className="settings-save-actions" role="group" aria-label="Save learning settings">
@@ -417,14 +425,20 @@ export default function SettingsView({
             className="btn btn-outline btn-sm"
             disabled={loading || saving || !dirty}
             onClick={onDiscard}
-          >Discard changes</button>
+          >
+            Discard changes
+          </button>
           <button
             type="button"
             className="btn btn-primary btn-sm settings-save-button"
             disabled={loading || saving || !dirty || (cloudDirty && !status?.connected)}
             onClick={onSave}
           >
-            {saving ? <span className="loading loading-spinner loading-xs" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+            {saving ? (
+              <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+            ) : (
+              <Check size={15} aria-hidden="true" />
+            )}
             {saving ? 'Saving…' : 'Save settings'}
           </button>
         </div>

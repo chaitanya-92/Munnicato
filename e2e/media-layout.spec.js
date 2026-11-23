@@ -80,14 +80,18 @@ test('audio player never clips its retry and help text after a stream error', as
   expect(layout.playerHeight).toBeGreaterThanOrEqual(layout.fullHeight - 1);
 });
 
-test('settings save dock stays flush with the viewport bottom without covering content', async ({ page }) => {
+test('settings save dock stays flush with the viewport bottom without covering content', async ({
+  page,
+}) => {
   await mockLibrary(page);
   await page.goto('/#settings');
   const dock = page.locator('.settings-save-dock');
   await expect(dock).toBeVisible();
   await expect(page.getByRole('group', { name: 'Save learning settings' })).toBeVisible();
   await expect(page.locator('.settings-savebar')).toHaveCount(0);
-  const bottom = await dock.evaluate((node) => Math.abs(window.innerHeight - node.getBoundingClientRect().bottom));
+  const bottom = await dock.evaluate((node) =>
+    Math.abs(window.innerHeight - node.getBoundingClientRect().bottom),
+  );
   expect(bottom).toBeLessThanOrEqual(2);
   await page.getByText('Account and privacy').scrollIntoViewIfNeeded();
   await expect(dock).toBeVisible();
@@ -96,5 +100,7 @@ test('settings save dock stays flush with the viewport bottom without covering c
     account: document.querySelector('.settings-account-identity').getBoundingClientRect().bottom,
   }));
   expect(rects.account).toBeLessThanOrEqual(rects.dock + 1);
-  expect(await page.locator('#home').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe('0px');
+  expect(await page.locator('#home').evaluate((el) => getComputedStyle(el).paddingBottom)).toBe(
+    '0px',
+  );
 });

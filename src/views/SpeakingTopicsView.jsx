@@ -64,7 +64,10 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
       const first = el.querySelector('.topics-carousel-item');
       const stride = first ? first.getBoundingClientRect().width + 12 : el.clientWidth;
       setCarouselPosition({
-        index: Math.min(Math.max(0, Math.round(el.scrollLeft / Math.max(1, stride))), Math.max(0, available.length - 1)),
+        index: Math.min(
+          Math.max(0, Math.round(el.scrollLeft / Math.max(1, stride))),
+          Math.max(0, available.length - 1),
+        ),
         prev: el.scrollLeft > 3,
         next: el.scrollLeft + el.clientWidth < el.scrollWidth - 3,
       });
@@ -87,7 +90,9 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
     const delta = (item?.getBoundingClientRect().width || track.clientWidth) + 12;
     track.scrollBy({
       left: direction * delta,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
     });
   };
 
@@ -276,17 +281,19 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             aria-label="Previous speaking topics"
             disabled={!carouselPosition.prev}
             onClick={() => scrollCarousel(-1)}
-          ><ChevronLeft size={17} aria-hidden="true" /></button>
+          >
+            <ChevronLeft size={17} aria-hidden="true" />
+          </button>
           <button
             type="button"
             className="btn btn-outline btn-square btn-sm"
             aria-label="Next speaking topics"
             disabled={!carouselPosition.next}
             onClick={() => scrollCarousel(1)}
-          ><ChevronRight size={17} aria-hidden="true" /></button>
-          <span className="text-xs text-base-content/60 ml-1">
-            {favorites.length} saved
-          </span>
+          >
+            <ChevronRight size={17} aria-hidden="true" />
+          </button>
+          <span className="text-xs text-base-content/60 ml-1">{favorites.length} saved</span>
         </div>
       </div>
       <div
@@ -299,7 +306,11 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
       >
         {available.map((topic) => (
           <div key={topic.id} className="carousel-item topics-carousel-item">
-            <article className={'topics-browse-card card w-full ' + (current?.id === topic.id ? 'is-selected' : '')}>
+            <article
+              className={
+                'topics-browse-card card w-full ' + (current?.id === topic.id ? 'is-selected' : '')
+              }
+            >
               <div className="flex items-start justify-between gap-2">
                 <span className="text-[11px] text-primary font-semibold">
                   {topic.category} · {topic.difficulty}
@@ -308,19 +319,33 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
                   type="button"
                   className="btn btn-ghost btn-xs btn-square shrink-0 tooltip tooltip-left"
                   data-tip={favorites.includes(topic.id) ? 'Remove saved topic' : 'Save for later'}
-                  aria-label={(favorites.includes(topic.id) ? 'Remove saved topic ' : 'Save topic ') + topic.title}
+                  aria-label={
+                    (favorites.includes(topic.id) ? 'Remove saved topic ' : 'Save topic ') +
+                    topic.title
+                  }
                   aria-pressed={favorites.includes(topic.id)}
                   onClick={() => toggleSaved(topic.id)}
                 >
-                  <Bookmark size={15} fill={favorites.includes(topic.id) ? 'currentColor' : 'none'} />
+                  <Bookmark
+                    size={15}
+                    fill={favorites.includes(topic.id) ? 'currentColor' : 'none'}
+                  />
                 </button>
               </div>
               <h3 className="font-semibold text-sm leading-6 flex-1">{topic.title}</h3>
               <div className="flex flex-wrap gap-2 mt-auto">
-                <button type="button" className="btn btn-ghost btn-sm" onClick={() => setCurrentId(topic.id)}>
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => setCurrentId(topic.id)}
+                >
                   Select topic
                 </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => onPractice(topic)}>
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => onPractice(topic)}
+                >
                   <Mic size={14} /> Talk now
                 </button>
               </div>
