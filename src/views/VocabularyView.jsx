@@ -44,14 +44,18 @@ export default function VocabularyView({ connected, onPractice }) {
           {error}
         </p>
       )}
-      <div className="grid md:grid-cols-3 gap-3">
-        {words.map((word) => {
+      <div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
+        {words.map((word, index) => {
           const done = state.practicedWords.includes(word.word.toLowerCase());
           return (
-            <article
+            <div
               key={word.word}
-              className="card bg-base-100 border border-base-300 p-4 space-y-3"
+              className="stack vocabulary-stack"
+              style={{ '--card-index': index }}
             >
+              <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
+              <div className="vocabulary-stack-back vocabulary-stack-back-one" aria-hidden="true" />
+              <article className="card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <BookOpen size={17} className="text-primary" />
                 <span
@@ -71,7 +75,8 @@ export default function VocabularyView({ connected, onPractice }) {
               <div className="flex gap-2 flex-wrap mt-auto">
                 <button
                   type="button"
-                  className="btn btn-outline btn-sm"
+                  className="btn btn-outline btn-sm tooltip tooltip-top"
+                  data-tip={'Hear how to pronounce ' + word.word}
                   onClick={() => speak(word.word)}
                   aria-label={'Hear ' + word.word}
                 >
@@ -93,7 +98,8 @@ export default function VocabularyView({ connected, onPractice }) {
                   {done ? 'Undo' : 'Mark practiced'}
                 </button>
               </div>
-            </article>
+              </article>
+            </div>
           );
         })}
       </div>
