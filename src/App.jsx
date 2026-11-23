@@ -45,6 +45,7 @@ export default function App() {
   const tooltipEnabled = useUiSelector((state) => state.tooltipEnabled);
   const setTooltipEnabled = useUiSetter('setTooltipEnabled');
   const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
+  const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
@@ -880,6 +881,8 @@ export default function App() {
                 tooltipEnabled={tooltipDraft}
                 savedTooltipEnabled={tooltipEnabled}
                 onTooltipChange={setTooltipDraft}
+                focusTooltips={focusTooltipSettings}
+                onTooltipSectionFocused={() => setFocusTooltipSettings(false)}
                 onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}
                 onSave={() => saveLearningSettings(learningDraft)}
                 onDiscard={() => {
@@ -950,16 +953,7 @@ export default function App() {
         enabled={tooltipEnabled}
         onOpenSettings={() => {
           const result = navigate('settings');
-          if (result !== false) {
-            window.setTimeout(() => {
-              document.getElementById('tooltip-preferences')?.scrollIntoView({
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                  ? 'auto'
-                  : 'smooth',
-                block: 'start',
-              });
-            }, 250);
-          }
+          if (result !== false) setFocusTooltipSettings(true);
         }}
       />
       <LearningNudgeOverlay
