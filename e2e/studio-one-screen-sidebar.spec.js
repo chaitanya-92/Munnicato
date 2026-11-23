@@ -50,9 +50,8 @@ for (const viewport of [
       await expect(page.locator('#studio #studio-page-title.sr-only')).toHaveCount(1);
       await expect(page.getByRole('button', { name: 'Enable camera', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Start recording' })).toBeVisible();
-      await expect(
-        page.getByRole('checkbox', { name: /Optional AI transcription/i }),
-      ).toBeVisible();
+      await expect(page.getByRole('button', { name: 'AI feedback options' })).toBeVisible();
+      await expect(page.locator('#studio .studio-ai-consent')).toHaveCount(0);
       await expect(
         page.getByRole('complementary', { name: 'Practice session guide' }),
       ).toBeVisible();
@@ -61,7 +60,7 @@ for (const viewport of [
         mainOverflow: getComputedStyle(document.querySelector('#home')).overflowY,
         documentHeight: document.scrollingElement.scrollHeight,
         viewportHeight: innerHeight,
-        captureBottom: document.querySelector('#studio .studio-ai-consent').getBoundingClientRect()
+        captureBottom: document.querySelector('#studio .studio-capture-dock').getBoundingClientRect()
           .bottom,
         guideBottom: document.querySelector('#studio .studio-session-guide').getBoundingClientRect()
           .bottom,
