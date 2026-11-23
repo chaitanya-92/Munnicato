@@ -401,8 +401,8 @@ export default function SettingsView({
         <div className="space-y-2">
           <h3 className="text-xs font-semibold text-base-content/75">Google Drive permissions</h3>
           <p className="text-xs text-base-content/55">
-            Munnicato checks Drive permissions when you save a recording. You can also test
-            your access manually here; opening Studio or Voice Recorder never starts a check.
+            Munnicato checks Drive permissions when you save a recording. You can also test your
+            access manually here; opening Studio or Voice Recorder never starts a check.
           </p>
           <DriveAccessStatus connected={status?.connected} />
         </div>
