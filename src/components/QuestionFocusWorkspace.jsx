@@ -245,14 +245,22 @@ export default function QuestionFocusWorkspace({
                       <div><h3>Practice submitted.</h3>
                         <p>Your response has been saved to your personal attempt history.</p></div>
                     </div>
-                    {unverified ? (
-                      <div className="academy-key-note"><Info size={16}/>
-                        {question.category === 'Communication'
-                          ? 'Automatic writing feedback is not configured. No confidence, pronunciation or quality scores have been inferred.'
-                          : 'No verified answer key is connected for this exercise. Your selection is saved, but it is not labelled right or wrong.'}
+                    {submission?.correctness === true || submission?.correctness === false ? (
+                      <div className={'academy-graded-note'+(submission.correctness?' is-correct':' is-incorrect')}>
+                        {submission.correctness ? <CheckCircle2 size={20}/> : <Info size={20}/>}
+                        <div>
+                          <strong>{submission.correctness ? 'Matches the verified reference.' : 'Compare with the verified reference.'}</strong>
+                          <p>Reference answer: {submission.referenceAnswer}</p>
+                          {submission.explanation && <p>{submission.explanation}</p>}
+                          <small>Verification source: {submission.verificationSource}</small>
+                        </div>
                       </div>
                     ) : (
-                      <div className="academy-key-note"><Info size={16}/> An answer key is available; automated checking is not yet enabled for this practice type.</div>
+                      <div className="academy-key-note"><Info size={16}/>
+                        {question.type === 'communication' || question.type === 'expression'
+                          ? 'Automatic writing feedback is not configured. No confidence, pronunciation or quality scores have been inferred.'
+                          : 'No verified answer key is connected for this exercise. Your response is saved without a correctness label.'}
+                      </div>
                     )}
                     <div className="academy-submitted-answer"><small>YOUR SUBMISSION</small><p>{submission?.response||draft}</p></div>
                     <button type="button" className="btn btn-primary academy-focus-next"
@@ -269,7 +277,11 @@ export default function QuestionFocusWorkspace({
                         attempts.length ? attempts.map((attempt)=>(
                           <article key={attempt.id} className="academy-attempt">
                             <time>{new Date(attempt.createdAt).toLocaleString()}</time>
+                            {attempt.correctness != null && <span className={'academy-attempt-mark'+(attempt.correctness?' is-right':' is-wrong')}>
+                              {attempt.correctness?'Matches verified key':'Review verified reference'}
+                            </span>}
                             <p>{attempt.response}</p>
+                            {attempt.referenceAnswer && attempt.correctness === false && <small>Verified reference: {attempt.referenceAnswer}</small>}
                           </article>
                         )) : <p className="academy-empty-note">No previous saved attempts.</p>}
                     </div>
