@@ -1,13 +1,15 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertCircle, ExternalLink, Play, RefreshCw } from 'lucide-react';
-
-const MAX_FALLBACK_BYTES = 80 * 1024 * 1024;
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertCircle, AudioLines, ExternalLink, Pause, Play, RefreshCw, Volume2 } from 'lucide-react';
+import { clock } from '../lib/format.js';
 
 /**
- * Stream private recordings from the authenticated endpoint first. Keep the
- * native player hidden until the first video frame (or audio metadata) is ready,
- * so browser loading spinners and empty 0:00 controls never flash in the library.
- * If streaming fails, retry once using a bounded, local blob.
+ * Playback loads only when needed:
+ * - audio never requests the Drive stream until the user presses Play or seeks;
+ * - video requests a preview when the card enters the viewport;
+ * - failures never start a second full download automatically.
+ *
+ * Removing browser download controls only hides UI affordances. It is NOT DRM:
+ * authorized users who can play a recording can still access its media bytes.
  */
 export default function RecordingMedia({
   record,
@@ -19,258 +21,271 @@ export default function RecordingMedia({
   onMediaElement,
 }) {
   const url = '/api/recordings/' + encodeURIComponent(record.id) + '/media';
-  const [source, setSource] = useState(url);
-  const [phase, setPhase] = useState('loading');
-  const [visible, setVisible] = useState(!compact);
-  const [message, setMessage] = useState('');
   const containerRef = useRef(null);
   const mediaRef = useRef(null);
-  const objectUrl = useRef(null);
-  const abortRef = useRef(null);
-  const requestId = useRef(0);
-  const fallbackAttempted = useRef(false);
+  const playWhenReady = useRef(false);
+  const instanceId = useRef(Symbol('playback'));
+  const [visible, setVisible] = useState(!compact);
+  const [activated, setActivated] = useState(false);
+  const [state, setState] = useState(audioOnly ? 'idle' : 'loading');
+  const [attempt, setAttempt] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(Number(record.duration) || 0);
+  const [speed, setSpeed] = useState(1);
 
   useEffect(() => {
-    setSource(url);
-    setPhase('loading');
-    setMessage('');
-    fallbackAttempted.current = false;
-    return () => {
-      requestId.current += 1;
-      abortRef.current?.abort();
-      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-      objectUrl.current = null;
-    };
-  }, [url]);
+    setActivated(false);
+    setState(audioOnly ? 'idle' : 'loading');
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(Number(record.duration) || 0);
+    setVisible(!compact);
+    playWhenReady.current = false;
+  }, [url, audioOnly, compact, record.duration]);
 
-  // Only request previews within/near the viewport. A library with many
-  // recordings must not open a Drive stream for every off-screen card at once.
   useEffect(() => {
-    if (!compact) {
-      setVisible(true);
-      return undefined;
-    }
+    if (audioOnly || !compact) return undefined;
     if (typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return undefined;
     }
     const node = containerRef.current;
     if (!node) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '240px 0px' },
-    );
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setVisible(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '120px 0px' });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [compact, url]);
+  }, [audioOnly, compact, url]);
 
-  const fetchForPlayback = useCallback(async () => {
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    const request = ++requestId.current;
-    fallbackAttempted.current = true;
-    setVisible(true);
-    setPhase('recovering');
-    setMessage('');
-    try {
-      const response = await fetch(url, {
-        credentials: 'same-origin',
-        signal: controller.signal,
+  // Never leave an empty video placeholder spinning indefinitely.
+  useEffect(() => {
+    if (audioOnly || !visible || state !== 'loading') return undefined;
+    const timeout = window.setTimeout(() => setState('error'), 20000);
+    return () => window.clearTimeout(timeout);
+  }, [audioOnly, visible, state, attempt]);
+
+  useEffect(() => {
+    if (!audioOnly) return undefined;
+    const onOtherPlayback = (event) => {
+      if (event.detail !== instanceId.current) mediaRef.current?.pause();
+    };
+    window.addEventListener('munnicato:audio-play', onOtherPlayback);
+    return () => window.removeEventListener('munnicato:audio-play', onOtherPlayback);
+  }, [audioOnly]);
+
+  const startPlayback = () => {
+    const media = mediaRef.current;
+    if (!media) return;
+    window.dispatchEvent(new CustomEvent('munnicato:audio-play', { detail: instanceId.current }));
+    const outcome = media.play();
+    if (outcome?.catch) {
+      outcome.catch(() => {
+        playWhenReady.current = false;
+        setPlaying(false);
+        // Browser gesture rules may reject an automatic start; another click works.
       });
-      if (!response.ok) {
-        throw new Error(
-          response.status === 401
-            ? 'Your session expired. Sign in again to play this recording.'
-            : 'Recording could not be loaded (HTTP ' + response.status + ').',
-        );
-      }
-      const declaredSize = Number(response.headers.get('content-length') || 0);
-      if (declaredSize > MAX_FALLBACK_BYTES) {
-        throw new Error('This recording is too large for a playback retry. Open it in Drive.');
-      }
+    }
+  };
 
-      // Enforce the limit even if the server omits Content-Length. Avoid
-      // buffering arbitrarily large private video files into browser memory.
-      const chunks = [];
-      let size = 0;
-      if (response.body?.getReader) {
-        const reader = response.body.getReader();
-        try {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            size += value.byteLength;
-            if (size > MAX_FALLBACK_BYTES) {
-              await reader.cancel();
-              throw new Error('Recording exceeds the browser retry limit. Open it in Drive.');
+  const toggleAudio = () => {
+    if (state === 'error') {
+      playWhenReady.current = true;
+      setAttempt((value) => value + 1);
+      setState('loading');
+      setActivated(true);
+      return;
+    }
+    if (!activated) {
+      playWhenReady.current = true;
+      setActivated(true);
+      setState('loading');
+      return;
+    }
+    if (mediaRef.current?.paused) startPlayback();
+    else mediaRef.current?.pause();
+  };
+
+  const onSeek = (value) => {
+    const seconds = Number(value);
+    if (!Number.isFinite(seconds)) return;
+    if (!activated) {
+      setActivated(true);
+      setState('loading');
+      playWhenReady.current = false;
+    }
+    if (mediaRef.current?.readyState >= 1) mediaRef.current.currentTime = seconds;
+    setCurrentTime(seconds);
+  };
+
+  useEffect(() => {
+    const media = mediaRef.current;
+    if (!audioOnly || !media || seekSeconds == null || !Number.isFinite(Number(seekSeconds))) return;
+    setActivated(true);
+    playWhenReady.current = true;
+    if (media.readyState >= 1) {
+      media.currentTime = Number(seekSeconds);
+      setCurrentTime(Number(seekSeconds));
+      startPlayback();
+    }
+  }, [seekSeconds, audioOnly, url]);
+
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+  const pending = audioOnly ? state === 'loading' : !visible || state === 'loading';
+  const unavailable = state === 'error';
+
+  if (audioOnly) {
+    return (
+      <div ref={containerRef} className={'recording-media recording-audio-player ' + (compact ? 'is-compact ' : '') + 'is-audio'} aria-busy={pending}>
+        <audio
+          key={url + ':' + attempt}
+          ref={mediaRef}
+          src={activated ? url : undefined}
+          preload="none"
+          controls={false}
+          controlsList="nodownload noplaybackrate noremoteplayback"
+          disableRemotePlayback
+          aria-label={'Audio: ' + record.title}
+          onContextMenu={(event) => event.preventDefault()}
+          onLoadedMetadata={(event) => {
+            const element = event.currentTarget;
+            const actual = Number(element.duration);
+            if (Number.isFinite(actual) && actual > 0) setDuration(actual);
+            if (seekSeconds != null && Number.isFinite(Number(seekSeconds))) {
+              element.currentTime = Number(seekSeconds);
             }
-            chunks.push(value);
-          }
-        } finally {
-          reader.releaseLock();
-        }
-      } else {
-        const blob = await response.blob();
-        size = blob.size;
-        if (size > MAX_FALLBACK_BYTES)
-          throw new Error('Recording exceeds the browser retry limit. Open it in Drive.');
-        chunks.push(blob);
-      }
-      if (!size) throw new Error('Google Drive returned an empty recording.');
-      if (request !== requestId.current) return;
-      const blob = new Blob(chunks, {
-        type:
-          record.mime ||
-          response.headers.get('content-type') ||
-          (audioOnly ? 'audio/webm' : 'video/webm'),
-      });
-      const localUrl = URL.createObjectURL(blob);
-      if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
-      objectUrl.current = localUrl;
-      setSource(localUrl);
-      // Remain in the skeleton state until the local media really decodes.
-    } catch (error) {
-      if (error.name === 'AbortError' || request !== requestId.current) return;
-      setPhase('error');
-      setMessage(error.message || 'Unable to load recording. Please retry.');
-    }
-  }, [url, record.mime, audioOnly]);
-
-  // Neither a failed stream nor a stalled decode should leave an endless
-  // skeleton. Attempt the bounded fallback once, then offer a useful retry.
-  useEffect(() => {
-    if (!visible || (phase !== 'loading' && phase !== 'recovering')) return undefined;
-    const timer = window.setTimeout(
-      () => {
-        if (phase === 'loading' && !fallbackAttempted.current) {
-          void fetchForPlayback();
-        } else {
-          abortRef.current?.abort();
-          setPhase('error');
-          setMessage('This preview is taking too long to load. Retry or open it in Drive.');
-        }
-      },
-      phase === 'loading' ? 18000 : 30000,
+            onMediaElement?.(element);
+          }}
+          onCanPlay={() => {
+            setState('ready');
+            if (playWhenReady.current) {
+              playWhenReady.current = false;
+              startPlayback();
+            }
+          }}
+          onError={() => {
+            setState('error');
+            setPlaying(false);
+            playWhenReady.current = false;
+          }}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => {
+            setPlaying(false);
+            playWhenReady.current = false;
+          }}
+          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime || 0)}
+        />
+        <div className="recording-audio-content">
+          <div className="recording-audio-heading">
+            <span className="recording-audio-symbol"><AudioLines size={20} /></span>
+            <span className="recording-audio-heading-text">
+              <strong>Voice playback</strong>
+              <small>Private session · {clock(Math.round(safeDuration))}</small>
+            </span>
+            <Volume2 size={17} className="recording-audio-volume-icon" aria-hidden="true" />
+          </div>
+          <div className="recording-audio-waveform" aria-hidden="true">
+            {Array.from({ length: 34 }, (_, index) => (
+              <i key={index} style={{ height: (18 + ((index * 19 + 11) % 46)) + '%' }} />
+            ))}
+          </div>
+          <div className="recording-audio-controls">
+            <button
+              type="button"
+              className="recording-audio-play"
+              onClick={toggleAudio}
+              aria-label={playing ? 'Pause audio' : state === 'error' ? 'Retry audio' : 'Play audio'}
+              aria-pressed={playing}
+            >
+              {pending ? <span className="loading loading-ring loading-sm" /> :
+                playing ? <Pause size={17} fill="currentColor" /> :
+                  unavailable ? <RefreshCw size={17} /> : <Play size={17} fill="currentColor" />}
+            </button>
+            <span className="recording-audio-time" aria-label="Elapsed playback time">{clock(Math.floor(currentTime))}</span>
+            <input
+              className="recording-audio-seek"
+              type="range"
+              min="0"
+              max={Math.max(safeDuration, currentTime, 1)}
+              step="0.1"
+              value={Math.min(currentTime, Math.max(safeDuration, currentTime, 1))}
+              onChange={(event) => onSeek(event.target.value)}
+              aria-label="Seek audio recording"
+              disabled={pending || unavailable}
+            />
+            <span className="recording-audio-time" aria-label="Total recording time">{clock(Math.ceil(safeDuration))}</span>
+            <button
+              type="button"
+              className="recording-audio-speed"
+              aria-label="Change playback speed"
+              onClick={() => {
+                const next = speed === 1 ? 1.25 : speed === 1.25 ? 1.5 : 1;
+                setSpeed(next);
+                if (mediaRef.current) mediaRef.current.playbackRate = next;
+              }}
+            >
+              {speed}×
+            </button>
+          </div>
+          {unavailable && (
+            <div className="recording-audio-error" role="alert">
+              <AlertCircle size={15} /> Unable to play this recording. Try again or open it in Google Drive.
+            </div>
+          )}
+        </div>
+      </div>
     );
-    return () => window.clearTimeout(timer);
-  }, [visible, phase, source, fetchForPlayback]);
-
-  const seek = (element) => {
-    if (seekSeconds == null || !Number.isFinite(Number(seekSeconds))) return;
-    try {
-      element.currentTime = Number(seekSeconds);
-    } catch {
-      // Seekable ranges may not be available before metadata is parsed.
-    }
-  };
-
-  useEffect(() => {
-    if (mediaRef.current && phase === 'ready') seek(mediaRef.current);
-  }, [seekSeconds, source, phase]);
-
-  const onReady = (element) => {
-    setPhase('ready');
-    setMessage('');
-    onMediaElement?.(element);
-  };
-
-  const onFailure = () => {
-    if (phase === 'recovering' && source === url) return;
-    if (source === url && !fallbackAttempted.current) {
-      void fetchForPlayback();
-    } else {
-      const unsupported = mediaRef.current?.error?.code === 4;
-      setPhase('error');
-      setMessage(
-        unsupported
-          ? 'Your browser cannot decode this recording. Try opening it in Drive.'
-          : 'This recording could not be played. Retry or open it in Drive.',
-      );
-    }
-  };
-
-  const loading = !visible || phase === 'loading' || phase === 'recovering';
-  const unavailable = phase === 'error';
-  const MediaTag = audioOnly ? 'audio' : 'video';
+  }
 
   return (
-    <div
-      ref={containerRef}
-      className={
-        'recording-media' +
-        (compact ? ' is-compact' : '') +
-        (audioOnly ? ' is-audio' : ' is-video') +
-        (loading || unavailable ? ' is-pending' : '')
-      }
-      aria-busy={loading}
-    >
-      <MediaTag
-        key={source}
+    <div ref={containerRef} className={'recording-media recording-video-player is-video ' + (compact ? 'is-compact ' : '') + (pending || unavailable ? 'is-pending' : '')} aria-busy={pending}>
+      <video
+        key={url + ':' + attempt}
         ref={mediaRef}
-        src={visible ? source : undefined}
+        src={visible ? url : undefined}
         controls
         playsInline
         muted={muted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
-        className={audioOnly ? 'recording-audio' : 'recording-video'}
-        aria-label={
-          (audioOnly ? 'Play voice recording: ' : 'Play video recording: ') + record.title
-        }
-        onError={onFailure}
-        onLoadedMetadata={(event) => {
-          seek(event.currentTarget);
-          if (audioOnly || event.currentTarget.readyState >= 2) onReady(event.currentTarget);
+        controlsList="nodownload noplaybackrate noremoteplayback"
+        disablePictureInPicture
+        disableRemotePlayback
+        className="recording-video"
+        aria-label={'Video recording: ' + record.title}
+        onContextMenu={(event) => event.preventDefault()}
+        onLoadedData={(event) => {
+          setState('ready');
+          onMediaElement?.(event.currentTarget);
         }}
-        onLoadedData={(event) => onReady(event.currentTarget)}
-        onCanPlay={(event) => onReady(event.currentTarget)}
+        onCanPlay={(event) => {
+          if (event.currentTarget.readyState >= 2) setState('ready');
+        }}
+        onError={() => setState('error')}
       />
-      {loading && (
-        <div
-          className="recording-preview-skeleton"
-          role="status"
-          aria-label="Preparing recording preview"
-        >
-          {audioOnly ? (
-            <div className="recording-preview-audio-track" aria-hidden="true">
-              <span />
-              <span />
-            </div>
-          ) : (
-            <>
-              <span className="recording-preview-play" aria-hidden="true">
-                <Play size={19} fill="currentColor" />
-              </span>
-              <span className="recording-preview-progress" aria-hidden="true" />
-              <span className="recording-preview-control" aria-hidden="true" />
-            </>
-          )}
+      {pending && (
+        <div className="recording-preview-skeleton" role="status" aria-label="Preparing video preview">
+          <span className="recording-preview-play" aria-hidden="true"><Play size={19} fill="currentColor" /></span>
+          <span className="recording-preview-progress" aria-hidden="true" />
+          <span className="recording-preview-control" aria-hidden="true" />
           <span className="sr-only">Loading {record.title}</span>
         </div>
       )}
       {unavailable && (
         <div className="recording-preview-error" role="alert">
-          <AlertCircle size={19} aria-hidden="true" />
-          <p>{message}</p>
+          <AlertCircle size={20} aria-hidden="true" />
+          <p>Video preview unavailable. It may be an unsupported format or a temporary Drive error.</p>
           <div className="recording-preview-error-actions">
-            <button type="button" className="btn btn-outline btn-xs" onClick={fetchForPlayback}>
-              <RefreshCw size={13} /> Retry
-            </button>
-            {record.driveUrl && (
-              <a
-                href={record.driveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-ghost btn-xs"
-              >
-                Drive <ExternalLink size={13} />
-              </a>
-            )}
+            <button type="button" className="btn btn-outline btn-xs" onClick={() => {
+              setState('loading');
+              setVisible(true);
+              setAttempt((value) => value + 1);
+            }}><RefreshCw size={14} /> Retry</button>
+            {record.driveUrl && <a href={record.driveUrl} target="_blank" rel="noopener noreferrer" className="btn btn-ghost btn-xs">Open in Drive <ExternalLink size={13} /></a>}
           </div>
         </div>
       )}
