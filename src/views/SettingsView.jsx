@@ -1,6 +1,7 @@
 import React from 'react';
 import DaisySelect from '../components/DaisySelect.jsx';
 import DriveAccessStatus from '../components/DriveAccessStatus.jsx';
+import ElasticSlider from '../components/reactbits/ElasticSlider.jsx';
 import {
   Bell,
   BellOff,
@@ -63,6 +64,10 @@ export default function SettingsView({
   status,
   sidebarCollapsed,
   onSidebarCollapsed,
+  navigationMode = 'sidebar',
+  onNavigationModeChange,
+  motionIntensity = 70,
+  onMotionIntensityChange,
   theme,
   onThemeChange,
   tooltipEnabled,
@@ -311,13 +316,51 @@ export default function SettingsView({
           </p>
         </fieldset>
         <div className="divider my-0" aria-hidden="true" />
-        <SettingToggle
-          label="Compact desktop sidebar"
-          description="Use an icon-only sidebar to give your recording workspace more room. Saved in this browser session."
-          checked={sidebarCollapsed}
-          onChange={onSidebarCollapsed}
-          icon={LayoutPanelTop}
-        />
+        <fieldset className="space-y-2" aria-label="Desktop navigation layout">
+          <legend className="text-xs font-semibold text-base-content/75">Desktop navigation</legend>
+          <div className="join navigation-mode-choice" role="group" aria-label="Desktop navigation style">
+            <button
+              type="button"
+              aria-pressed={navigationMode === 'sidebar'}
+              className={'btn btn-sm join-item ' + (navigationMode === 'sidebar' ? 'btn-primary' : 'btn-outline')}
+              onClick={() => onNavigationModeChange?.('sidebar')}
+            >
+              <LayoutPanelTop size={15} aria-hidden="true" /> Sidebar
+            </button>
+            <button
+              type="button"
+              aria-pressed={navigationMode === 'dock'}
+              className={'btn btn-sm join-item ' + (navigationMode === 'dock' ? 'btn-primary' : 'btn-outline')}
+              onClick={() => onNavigationModeChange?.('dock')}
+            >
+              <Sparkles size={15} aria-hidden="true" /> Floating dock
+            </button>
+          </div>
+          <p className="text-xs text-base-content/60">
+            Choose a classic sidebar or a magnifying React Bits-style dock. Mobile always keeps the accessible menu.
+          </p>
+        </fieldset>
+        {navigationMode === 'sidebar' ? (
+          <SettingToggle
+            label="Compact desktop sidebar"
+            description="Use an icon-only sidebar to give your recording workspace more room. Saved in this browser session."
+            checked={sidebarCollapsed}
+            onChange={onSidebarCollapsed}
+            icon={LayoutPanelTop}
+          />
+        ) : (
+          <ElasticSlider
+            value={motionIntensity}
+            onChange={onMotionIntensityChange}
+            min={0}
+            max={100}
+            step={5}
+            label="Dock motion intensity"
+          />
+        )}
+        <p className="text-xs text-base-content/60">
+          Navigation and motion preferences apply immediately and are saved in this browser, without a settings API request.
+        </p>
         <div id="tooltip-preferences" className="space-y-2 tooltip-preferences">
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-sm">Tooltip preferences</h3>
