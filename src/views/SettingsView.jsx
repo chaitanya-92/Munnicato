@@ -68,11 +68,26 @@ export default function SettingsView({
   tooltipEnabled,
   savedTooltipEnabled,
   onTooltipChange,
+  focusTooltips = false,
+  onTooltipSectionFocused,
   onChange,
   onPreview,
   onSignOut,
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
+  React.useEffect(() => {
+    if (!focusTooltips) return undefined;
+    const frame = window.requestAnimationFrame(() => {
+      const section = document.getElementById('tooltip-preferences');
+      if (!section) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      section.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      section.querySelector('[role="switch"]')?.focus({ preventScroll: true });
+      onTooltipSectionFocused?.();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [focusTooltips, onTooltipSectionFocused]);
+
   const cloudDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   const dirty = cloudDirty || tooltipEnabled !== savedTooltipEnabled;
   return (
