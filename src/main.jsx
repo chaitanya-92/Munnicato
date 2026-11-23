@@ -17,6 +17,7 @@ import './styles/landing-motion.css';
 import './styles/landing-experiences.css';
 import './styles/final-ui-fixes.css';
 import './styles/landing-refinement.css';
+import './styles/landing-studio-v3.css';
 
 const container = document.getElementById('root');
 

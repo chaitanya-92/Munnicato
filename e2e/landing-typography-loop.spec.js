@@ -62,14 +62,10 @@ test('landing headings are restrained, flow has no outer card, and refresh start
   }));
   expect(metrics.size).toBeLessThan(80);
   expect(metrics.weight).toBeLessThan(700);
-  const surface = page.locator('.ml-pipeline-surface');
-  await expect(surface).toBeVisible();
-  const style = await surface.evaluate((node) => ({
-    background: getComputedStyle(node).backgroundColor,
-    border: getComputedStyle(node).borderTopWidth,
-  }));
-  expect(style.background).toBe('rgba(0, 0, 0, 0)');
-  expect(style.border).toBe('0px');
+  const journey = page.locator('.ml-journey');
+  await expect(journey).toBeVisible();
+  await expect(journey.locator('.ml-journey-step')).toHaveCount(4);
+  await expect(journey.locator('.ml-journey-connector')).toHaveCount(3);
   await page.evaluate(() => window.scrollTo(0, 1700));
   await page.reload();
   await expect(heading).toBeVisible();
