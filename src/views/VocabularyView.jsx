@@ -103,7 +103,7 @@ export default function VocabularyView({ connected, onPractice }) {
           );
         })}
       </div>
-      <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
+      <section className="card bg-base-100 border border-base-300 p-4 space-y-3 ui-reveal">
         <h2 className="font-semibold text-sm">Make your own sentence</h2>
         <p className="text-xs text-base-content/60">
           Use at least one of today’s words in a clear sentence, then speak it aloud.
