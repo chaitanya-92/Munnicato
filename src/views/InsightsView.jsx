@@ -48,12 +48,20 @@ export default function InsightsView({ records, todays, avg, onPractice }) {
               {k === 'Total recordings' ? (
                 <CountUp to={records.length} duration={1.1} />
               ) : k === 'Recorded today' ? (
-                <><CountUp to={todays.length} duration={1.1} /> / 5</>
+                <>
+                  <CountUp to={todays.length} duration={1.1} /> / 5
+                </>
               ) : k === 'Practice time' ? (
-                <CountUp to={Math.floor(records.reduce((a, b) => a + (b.duration || 0), 0) / 60)} suffix=" min" duration={1.1} />
+                <CountUp
+                  to={Math.floor(records.reduce((a, b) => a + (b.duration || 0), 0) / 60)}
+                  suffix=" min"
+                  duration={1.1}
+                />
               ) : avg !== null ? (
                 <CountUp to={avg} suffix="/100" duration={1.1} />
-              ) : v}
+              ) : (
+                v
+              )}
             </b>
           </div>
         ))}

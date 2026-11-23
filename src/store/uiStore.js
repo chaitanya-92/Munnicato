@@ -18,7 +18,13 @@ function initialState() {
   const tooltips = safeRead('localStorage', 'munnicato-tooltips');
   const savedNavigation = safeRead('localStorage', 'munnicato-navigation-mode');
   const rawMotion = Number(safeRead('localStorage', 'munnicato-motion-intensity'));
-  const motionIntensity = Number.isFinite(rawMotion) && rawMotion >= 0 && rawMotion <= 100 && safeRead('localStorage', 'munnicato-motion-intensity') !== null ? rawMotion : 70;
+  const motionIntensity =
+    Number.isFinite(rawMotion) &&
+    rawMotion >= 0 &&
+    rawMotion <= 100 &&
+    safeRead('localStorage', 'munnicato-motion-intensity') !== null
+      ? rawMotion
+      : 70;
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
   return {
     theme: THEMES.includes(savedTheme) ? savedTheme : 'munnicato',
@@ -113,10 +119,14 @@ if (typeof window !== 'undefined') {
       } catch {}
     }
     if (next.navigationMode !== previous.navigationMode) {
-      try { window.localStorage.setItem('munnicato-navigation-mode', next.navigationMode); } catch {}
+      try {
+        window.localStorage.setItem('munnicato-navigation-mode', next.navigationMode);
+      } catch {}
     }
     if (next.motionIntensity !== previous.motionIntensity) {
-      try { window.localStorage.setItem('munnicato-motion-intensity', String(next.motionIntensity)); } catch {}
+      try {
+        window.localStorage.setItem('munnicato-motion-intensity', String(next.motionIntensity));
+      } catch {}
     }
     if (next.sidebarCollapsed !== previous.sidebarCollapsed) {
       try {

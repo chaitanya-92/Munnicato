@@ -21,10 +21,16 @@ export default function ElasticSlider({
   return (
     <div className="reactbits-elastic-slider">
       <div className="reactbits-elastic-heading">
-        <label htmlFor="munnicato-motion-intensity" className="flex items-center gap-2 font-semibold text-xs">
+        <label
+          htmlFor="munnicato-motion-intensity"
+          className="flex items-center gap-2 font-semibold text-xs"
+        >
           <SlidersHorizontal size={15} aria-hidden="true" /> {label}
         </label>
-        <output htmlFor="munnicato-motion-intensity" className="badge badge-outline badge-sm tabular-nums">
+        <output
+          htmlFor="munnicato-motion-intensity"
+          className="badge badge-outline badge-sm tabular-nums"
+        >
           {value}%
         </output>
       </div>

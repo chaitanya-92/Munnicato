@@ -79,17 +79,26 @@ export default function Header({
           <Logo />
         </button>
         <div className="topbar-location hidden min-w-0 items-center gap-3 md:flex">
-          {navigationMode === 'sidebar' && <button
+          {navigationMode === 'sidebar' && (
+            <button
+              type="button"
+              className="topbar-sidebar-toggle"
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              aria-expanded={!collapsed}
+              aria-controls="desktop-workspace-navigation"
+              onClick={toggleCollapsed}
+            >
+              {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
+            </button>
+          )}
+          <button
             type="button"
-            className="topbar-sidebar-toggle"
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            aria-expanded={!collapsed}
-            aria-controls="desktop-workspace-navigation"
-            onClick={toggleCollapsed}
+            className="topbar-breadcrumb-root topbar-brand-home"
+            onClick={() => navigate('welcome')}
+            aria-label="Open Munnicato landing page"
           >
-            {collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
-          </button>}
-          <button type="button" className="topbar-breadcrumb-root topbar-brand-home" onClick={() => navigate('welcome')} aria-label="Open Munnicato landing page">Munnicato</button>
+            Munnicato
+          </button>
           <span className="topbar-breadcrumb-divider" aria-hidden="true">
             /
           </span>

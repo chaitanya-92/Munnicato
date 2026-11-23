@@ -42,7 +42,10 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels })
 export default function DockNavigation({ view, navigate, intensity = 70, showLabels = true }) {
   const pointer = useMotionValue(Number.POSITIVE_INFINITY);
   return (
-    <div className={'reactbits-dock-wrap hidden md:flex' + (view === 'settings' ? ' is-settings' : '')} data-testid="workspace-dock">
+    <div
+      className={'reactbits-dock-wrap hidden md:flex' + (view === 'settings' ? ' is-settings' : '')}
+      data-testid="workspace-dock"
+    >
       <nav
         aria-label="Dock navigation"
         className="reactbits-dock"
@@ -51,7 +54,8 @@ export default function DockNavigation({ view, navigate, intensity = 70, showLab
         }}
         onPointerLeave={() => pointer.set(Number.POSITIVE_INFINITY)}
         onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) pointer.set(Number.POSITIVE_INFINITY);
+          if (!event.currentTarget.contains(event.relatedTarget))
+            pointer.set(Number.POSITIVE_INFINITY);
         }}
       >
         {NAV_ITEMS.map((entry) => (
