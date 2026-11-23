@@ -456,7 +456,7 @@ export default function CoachView({
                     animate={{ opacity: 1, y: 0 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
                     transition={reduced ? { duration: 0 } : SPRING}
-                    className="coaching-exercise-card"
+                    className="card exercise-card coaching-exercise-card"
                   >
                     <div className="coaching-exercise-card-top">
                       <span className="coaching-exercise-icon">
