@@ -267,6 +267,14 @@
     padding-inline: 0;
   }
   .workspace-shell #studio .studio-dock-consent .studio-consent-on { display: none; }
+  .workspace-shell #studio .studio-dock-consent.is-enabled::after {
+    content: '';
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+    border-radius: 50%;
+    background: var(--color-success);
+  }
   .workspace-shell #studio .studio-consent-panel {
     align-items: flex-start;
     padding: 12px;
