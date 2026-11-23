@@ -609,3 +609,69 @@ html[data-theme='munnicato-light'] #root,
     padding-inline: 10px 12px;
   }
 }
+
+
+/* DaisyUI listbox menu: the menu, not the page, owns its scroll. */
+.daisy-select { position: relative; min-width: 0; z-index: 1; }
+.daisy-select.dropdown-open { z-index: 65; }
+.daisy-select-trigger.select {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 39px;
+  height: 39px;
+  padding-inline: 12px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 9px;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  text-align: left;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.daisy-select-trigger.select:hover { border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-base-300)); }
+.daisy-select-trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.daisy-select-chevron { transition: transform 180ms ease; }
+.daisy-select-chevron.is-open { transform: rotate(180deg); }
+.daisy-select .daisy-select-list.dropdown-content {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 67;
+  width: 100%;
+  min-width: 100%;
+  max-height: min(275px, 48dvh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 10px;
+  background: var(--color-base-100);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 18%);
+  scrollbar-width: thin;
+}
+.daisy-select .daisy-select-option {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%; min-height: 32px;
+  border-radius: 7px; padding: 7px 10px;
+  background: transparent;
+  color: var(--color-base-content);
+  text-align: left; font-size: .78rem;
+  cursor: pointer;
+}
+.daisy-select .daisy-select-option:hover,
+.daisy-select .daisy-select-option:focus-visible {
+  outline: none; background: var(--color-base-200);
+}
+.daisy-select .daisy-select-option.is-selected {
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100));
+  color: var(--color-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .daisy-select-chevron { transition: none; }
+}
