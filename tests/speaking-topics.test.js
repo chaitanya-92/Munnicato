@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SPEAKING_TOPICS, TOPIC_CATEGORIES, TOPIC_DIFFICULTIES, topicOfTheDay, pickRandomTopic } from '../src/config/speakingTopics.js';
+import {
+  SPEAKING_TOPICS,
+  TOPIC_CATEGORIES,
+  TOPIC_DIFFICULTIES,
+  topicOfTheDay,
+  pickRandomTopic,
+} from '../src/config/speakingTopics.js';
 
 test('five-minute speaking topics are real independent subjects with unique identifiers', () => {
   assert.ok(SPEAKING_TOPICS.length >= 60);
