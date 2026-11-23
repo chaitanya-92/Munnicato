@@ -2,11 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
-  AudioLines,
   CheckCircle2,
+  AudioLines,
   Clock3,
   CloudUpload,
-  Download,
   Headphones,
   Mic2,
   Pause,
@@ -34,7 +33,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
     useVoiceRecorder();
   const reduced = useReducedMotion();
   const audioRef = useRef(null);
+  const mounted = useRef(false);
   const [saving, setSaving] = useState(false);
+  const [uploadSucceeded, setUploadSucceeded] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
   const [uploadIssue, setUploadIssue] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -53,9 +54,11 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   const busy = processing || saving;
   const duration = mediaDuration || analyzedDuration || elapsed || 0;
   const seekMax = Math.max(duration, 1);
-  const workflowStatus = uploadIssue ? 'error' : busy ? 'processing' : 'idle';
-  const statusText = saving
-    ? 'Saving to Google Drive…'
+  const workflowStatus = uploadSucceeded ? 'success' : uploadIssue ? 'error' : busy ? 'processing' : 'idle';
+  const statusText = uploadSucceeded
+    ? 'Saved to Google Drive'
+    : saving
+      ? 'Saving to Google Drive…'
     : uploadIssue
       ? 'Upload needs attention'
       : processing
@@ -67,6 +70,11 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
             : review
               ? 'Local recording · not yet saved'
               : 'Ready to record';
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   useEffect(() => {
     onPendingChange(['starting', 'recording', 'processing', 'review'].includes(phase) || saving);
@@ -86,6 +94,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
     audioRef.current?.pause();
     setIsPlaying(false);
     setUploadIssue(null);
+    setUploadSucceeded(false);
     setPlaybackError('');
     reset();
   };
@@ -125,6 +134,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
     }
 
     setSaving(true);
+    setUploadSucceeded(false);
     setUploadIssue(null);
     const isMp4 = audioBlob.type.includes('mp4');
     const form = new FormData();
@@ -152,10 +162,15 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
             audioAnalysis: measurement,
           })
         : await request('/api/recordings', { method: 'POST', body: form });
-      // Success and saved status are shown by the existing application toast
-      // and audio library; never claim saved until this request resolves.
-      reset();
-      onSaved(savedRecording);
+      // The success mark appears only after the actual Drive request resolves.
+      // Keep it on screen briefly before the existing app navigation/toast.
+      setSaving(false);
+      setUploadSucceeded(true);
+      await new Promise((resolve) => window.setTimeout(resolve, 450));
+      if (mounted.current) {
+        reset();
+        onSaved(savedRecording);
+      }
     } catch (cause) {
       setUploadIssue({
         message: cause.message || 'Upload failed. Please retry.',
@@ -164,7 +179,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         helpUrl: cause.helpUrl || null,
       });
     } finally {
-      setSaving(false);
+      if (mounted.current) setSaving(false);
     }
   };
 
@@ -182,7 +197,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
           </div>
           <div className="voice-capsule-header-status">
             <span className={'voice-capsule-status-chip' + (recording ? ' is-live' : '')}>
-              {busy || uploadIssue ? (
+              {busy || uploadIssue || uploadSucceeded ? (
                 <StatusMark status={workflowStatus} label={statusText} />
               ) : (
                 <>
@@ -323,10 +338,10 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                 )}
                 <div className="voice-capsule-local-caption"><ShieldCheck size={15} aria-hidden="true" /> Stored locally until you choose to upload.</div>
                 <div className="voice-capsule-review-actions">
-                  <button type="button" className="btn btn-outline voice-capsule-retake" disabled={saving} onClick={retake}><RotateCcw size={16} aria-hidden="true" /> Retake</button>
-                  <button type="button" className="btn btn-primary voice-capsule-save" disabled={saving || !connected || !audioBlob} onClick={save}>
-                    {saving ? <span className="loading loading-spinner loading-xs" /> : <CloudUpload size={17} aria-hidden="true" />}
-                    {saving ? 'Uploading…' : 'Save to Google Drive'}
+                  <button type="button" className="btn btn-outline voice-capsule-retake" disabled={saving || uploadSucceeded} onClick={retake}><RotateCcw size={16} aria-hidden="true" /> Retake</button>
+                  <button type="button" className="btn btn-primary voice-capsule-save" disabled={saving || uploadSucceeded || !connected || !audioBlob} onClick={save}>
+                    {saving ? <span className="loading loading-spinner loading-xs" /> : uploadSucceeded ? <CheckCircle2 size={17} aria-hidden="true" /> : <CloudUpload size={17} aria-hidden="true" />}
+                    {uploadSucceeded ? 'Saved to Google Drive' : saving ? 'Uploading…' : 'Save to Google Drive'}
                   </button>
                 </div>
               </motion.div>
