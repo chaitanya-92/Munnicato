@@ -47,7 +47,11 @@ export function validateDirectUpload(data) {
     title: max(data.title || 'Practice', 80) || 'Practice',
     prompt: max(data.prompt, 1000),
     aiConsent: data.aiConsent === true,
-    audioAnalysis: normalizeAudioAnalysis(typeof data.audioAnalysis === 'string' ? data.audioAnalysis : JSON.stringify(data.audioAnalysis || null)),
+    audioAnalysis: normalizeAudioAnalysis(
+      typeof data.audioAnalysis === 'string'
+        ? data.audioAnalysis
+        : JSON.stringify(data.audioAnalysis || null),
+    ),
   };
 }
 
