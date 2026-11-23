@@ -296,7 +296,9 @@ body {
   overflow: visible;
 }
 @media (min-width: 768px) {
-  .sidebar-mobile-layer.drawer { display: none !important; }
+  .sidebar-mobile-layer.drawer {
+    display: none !important;
+  }
 }
 .sidebar-mobile-layer.drawer:not(:has(.drawer-toggle:checked)) {
   visibility: hidden;
@@ -789,7 +791,6 @@ html[data-theme='munnicato-light'] #root,
     transition: none;
   }
 }
-
 
 /* The public access gate also respects the user's locally selected theme. */
 .private-access-shell[data-theme='munnicato-light'] {
