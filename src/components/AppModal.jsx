@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { useUiSelector } from '../store/uiStore.js';
 
 /**
  * React-controlled daisyUI modal.
@@ -10,6 +11,7 @@ const modalStack = [];
 let originalBodyOverflow = '';
 
 export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
+  const theme = useUiSelector((state) => state.theme);
   const innerRef = useRef(null);
   const portalRoot = useRef(null);
   if (!portalRoot.current) portalRoot.current = document.createElement('div');
@@ -81,7 +83,7 @@ export default function AppModal({ children, onClose, locked = false, label, cla
 
   return createPortal(
     <div
-      data-theme="munnicato"
+      data-theme={theme}
       className="modal modal-open z-[100]"
       role="dialog"
       aria-modal="true"
