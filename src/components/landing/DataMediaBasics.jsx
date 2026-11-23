@@ -17,11 +17,18 @@ export function InstrumentDial() {
   return (
     <div className="muni-media-panel muni-dial-panel">
       <div className="muni-panel-topline">
-        <span><SlidersHorizontal size={14} /> DELIVERY INSTRUMENT</span>
+        <span>
+          <SlidersHorizontal size={14} /> DELIVERY INSTRUMENT
+        </span>
         <span className="muni-demo-label">DEMO</span>
       </div>
       <div className="muni-dial-canvas">
-        <svg viewBox="0 0 330 226" className="muni-dial-svg" role="img" aria-label={skill.label + ' example indicator'}>
+        <svg
+          viewBox="0 0 330 226"
+          className="muni-dial-svg"
+          role="img"
+          aria-label={skill.label + ' example indicator'}
+        >
           <defs>
             <linearGradient id="muni-gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#7e79de" />
@@ -29,13 +36,30 @@ export function InstrumentDial() {
               <stop offset="100%" stopColor="#f18aaf" />
             </linearGradient>
           </defs>
-          <path d="M 61 180 A 105 105 0 0 1 269 180" fill="none" stroke="#34313f" strokeWidth="17" strokeLinecap="round" />
-          <path d="M 61 180 A 105 105 0 0 1 269 180" fill="none" stroke="url(#muni-gauge-grad)" strokeWidth="17" strokeLinecap="round" strokeDasharray={String(skill.value * 3.26) + ' 400'} />
+          <path
+            d="M 61 180 A 105 105 0 0 1 269 180"
+            fill="none"
+            stroke="#34313f"
+            strokeWidth="17"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 61 180 A 105 105 0 0 1 269 180"
+            fill="none"
+            stroke="url(#muni-gauge-grad)"
+            strokeWidth="17"
+            strokeLinecap="round"
+            strokeDasharray={String(skill.value * 3.26) + ' 400'}
+          />
           {Array.from({ length: 11 }, (_, i) => {
-            const theta = (-180 + i * 18) * Math.PI / 180;
-            const x1 = 165 + 120 * Math.cos(theta), y1 = 180 + 120 * Math.sin(theta);
-            const x2 = 165 + 129 * Math.cos(theta), y2 = 180 + 129 * Math.sin(theta);
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#82798c" strokeWidth="1.7" />;
+            const theta = ((-180 + i * 18) * Math.PI) / 180;
+            const x1 = 165 + 120 * Math.cos(theta),
+              y1 = 180 + 120 * Math.sin(theta);
+            const x2 = 165 + 129 * Math.cos(theta),
+              y2 = 180 + 129 * Math.sin(theta);
+            return (
+              <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#82798c" strokeWidth="1.7" />
+            );
           })}
           <g className="muni-dial-needle" style={{ transform: 'rotate(' + angle + 'deg)' }}>
             <path d="M 159 175 L 165 89 L 171 175 Z" fill="#ffe5f2" />
@@ -47,10 +71,19 @@ export function InstrumentDial() {
           <span>{skill.note}</span>
         </div>
       </div>
-      <div className="muni-media-segments" role="group" aria-label="Preview communication indicators">
+      <div
+        className="muni-media-segments"
+        role="group"
+        aria-label="Preview communication indicators"
+      >
         {modes.map((mode, i) => (
-          <button key={mode.label} type="button" className={'muni-media-choice' + (current === i ? ' is-active' : '')}
-            aria-pressed={current === i} onClick={() => setCurrent(i)}>
+          <button
+            key={mode.label}
+            type="button"
+            className={'muni-media-choice' + (current === i ? ' is-active' : '')}
+            aria-pressed={current === i}
+            onClick={() => setCurrent(i)}
+          >
             <span className="muni-media-choice-dot" style={{ backgroundColor: mode.color }} />
             {mode.label}
           </button>
@@ -64,10 +97,19 @@ export function InstrumentDial() {
 export function Globe() {
   return (
     <div className="muni-media-panel muni-globe-panel">
-      <div className="muni-panel-topline"><span><CircleDot size={14} /> CONNECT THROUGH CONVERSATION</span><span className="muni-demo-label">CONCEPT</span></div>
+      <div className="muni-panel-topline">
+        <span>
+          <CircleDot size={14} /> CONNECT THROUGH CONVERSATION
+        </span>
+        <span className="muni-demo-label">CONCEPT</span>
+      </div>
       <div className="muni-globe-stage">
         <div className="muni-globe-aura" aria-hidden="true" />
-        <svg viewBox="0 0 420 342" role="img" aria-label="Illustration of a rotating globe representing conversations across contexts">
+        <svg
+          viewBox="0 0 420 342"
+          role="img"
+          aria-label="Illustration of a rotating globe representing conversations across contexts"
+        >
           <defs>
             <radialGradient id="muni-globe-fill" cx="33%" cy="33%">
               <stop offset="0" stopColor="#4c3867" />
@@ -78,27 +120,95 @@ export function Globe() {
               <stop offset="0%" stopColor="#e59bc6" />
               <stop offset="100%" stopColor="#7169be" />
             </linearGradient>
-            <clipPath id="muni-globe-mask"><circle cx="210" cy="170" r="127" /></clipPath>
+            <clipPath id="muni-globe-mask">
+              <circle cx="210" cy="170" r="127" />
+            </clipPath>
           </defs>
-          <circle cx="210" cy="170" r="137" fill="none" stroke="#74537e" strokeOpacity=".25" strokeWidth="1" />
-          <circle cx="210" cy="170" r="127" fill="url(#muni-globe-fill)" stroke="url(#muni-globe-stroke)" strokeOpacity=".8" strokeWidth="1.5" />
+          <circle
+            cx="210"
+            cy="170"
+            r="137"
+            fill="none"
+            stroke="#74537e"
+            strokeOpacity=".25"
+            strokeWidth="1"
+          />
+          <circle
+            cx="210"
+            cy="170"
+            r="127"
+            fill="url(#muni-globe-fill)"
+            stroke="url(#muni-globe-stroke)"
+            strokeOpacity=".8"
+            strokeWidth="1.5"
+          />
           <g clipPath="url(#muni-globe-mask)" className="muni-globe-meridians">
             {Array.from({ length: 7 }, (_, i) => (
-              <ellipse key={'m'+i} cx="210" cy="170" rx={16 + i * 26} ry="127" fill="none" stroke="#a7a1e4" strokeOpacity={i===3?.38:.18} strokeWidth="1.2" />
+              <ellipse
+                key={'m' + i}
+                cx="210"
+                cy="170"
+                rx={16 + i * 26}
+                ry="127"
+                fill="none"
+                stroke="#a7a1e4"
+                strokeOpacity={i === 3 ? 0.38 : 0.18}
+                strokeWidth="1.2"
+              />
             ))}
             {Array.from({ length: 7 }, (_, i) => (
-              <ellipse key={'p'+i} cx="210" cy="170" rx="127" ry={10 + i * 20} fill="none" stroke="#8e83c4" strokeOpacity=".2" strokeWidth="1" />
+              <ellipse
+                key={'p' + i}
+                cx="210"
+                cy="170"
+                rx="127"
+                ry={10 + i * 20}
+                fill="none"
+                stroke="#8e83c4"
+                strokeOpacity=".2"
+                strokeWidth="1"
+              />
             ))}
-            <path d="M 104 140 Q 142 104 174 124 T 222 145 T 271 118 M 127 213 Q 166 190 198 217 T 278 217" fill="none" stroke="#f3a1d1" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 8" opacity=".7" />
+            <path
+              d="M 104 140 Q 142 104 174 124 T 222 145 T 271 118 M 127 213 Q 166 190 198 217 T 278 217"
+              fill="none"
+              stroke="#f3a1d1"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeDasharray="4 8"
+              opacity=".7"
+            />
           </g>
-          {[[126,121],[255,145],[179,204],[286,220],[206,112]].map(([x,y],i)=>(
-            <g key={i}><circle cx={x} cy={y} r="8" fill="#e988c1" opacity=".13" /><circle cx={x} cy={y} r="3" fill="#efafd4" /></g>
+          {[
+            [126, 121],
+            [255, 145],
+            [179, 204],
+            [286, 220],
+            [206, 112],
+          ].map(([x, y], i) => (
+            <g key={i}>
+              <circle cx={x} cy={y} r="8" fill="#e988c1" opacity=".13" />
+              <circle cx={x} cy={y} r="3" fill="#efafd4" />
+            </g>
           ))}
-          <path d="M 69 270 C 162 325 278 320 350 270" stroke="#aa6fba" strokeOpacity=".4" fill="none" strokeWidth="1" strokeDasharray="3 8" />
+          <path
+            d="M 69 270 C 162 325 278 320 350 270"
+            stroke="#aa6fba"
+            strokeOpacity=".4"
+            fill="none"
+            strokeWidth="1"
+            strokeDasharray="3 8"
+          />
         </svg>
-        <div className="muni-globe-floating-note"><Mic2 size={14} /> Your voice. Any room.</div>
+        <div className="muni-globe-floating-note">
+          <Mic2 size={14} /> Your voice. Any room.
+        </div>
       </div>
-      <div className="muni-globe-tags"><span>Interviews</span><span>Presentations</span><span>Everyday talks</span></div>
+      <div className="muni-globe-tags">
+        <span>Interviews</span>
+        <span>Presentations</span>
+        <span>Everyday talks</span>
+      </div>
     </div>
   );
 }
@@ -107,7 +217,7 @@ const particleSeeds = Array.from({ length: 58 }, (_, i) => ({
   x: 8 + ((i * 47 + Math.floor(i / 7) * 19) % 84),
   y: 10 + ((i * 29 + Math.floor(i / 5) * 13) % 80),
   size: 3 + ((i * 11) % 9),
-  a: .28 + (i % 5) * .12,
+  a: 0.28 + (i % 5) * 0.12,
 }));
 const particleModes = [
   { title: 'Voice', description: 'Articulation, vocal pacing and intentional pauses' },
@@ -119,70 +229,192 @@ export function ParticleChart() {
   const [active, setActive] = useState(0);
   return (
     <div className="muni-media-panel muni-particles-panel">
-      <div className="muni-panel-topline"><span><Sparkles size={14} /> PRACTICE DIMENSIONS</span><span className="muni-demo-label">INTERACTIVE</span></div>
-      <div className="muni-particle-visual" role="img" aria-label={'Illustrative constellation for ' + particleModes[active].title + ' practice'}>
+      <div className="muni-panel-topline">
+        <span>
+          <Sparkles size={14} /> PRACTICE DIMENSIONS
+        </span>
+        <span className="muni-demo-label">INTERACTIVE</span>
+      </div>
+      <div
+        className="muni-particle-visual"
+        role="img"
+        aria-label={'Illustrative constellation for ' + particleModes[active].title + ' practice'}
+      >
         <svg viewBox="0 0 460 255" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <defs><linearGradient id="muni-particle-line" x1="0" x2="1"><stop offset="0" stopColor="#a6a2fe"/><stop offset="1" stopColor="#ef83b6"/></linearGradient></defs>
-          {particleSeeds.map((dot,i)=>(
-            <circle key={i}
-              cx={dot.x*4.5} cy={dot.y*2.45}
-              r={dot.size * (i % 7 === active ? 1.25 : .64)}
-              fill={i%3 === active ? '#eb8fbf' : '#8a8ce1'}
-              opacity={dot.a * (i%3 === active ? 1 : .55)}
+          <defs>
+            <linearGradient id="muni-particle-line" x1="0" x2="1">
+              <stop offset="0" stopColor="#a6a2fe" />
+              <stop offset="1" stopColor="#ef83b6" />
+            </linearGradient>
+          </defs>
+          {particleSeeds.map((dot, i) => (
+            <circle
+              key={i}
+              cx={dot.x * 4.5}
+              cy={dot.y * 2.45}
+              r={dot.size * (i % 7 === active ? 1.25 : 0.64)}
+              fill={i % 3 === active ? '#eb8fbf' : '#8a8ce1'}
+              opacity={dot.a * (i % 3 === active ? 1 : 0.55)}
             />
           ))}
-          <path d="M 52 200 C 96 102 128 164 183 88 S 302 164 365 78 S 420 109 444 50" fill="none" stroke="url(#muni-particle-line)" strokeWidth="1.2" strokeOpacity=".7" />
+          <path
+            d="M 52 200 C 96 102 128 164 183 88 S 302 164 365 78 S 420 109 444 50"
+            fill="none"
+            stroke="url(#muni-particle-line)"
+            strokeWidth="1.2"
+            strokeOpacity=".7"
+          />
         </svg>
         <div className="muni-particle-description">
           <strong>{particleModes[active].title}</strong>
           <p>{particleModes[active].description}</p>
         </div>
       </div>
-      <div className="muni-media-segments" role="group" aria-label="Explore communication dimensions">
-        {particleModes.map((mode,i)=><button type="button" key={mode.title} className={'muni-media-choice' + (active===i?' is-active':'')} onClick={()=>setActive(i)} aria-pressed={active===i}>{mode.title}</button>)}
+      <div
+        className="muni-media-segments"
+        role="group"
+        aria-label="Explore communication dimensions"
+      >
+        {particleModes.map((mode, i) => (
+          <button
+            type="button"
+            key={mode.title}
+            className={'muni-media-choice' + (active === i ? ' is-active' : '')}
+            onClick={() => setActive(i)}
+            aria-pressed={active === i}
+          >
+            {mode.title}
+          </button>
+        ))}
       </div>
-      <p className="muni-panel-footnote">Illustration of practice areas, not personal measurements.</p>
+      <p className="muni-panel-footnote">
+        Illustration of practice areas, not personal measurements.
+      </p>
     </div>
   );
 }
 
-const weekData = [18,27,24,48,42,68,76];
-const fortnightData = [9,20,15,24,17,33,29,37,39,38,54,60,67,76];
+const weekData = [18, 27, 24, 48, 42, 68, 76];
+const fortnightData = [9, 20, 15, 24, 17, 33, 29, 37, 39, 38, 54, 60, 67, 76];
 export function SimpleGraph() {
-  const [period,setPeriod] = useState('7');
-  const [highlight,setHighlight] = useState(null);
+  const [period, setPeriod] = useState('7');
+  const [highlight, setHighlight] = useState(null);
   const data = period === '7' ? weekData : fortnightData;
-  const points = useMemo(() => data.map((value,i) => ({
-    x: 18 + (i / (data.length-1))*424,
-    y: 167-(value/100)*138,
-    value,
-    day:i+1,
-  })),[data]);
-  const d = points.map((p,i) => (i===0?'M':'L')+' '+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
-  const focus = points[highlight ?? points.length-1];
+  const points = useMemo(
+    () =>
+      data.map((value, i) => ({
+        x: 18 + (i / (data.length - 1)) * 424,
+        y: 167 - (value / 100) * 138,
+        value,
+        day: i + 1,
+      })),
+    [data],
+  );
+  const d = points
+    .map((p, i) => (i === 0 ? 'M' : 'L') + ' ' + p.x.toFixed(1) + ' ' + p.y.toFixed(1))
+    .join(' ');
+  const focus = points[highlight ?? points.length - 1];
   return (
     <div className="muni-media-panel muni-graph-panel">
-      <div className="muni-panel-topline"><span><CheckCircle2 size={14} /> CONSISTENCY PREVIEW</span><span className="muni-demo-label">EXAMPLE</span></div>
+      <div className="muni-panel-topline">
+        <span>
+          <CheckCircle2 size={14} /> CONSISTENCY PREVIEW
+        </span>
+        <span className="muni-demo-label">EXAMPLE</span>
+      </div>
       <div className="muni-graph-head">
-        <div><h3>Little improvements add up.</h3><p>Make space for a small practice habit, then review what changes.</p></div>
+        <div>
+          <h3>Little improvements add up.</h3>
+          <p>Make space for a small practice habit, then review what changes.</p>
+        </div>
         <div className="join" role="group" aria-label="Graph demonstration timeframe">
-          {['7','14'].map(p=><button type="button" key={p} onClick={()=>{setPeriod(p);setHighlight(null)}} aria-pressed={period===p} className={'btn btn-xs join-item '+(period===p?'btn-primary':'btn-outline')}>{p} days</button>)}
+          {['7', '14'].map((p) => (
+            <button
+              type="button"
+              key={p}
+              onClick={() => {
+                setPeriod(p);
+                setHighlight(null);
+              }}
+              aria-pressed={period === p}
+              className={'btn btn-xs join-item ' + (period === p ? 'btn-primary' : 'btn-outline')}
+            >
+              {p} days
+            </button>
+          ))}
         </div>
       </div>
-      <svg className="muni-graph-svg" viewBox="0 0 460 205" role="img" aria-label={'Illustrative rising practice trend over ' + period + ' days'}>
-        <defs><linearGradient id="muni-line-grad" x1="0" x2="1"><stop offset="0%" stopColor="#8e83d8" /><stop offset="100%" stopColor="#f29cba" /></linearGradient><linearGradient id="muni-line-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#c96f9e" stopOpacity=".25"/><stop offset="1" stopColor="#c96f9e" stopOpacity="0"/></linearGradient></defs>
-        {[33,76,119,162].map(y=><line key={y} x1="16" x2="444" y1={y} y2={y} stroke="#555166" strokeOpacity=".33" strokeDasharray="3 7"/>)}
-        <path d={d+' L '+points.at(-1).x+' 175 L '+points[0].x+' 175 Z'} fill="url(#muni-line-fill)" />
-        <path d={d} fill="none" stroke="url(#muni-line-grad)" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
-        {points.map((p,i)=><g key={i} onMouseEnter={()=>setHighlight(i)} onMouseLeave={()=>setHighlight(null)}>
-          <circle cx={p.x} cy={p.y} r="13" fill="transparent"/>
-          <circle cx={p.x} cy={p.y} r={highlight===i?5:3.2} fill="#f3a3cc" stroke="#27212c" strokeWidth="2"/>
-        </g>)}
-        <text x="17" y="197" fill="#ada3bb" fontSize="11">Day 1</text>
-        <text x="443" y="197" textAnchor="end" fill="#ada3bb" fontSize="11">Day {data.length}</text>
+      <svg
+        className="muni-graph-svg"
+        viewBox="0 0 460 205"
+        role="img"
+        aria-label={'Illustrative rising practice trend over ' + period + ' days'}
+      >
+        <defs>
+          <linearGradient id="muni-line-grad" x1="0" x2="1">
+            <stop offset="0%" stopColor="#8e83d8" />
+            <stop offset="100%" stopColor="#f29cba" />
+          </linearGradient>
+          <linearGradient id="muni-line-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#c96f9e" stopOpacity=".25" />
+            <stop offset="1" stopColor="#c96f9e" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[33, 76, 119, 162].map((y) => (
+          <line
+            key={y}
+            x1="16"
+            x2="444"
+            y1={y}
+            y2={y}
+            stroke="#555166"
+            strokeOpacity=".33"
+            strokeDasharray="3 7"
+          />
+        ))}
+        <path
+          d={d + ' L ' + points.at(-1).x + ' 175 L ' + points[0].x + ' 175 Z'}
+          fill="url(#muni-line-fill)"
+        />
+        <path
+          d={d}
+          fill="none"
+          stroke="url(#muni-line-grad)"
+          strokeWidth="3"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+        />
+        {points.map((p, i) => (
+          <g key={i} onMouseEnter={() => setHighlight(i)} onMouseLeave={() => setHighlight(null)}>
+            <circle cx={p.x} cy={p.y} r="13" fill="transparent" />
+            <circle
+              cx={p.x}
+              cy={p.y}
+              r={highlight === i ? 5 : 3.2}
+              fill="#f3a3cc"
+              stroke="#27212c"
+              strokeWidth="2"
+            />
+          </g>
+        ))}
+        <text x="17" y="197" fill="#ada3bb" fontSize="11">
+          Day 1
+        </text>
+        <text x="443" y="197" textAnchor="end" fill="#ada3bb" fontSize="11">
+          Day {data.length}
+        </text>
       </svg>
-      <div className="muni-graph-legend"><span><i/> Example trend</span><span>Day {focus.day} of {data.length}</span></div>
-      <p className="muni-panel-footnote">Illustrative habit curve. Actual Insights show your saved sessions.</p>
+      <div className="muni-graph-legend">
+        <span>
+          <i /> Example trend
+        </span>
+        <span>
+          Day {focus.day} of {data.length}
+        </span>
+      </div>
+      <p className="muni-panel-footnote">
+        Illustrative habit curve. Actual Insights show your saved sessions.
+      </p>
     </div>
   );
 }

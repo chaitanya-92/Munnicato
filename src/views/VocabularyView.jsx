@@ -1,8 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Mic, Check, Volume2, Shuffle, ArrowRight, Headphones, Layers3 } from 'lucide-react';
+import {
+  BookOpen,
+  Mic,
+  Check,
+  Volume2,
+  Shuffle,
+  ArrowRight,
+  Headphones,
+  Layers3,
+} from 'lucide-react';
 
 // Text-only infinite menu loads only when someone explicitly explores the collection.
-const VocabularyInfiniteMenu = React.lazy(() => import('../components/reactbits/VocabularyInfiniteMenu.jsx'));
+const VocabularyInfiniteMenu = React.lazy(
+  () => import('../components/reactbits/VocabularyInfiniteMenu.jsx'),
+);
 import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
@@ -78,9 +89,7 @@ export default function VocabularyView({ connected, onPractice }) {
     () => deck.cards.map((name) => WORDS.find(({ word }) => word === name)).filter(Boolean),
     [deck],
   );
-  const completed = words.filter(({ word }) =>
-    isWordPracticed(state.practicedWords, word),
-  ).length;
+  const completed = words.filter(({ word }) => isWordPracticed(state.practicedWords, word)).length;
 
   const changePractice = async (word, alreadyPracticed) => {
     if (loading || saving || changingWord || !connected) return;
@@ -113,7 +122,9 @@ export default function VocabularyView({ connected, onPractice }) {
 
   const speak = (text) => {
     if (!voices.length) {
-      setPronunciationError('No Google English voice is available. Try Chrome with Google speech voices enabled.');
+      setPronunciationError(
+        'No Google English voice is available. Try Chrome with Google speech voices enabled.',
+      );
       return;
     }
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
@@ -145,7 +156,10 @@ export default function VocabularyView({ connected, onPractice }) {
   };
 
   const voiceOptions = [
-    { value: 'auto', label: voices.length ? 'Recommended Google voice' : 'No Google voices available' },
+    {
+      value: 'auto',
+      label: voices.length ? 'Recommended Google voice' : 'No Google voices available',
+    },
     ...voices.map((voice) => ({
       value: voice.voiceURI,
       label: voice.name + ' · ' + voice.lang,
@@ -165,8 +179,15 @@ export default function VocabularyView({ connected, onPractice }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="btn btn-outline btn-sm" onClick={() => setWheelOpen((value) => !value)} aria-expanded={wheelOpen} aria-controls="vocabulary-word-wheel">
-            <Layers3 size={15} aria-hidden="true" /> {wheelOpen ? 'Close word wheel' : 'Explore word wheel'}
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            onClick={() => setWheelOpen((value) => !value)}
+            aria-expanded={wheelOpen}
+            aria-controls="vocabulary-word-wheel"
+          >
+            <Layers3 size={15} aria-hidden="true" />{' '}
+            {wheelOpen ? 'Close word wheel' : 'Explore word wheel'}
           </button>
           <span className="badge badge-primary badge-outline">
             {date} · {completed}/3 visible words practiced
@@ -183,8 +204,21 @@ export default function VocabularyView({ connected, onPractice }) {
       </header>
       {wheelOpen && (
         <div id="vocabulary-word-wheel">
-          <React.Suspense fallback={<div className="skeleton h-44 rounded-lg" role="status" aria-label="Loading word wheel" />}>
-            <VocabularyInfiniteMenu words={WORDS} onHear={speak} onChoose={chooseWheelWord} onClose={() => setWheelOpen(false)} />
+          <React.Suspense
+            fallback={
+              <div
+                className="skeleton h-44 rounded-lg"
+                role="status"
+                aria-label="Loading word wheel"
+              />
+            }
+          >
+            <VocabularyInfiniteMenu
+              words={WORDS}
+              onHear={speak}
+              onChoose={chooseWheelWord}
+              onClose={() => setWheelOpen(false)}
+            />
           </React.Suspense>
         </div>
       )}
@@ -229,7 +263,8 @@ export default function VocabularyView({ connected, onPractice }) {
         </div>
         {!voices.length && (
           <p role="status" className="text-xs text-base-content/60 mt-2">
-            Google English voices are not available from this browser yet; pronunciation will be enabled when one is found.
+            Google English voices are not available from this browser yet; pronunciation will be
+            enabled when one is found.
           </p>
         )}
         {pronunciationError && (

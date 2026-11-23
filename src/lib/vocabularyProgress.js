@@ -1,9 +1,13 @@
 /** Pure progress updates: clicking a card only changes that exact word. */
 export function normalizedPracticedWords(practicedWords) {
-  return [...new Set((Array.isArray(practicedWords) ? practicedWords : [])
-    .filter((word) => typeof word === 'string')
-    .map((word) => word.trim().toLocaleLowerCase('en-US'))
-    .filter(Boolean))];
+  return [
+    ...new Set(
+      (Array.isArray(practicedWords) ? practicedWords : [])
+        .filter((word) => typeof word === 'string')
+        .map((word) => word.trim().toLocaleLowerCase('en-US'))
+        .filter(Boolean),
+    ),
+  ];
 }
 
 export function isWordPracticed(practicedWords, word) {

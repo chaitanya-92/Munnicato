@@ -319,11 +319,18 @@ export default function SettingsView({
         <div className="divider my-0" aria-hidden="true" />
         <fieldset className="space-y-2" aria-label="Desktop navigation layout">
           <legend className="text-xs font-semibold text-base-content/75">Desktop navigation</legend>
-          <div className="join navigation-mode-choice" role="group" aria-label="Desktop navigation style">
+          <div
+            className="join navigation-mode-choice"
+            role="group"
+            aria-label="Desktop navigation style"
+          >
             <button
               type="button"
               aria-pressed={navigationMode === 'sidebar'}
-              className={'btn btn-sm join-item ' + (navigationMode === 'sidebar' ? 'btn-primary' : 'btn-outline')}
+              className={
+                'btn btn-sm join-item ' +
+                (navigationMode === 'sidebar' ? 'btn-primary' : 'btn-outline')
+              }
               onClick={() => onNavigationModeChange?.('sidebar')}
             >
               <LayoutPanelTop size={15} aria-hidden="true" /> Sidebar
@@ -331,14 +338,18 @@ export default function SettingsView({
             <button
               type="button"
               aria-pressed={navigationMode === 'dock'}
-              className={'btn btn-sm join-item ' + (navigationMode === 'dock' ? 'btn-primary' : 'btn-outline')}
+              className={
+                'btn btn-sm join-item ' +
+                (navigationMode === 'dock' ? 'btn-primary' : 'btn-outline')
+              }
               onClick={() => onNavigationModeChange?.('dock')}
             >
               <Sparkles size={15} aria-hidden="true" /> Floating dock
             </button>
           </div>
           <p className="text-xs text-base-content/60">
-            Choose a classic sidebar or a magnifying React Bits-style dock. Mobile always keeps the accessible menu.
+            Choose a classic sidebar or a magnifying React Bits-style dock. Mobile always keeps the
+            accessible menu.
           </p>
         </fieldset>
         {navigationMode === 'sidebar' ? (
@@ -360,7 +371,8 @@ export default function SettingsView({
           />
         )}
         <p className="text-xs text-base-content/60">
-          Navigation and motion preferences apply immediately and are saved in this browser, without a settings API request.
+          Navigation and motion preferences apply immediately and are saved in this browser, without
+          a settings API request.
         </p>
         <div id="tooltip-preferences" className="space-y-2 tooltip-preferences">
           <div className="flex items-center gap-2">
@@ -441,7 +453,11 @@ export default function SettingsView({
       {(dirty || saving) && (
         <footer className="settings-save-dock" aria-label="Unsaved settings actions">
           <span className="sr-only" role="status" aria-live="polite">
-            {saving ? 'Saving changes' : error ? 'Previous save failed; changes are unsaved' : 'Unsaved changes'}
+            {saving
+              ? 'Saving changes'
+              : error
+                ? 'Previous save failed; changes are unsaved'
+                : 'Unsaved changes'}
           </span>
           <div className="settings-save-actions" role="group" aria-label="Save learning settings">
             <button

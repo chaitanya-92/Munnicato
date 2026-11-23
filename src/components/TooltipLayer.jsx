@@ -24,17 +24,22 @@ export default function TooltipLayer() {
     const y = side === 'top' ? rect.top - 9 : rect.bottom + 9;
     setTip({
       text: text.length > 64 ? text.slice(0, 61).trimEnd() + '…' : text,
-      x, y, side,
+      x,
+      y,
+      side,
     });
   };
 
   useEffect(() => {
-    const find = (target) => target instanceof Element
-      ? target.closest('.workspace-shell .tooltip[data-tip]')
-      : null;
-    const isAllowed = (node) => Boolean(node && node.closest('.workspace-shell') &&
-      !node.closest('.sidebar-navigation') &&
-      !node.closest('[aria-hidden="true"]'));
+    const find = (target) =>
+      target instanceof Element ? target.closest('.workspace-shell .tooltip[data-tip]') : null;
+    const isAllowed = (node) =>
+      Boolean(
+        node &&
+        node.closest('.workspace-shell') &&
+        !node.closest('.sidebar-navigation') &&
+        !node.closest('[aria-hidden="true"]'),
+      );
 
     const show = (event) => {
       const el = find(event.target);
@@ -91,7 +96,9 @@ export default function TooltipLayer() {
         top: tip.y,
         transform: tip.side === 'top' ? 'translate(-50%, -100%)' : 'translate(-50%, 0)',
       }}
-    >{tip.text}</div>,
+    >
+      {tip.text}
+    </div>,
     document.body,
   );
 }

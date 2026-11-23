@@ -96,9 +96,9 @@ test('two compact Settings actions appear only when changed, above viewport edge
     Math.abs(window.innerHeight - node.getBoundingClientRect().bottom),
   );
   expect(bottom).toBeLessThanOrEqual(26);
-  const padding = await page.locator('.settings-page').evaluate((el) =>
-    parseFloat(getComputedStyle(el).paddingBottom)
-  );
+  const padding = await page
+    .locator('.settings-page')
+    .evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
   expect(padding).toBeGreaterThanOrEqual(70);
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(dock).toHaveCount(0);

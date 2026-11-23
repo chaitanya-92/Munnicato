@@ -57,7 +57,10 @@ export default function App() {
   const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
   // UI preferences preview immediately; Save accepts them, Discard restores them.
   const [savedBrowserPrefs, setSavedBrowserPrefs] = useState(() => ({
-    theme, sidebarCollapsed, navigationMode, motionIntensity,
+    theme,
+    sidebarCollapsed,
+    navigationMode,
+    motionIntensity,
   }));
   const currentBrowserPrefs = { theme, sidebarCollapsed, navigationMode, motionIntensity };
   const browserPrefsDirty =
@@ -801,7 +804,13 @@ export default function App() {
   if (showLanding) {
     return (
       <div data-theme={theme} className="landing-shell">
-        <React.Suspense fallback={<div className="landing-load-skeleton" role="status">Loading Munnicato…</div>}>
+        <React.Suspense
+          fallback={
+            <div className="landing-load-skeleton" role="status">
+              Loading Munnicato…
+            </div>
+          }
+        >
           <LandingPage
             connected={Boolean(status?.connected)}
             onOpenWorkspace={() => {
@@ -820,7 +829,10 @@ export default function App() {
   return (
     <div
       data-theme={theme}
-      className={'workspace-shell min-h-screen' + (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')}
+      className={
+        'workspace-shell min-h-screen' +
+        (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')
+      }
       data-tooltips={tooltipEnabled ? 'on' : 'off'}
     >
       <Header

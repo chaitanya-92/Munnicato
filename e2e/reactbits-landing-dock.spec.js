@@ -1,39 +1,54 @@
 import { expect, test } from '@playwright/test';
 
 async function mockWorkspace(page, connected = true) {
-  await page.route('**/api/status', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      connected,
-      oauthConfigured: true,
-      user: connected ? { id: 'reactbits-ui', name: 'UI Tester', email: 'user@example.invalid' } : null,
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        connected,
+        oauthConfigured: true,
+        user: connected
+          ? { id: 'reactbits-ui', name: 'UI Tester', email: 'user@example.invalid' }
+          : null,
+      }),
     }),
-  }));
-  await page.route('**/api/settings', (route) => route.fulfill({
-    status: 200,
-    contentType: 'application/json',
-    body: JSON.stringify({
-      enabled: false,
-      words: true,
-      phrases: true,
-      questions: true,
-      intervalSeconds: 45,
-      displaySeconds: 12,
-      presentation: 'card',
-      pauseDuringRecording: true,
+  );
+  await page.route('**/api/settings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        enabled: false,
+        words: true,
+        phrases: true,
+        questions: true,
+        intervalSeconds: 45,
+        displaySeconds: 12,
+        presentation: 'card',
+        pauseDuringRecording: true,
+      }),
     }),
-  }));
-  await page.route('**/api/recordings', (route) => route.fulfill({
-    status: 200, contentType: 'application/json', body: '[]',
-  }));
-  await page.route('**/api/daily-learning/*', (route) => route.fulfill({
-    status: 200, contentType: 'application/json',
-    body: JSON.stringify({ date: '2026-11-23', practicedWords: [], questionPracticed: false }),
-  }));
+  );
+  await page.route('**/api/recordings', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: '[]',
+    }),
+  );
+  await page.route('**/api/daily-learning/*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ date: '2026-11-23', practicedWords: [], questionPracticed: false }),
+    }),
+  );
 }
 
-test('landing page renders lightweight React Bits animations with functional workspace CTA', async ({ page }) => {
+test('landing page renders lightweight React Bits animations with functional workspace CTA', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await mockWorkspace(page, false);
@@ -55,7 +70,9 @@ test('landing page renders lightweight React Bits animations with functional wor
   expect(errors).toEqual([]);
 });
 
-test('sidebar and motion dock are mutually exclusive with persistent browser-only layout preference', async ({ page }) => {
+test('sidebar and motion dock are mutually exclusive with persistent browser-only layout preference', async ({
+  page,
+}) => {
   await mockWorkspace(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   page.on('pageerror', (error) => console.log('[dock] page error: ' + error.message));
@@ -88,7 +105,10 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   await expect(dock).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('munnicato-navigation-mode'))).toBe('dock');
   console.log('[dock] returning Settings');
-  await page.getByRole('navigation', { name: 'Dock navigation' }).getByRole('button', { name: 'Settings' }).click({ timeout: 5000 });
+  await page
+    .getByRole('navigation', { name: 'Dock navigation' })
+    .getByRole('button', { name: 'Settings' })
+    .click({ timeout: 5000 });
   console.log('[dock] Settings selected');
   await page.getByRole('button', { name: 'Sidebar', exact: true }).click({ timeout: 5000 });
   console.log('[dock] sidebar restored');
@@ -96,7 +116,9 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   await expect(dock).toHaveCount(0);
 });
 
-test('recorders use readable DaisyUI start and stop controls, with compact corners', async ({ page }) => {
+test('recorders use readable DaisyUI start and stop controls, with compact corners', async ({
+  page,
+}) => {
   await mockWorkspace(page);
   await page.goto('/#studio');
   const start = page.getByRole('button', { name: 'Start recording' });
@@ -107,10 +129,14 @@ test('recorders use readable DaisyUI start and stop controls, with compact corne
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
   const voice = page.getByRole('button', { name: 'Start voice recording' });
   await expect(voice).toBeEnabled();
-  expect(Math.abs((await voice.evaluate((node) => node.getBoundingClientRect().height)) - firstHeight)).toBeLessThan(1);
+  expect(
+    Math.abs((await voice.evaluate((node) => node.getBoundingClientRect().height)) - firstHeight),
+  ).toBeLessThan(1);
 });
 
-test('word wheel supports infinite navigation and selecting a unique visible vocabulary card', async ({ page }) => {
+test('word wheel supports infinite navigation and selecting a unique visible vocabulary card', async ({
+  page,
+}) => {
   await mockWorkspace(page);
   await page.goto('/#vocabulary');
   const cards = page.locator('.vocabulary-stack-card h2');
