@@ -54,6 +54,20 @@ export default function App() {
   const tooltipEnabled = useUiSelector((state) => state.tooltipEnabled);
   const setTooltipEnabled = useUiSetter('setTooltipEnabled');
   const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
+  // UI preferences preview immediately; Save accepts them, Discard restores them.
+  const [savedBrowserPrefs, setSavedBrowserPrefs] = useState(() => ({
+    theme, sidebarCollapsed, navigationMode, motionIntensity,
+  }));
+  const currentBrowserPrefs = { theme, sidebarCollapsed, navigationMode, motionIntensity };
+  const browserPrefsDirty =
+    JSON.stringify(currentBrowserPrefs) !== JSON.stringify(savedBrowserPrefs);
+  const commitBrowserPrefs = () => setSavedBrowserPrefs({ ...currentBrowserPrefs });
+  const discardBrowserPrefs = () => {
+    setTheme(savedBrowserPrefs.theme);
+    setSidebarCollapsed(savedBrowserPrefs.sidebarCollapsed);
+    setNavigationMode(savedBrowserPrefs.navigationMode);
+    setMotionIntensity(savedBrowserPrefs.motionIntensity);
+  };
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
   const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
@@ -106,7 +120,8 @@ export default function App() {
   settingsAccountRef.current = status?.connected ? status?.user?.id : null;
   const unsavedLearningSettings =
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
-    tooltipDraft !== tooltipEnabled;
+    tooltipDraft !== tooltipEnabled ||
+    browserPrefsDirty;
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
   const prefersReduced = useReducedMotion();
 
@@ -158,14 +173,15 @@ export default function App() {
     }
     const cloudChanged = JSON.stringify(validated) !== JSON.stringify(learningSettings);
     const tooltipChanged = tooltipDraft !== tooltipEnabled;
-    if (!cloudChanged && !tooltipChanged) return true;
+    if (!cloudChanged && !tooltipChanged && !browserPrefsDirty) return true;
 
     // Tooltip visibility is a browser-only UI setting. Saving only this
     // preference must never issue a redundant settings PUT request.
     if (!cloudChanged) {
-      setTooltipEnabled(tooltipDraft);
+      if (tooltipChanged) setTooltipEnabled(tooltipDraft);
+      commitBrowserPrefs();
       setLearningSettingsError('');
-      setMessage('Tooltip preference saved.');
+      setMessage('Preferences saved.');
       return true;
     }
     if (!status?.connected) return false;
@@ -186,6 +202,7 @@ export default function App() {
       // Commit local-only preferences after the cloud save succeeds, avoiding
       // half-saved Settings state if the cloud request failed.
       if (tooltipChanged) setTooltipEnabled(tooltipDraft);
+      commitBrowserPrefs();
       setMessage('Settings saved successfully.');
       return true;
     } catch (cause) {
@@ -924,6 +941,7 @@ export default function App() {
                 onThemeChange={setTheme}
                 tooltipEnabled={tooltipDraft}
                 savedTooltipEnabled={tooltipEnabled}
+                browserPrefsDirty={browserPrefsDirty}
                 onTooltipChange={setTooltipDraft}
                 focusTooltips={focusTooltipSettings}
                 onTooltipSectionFocused={() => setFocusTooltipSettings(false)}
@@ -932,6 +950,7 @@ export default function App() {
                 onDiscard={() => {
                   setLearningDraft({ ...learningSettings });
                   setTooltipDraft(tooltipEnabled);
+                  discardBrowserPrefs();
                   setLearningSettingsError('');
                 }}
                 onPreview={(draft) => {
