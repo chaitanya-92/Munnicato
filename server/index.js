@@ -21,6 +21,7 @@ import { normalizeAudioAnalysis } from './audio.js';
 import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { classifyFirestoreError } from './firestore-errors.js';
 import { FirestoreSessionStore } from './session-store.js';
+import { registerDirectUploadRoutes } from './direct-upload.js';
 
 const onVercel = Boolean(process.env.VERCEL);
 const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
@@ -271,6 +272,7 @@ app.get('/api/recordings', guard, async (req, res, next) => {
     next(e);
   }
 });
+if (onVercel) registerDirectUploadRoutes(app, guard, client, frontend);
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 125 * 1024 * 1024, files: 2 },
