@@ -72,7 +72,17 @@
 .workspace-shell .daisy-select.dropdown-open { z-index: 90 !important; }
 .workspace-shell .daisy-select .daisy-select-list.dropdown-content {
   z-index: 95 !important;
-  max-width: 100%;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex-wrap: nowrap !important;
+  gap: 2px;
+  width: max(100%, 205px);
+  max-width: min(100vw - 30px, 100%) !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: thin;
 }
 .workspace-shell .daisy-select .daisy-select-option {
   border-radius: 6px !important;
