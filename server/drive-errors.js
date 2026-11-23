@@ -22,7 +22,7 @@ export function classifyDriveUploadError(error, stage = 'start') {
   const { httpStatus, reason, message } = driveErrorDetails(error);
   const hint = (reason + ' ' + message).toLowerCase();
   const ownerSetup =
-    /accessnotconfigured|servicedisabled|api[_ -]?not[_ -]?enabled|api has not been used|drive api.*disabled|driv(e|e.googleapis.com).*not.*enabled/.test(
+    /accessnotconfigured|service[_-]?disabled|api[_ -]?not[_ -]?enabled|api has not been used|drive api.*disabled|driv(e|e.googleapis.com).*not.*enabled/.test(
       hint,
     );
   if (ownerSetup)
