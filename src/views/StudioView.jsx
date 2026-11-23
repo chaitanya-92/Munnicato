@@ -12,7 +12,6 @@ import {
 import DaisyDropdown from '../components/DaisyDropdown.jsx';
 import RecorderStatus from '../components/RecorderStatus.jsx';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
-import DriveAccessStatus from '../components/DriveAccessStatus.jsx';
 import { clock } from '../lib/format.js';
 
 export default function StudioView({
@@ -94,7 +93,6 @@ export default function StudioView({
               )}
             </div>
           </div>
-          <DriveAccessStatus connected={status?.connected} />
           {speakingTopic && (
             <div className="topic-recording-banner mb-3">
               <div>
