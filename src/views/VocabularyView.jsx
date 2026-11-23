@@ -1,5 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Mic, Check, Volume2, Shuffle, ArrowRight, Headphones } from 'lucide-react';
+import { BookOpen, Mic, Check, Volume2, Shuffle, ArrowRight, Headphones, Layers3 } from 'lucide-react';
+
+// Text-only infinite menu loads only when someone explicitly explores the collection.
+const VocabularyInfiniteMenu = React.lazy(() => import('../components/reactbits/VocabularyInfiniteMenu.jsx'));
 import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import { WORDS } from '../config/dailyLearning.js';
@@ -52,6 +55,7 @@ export default function VocabularyView({ connected, onPractice }) {
   const { date, state, saving, loading, error, save } = useDailyLearning(connected);
   const [deck, setDeck] = useState(() => readVocabularyDeck(date));
   const [practiceSentence, setPracticeSentence] = useState('');
+  const [wheelOpen, setWheelOpen] = useState(false);
   const [voices, setVoices] = useState([]);
   const [voiceUri, setVoiceUri] = useState(() =>
     readPreference('munnicato-pronunciation-voice', 'auto'),
@@ -93,6 +97,18 @@ export default function VocabularyView({ connected, onPractice }) {
     setDeck(next);
     writeVocabularyDeck(date, next);
   };
+  const chooseWheelWord = (word) => {
+    const nextCards = [...deck.cards];
+    const oldIndex = nextCards.indexOf(word);
+    if (oldIndex > 0) {
+      [nextCards[0], nextCards[oldIndex]] = [nextCards[oldIndex], nextCards[0]];
+    } else if (oldIndex < 0) {
+      nextCards[0] = word;
+    }
+    updateDeck({ ...deck, cards: nextCards });
+    setWheelOpen(false);
+  };
+
   const speak = (text) => {
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       setPronunciationError('Speech playback is not supported by this browser.');
@@ -143,6 +159,9 @@ export default function VocabularyView({ connected, onPractice }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setWheelOpen((value) => !value)} aria-expanded={wheelOpen} aria-controls="vocabulary-word-wheel">
+            <Layers3 size={15} aria-hidden="true" /> {wheelOpen ? 'Close word wheel' : 'Explore word wheel'}
+          </button>
           <span className="badge badge-primary badge-outline">
             {date} · {completed}/3 visible words practiced
           </span>
@@ -156,6 +175,13 @@ export default function VocabularyView({ connected, onPractice }) {
           </button>
         </div>
       </header>
+      {wheelOpen && (
+        <div id="vocabulary-word-wheel">
+          <React.Suspense fallback={<div className="skeleton h-44 rounded-lg" role="status" aria-label="Loading word wheel" />}>
+            <VocabularyInfiniteMenu words={WORDS} onHear={speak} onChoose={chooseWheelWord} onClose={() => setWheelOpen(false)} />
+          </React.Suspense>
+        </div>
+      )}
       <div className="vocabulary-pronunciation-toolbar card bg-base-100 border border-base-300 p-3">
         <div className="flex items-center gap-2 text-xs font-semibold">
           <Headphones size={16} className="text-primary" aria-hidden="true" />
