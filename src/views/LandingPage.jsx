@@ -265,6 +265,7 @@ export default function LandingPage({
             items={landingLinks}
             value={activeSection}
             onChange={scrollTo}
+            currentKind="location"
             itemClassName="btn btn-ghost btn-sm"
           />
           <button
