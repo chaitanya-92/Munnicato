@@ -11,6 +11,7 @@ import { request } from './lib/api.js';
 import { uploadRecordingDirect } from './lib/directUpload.js';
 import { totalScore } from './lib/format.js';
 import { measureAudioBlob } from './lib/audioAnalysis.js';
+import { verifyPlayableVideoBlob } from './lib/mediaValidation.js';
 import Header from './components/Header.jsx';
 import DeleteConfirm from './components/DeleteConfirm.jsx';
 import RecordingDetails from './components/RecordingDetails.jsx';
@@ -599,6 +600,11 @@ export default function App() {
     fd.append('duration', String(seconds || duration));
     fd.append('aiConsent', aiConsent ? 'true' : 'false');
     try {
+      if (!isAudioOnly) {
+        setMessage('Checking that your video can play before upload…');
+        await verifyPlayableVideoBlob(videoBlob);
+      }
+      setMessage('Uploading to your Google Drive…');
       const measurement = await measureAudioBlob(audioBlob);
       if (measurement) fd.append('audioAnalysis', JSON.stringify(measurement));
       const saved = import.meta.env.PROD
