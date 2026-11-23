@@ -66,7 +66,7 @@ test('landing page renders lightweight React Bits animations with functional wor
   await expect(page.getByText('STORY PLAYER')).toBeVisible();
   await expect(page.getByText('CONNECT THROUGH CONVERSATION')).toBeVisible();
   await page.getByRole('button', { name: 'See how it works' }).click();
-  await expect(page.locator('#landing-features')).toBeInViewport();
+  await expect(page.locator('#landing-pipeline')).toBeInViewport();
   expect(errors).toEqual([]);
 });
 
