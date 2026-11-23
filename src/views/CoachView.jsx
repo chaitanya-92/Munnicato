@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, ArrowRight, Target, GraduationCap } from 'lucide-react';
 import { COACH_EXERCISES, MASTERY_STAGES, getCoachFocus } from '../config/coaching.js';
 import StoryBank from '../components/StoryBank.jsx';
-import { AnimatedSegmentedControl, MotionContent } from '../components/motion/PremiumMotion.jsx';
+import { AnimatedSegmentedControl, PREMIUM_SPRING } from '../components/motion/PremiumMotion.jsx';
 
 export default function CoachView({ records, connected, onPractice, onReview }) {
   const [skillFilter, setSkillFilter] = useState('All');
+  const reduce = useReducedMotion();
   const focus = useMemo(() => getCoachFocus(records), [records]);
   const analyzedSessions = records.filter((record) => Boolean(record.analysis)).length;
   // This progress is only for collecting one baseline analysis. It does not
@@ -108,10 +110,16 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
           value={skillFilter}
           onChange={setSkillFilter}
         />
-        <MotionContent id={skillFilter} className="grid md:grid-cols-2 gap-2">
+        <div className="grid md:grid-cols-2 gap-2">
+          <AnimatePresence initial={false} mode="popLayout">
           {exercises.map((exercise) => (
-            <article
+            <motion.article
               key={exercise.id}
+              layout={!reduce}
+              initial={reduce ? false : { opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={reduce ? undefined : { opacity: 0, scale: 0.98 }}
+              transition={reduce ? { duration: 0 } : { layout: PREMIUM_SPRING, opacity: { duration: 0.18 }, scale: { duration: 0.18 } }}
               className="card exercise-card p-3 flex flex-row items-start gap-3"
             >
               <div className="flex-1 min-w-0">
@@ -128,9 +136,10 @@ export default function CoachView({ records, connected, onPractice, onReview }) 
               >
                 <ArrowRight size={17} />
               </button>
-            </article>
+            </motion.article>
           ))}
-        </MotionContent>
+          </AnimatePresence>
+        </div>
       </section>
 
       <StoryBank connected={connected} onPractice={onPractice} />
