@@ -286,11 +286,27 @@ export default function SettingsView({
       <div className="settings-savebar" role="group" aria-label="Save learning settings">
         <div className="settings-savebar-copy">
           <strong>{dirty ? 'You have unsaved changes' : 'Preferences are up to date'}</strong>
-          <span>{dirty ? 'Changes will not be applied to your account until you select Save settings.' : 'Change any preference above to edit your learning experience.'}</span>
+          <span>
+            {dirty
+              ? 'Changes will not be applied to your account until you select Save settings.'
+              : 'Change any preference above to edit your learning experience.'}
+          </span>
         </div>
         <div className="settings-footer-actions">
-          <button type="button" className="btn btn-outline btn-sm" disabled={loading || saving || !dirty} onClick={onDiscard}>Discard changes</button>
-          <button type="button" className="btn btn-primary btn-sm settings-save-button" disabled={loading || saving || !dirty || !status?.connected} onClick={onSave}>
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={loading || saving || !dirty}
+            onClick={onDiscard}
+          >
+            Discard changes
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm settings-save-button"
+            disabled={loading || saving || !dirty || !status?.connected}
+            onClick={onSave}
+          >
             {saving ? <span className="loading loading-spinner loading-xs" /> : <Check size={15} />}
             {saving ? 'Saving…' : 'Save settings'}
           </button>
