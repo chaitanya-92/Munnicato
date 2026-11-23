@@ -16,6 +16,7 @@ import {
   UserRound,
   LogOut,
   Eye,
+  AlertCircle,
 } from 'lucide-react';
 import {
   DEFAULT_LEARNING_SETTINGS,
@@ -77,6 +78,8 @@ export default function SettingsView({
             <span className="loading loading-spinner loading-xs" />
           ) : saving ? (
             <span className="loading loading-spinner loading-xs" />
+          ) : error ? (
+            <AlertCircle size={15} className="text-warning" />
           ) : (
             <Check size={15} className="text-success" />
           )}
