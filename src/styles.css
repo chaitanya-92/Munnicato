@@ -2920,77 +2920,9 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   cursor: not-allowed !important;
 }
 
-/* Visible pointer hand for desktop mouse input. Native cursor is hidden ONLY
-   while the hand is over an enabled actionable element. Pointer-events: none
-   keeps all clicks and hover events on the actual underlying controls. */
-.munnicato-pointer-hand {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 34px;
-  height: 40px;
-  z-index: 2147483646;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none !important;
-  user-select: none;
-  transform: translate3d(-200px, -200px, 0);
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 65%));
-}
-.munnicato-pointer-hand.is-visible {
-  opacity: 1;
-  visibility: visible;
-}
-.munnicato-pointer-hand svg {
-  display: block;
-  pointer-events: none;
-}
-@media (hover: hover) and (pointer: fine) {
-  /* Suppress the system pointer ONLY on the hovered enabled clickable target,
-     not globally: disabled buttons must keep not-allowed. */
-  html[data-munnicato-pointer-hand='true']
-    body
-    :is(
-      button:not(:disabled):not([aria-disabled='true']),
-      a[href]:not([aria-disabled='true']),
-      select:not(:disabled),
-      summary,
-      label[for],
-      [role='button']:not([aria-disabled='true']),
-      [role='link']:not([aria-disabled='true']),
-      [role='tab']:not([aria-disabled='true']),
-      [role='option']:not([aria-disabled='true']),
-      [role='menuitem']:not([aria-disabled='true']),
-      [role='switch']:not([aria-disabled='true']),
-      input[type='checkbox']:not(:disabled),
-      input[type='radio']:not(:disabled),
-      input[type='range']:not(:disabled)
-    ):hover,
-  html[data-munnicato-pointer-hand='true']
-    body
-    :is(
-      button:not(:disabled):not([aria-disabled='true']),
-      a[href]:not([aria-disabled='true']),
-      select:not(:disabled),
-      summary,
-      label[for],
-      [role='button']:not([aria-disabled='true']),
-      [role='link']:not([aria-disabled='true']),
-      [role='tab']:not([aria-disabled='true']),
-      [role='option']:not([aria-disabled='true']),
-      [role='menuitem']:not([aria-disabled='true']),
-      [role='switch']:not([aria-disabled='true'])
-    ):hover
-    * {
-    cursor: none !important;
-  }
-}
-@media (hover: none), (pointer: coarse) {
-  .munnicato-pointer-hand {
-    display: none !important;
-  }
-}
+/* Standard OS cursor rendering only. Interactive controls use the native
+   pointer styles defined above; text selection, drag handles and disabled
+   affordances are left to their appropriate native cursor rules. */
 
 /* Public entrance for invited users; all actual workspace pages remain gated. */
 .private-access-shell {
