@@ -212,7 +212,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
 
         {topicTitle || practice?.prompt ? (
           <div className="voice-capsule-prompt" role="note">
-            <span>YOUR PRACTICE FOCUS</span>
+            <span>{topicTitle ? 'Your five-minute speaking topic:' : 'Practice focus:'}</span>
             <strong>{topicTitle || practice?.prompt}</strong>
           </div>
         ) : null}
