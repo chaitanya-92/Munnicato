@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCircle2, CircleDot, Mic2, Play, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { CheckCircle2, CircleDot, Mic2, Play, SlidersHorizontal, Target } from 'lucide-react';
+import { AnimatedSegmentedControl } from '../motion/PremiumMotion.jsx';
 
 // Original, light-weight equivalents of the Data & Media interactions.
 // Preview values are illustrative — never presented as real user analytics.
@@ -71,24 +72,15 @@ export function InstrumentDial() {
           <span>{skill.note}</span>
         </div>
       </div>
-      <div
-        className="muni-media-segments"
-        role="group"
-        aria-label="Preview communication indicators"
-      >
-        {modes.map((mode, i) => (
-          <button
-            key={mode.label}
-            type="button"
-            className={'muni-media-choice' + (current === i ? ' is-active' : '')}
-            aria-pressed={current === i}
-            onClick={() => setCurrent(i)}
-          >
-            <span className="muni-media-choice-dot" style={{ backgroundColor: mode.color }} />
-            {mode.label}
-          </button>
-        ))}
-      </div>
+      <AnimatedSegmentedControl
+        ariaLabel="Preview communication indicators"
+        className="muni-media-segments ml-media-motion-tabs"
+        itemClassName="muni-media-choice"
+        items={modes.map((mode, i) => ({ value: String(i), label: mode.label }))}
+        value={String(current)}
+        onChange={(next) => setCurrent(Number(next))}
+        rounded={false}
+      />
       <p className="muni-panel-footnote">Illustrative visual, not an assessed speaking score.</p>
     </div>
   );
@@ -231,7 +223,7 @@ export function ParticleChart() {
     <div className="muni-media-panel muni-particles-panel">
       <div className="muni-panel-topline">
         <span>
-          <Sparkles size={14} /> PRACTICE DIMENSIONS
+          <Target size={14} /> PRACTICE DIMENSIONS
         </span>
         <span className="muni-demo-label">INTERACTIVE</span>
       </div>
@@ -270,23 +262,15 @@ export function ParticleChart() {
           <p>{particleModes[active].description}</p>
         </div>
       </div>
-      <div
-        className="muni-media-segments"
-        role="group"
-        aria-label="Explore communication dimensions"
-      >
-        {particleModes.map((mode, i) => (
-          <button
-            type="button"
-            key={mode.title}
-            className={'muni-media-choice' + (active === i ? ' is-active' : '')}
-            onClick={() => setActive(i)}
-            aria-pressed={active === i}
-          >
-            {mode.title}
-          </button>
-        ))}
-      </div>
+      <AnimatedSegmentedControl
+        ariaLabel="Explore communication dimensions"
+        className="muni-media-segments ml-media-motion-tabs"
+        itemClassName="muni-media-choice"
+        items={particleModes.map((mode, i) => ({ value: String(i), label: mode.title }))}
+        value={String(active)}
+        onChange={(next) => setActive(Number(next))}
+        rounded={false}
+      />
       <p className="muni-panel-footnote">
         Illustration of practice areas, not personal measurements.
       </p>
@@ -327,22 +311,15 @@ export function SimpleGraph() {
           <h3>Little improvements add up.</h3>
           <p>Make space for a small practice habit, then review what changes.</p>
         </div>
-        <div className="join" role="group" aria-label="Graph demonstration timeframe">
-          {['7', '14'].map((p) => (
-            <button
-              type="button"
-              key={p}
-              onClick={() => {
-                setPeriod(p);
-                setHighlight(null);
-              }}
-              aria-pressed={period === p}
-              className={'btn btn-xs join-item ' + (period === p ? 'btn-primary' : 'btn-outline')}
-            >
-              {p} days
-            </button>
-          ))}
-        </div>
+        <AnimatedSegmentedControl
+          className="join ml-graph-timeframe"
+          ariaLabel="Graph demonstration timeframe"
+          itemClassName="btn btn-xs join-item"
+          items={[{ value: '7', label: '7 days' }, { value: '14', label: '14 days' }]}
+          value={period}
+          onChange={(next) => { setPeriod(next); setHighlight(null); }}
+          rounded={false}
+        />
       </div>
       <svg
         className="muni-graph-svg"
