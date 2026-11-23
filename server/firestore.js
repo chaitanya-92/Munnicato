@@ -65,6 +65,19 @@ export const firestoreLearning = {
       { merge: true },
     );
   },
+  async pinAcademyQueue(userId, date, proposedIds) {
+    const ref = userDocument(userId).collection('dailyLearning').doc(date);
+    return database().runTransaction(async (transaction) => {
+      const snapshot = await transaction.get(ref);
+      const existing = snapshot.data()?.academyQuestionIds;
+      if (Array.isArray(existing) && existing.length) return existing;
+      transaction.set(ref, {
+        date, academyQuestionIds: proposedIds,
+        updatedAt: new Date().toISOString(),
+      }, { merge: true });
+      return proposedIds;
+    });
+  },
 };
 
 /** Account-owned Question Academy records; no unverified answer scoring. */
