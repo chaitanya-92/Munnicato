@@ -53,6 +53,13 @@
 .workspace-shell:has(.settings-page) .learning-companion {
   bottom: calc(86px + env(safe-area-inset-bottom, 0px));
 }
+@media (min-width: 1024px) and (min-height: 700px) {
+  /* Keep the manually expanded companion above the capture toolbar on Studio.
+     The unobtrusive collapsed launcher remains near the screen edge. */
+  .workspace-shell:has(#studio) .learning-companion.is-expanded {
+    bottom: calc(max(196px, 22vh) + env(safe-area-inset-bottom, 0px));
+  }
+}
 .workspace-shell .learning-companion button:not(:disabled) {cursor: pointer;}
 .workspace-shell .learning-companion button:focus-visible {
   outline: 2px solid var(--color-primary);
