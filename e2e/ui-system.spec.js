@@ -58,7 +58,7 @@ test('DaisyUI light and dark themes persist locally without settings API writes'
     .locator('.workspace-topbar')
     .evaluate((node) => getComputedStyle(node).backgroundColor);
 
-  await page.getByRole('radio', { name: 'Dark theme' }).check();
+  await page.getByText('Dark', { exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'munnicato');
   await expect(page.getByRole('radio', { name: 'Dark theme' })).toBeChecked();
   const darkBackground = await page
