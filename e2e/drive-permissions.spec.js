@@ -41,7 +41,8 @@ test('Studio checks Drive before recording and explains owner-only API activatio
       code: 'DRIVE_API_DISABLED',
       action: 'admin_setup',
       error: 'The app owner must enable the Google Drive API. This is a one-time setup.',
-      helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
+      helpUrl:
+        'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
     },
   });
   await page.goto('/#studio');
@@ -53,7 +54,9 @@ test('Studio checks Drive before recording and explains owner-only API activatio
     'href',
     'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
   );
-  await expect(note.getByRole('link', { name: /Open the exact API settings page/ })).toHaveAttribute(
+  await expect(
+    note.getByRole('link', { name: /Open the exact API settings page/ }),
+  ).toHaveAttribute(
     'href',
     'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
   );
@@ -78,7 +81,8 @@ test('failed upload preserves playable clip and backup link with retry action', 
           code: 'DRIVE_API_DISABLED',
           action: 'admin_setup',
           error: 'The app owner must enable the Google Drive API once.',
-          helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
+          helpUrl:
+            'https://console.cloud.google.com/apis/library/drive.googleapis.com?project=munnicato-781ae',
         }),
       });
     return route.fulfill({
