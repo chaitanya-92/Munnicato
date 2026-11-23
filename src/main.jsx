@@ -14,6 +14,7 @@ import './styles/reactbits-enhancements.css';
 import './styles/landing.css';
 import './styles/landing-v2.css';
 import './styles/landing-motion.css';
+import './styles/landing-experiences.css';
 import './styles/final-ui-fixes.css';
 
 const container = document.getElementById('root');
