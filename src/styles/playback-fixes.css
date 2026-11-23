@@ -21,7 +21,9 @@
   height: auto !important;
   padding: 17px 16px;
 }
-.recording-media.is-compact .recording-audio-content { padding: 17px 16px; }
+.recording-media.is-compact .recording-audio-content {
+  padding: 17px 16px;
+}
 .recording-media.recording-audio-player .recording-audio-waveform {
   flex: 0 0 42px;
   height: 42px;
@@ -57,11 +59,13 @@
   padding: 9px 10px;
   color: var(--color-base-content);
   background: color-mix(in srgb, var(--color-error) 8%, var(--color-base-100));
-  font-size: .75rem;
+  font-size: 0.75rem;
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
-.recording-audio-content .recording-audio-error span { min-width: 0; }
+.recording-audio-content .recording-audio-error span {
+  min-width: 0;
+}
 .recording-audio-controls .recording-audio-play {
   display: grid;
   flex: 0 0 34px;
@@ -72,7 +76,9 @@
   overflow: hidden;
   min-height: 0;
 }
-.recordings-page .recordings-grid > article.card .card-body { min-height: 0; }
+.recordings-page .recordings-grid > article.card .card-body {
+  min-height: 0;
+}
 .recording-video-player .recording-preview-slow {
   position: absolute;
   inset: auto 0 0;
@@ -85,16 +91,20 @@
   padding: 12px;
   background: color-mix(in srgb, var(--color-base-100) 94%, transparent);
   color: var(--color-base-content);
-  font-size: .75rem;
+  font-size: 0.75rem;
   text-align: center;
   pointer-events: auto;
 }
-.recording-video-player .recording-preview-slow .btn { pointer-events: auto; }
+.recording-video-player .recording-preview-slow .btn {
+  pointer-events: auto;
+}
 .recording-video-player .recording-preview-error {
   color: var(--color-base-content);
   background: var(--color-base-200);
 }
-.recording-video-player .recording-preview-error-actions .btn { min-height: 30px; }
+.recording-video-player .recording-preview-error-actions .btn {
+  min-height: 30px;
+}
 
 /* Settings save controls are now ONLY the two buttons beside the section
    heading. Never pin a full-width alert at the bottom or obscure content. */
@@ -140,12 +150,14 @@
   height: 34px;
   margin: 0;
   padding-inline: 12px;
-  font-size: .77rem;
+  font-size: 0.77rem;
 }
 .settings-page .settings-header-actions .btn:disabled {
-  opacity: .48;
+  opacity: 0.48;
 }
-.settings-page .settings-savebar { display: none !important; }
+.settings-page .settings-savebar {
+  display: none !important;
+}
 .settings-page > .card:last-child {
   margin-bottom: 0 !important;
 }
@@ -155,12 +167,27 @@
     padding: 8px 0;
     gap: 8px;
   }
-  .settings-page .settings-header-right { width: 100%; justify-content: space-between; }
-  .settings-page .settings-header-actions { margin-left: auto; }
-  .settings-page .settings-header-actions .btn { padding-inline: 9px; font-size: .73rem; }
-  .recording-media.is-compact .recording-audio-content { padding: 13px 12px; }
-  .recording-audio-content .recording-audio-controls { padding: 5px; gap: 5px; }
+  .settings-page .settings-header-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .settings-page .settings-header-actions {
+    margin-left: auto;
+  }
+  .settings-page .settings-header-actions .btn {
+    padding-inline: 9px;
+    font-size: 0.73rem;
+  }
+  .recording-media.is-compact .recording-audio-content {
+    padding: 13px 12px;
+  }
+  .recording-audio-content .recording-audio-controls {
+    padding: 5px;
+    gap: 5px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .recording-video-player .recording-preview-skeleton::before { animation: none; }
+  .recording-video-player .recording-preview-skeleton::before {
+    animation: none;
+  }
 }
