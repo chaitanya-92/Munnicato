@@ -41,7 +41,12 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                       if (result !== false) onNavigated?.();
                     }}
                   >
-                    <Icon size={18} strokeWidth={1.8} className="sidebar-nav-icon" aria-hidden="true" />
+                    <Icon
+                      size={18}
+                      strokeWidth={1.8}
+                      className="sidebar-nav-icon"
+                      aria-hidden="true"
+                    />
                     {!collapsed && <span className="sidebar-nav-label">{label}</span>}
                   </button>
                 </li>
@@ -65,8 +70,12 @@ function SidebarHeader({ collapsed, navigate }) {
         title="Munnicato home"
       >
         {collapsed ? (
-          <span className="brand-mark sidebar-brand-icon"><Mic2 size={17} aria-hidden="true" /></span>
-        ) : <Logo />}
+          <span className="brand-mark sidebar-brand-icon">
+            <Mic2 size={17} aria-hidden="true" />
+          </span>
+        ) : (
+          <Logo />
+        )}
       </button>
     </div>
   );
@@ -124,18 +133,29 @@ export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobi
                 <button
                   type="button"
                   className="logo-link"
-                  onClick={() => { navigate('studio'); setMobileOpen(false); }}
+                  onClick={() => {
+                    navigate('studio');
+                    setMobileOpen(false);
+                  }}
                   aria-label="Munnicato home"
-                ><Logo /></button>
+                >
+                  <Logo />
+                </button>
                 <button
                   type="button"
                   ref={closeRef}
                   className="btn btn-ghost btn-sm btn-square"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close sidebar"
-                ><X size={18} /></button>
+                >
+                  <X size={18} />
+                </button>
               </div>
-              <NavigationLinks view={view} navigate={navigate} onNavigated={() => setMobileOpen(false)} />
+              <NavigationLinks
+                view={view}
+                navigate={navigate}
+                onNavigated={() => setMobileOpen(false)}
+              />
             </aside>
           )}
         </div>
