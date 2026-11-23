@@ -3198,7 +3198,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   }
 }
 
-
 .drive-access-check {
   display: inline-flex;
   align-items: center;
@@ -3211,4 +3210,6 @@ html body :is(button:disabled, [aria-disabled='true']) * {
   color: #bdc6d1;
   font-size: 12px;
 }
-.drive-access-check svg { flex: 0 0 auto; }
+.drive-access-check svg {
+  flex: 0 0 auto;
+}
