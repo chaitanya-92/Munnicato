@@ -104,56 +104,6 @@ export default function SettingsView({
             Control your learning experience, reminders and account.
           </p>
         </div>
-        <div className="settings-header-right">
-          <span
-            className="text-xs text-base-content/60 inline-flex items-center gap-1.5"
-            role="status"
-          >
-            {loading ? (
-              <span className="loading loading-bars loading-sm" />
-            ) : saving ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : error ? (
-              <AlertCircle size={15} className="text-warning" />
-            ) : dirty ? (
-              <AlertCircle size={15} className="text-warning" />
-            ) : (
-              <Check size={15} className="text-success" />
-            )}
-            {loading
-              ? 'Loading preferences…'
-              : saving
-                ? 'Saving preferences…'
-                : error
-                  ? 'Save failed'
-                  : dirty
-                    ? 'Unsaved changes'
-                    : 'All changes saved'}
-          </span>
-          <div className="settings-header-actions" role="group" aria-label="Save learning settings">
-            <button
-              type="button"
-              className="btn btn-outline btn-sm"
-              disabled={loading || saving || !dirty}
-              onClick={onDiscard}
-            >
-              Discard changes
-            </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm settings-save-button"
-              disabled={loading || saving || !dirty || (cloudDirty && !status?.connected)}
-              onClick={onSave}
-            >
-              {saving ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <Check size={15} />
-              )}
-              {saving ? 'Saving…' : 'Save settings'}
-            </button>
-          </div>
-        </div>
       </header>
       {error && (
         <div className="settings-sync-error" role="alert">
@@ -444,6 +394,41 @@ export default function SettingsView({
           </button>
         )}
       </div>
+      <footer className="settings-save-dock" aria-label="Settings changes">
+        <div className="settings-save-status" role="status" aria-live="polite">
+          {loading || saving ? (
+            <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+          ) : error || dirty ? (
+            <AlertCircle size={15} aria-hidden="true" className={error ? 'text-error' : 'text-warning'} />
+          ) : (
+            <Check size={15} aria-hidden="true" className="text-success" />
+          )}
+          <span>
+            {loading ? 'Loading preferences' :
+              saving ? 'Saving preferences' :
+              error ? 'Save failed — retry' :
+              dirty ? 'Unsaved changes' :
+              'All changes saved'}
+          </span>
+        </div>
+        <div className="settings-save-actions" role="group" aria-label="Save learning settings">
+          <button
+            type="button"
+            className="btn btn-outline btn-sm"
+            disabled={loading || saving || !dirty}
+            onClick={onDiscard}
+          >Discard changes</button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm settings-save-button"
+            disabled={loading || saving || !dirty || (cloudDirty && !status?.connected)}
+            onClick={onSave}
+          >
+            {saving ? <span className="loading loading-spinner loading-xs" aria-hidden="true" /> : <Check size={15} aria-hidden="true" />}
+            {saving ? 'Saving…' : 'Save settings'}
+          </button>
+        </div>
+      </footer>
     </section>
   );
 }
