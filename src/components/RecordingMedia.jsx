@@ -180,7 +180,11 @@ export default function RecordingMedia({
             const element = event.currentTarget;
             const actual = Number(element.duration);
             if (Number.isFinite(actual) && actual > 0) setDuration(actual);
-            const target = pendingSeek.current ?? (seekSeconds != null && Number.isFinite(Number(seekSeconds)) ? Number(seekSeconds) : null);
+            const target =
+              pendingSeek.current ??
+              (seekSeconds != null && Number.isFinite(Number(seekSeconds))
+                ? Number(seekSeconds)
+                : null);
             if (target != null) {
               element.currentTime = target;
               setCurrentTime(target);
