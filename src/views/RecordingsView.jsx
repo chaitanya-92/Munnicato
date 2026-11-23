@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
-import { AnimatedTabs } from '../components/motion/PremiumMotion.jsx';
+import { AnimatedTabs, MotionContent } from '../components/motion/PremiumMotion.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
 import CountUp from '../components/reactbits/CountUp.jsx';
 import { totalScore, clock } from '../lib/format.js';
@@ -120,6 +120,7 @@ export default function RecordingsView({
         onChange={navigate}
         rounded={false}
       />
+      <MotionContent id={mediaType} className="recording-library-content">
       {loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
       ) : filteredRecords.length ? (
@@ -313,6 +314,7 @@ export default function RecordingsView({
           </div>
         </div>
       )}
+      </MotionContent>
     </section>
   );
 }
