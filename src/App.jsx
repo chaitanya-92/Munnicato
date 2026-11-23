@@ -1007,11 +1007,11 @@ export default function App() {
             )}
             {view === 'questions' && (
               <QuestionsView
-                  connected={status?.connected}
-                  userId={status?.user?.id || 'guest'}
-                  onPractice={setPracticeChoice}
-                  onPracticeMedia={launchPracticeMedia}
-                />
+                connected={status?.connected}
+                userId={status?.user?.id || 'guest'}
+                onPractice={setPracticeChoice}
+                onPracticeMedia={launchPracticeMedia}
+              />
             )}
             {view === 'insights' && (
               <InsightsView

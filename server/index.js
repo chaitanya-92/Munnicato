@@ -283,22 +283,30 @@ app.put('/api/daily-learning/:date', guard, async (req, res, next) => {
 app.post('/api/daily-learning/:date/academy-queue', guard, async (req, res, next) => {
   if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date.' });
   const ids = req.body?.questionIds;
-  if (!Array.isArray(ids) || ids.length < 1 || ids.length > 6 ||
-      ids.some((id) => typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{2,79}$/i.test(id)) ||
-      new Set(ids).size !== ids.length)
+  if (
+    !Array.isArray(ids) ||
+    ids.length < 1 ||
+    ids.length > 6 ||
+    ids.some((id) => typeof id !== 'string' || !/^[a-z0-9][a-z0-9_-]{2,79}$/i.test(id)) ||
+    new Set(ids).size !== ids.length
+  )
     return res.status(400).json({ error: 'Provide one to six unique question IDs.' });
   try {
     const questionIds = await firestoreLearning.pinAcademyQueue(
-      req.session.user.id, req.params.date, ids,
+      req.session.user.id,
+      req.params.date,
+      ids,
     );
     res.set('Cache-Control', 'no-store').json({ date: req.params.date, questionIds });
   } catch (error) {
     next(error);
   }
 });
-const academyId = (value) =>
-  typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,79}$/i.test(value);
-const academyString = (value, max = 400) => String(value ?? '').trim().slice(0, max);
+const academyId = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,79}$/i.test(value);
+const academyString = (value, max = 400) =>
+  String(value ?? '')
+    .trim()
+    .slice(0, max);
 const academyTypes = new Set(['communication', 'multiple-choice', 'fill-blank', 'expression']);
 const academyDifficulty = new Set(['Foundation', 'Intermediate', 'Advanced']);
 function cleanAcademyImport(input) {
@@ -310,7 +318,14 @@ function cleanAcademyImport(input) {
   const type = academyTypes.has(input.type) ? input.type : 'communication';
   const source = academyString(input.source, 90) || 'Manual import';
   const options = Array.isArray(input.options)
-    ? [...new Set(input.options.slice(0, 6).map((choice) => academyString(choice, 180)).filter(Boolean))]
+    ? [
+        ...new Set(
+          input.options
+            .slice(0, 6)
+            .map((choice) => academyString(choice, 180))
+            .filter(Boolean),
+        ),
+      ]
     : [];
   if (type === 'multiple-choice' && options.length < 2)
     throw new Error('Multiple-choice questions require at least two options.');
@@ -322,19 +337,33 @@ function cleanAcademyImport(input) {
   // treated as an official answer key without explicit verification metadata.
   const normalized = [type, text.toLowerCase().replace(/\s+/g, ' ')].join('|');
   const id = 'import-' + crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 32);
-  const sourceType = input.sourceType === 'ai' ? 'ai'
-    : input.sourceType === 'grammar-book' ? 'grammar-book' : 'import';
-  const answerKey = typeof input.answerKey === 'string'
-    ? academyString(input.answerKey, 180) || null : null;
+  const sourceType =
+    input.sourceType === 'ai'
+      ? 'ai'
+      : input.sourceType === 'grammar-book'
+        ? 'grammar-book'
+        : 'import';
+  const answerKey =
+    typeof input.answerKey === 'string' ? academyString(input.answerKey, 180) || null : null;
   const verificationSource = academyString(input.verificationSource, 150) || null;
   const keyVerified = Boolean(answerKey && input.keyVerified === true && verificationSource);
   const collections = ['Question Library'];
   if (sourceType === 'grammar-book') collections.push('Grammar Book');
   if (sourceType === 'ai') collections.push('AI-Generated Questions');
   return {
-    id, title, text, type, topic, category, difficulty,
-    source, sourceType, options,
-    date: null, answerKey, keyVerified,
+    id,
+    title,
+    text,
+    type,
+    topic,
+    category,
+    difficulty,
+    source,
+    sourceType,
+    options,
+    date: null,
+    answerKey,
+    keyVerified,
     verificationSource: keyVerified ? verificationSource : null,
     explanation: academyString(input.explanation, 1200) || null,
     relatedMaterial: academyString(input.relatedMaterial, 200) || null,
@@ -343,16 +372,15 @@ function cleanAcademyImport(input) {
 }
 app.get('/api/question-academy', guard, async (req, res, next) => {
   try {
-    res.set('Cache-Control', 'no-store').json(
-      await firestoreQuestionAcademy.list(req.session.user.id),
-    );
+    res
+      .set('Cache-Control', 'no-store')
+      .json(await firestoreQuestionAcademy.list(req.session.user.id));
   } catch (error) {
     next(error);
   }
 });
 app.patch('/api/question-academy/:id', guard, async (req, res, next) => {
-  if (!academyId(req.params.id))
-    return res.status(400).json({ error: 'Invalid question ID.' });
+  if (!academyId(req.params.id)) return res.status(400).json({ error: 'Invalid question ID.' });
   const { bookmarked, draft } = req.body || {};
   if (bookmarked !== undefined && typeof bookmarked !== 'boolean')
     return res.status(400).json({ error: 'Bookmark must be boolean.' });
@@ -364,41 +392,47 @@ app.patch('/api/question-academy/:id', guard, async (req, res, next) => {
     const changes = {};
     if (bookmarked !== undefined) changes.bookmarked = bookmarked;
     if (draft !== undefined) changes.draft = draft;
-    res.set('Cache-Control', 'no-store').json(
-      await firestoreQuestionAcademy.savePreference(req.session.user.id, req.params.id, changes),
-    );
+    res
+      .set('Cache-Control', 'no-store')
+      .json(
+        await firestoreQuestionAcademy.savePreference(req.session.user.id, req.params.id, changes),
+      );
   } catch (error) {
     next(error);
   }
 });
 app.post('/api/question-academy/:id/attempts', guard, async (req, res, next) => {
-  if (!academyId(req.params.id))
-    return res.status(400).json({ error: 'Invalid question ID.' });
+  if (!academyId(req.params.id)) return res.status(400).json({ error: 'Invalid question ID.' });
   const response = req.body?.response;
   if (typeof response !== 'string' || !response.trim() || response.length > 2500)
     return res.status(400).json({ error: 'Provide a response of at most 2,500 characters.' });
   try {
     const question =
       BUILTIN_QUESTIONS.find((item) => item.id === req.params.id) ||
-      await firestoreQuestionAcademy.question(req.session.user.id, req.params.id);
+      (await firestoreQuestionAcademy.question(req.session.user.id, req.params.id));
     if (!question) return res.status(404).json({ error: 'Question not found in your library.' });
     const result = gradeVerifiedQuestion(question, response);
-    res.status(201).set('Cache-Control', 'no-store').json(
-      await firestoreQuestionAcademy.addAttempt(
-        req.session.user.id, req.params.id, response.trim(), result,
-      ),
-    );
+    res
+      .status(201)
+      .set('Cache-Control', 'no-store')
+      .json(
+        await firestoreQuestionAcademy.addAttempt(
+          req.session.user.id,
+          req.params.id,
+          response.trim(),
+          result,
+        ),
+      );
   } catch (error) {
     next(error);
   }
 });
 app.get('/api/question-academy/:id/attempts', guard, async (req, res, next) => {
-  if (!academyId(req.params.id))
-    return res.status(400).json({ error: 'Invalid question ID.' });
+  if (!academyId(req.params.id)) return res.status(400).json({ error: 'Invalid question ID.' });
   try {
-    res.set('Cache-Control', 'no-store').json(
-      await firestoreQuestionAcademy.attempts(req.session.user.id, req.params.id),
-    );
+    res
+      .set('Cache-Control', 'no-store')
+      .json(await firestoreQuestionAcademy.attempts(req.session.user.id, req.params.id));
   } catch (error) {
     next(error);
   }
@@ -409,17 +443,22 @@ app.post('/api/question-academy/import', guard, async (req, res, next) => {
     return res.status(400).json({ error: 'Import between one and 35 questions at a time.' });
   let clean;
   try {
-    clean = [...new Map(rows.map((question) => {
-      const parsed = cleanAcademyImport(question);
-      return [parsed.id, parsed];
-    })).values()];
+    clean = [
+      ...new Map(
+        rows.map((question) => {
+          const parsed = cleanAcademyImport(question);
+          return [parsed.id, parsed];
+        }),
+      ).values(),
+    ];
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
   try {
-    res.status(201).set('Cache-Control', 'no-store').json(
-      await firestoreQuestionAcademy.import(req.session.user.id, clean),
-    );
+    res
+      .status(201)
+      .set('Cache-Control', 'no-store')
+      .json(await firestoreQuestionAcademy.import(req.session.user.id, clean));
   } catch (error) {
     next(error);
   }

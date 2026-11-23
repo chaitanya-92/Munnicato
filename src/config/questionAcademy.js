@@ -8,8 +8,15 @@ import { UNIFIED_QUESTIONNAIRE_QUESTIONS } from './unifiedQuestionnaire.js';
  */
 export const QUESTION_TYPES = ['communication', 'multiple-choice', 'fill-blank', 'expression'];
 export const QUESTION_COLLECTIONS = [
-  'Today', 'Question Library', 'Grammar Book', 'Revision', 'Daily Communication Challenges',
-  'Questions to Practice', 'Previously Completed', 'AI-Generated Questions', 'Saved Questions',
+  'Today',
+  'Question Library',
+  'Grammar Book',
+  'Revision',
+  'Daily Communication Challenges',
+  'Questions to Practice',
+  'Previously Completed',
+  'AI-Generated Questions',
+  'Saved Questions',
 ];
 export const QUESTION_CATEGORIES = ['All', 'Communication', 'Grammar', 'Conversation'];
 export const QUESTION_DIFFICULTIES = ['All', 'Foundation', 'Intermediate', 'Advanced'];
@@ -62,15 +69,17 @@ export function getDailyQuestionQueue(questions, progress, date = localDateKey()
     if (p.bookmarked) return 2;
     return p.completed ? 4 : 3;
   };
-  return [...questions].sort((a, b) => {
-    const difference = priority(a) - priority(b);
-    if (difference) return difference;
-    // Stable date-based shuffle within equal-priority buckets.
-    const hash = (id) => {
-      let value = day;
-      for (const ch of id) value = ((value * 31) ^ ch.charCodeAt(0)) >>> 0;
-      return value;
-    };
-    return hash(a.id) - hash(b.id);
-  }).slice(0, 6);
+  return [...questions]
+    .sort((a, b) => {
+      const difference = priority(a) - priority(b);
+      if (difference) return difference;
+      // Stable date-based shuffle within equal-priority buckets.
+      const hash = (id) => {
+        let value = day;
+        for (const ch of id) value = ((value * 31) ^ ch.charCodeAt(0)) >>> 0;
+        return value;
+      };
+      return hash(a.id) - hash(b.id);
+    })
+    .slice(0, 6);
 }

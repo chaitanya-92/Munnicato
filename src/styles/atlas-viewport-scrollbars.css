@@ -12,18 +12,17 @@
 .workspace-shell .conversation-atlas .atlas-arc-surface,
 .workspace-shell .daisy-select-list,
 .workspace-shell .device-picker-options,
-.workspace-shell .dropdown-content[role="listbox"],
+.workspace-shell .dropdown-content[role='listbox'],
 .workspace-shell .academy-scroll,
 .workspace-shell .coaching-scroll {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--color-primary) 39%, var(--color-base-300))
-    transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 39%, var(--color-base-300)) transparent;
   overscroll-behavior: contain;
 }
 .workspace-shell .conversation-atlas .atlas-index-scroll::-webkit-scrollbar,
 .workspace-shell .daisy-select-list::-webkit-scrollbar,
 .workspace-shell .device-picker-options::-webkit-scrollbar,
-.workspace-shell .dropdown-content[role="listbox"]::-webkit-scrollbar,
+.workspace-shell .dropdown-content[role='listbox']::-webkit-scrollbar,
 .workspace-shell .academy-scroll::-webkit-scrollbar,
 .workspace-shell .coaching-scroll::-webkit-scrollbar {
   width: 7px;
@@ -32,7 +31,7 @@
 .workspace-shell .conversation-atlas .atlas-index-scroll::-webkit-scrollbar-track,
 .workspace-shell .daisy-select-list::-webkit-scrollbar-track,
 .workspace-shell .device-picker-options::-webkit-scrollbar-track,
-.workspace-shell .dropdown-content[role="listbox"]::-webkit-scrollbar-track,
+.workspace-shell .dropdown-content[role='listbox']::-webkit-scrollbar-track,
 .workspace-shell .academy-scroll::-webkit-scrollbar-track,
 .workspace-shell .coaching-scroll::-webkit-scrollbar-track {
   background: transparent;
@@ -41,7 +40,7 @@
 .workspace-shell .conversation-atlas .atlas-index-scroll::-webkit-scrollbar-thumb,
 .workspace-shell .daisy-select-list::-webkit-scrollbar-thumb,
 .workspace-shell .device-picker-options::-webkit-scrollbar-thumb,
-.workspace-shell .dropdown-content[role="listbox"]::-webkit-scrollbar-thumb,
+.workspace-shell .dropdown-content[role='listbox']::-webkit-scrollbar-thumb,
 .workspace-shell .academy-scroll::-webkit-scrollbar-thumb,
 .workspace-shell .coaching-scroll::-webkit-scrollbar-thumb {
   background: color-mix(in srgb, var(--color-primary) 29%, var(--color-base-300));
@@ -116,7 +115,9 @@
     font-size: 11.5px;
     line-height: 1.4;
   }
-  .workspace-shell .conversation-atlas .atlas-header-right {gap: 5px;}
+  .workspace-shell .conversation-atlas .atlas-header-right {
+    gap: 5px;
+  }
   .workspace-shell .conversation-atlas .atlas-today-link {
     padding-block: 5px;
   }
@@ -136,7 +137,7 @@
     min-height: 0;
     height: 0;
     overflow: hidden;
-    grid-template-columns: minmax(214px, .78fr) minmax(360px, 1.53fr) minmax(235px, .83fr);
+    grid-template-columns: minmax(214px, 0.78fr) minmax(360px, 1.53fr) minmax(235px, 0.83fr);
     gap: 11px;
   }
   .workspace-shell .conversation-atlas .atlas-discovery,
@@ -147,7 +148,10 @@
     min-height: 0 !important;
     max-height: 100%;
   }
-  .workspace-shell .conversation-atlas .atlas-arc {flex: 1 1 auto; min-height: 0;}
+  .workspace-shell .conversation-atlas .atlas-arc {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
   .workspace-shell .conversation-atlas .atlas-arc-surface {
     min-height: 0;
     flex: 1 1 auto;
@@ -165,8 +169,12 @@
     top: calc(50% - 32px);
     padding-left: 12px;
   }
-  .workspace-shell .conversation-atlas .atlas-arc-item.is-active {font-size: 12px;}
-  .workspace-shell .conversation-atlas .atlas-arc-footer {padding: 6px 11px;}
+  .workspace-shell .conversation-atlas .atlas-arc-item.is-active {
+    font-size: 12px;
+  }
+  .workspace-shell .conversation-atlas .atlas-arc-footer {
+    padding: 6px 11px;
+  }
   .workspace-shell .conversation-atlas .atlas-surprise {
     flex: 0 0 auto;
     min-height: 65px;
@@ -174,7 +182,7 @@
     gap: 10px;
   }
   .workspace-shell .conversation-atlas .atlas-surprise-visual {
-    transform: scale(.82);
+    transform: scale(0.82);
     flex-basis: 40px;
   }
   .workspace-shell .conversation-atlas .atlas-canvas {
@@ -193,7 +201,9 @@
     font-size: 11.5px;
     line-height: 1.6;
   }
-  .workspace-shell .conversation-atlas .atlas-canvas-bottom {gap: 10px;}
+  .workspace-shell .conversation-atlas .atlas-canvas-bottom {
+    gap: 10px;
+  }
   .workspace-shell .conversation-atlas .atlas-practice-btn.btn {
     min-height: 38px;
     height: 38px;
@@ -222,7 +232,9 @@
   .workspace-shell .conversation-atlas .atlas-index-select {
     padding: 8px 4px 8px 8px;
   }
-  .workspace-shell .conversation-atlas .atlas-index-footer {padding: 8px 12px;}
+  .workspace-shell .conversation-atlas .atlas-index-footer {
+    padding: 8px 12px;
+  }
 }
 @media (max-width: 1250px), (max-height: 699px) {
   /* Tablet and short screens retain natural document scrolling for access. */
@@ -232,5 +244,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell .daisy-select-list,
-  .workspace-shell .conversation-atlas .atlas-index-scroll {scroll-behavior: auto;}
+  .workspace-shell .conversation-atlas .atlas-index-scroll {
+    scroll-behavior: auto;
+  }
 }

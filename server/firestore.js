@@ -71,10 +71,15 @@ export const firestoreLearning = {
       const snapshot = await transaction.get(ref);
       const existing = snapshot.data()?.academyQuestionIds;
       if (Array.isArray(existing) && existing.length) return existing;
-      transaction.set(ref, {
-        date, academyQuestionIds: proposedIds,
-        updatedAt: new Date().toISOString(),
-      }, { merge: true });
+      transaction.set(
+        ref,
+        {
+          date,
+          academyQuestionIds: proposedIds,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true },
+      );
       return proposedIds;
     });
   },
@@ -115,23 +120,33 @@ export const firestoreQuestionAcademy = {
     };
     const transaction = database().batch();
     transaction.create(attempt, { response, createdAt, ...grading, feedback: null });
-    transaction.set(base, {
-      completed: true,
-      attemptCount: FieldValue.increment(1),
-      lastAttemptAt: createdAt,
-      lastCorrect: grading.correctness,
-      updatedAt: createdAt,
-      draft: '',
-    }, { merge: true });
+    transaction.set(
+      base,
+      {
+        completed: true,
+        attemptCount: FieldValue.increment(1),
+        lastAttemptAt: createdAt,
+        lastCorrect: grading.correctness,
+        updatedAt: createdAt,
+        draft: '',
+      },
+      { merge: true },
+    );
     await transaction.commit();
     const progress = await base.get();
-    return { attempt: { id: attempt.id, response, createdAt, ...grading, feedback: null },
-      progress: { id: questionId, ...progress.data() } };
+    return {
+      attempt: { id: attempt.id, response, createdAt, ...grading, feedback: null },
+      progress: { id: questionId, ...progress.data() },
+    };
   },
   async attempts(userId, questionId) {
     const snapshots = await userDocument(userId)
-      .collection('questionProgress').doc(questionId).collection('attempts')
-      .orderBy('createdAt', 'desc').limit(20).get();
+      .collection('questionProgress')
+      .doc(questionId)
+      .collection('attempts')
+      .orderBy('createdAt', 'desc')
+      .limit(20)
+      .get();
     return snapshots.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
   },
   async import(userId, questions) {
@@ -146,7 +161,11 @@ export const firestoreQuestionAcademy = {
       entries.push(question);
     }
     if (entries.length) await batch.commit();
-    return { inserted: entries.length, duplicates: questions.length - entries.length, questions: entries };
+    return {
+      inserted: entries.length,
+      duplicates: questions.length - entries.length,
+      questions: entries,
+    };
   },
 };
 

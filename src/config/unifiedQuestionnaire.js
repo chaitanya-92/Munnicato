@@ -11,8 +11,8 @@ function items(section, texts, details) {
   return texts.map((value, i) => {
     const spec = typeof value === 'string' ? { text: value } : value;
     return {
-      id: 'unified-' + section.toLowerCase() + '-' + String(i+1).padStart(2,'0'),
-      title: details.title + ' · ' + String(i+1).padStart(2,'0'),
+      id: 'unified-' + section.toLowerCase() + '-' + String(i + 1).padStart(2, '0'),
+      title: details.title + ' · ' + String(i + 1).padStart(2, '0'),
       text: spec.text,
       type: spec.type || details.type,
       category: details.category,
@@ -119,33 +119,56 @@ const CHALLENGES = [
 ];
 
 export const UNIFIED_QUESTIONNAIRE_QUESTIONS = [
-  ...items('A',WH,{
-    title:'WH-question formation',type:'communication',category:'Communication',
-    topic:'Question Formation',collections:['Questions to Practice'],
+  ...items('A', WH, {
+    title: 'WH-question formation',
+    type: 'communication',
+    category: 'Communication',
+    topic: 'Question Formation',
+    collections: ['Questions to Practice'],
   }),
-  ...items('B',TENSE_QUESTIONS,{
-    title:'Tense-based question formation',type:'communication',category:'Grammar',
-    topic:'Question Formation',relatedMaterial:'Module 6 — Tenses',collections:['Grammar Book'],
+  ...items('B', TENSE_QUESTIONS, {
+    title: 'Tense-based question formation',
+    type: 'communication',
+    category: 'Grammar',
+    topic: 'Question Formation',
+    relatedMaterial: 'Module 6 — Tenses',
+    collections: ['Grammar Book'],
   }),
-  ...items('C',EXPRESSIONS,{
-    title:'Conversational expression',type:'expression',category:'Communication',
-    topic:'Conversational Expressions',collections:['Questions to Practice'],
+  ...items('C', EXPRESSIONS, {
+    title: 'Conversational expression',
+    type: 'expression',
+    category: 'Communication',
+    topic: 'Conversational Expressions',
+    collections: ['Questions to Practice'],
   }),
-  ...items('C-starters',STARTERS,{
-    title:'Question starter',type:'expression',category:'Communication',
-    topic:'Conversational Expressions',collections:['Questions to Practice'],
+  ...items('C-starters', STARTERS, {
+    title: 'Question starter',
+    type: 'expression',
+    category: 'Communication',
+    topic: 'Conversational Expressions',
+    collections: ['Questions to Practice'],
   }),
-  ...items('D',AGREEMENT,{
-    title:'Subject–verb agreement',type:'fill-blank',category:'Grammar',
-    topic:'Subject–Verb Agreement',relatedMaterial:'Module 5 — Subject–Verb Agreement',
-    collections:['Grammar Book'],
+  ...items('D', AGREEMENT, {
+    title: 'Subject–verb agreement',
+    type: 'fill-blank',
+    category: 'Grammar',
+    topic: 'Subject–Verb Agreement',
+    relatedMaterial: 'Module 5 — Subject–Verb Agreement',
+    collections: ['Grammar Book'],
   }),
-  ...items('E',TENSES,{
-    title:'Grammar tenses',type:'fill-blank',category:'Grammar',
-    topic:'Tenses',relatedMaterial:'Module 6 — Tenses',collections:['Grammar Book'],
+  ...items('E', TENSES, {
+    title: 'Grammar tenses',
+    type: 'fill-blank',
+    category: 'Grammar',
+    topic: 'Tenses',
+    relatedMaterial: 'Module 6 — Tenses',
+    collections: ['Grammar Book'],
   }),
-  ...items('F',CHALLENGES,{
-    title:'Daily communication challenge',type:'communication',category:'Communication',
-    topic:'Daily Practice',collections:['Daily Communication Challenges'],
+  ...items('F', CHALLENGES, {
+    title: 'Daily communication challenge',
+    type: 'communication',
+    category: 'Communication',
+    topic: 'Daily Practice',
+    collections: ['Daily Communication Challenges'],
   }),
 ];
