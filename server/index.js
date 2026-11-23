@@ -29,7 +29,9 @@ const app = express(),
   port = +(process.env.PORT || 3000),
   base = (process.env.BASE_URL || defaultBase).replace(/\/$/, '');
 const prod = process.env.NODE_ENV === 'production' || onVercel;
-const frontend = (process.env.FRONTEND_URL || (onVercel || prod ? base : 'http://localhost:5173')).replace(/\/$/, '');
+const frontend = (
+  process.env.FRONTEND_URL || (onVercel || prod ? base : 'http://localhost:5173')
+).replace(/\/$/, '');
 const home = (code) => frontend + '/?' + new URLSearchParams({ auth_error: code }).toString();
 if (prod && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32))
   throw Error('Production needs a 32+ character SESSION_SECRET');
