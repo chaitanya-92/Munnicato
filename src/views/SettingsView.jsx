@@ -17,6 +17,8 @@ import {
   LogOut,
   Eye,
   AlertCircle,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import {
   DEFAULT_LEARNING_SETTINGS,
@@ -63,6 +65,8 @@ export default function SettingsView({
   status,
   sidebarCollapsed,
   onSidebarCollapsed,
+  theme,
+  onThemeChange,
   onChange,
   onPreview,
   onSignOut,
@@ -312,6 +316,33 @@ export default function SettingsView({
 
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-3">
         <h2 className="font-semibold text-base">Workspace appearance</h2>
+        <fieldset className="space-y-2" aria-label="Color theme">
+          <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
+          <div className="join w-full max-w-sm theme-chooser" role="radiogroup" aria-label="Color theme">
+            {[
+              { value: 'munnicato', label: 'Dark', icon: Moon },
+              { value: 'munnicato-light', label: 'Light', icon: Sun },
+            ].map(({ value, label, icon: Icon }) => (
+              <label key={value} className={'join-item theme-choice ' + (theme === value ? 'is-active' : '')}>
+                <input
+                  type="radio"
+                  className="theme-controller sr-only"
+                  name="munnicato-color-theme"
+                  value={value}
+                  checked={theme === value}
+                  onChange={() => onThemeChange(value)}
+                  aria-label={label + ' theme'}
+                />
+                <Icon size={16} aria-hidden="true" />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+          <p className="text-xs text-base-content/55">
+            Theme applies immediately and is remembered in this browser. It does not call the settings API.
+          </p>
+        </fieldset>
+        <div className="divider my-0" aria-hidden="true" />
         <SettingToggle
           label="Compact desktop sidebar"
           description="Use an icon-only sidebar to give your recording workspace more room. Saved in this browser session."
