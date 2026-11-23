@@ -13,7 +13,6 @@ import {
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
-import { uiStore } from '../store/uiStore.js';
 
 export default function Header({
   status,
