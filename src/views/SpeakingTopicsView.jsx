@@ -241,7 +241,8 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
               </span>
               <button
                 type="button"
-                className="btn btn-ghost btn-xs btn-square shrink-0"
+                className="btn btn-ghost btn-xs btn-square shrink-0 tooltip tooltip-left"
+                data-tip={favorites.includes(topic.id) ? 'Remove saved topic' : 'Save for later'}
                 onClick={() => toggleSaved(topic.id)}
                 aria-label={
                   (favorites.includes(topic.id) ? 'Remove saved topic ' : 'Save topic ') +
