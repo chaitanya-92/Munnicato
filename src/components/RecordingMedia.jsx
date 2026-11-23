@@ -226,7 +226,7 @@ export default function RecordingMedia({
             const code = event.currentTarget.error?.code;
             setMediaError(
               code === 4
-                ? 'This audio format cannot be decoded by your browser.'
+                ? 'The audio could not be opened. Check its file format or Drive access.'
                 : code === 3
                   ? 'The recording could not be decoded.'
                   : 'The recording stream could not be loaded from Drive.',
@@ -374,7 +374,7 @@ export default function RecordingMedia({
           const code = event.currentTarget.error?.code;
           setMediaError(
             code === 4
-              ? 'This video format cannot be played in your browser.'
+              ? 'The video could not be opened. Check its file format or Drive access.'
               : code === 3
                 ? 'The saved video could not be decoded.'
                 : 'The recording stream was unavailable. Check your Drive access and retry.',
