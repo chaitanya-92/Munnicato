@@ -18,7 +18,21 @@ export function driveErrorDetails(error) {
   return { httpStatus, reason, message };
 }
 
-export function classifyDriveUploadError(error, stage = 'start') {
+/**
+ * Link the app owner to the Drive API for the Cloud project used by OAuth.
+ * The Firebase ID is a fallback for existing Munnicato deployments. If the
+ * OAuth credentials belong to a different Cloud project, configure
+ * GOOGLE_CLOUD_PROJECT_ID explicitly.
+ */
+export function googleDriveApiSetupUrl(projectId = process.env.GOOGLE_CLOUD_PROJECT_ID || process.env.FIREBASE_PROJECT_ID) {
+  const url = new URL('https://console.cloud.google.com/apis/library/drive.googleapis.com');
+  if (typeof projectId === 'string' && /^[a-z][a-z0-9-]{4,62}$/.test(projectId)) {
+    url.searchParams.set('project', projectId);
+  }
+  return url.toString();
+}
+
+export function classifyDriveUploadError(error, stage = 'start', projectId) {
   const { httpStatus, reason, message } = driveErrorDetails(error);
   const hint = (reason + ' ' + message).toLowerCase();
   const ownerSetup =
@@ -32,7 +46,7 @@ export function classifyDriveUploadError(error, stage = 'start') {
       action: 'admin_setup',
       error:
         'Google Drive uploads are not enabled for Munnicato yet. The app owner must enable the Google Drive API in the Google Cloud project used for Google sign-in. This is a one-time setup, not something each user must do.',
-      helpUrl: 'https://console.cloud.google.com/apis/library/drive.googleapis.com',
+      helpUrl: googleDriveApiSetupUrl(projectId),
     };
 
   if (
