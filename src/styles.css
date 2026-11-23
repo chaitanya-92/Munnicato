@@ -3893,7 +3893,6 @@ html
   }
 }
 
-
 /* Production render recovery screen: safe fallback if the app cannot render. */
 .app-recovery-screen {
   display: grid;
