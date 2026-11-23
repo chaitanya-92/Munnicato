@@ -1,5 +1,5 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -31,6 +31,7 @@ import {
   SimpleGraph,
 } from '../components/landing/DataMediaBasics.jsx';
 import { SignalMap, StoryPlayer, WaveformPlayer } from '../components/landing/DataMediaScenes.jsx';
+import SpeakingPipeline from '../components/landing/SpeakingPipeline.jsx';
 
 const highlights = [
   {
@@ -148,6 +149,8 @@ function ShowcaseFeature({
 export default function LandingPage({ onOpenWorkspace, connected = false }) {
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
+  const { scrollYProgress } = useScroll();
+  const progressScale = useSpring(scrollYProgress, { stiffness: 110, damping: 32, mass: .25 });
   const scrollTo = (target) =>
     document.getElementById(target)?.scrollIntoView({
       behavior: reduced ? 'instant' : 'smooth',
@@ -156,6 +159,7 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
   return (
     <div className="ml-page" data-testid="landing-page">
       <header className="ml-header">
+        <motion.div className="ml-scroll-progress" style={{ scaleX: progressScale }} aria-hidden="true" />
         <div className="ml-header-inner">
           <button
             type="button"
@@ -183,6 +187,13 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
             <button
               type="button"
               className="btn btn-ghost btn-sm"
+              onClick={() => scrollTo('landing-pipeline')}
+            >
+              How it works
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
               onClick={() => scrollTo('landing-faq')}
             >
               FAQ
@@ -205,14 +216,27 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
                 <span className="ml-pulse-dot" /> YOUR COMMUNICATION, REIMAGINED
               </div>
               <h1 id="landing-main-title">
-                Speak with clarity.
-                <br />
-                <GradientText
-                  colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
-                  animationSpeed={7}
-                >
-                  Make it count.
-                </GradientText>
+                <span className="ml-line-clip">
+                  <motion.span className="ml-line-content"
+                    initial={reduced ? false : { opacity: 0, y: '105%' }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : .85, ease: [.16,1,.3,1], delay: .12 }}>
+                    Speak with clarity.
+                  </motion.span>
+                </span>
+                <span className="ml-line-clip">
+                  <motion.span className="ml-line-content"
+                    initial={reduced ? false : { opacity: 0, y: '105%' }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduced ? 0 : .95, ease: [.16,1,.3,1], delay: .30 }}>
+                    <GradientText
+                      colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
+                      animationSpeed={7}
+                    >
+                      Make it count.
+                    </GradientText>
+                  </motion.span>
+                </span>
               </h1>
               <p>
                 Build a voice people remember. Record yourself, practice deliberately, and turn
@@ -240,8 +264,10 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
                 <LockKeyhole size={16} aria-hidden="true" /> Invite-only workspace
               </div>
             </motion.div>
+            <div className="ml-hero-visual">
             <motion.div
               {...reveal}
+              whileHover={reduced ? undefined : { y: -6, transition: { duration: .24 } }}
               className="ml-hero-preview"
               role="img"
               aria-label="Illustration of the Munnicato video recording studio"
@@ -303,6 +329,13 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
                 </div>
               </div>
             </motion.div>
+              <span className="ml-hero-float ml-hero-float-top" aria-hidden="true">
+                <AudioLines size={15} /> Voice clarity
+              </span>
+              <span className="ml-hero-float ml-hero-float-bottom" aria-hidden="true">
+                <Sparkles size={15} /> Practice with intention
+              </span>
+            </div>
           </div>
           <div className="ml-hero-bottom">
             <span>YOUR VOICE IS WORTH WORKING ON</span>
@@ -328,6 +361,18 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
           ))}
         </section>
 
+        <div className="ml-skill-marquee" aria-label="Communication skills: articulation, vocabulary, storytelling, intentional pauses, presence and confidence">
+          <div className="ml-skill-track" aria-hidden="true">
+            {[0, 1].map((copy) => (
+              <div className="ml-skill-half" key={copy}>
+                {['ARTICULATION', 'VOCABULARY', 'STORYTELLING', 'INTENTIONAL PAUSES', 'PRESENCE', 'CONFIDENCE'].map((skill) => (
+                  <span className="ml-skill-item" key={skill}><Sparkles size={12} /> {skill}</span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+
         <section id="landing-features" className="ml-overview">
           <motion.div {...reveal}>
             <SectionIntro
@@ -343,7 +388,8 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
           </motion.div>
           <div className="ml-overview-grid">
             {highlights.map(({ icon: Icon, heading, text }, i) => (
-              <motion.article {...reveal} key={heading} className="ml-overview-card">
+              <motion.article {...reveal} transition={{...reveal.transition, delay: reduced ? 0 : (i % 3) * .10}}
+                key={heading} className="ml-overview-card">
                 <div className="ml-overview-card-top">
                   <span>0{i + 1} / FEATURE</span>
                   <Icon size={20} aria-hidden="true" />
@@ -357,6 +403,8 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
             ))}
           </div>
         </section>
+
+        <SpeakingPipeline onOpenWorkspace={onOpenWorkspace} />
 
         <div className="ml-showcase">
           <ShowcaseFeature
@@ -461,56 +509,6 @@ export default function LandingPage({ onOpenWorkspace, connected = false }) {
             <Globe />
           </ShowcaseFeature>
         </div>
-
-        <section className="ml-process" aria-labelledby="ml-process-title">
-          <motion.div {...reveal}>
-            <SectionIntro
-              overline="SIMPLE BY DESIGN"
-              icon={WandSparkles}
-              title={
-                <>
-                  A little practice. <em>A meaningful difference.</em>
-                </>
-              }
-              text="Start with a prompt. Give yourself five minutes. Review it, notice one thing and try again."
-            />
-          </motion.div>
-          <div className="ml-process-grid">
-            {[
-              {
-                step: '01',
-                icon: Lightbulb,
-                title: 'Choose a focus',
-                detail: 'Find a topic, pick a drill or start with whatever is on your mind.',
-              },
-              {
-                step: '02',
-                icon: AudioLines,
-                title: 'Record a take',
-                detail: 'Speak naturally in audio-only mode or on camera.',
-              },
-              {
-                step: '03',
-                icon: Headphones,
-                title: 'Review & reflect',
-                detail: 'Listen back, revisit feedback and notice what changed.',
-              },
-              {
-                step: '04',
-                icon: TrendingUp,
-                title: 'Repeat deliberately',
-                detail: 'Take your next session with one clear improvement in mind.',
-              },
-            ].map(({ step, icon: Icon, title, detail }) => (
-              <article className="ml-process-step" key={step}>
-                <span>{step} / 04</span>
-                <Icon size={24} aria-hidden="true" />
-                <h3>{title}</h3>
-                <p>{detail}</p>
-              </article>
-            ))}
-          </div>
-        </section>
 
         <section id="landing-faq" className="ml-faq" aria-labelledby="ml-faq-title">
           <motion.div {...reveal}>
