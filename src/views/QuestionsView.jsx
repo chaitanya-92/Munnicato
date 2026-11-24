@@ -1,4 +1,5 @@
 import '../styles/question-coaching-premium.css';
+import QuestionWall from '../features/question-academy/QuestionWall.jsx';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, History, Info, X } from 'lucide-react';
@@ -236,6 +237,7 @@ export default function QuestionsView({
             </div>
           </div>
         )}
+        {tab === 'Today' && <QuestionWall questions={questions} onSelect={openQuestion} paused={Boolean(focus)} />}
         <QuestionRepository
           questions={questions}
           progress={progress}

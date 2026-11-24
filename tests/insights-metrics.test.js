@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {metricPoints,INSIGHT_METRICS,formatPracticeTime} from '../src/features/insights/metrics.js';
+test('insights never invent a point for missing measurements',()=>{const rows=[{id:'a',createdAt:'2026-11-20',metrics:{wordsPerMinute:100}},{id:'b',createdAt:'2026-11-21'},{id:'c',createdAt:'2026-11-22',metrics:{wordsPerMinute:0}}];assert.deepEqual(metricPoints(rows,INSIGHT_METRICS[1],'all').map(p=>p.value),[100,0]);assert.deepEqual(metricPoints(rows,INSIGHT_METRICS[0],'all'),[]);});
+test('short practice is expressed in seconds',()=>{assert.equal(formatPracticeTime(20),'20 sec');assert.equal(formatPracticeTime(65),'1m 5s');});

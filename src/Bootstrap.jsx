@@ -1,3 +1,4 @@
+import ProductLoader from './components/ui/ProductLoader.jsx';
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { request } from './lib/api.js';
 import { uiStore, uiActions } from './store/uiStore.js';
@@ -16,9 +17,7 @@ const initialMode = () =>
 
 function StartupFallback() {
   return (
-    <div className="landing-load-skeleton" role="status">
-      Loading Munnicato…
-    </div>
+    <ProductLoader variant="screen" label="Preparing Munnicato" />
   );
 }
 

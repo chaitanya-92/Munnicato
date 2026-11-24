@@ -6,6 +6,7 @@ import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 import './styles/shared-motion.css';
 import './styles/performance.css';
+import './styles/product-loader.css';
 
 const container = document.getElementById('root');
 

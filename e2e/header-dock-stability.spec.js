@@ -99,6 +99,7 @@ test('dock pointer hover has no second white outline; active surface remains vis
   );
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#settings');
+  await page.getByRole('button', { name: 'Navigation and layout', exact: true }).click();
   await page.getByRole('button', { name: 'Floating dock' }).click();
   const nav = page.getByRole('navigation', { name: 'Dock navigation' });
   await expect(nav).toBeVisible();

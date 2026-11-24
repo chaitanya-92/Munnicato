@@ -1,4 +1,5 @@
 import '../styles/landing-route.css';
+import ProductLoader from '../components/ui/ProductLoader.jsx';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
 import { useReducedMotion } from 'motion/react';
@@ -186,7 +187,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <React.Suspense fallback={<div className="ml-body-loading" aria-hidden="true" />}>
+        <React.Suspense fallback={<div className="ml-body-loading"><ProductLoader label="Preparing interactive features" /></div>}>
           <LandingBody
             connected={connected}
             onOpenWorkspace={onOpenWorkspace}

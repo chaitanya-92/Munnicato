@@ -1,3 +1,4 @@
+import ProductLoader from '../ui/ProductLoader.jsx';
 import React from 'react';
 import RecordingModeDialog from '../RecordingModeDialog.jsx';
 const VideoEditor = React.lazy(() => import('../VideoEditor.jsx'));
@@ -31,9 +32,7 @@ export default function WorkspaceDialogs({
   return (
     <React.Suspense
       fallback={
-        <div className="workspace-dialog-loading" role="status" aria-live="polite">
-          Loading recording workspace…
-        </div>
+        <ProductLoader variant="dialog" label="Preparing recording workspace" />
       }
     >
       {practiceChoice && (
@@ -44,7 +43,7 @@ export default function WorkspaceDialogs({
         />
       )}
       {editing && videoBlob && (
-        <React.Suspense fallback={null}>
+        <React.Suspense fallback={<ProductLoader variant="dialog" label="Preparing video editor" />}>
           <VideoEditor
             videoBlob={videoBlob}
             recordedSeconds={seconds}

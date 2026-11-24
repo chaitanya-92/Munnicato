@@ -10,6 +10,7 @@ import { THEME_OPTIONS } from '../../config/appearance.js';
 import SettingToggle from './SettingToggle.jsx';
 
 export default function AppearanceSettings({
+  category = 'appearance',
   theme,
   onThemeChange,
   navigationMode,
@@ -24,7 +25,8 @@ export default function AppearanceSettings({
   const [themeHover, setThemeHover] = React.useState(null);
   return (
     <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-3 ui-reveal">
-      <h2 className="font-semibold text-base">Workspace appearance</h2>
+      <h2 className="font-semibold text-base">{category === "navigation" ? "Navigation and layout" : "Workspace appearance"}</h2>
+      {category === "appearance" && <>
       <fieldset className="space-y-2" aria-label="Color theme">
         <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
         <LayoutGroup id="munnicato-settings-theme">
@@ -79,7 +81,8 @@ export default function AppearanceSettings({
           API.
         </p>
       </fieldset>
-      <div className="divider my-0" aria-hidden="true" />
+      </>}
+      {category === "navigation" && <>
       <fieldset className="space-y-2" aria-label="Desktop navigation layout">
         <legend className="text-xs font-semibold text-base-content/75">Desktop navigation</legend>
         <AnimatedSegmentedControl
@@ -121,7 +124,8 @@ export default function AppearanceSettings({
         Navigation and motion preferences apply immediately and are saved in this browser, without a
         settings API request.
       </p>
-      <div id="tooltip-preferences" className="space-y-2 tooltip-preferences">
+      </>}
+      {category === "appearance" && <div id="tooltip-preferences" className="space-y-2 tooltip-preferences">
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-sm">Tooltip preferences</h3>
           <span className="badge badge-ghost badge-sm">Display hints</span>
@@ -137,7 +141,7 @@ export default function AppearanceSettings({
           Your choice is saved in this browser only when you press Save settings. No Google Drive or
           settings API request is needed for tooltip-only changes.
         </p>
-      </div>
+      </div>}
     </div>
   );
 }

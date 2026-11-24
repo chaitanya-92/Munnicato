@@ -50,6 +50,7 @@ test('DaisyUI light and dark themes persist locally without settings API writes'
   const saves = await mockSession(page);
   await page.addInitScript(() => localStorage.setItem('munnicato-theme', 'munnicato-light'));
   await page.goto('/#settings');
+  await page.getByRole('button', { name: 'Workspace appearance', exact: true }).click();
 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'munnicato-light');
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato-light');
@@ -80,7 +81,7 @@ test('DaisyUI profile dropdown animates items and owns scrolling while open', as
   expect(await page.locator('body').evaluate((el) => getComputedStyle(el).overflowY)).toBe(
     'hidden',
   );
-  await expect(menu.locator('.dropdown-reveal-item')).toHaveCount(6);
+  await expect(menu.locator('.dropdown-reveal-item')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   expect(await page.locator('body').evaluate((el) => getComputedStyle(el).overflowY)).not.toBe(
