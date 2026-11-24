@@ -77,7 +77,16 @@ function QuestionRepository({
         )
       );
     });
-  }, [questions, progress, tab, collection, difficulty, deferredQuery, todayQuestionId, legacyPracticed]);
+  }, [
+    questions,
+    progress,
+    tab,
+    collection,
+    difficulty,
+    deferredQuery,
+    todayQuestionId,
+    legacyPracticed,
+  ]);
   const maxPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentPage = Math.min(page, maxPages - 1);
   const paged = filtered.slice(currentPage * PER_PAGE, (currentPage + 1) * PER_PAGE);

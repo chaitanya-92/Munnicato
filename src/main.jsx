@@ -35,4 +35,3 @@ createRoot(container).render(
     </AppErrorBoundary>
   </React.StrictMode>,
 );
-

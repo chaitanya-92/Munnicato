@@ -29,7 +29,13 @@ export default function WorkspaceDialogs({
   deleteError,
 }) {
   return (
-    <React.Suspense fallback={<div className="workspace-dialog-loading" role="status" aria-live="polite">Loading recording workspace…</div>}>
+    <React.Suspense
+      fallback={
+        <div className="workspace-dialog-loading" role="status" aria-live="polite">
+          Loading recording workspace…
+        </div>
+      }
+    >
       {practiceChoice && (
         <RecordingModeDialog
           exercise={practiceChoice}

@@ -54,7 +54,10 @@ export default function RecordingMedia({
   const [audioMuted, setAudioMuted] = useState(Boolean(muted));
   const [mediaError, setMediaError] = useState('');
   const [slowPreview, setSlowPreview] = useState(false);
-  useEffect(() => { if (!audioOnly && presentation === 'listen' && mediaRef.current) setCurrentTime(mediaRef.current.currentTime || 0); }, [audioOnly, presentation]);
+  useEffect(() => {
+    if (!audioOnly && presentation === 'listen' && mediaRef.current)
+      setCurrentTime(mediaRef.current.currentTime || 0);
+  }, [audioOnly, presentation]);
   useEffect(() => {
     setAudioMuted(Boolean(muted));
   }, [muted]);
@@ -414,7 +417,9 @@ export default function RecordingMedia({
             element.currentTime = Math.min(initialTime, element.duration || initialTime);
           onMediaElement?.(element);
         }}
-        onTimeUpdate={(event) => { if (presentation === 'listen') setCurrentTime(event.currentTarget.currentTime || 0); }}
+        onTimeUpdate={(event) => {
+          if (presentation === 'listen') setCurrentTime(event.currentTarget.currentTime || 0);
+        }}
         onPlay={() => {
           window.dispatchEvent(
             new CustomEvent('munnicato:audio-play', { detail: instanceId.current }),

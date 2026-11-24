@@ -304,7 +304,8 @@
   .ml-page .ml-hero .ml-voice-canvas {
     min-height: 430px;
     padding: 22px;
-  }}
+  }
+}
 @media (max-width: 690px) {
   .ml-page .ml-hero .ml-voice-canvas {
     min-height: 395px;
@@ -335,7 +336,8 @@
   }
   .ml-page .muni-graph-head > .join {
     margin-left: 0;
-  }}
+  }
+}
 
 /* Integrate shared surfaces into existing controls without losing semantics. */
 .ml-page .ml-transform-stage.motion-pill-item {
@@ -430,7 +432,8 @@
     background: rgba(20, 17, 27, 0.92);
     border-color: rgba(235, 177, 220, 0.24);
     backdrop-filter: blur(18px);
-  }}
+  }
+}
 
 /* A concrete speaking-skill explanation replaces decorative particle fields. */
 .ml-page .muni-dimensions-visual {

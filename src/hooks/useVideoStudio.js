@@ -282,7 +282,9 @@ export default function useVideoStudio({
       const measurement = await measureAudioBlob(audioBlob);
       if (measurement) fd.append('audioAnalysis', JSON.stringify(measurement));
       const saved = import.meta.env.PROD
-        ? await (await import('../lib/directUpload.js')).uploadRecordingDirect({
+        ? await (
+            await import('../lib/directUpload.js')
+          ).uploadRecordingDirect({
             blob: isAudioOnly ? audioBlob : videoBlob,
             kind: isAudioOnly ? 'audio' : 'video',
             title: sessionTitle,

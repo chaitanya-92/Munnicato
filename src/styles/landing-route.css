@@ -8,4 +8,7 @@
 @import './landing-navigation.css';
 @import './landing-editorial-width.css';
 
-.ml-page [data-animation-paused], .ml-page [data-animation-paused] * { animation-play-state: paused !important; }
+.ml-page [data-animation-paused],
+.ml-page [data-animation-paused] * {
+  animation-play-state: paused !important;
+}

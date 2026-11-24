@@ -44,9 +44,11 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
       setStatus({ connected: false, oauthConfigured: false });
       setLoadingRecords(false);
       setLibraryError('');
-      setError(import.meta.env.PROD
-        ? 'Munnicato is temporarily unavailable. Please try again shortly.'
-        : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
+      setError(
+        import.meta.env.PROD
+          ? 'Munnicato is temporarily unavailable. Please try again shortly.'
+          : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.',
+      );
     }
   };
 
@@ -67,14 +69,21 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
         await load();
         if (account.current !== owner) return;
       }
-      setLibraryError('Unable to refresh recordings. Your previously loaded sessions are still available.');
+      setLibraryError(
+        'Unable to refresh recordings. Your previously loaded sessions are still available.',
+      );
     } finally {
       if (requestId === libraryRequestId.current) setLoadingRecords(false);
     }
   };
 
   useEffect(() => {
-    if (!status?.connected || !needsRecordingLibrary(view) || loadedAccount.current === account.current) return;
+    if (
+      !status?.connected ||
+      !needsRecordingLibrary(view) ||
+      loadedAccount.current === account.current
+    )
+      return;
     void refreshRecords();
   }, [view, status?.connected, status?.user?.id]);
 

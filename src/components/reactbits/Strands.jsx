@@ -562,7 +562,10 @@ export default function Strands({
     const frame = (now) => {
       st.raf = 0;
       if (!st.visible || document.hidden || st.lost) return;
-      if (st.last && now - st.last < 32) { st.raf = requestAnimationFrame(frame); return; }
+      if (st.last && now - st.last < 32) {
+        st.raf = requestAnimationFrame(frame);
+        return;
+      }
       const p = propsRef.current;
       const dt = st.last ? clamp((now - st.last) / 1000, 0, 0.05) : 0;
       st.last = now;
@@ -680,13 +683,19 @@ export default function Strands({
       intersection = new IntersectionObserver((entries) => {
         st.visible = entries[entries.length - 1].isIntersecting;
         if (st.visible) wake();
-        else if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+        else if (st.raf) {
+          cancelAnimationFrame(st.raf);
+          st.raf = 0;
+        }
       });
       intersection.observe(container);
     }
     const onVisibility = () => {
       if (!document.hidden) wake();
-      else if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+      else if (st.raf) {
+        cancelAnimationFrame(st.raf);
+        st.raf = 0;
+      }
     };
     document.addEventListener('visibilitychange', onVisibility);
     wake();

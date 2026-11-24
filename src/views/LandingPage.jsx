@@ -257,17 +257,19 @@ export default function LandingPage({
                 <div className="ml-voice-canvas-core">
                   <div className="ml-window-strands ml-voice-orb" aria-hidden="true">
                     {!reduced ? (
-                      <React.Suspense fallback={<Mic2 size={46} strokeWidth={1.4} />}><Strands
-                        colors={['#e9a4ca', '#b9a2e4', '#edbfd7']}
-                        count={3}
-                        speed={0.42}
-                        glow={0.25}
-                        energy={0.36}
-                        glassSize={0.92}
-                        interactive={false}
-                        clickPulse={false}
-                        maxDevicePixelRatio={1.25}
-                      /></React.Suspense>
+                      <React.Suspense fallback={<Mic2 size={46} strokeWidth={1.4} />}>
+                        <Strands
+                          colors={['#e9a4ca', '#b9a2e4', '#edbfd7']}
+                          count={3}
+                          speed={0.42}
+                          glow={0.25}
+                          energy={0.36}
+                          glassSize={0.92}
+                          interactive={false}
+                          clickPulse={false}
+                          maxDevicePixelRatio={1.25}
+                        />
+                      </React.Suspense>
                     ) : (
                       <Mic2 size={46} strokeWidth={1.4} />
                     )}

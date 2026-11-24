@@ -77,18 +77,30 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
   }
   const progress = duration > 0 ? Math.max(0, Math.min(1, position / duration)) : 0;
   const clipId = useId();
-  const signalPath = useMemo(() => (peaks || []).map((peak, index) => {
-    const height = Math.max(1, peak * 76);
-    const x = (index * 384) / peaks.length;
-    const width = Math.max(0.5, 384 / peaks.length - 1.5);
-    return 'M' + x + ' ' + ((80 - height) / 2) + 'h' + width + 'v' + height + 'h-' + width + 'Z';
-  }).join(' '), [peaks]);
+  const signalPath = useMemo(
+    () =>
+      (peaks || [])
+        .map((peak, index) => {
+          const height = Math.max(1, peak * 76);
+          const x = (index * 384) / peaks.length;
+          const width = Math.max(0.5, 384 / peaks.length - 1.5);
+          return (
+            'M' + x + ' ' + (80 - height) / 2 + 'h' + width + 'v' + height + 'h-' + width + 'Z'
+          );
+        })
+        .join(' '),
+    [peaks],
+  );
   return (
     <div className="voice-waveform">
       {peaks ? (
         <div className="voice-waveform-signal">
           <svg viewBox="0 0 384 80" preserveAspectRatio="none" aria-hidden="true">
-            <defs><clipPath id={clipId}><rect x="0" y="0" width={384 * progress} height="80" /></clipPath></defs>
+            <defs>
+              <clipPath id={clipId}>
+                <rect x="0" y="0" width={384 * progress} height="80" />
+              </clipPath>
+            </defs>
             <path d={signalPath} fill="currentColor" opacity=".38" />
             <path d={signalPath} fill="var(--color-primary)" clipPath={'url(#' + clipId + ')'} />
           </svg>

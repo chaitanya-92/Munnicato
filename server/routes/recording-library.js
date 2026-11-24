@@ -32,7 +32,9 @@ export function registerRecordingLibraryRoutes(app, guard, client) {
 
   app.get('/api/recordings', guard, async (req, res, next) => {
     try {
-      res.set('Cache-Control', 'private,no-store').json((await firestoreLibrary.recordings(req.session.user.id)).map(out));
+      res
+        .set('Cache-Control', 'private,no-store')
+        .json((await firestoreLibrary.recordings(req.session.user.id)).map(out));
     } catch (e) {
       next(e);
     }

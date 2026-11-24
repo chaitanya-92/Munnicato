@@ -142,7 +142,8 @@
     min-height: 37px;
     height: 37px;
     padding-inline: 12px;
-  }}
+  }
+}
 @media (max-width: 650px) {
   .ml-page .ml-floating-header .ml-header-inner,
   .ml-page .ml-floating-header.is-compact .ml-header-inner {
@@ -155,8 +156,10 @@
   .ml-page .ml-floating-header .ml-header-cta {
     padding-inline: 11px !important;
     font-size: 11px !important;
-  }}
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn {
     transition: none;
-  }}
+  }
+}

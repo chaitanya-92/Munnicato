@@ -69,7 +69,10 @@ export default function TooltipLayer() {
     let frame = 0;
     const refresh = () => {
       if (!active.current || frame) return;
-      frame = requestAnimationFrame(() => { frame = 0; if (active.current) updatePosition(active.current); });
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (active.current) updatePosition(active.current);
+      });
     };
 
     document.addEventListener('mouseover', show, true);

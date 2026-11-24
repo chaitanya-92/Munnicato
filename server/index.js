@@ -275,7 +275,7 @@ app.post(
       if (process.env.OPENAI_API_KEY && audio && req.body.aiConsent === 'true') {
         try {
           const { default: OpenAI, toFile } = await import('openai');
-           const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
+          const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
           const ext = audio.mimetype.includes('mp4') ? 'm4a' : 'webm';
           const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
           const transcription = await ai.audio.transcriptions.create({
@@ -355,9 +355,14 @@ app.get('/api/health', (req, res) =>
 );
 const dist = resolve('dist');
 if (existsSync(dist)) {
-  app.use(express.static(dist, { setHeaders(res, path) {
-    if (/[/\\]assets[/\\][^/\\]+-[\w-]{8,}\.(js|css|woff2?|png|svg|webp|jpg|avif)$/.test(path)) res.setHeader('Cache-Control', 'public,max-age=31536000,immutable');
-  } }));
+  app.use(
+    express.static(dist, {
+      setHeaders(res, path) {
+        if (/[/\\]assets[/\\][^/\\]+-[\w-]{8,}\.(js|css|woff2?|png|svg|webp|jpg|avif)$/.test(path))
+          res.setHeader('Cache-Control', 'public,max-age=31536000,immutable');
+      },
+    }),
+  );
   app.get('*', (req, res, next) =>
     req.path.startsWith('/api/') || req.path.startsWith('/auth/')
       ? next()

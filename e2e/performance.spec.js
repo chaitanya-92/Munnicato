@@ -1,11 +1,24 @@
 import { test, expect } from '@playwright/test';
-test('practice routes avoid loading private recording metadata until it is needed', async ({ page }) => {
+test('practice routes avoid loading private recording metadata until it is needed', async ({
+  page,
+}) => {
   let libraryReads = 0;
   const errors = [];
-  page.on('pageerror', error => errors.push(error.message));
-  await page.route('**/api/status', route => route.fulfill({ json: { connected: true, oauthConfigured: true, user: { id: 'perf-test', name: 'Performance Test' } } }));
-  await page.route('**/api/settings', route => route.fulfill({ json: { enabled: false } }));
-  await page.route('**/api/recordings', route => { libraryReads++; return route.fulfill({ json: [] }); });
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      json: {
+        connected: true,
+        oauthConfigured: true,
+        user: { id: 'perf-test', name: 'Performance Test' },
+      },
+    }),
+  );
+  await page.route('**/api/settings', (route) => route.fulfill({ json: { enabled: false } }));
+  await page.route('**/api/recordings', (route) => {
+    libraryReads++;
+    return route.fulfill({ json: [] });
+  });
   await page.goto('/#studio');
   await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open profile' })).toBeVisible();

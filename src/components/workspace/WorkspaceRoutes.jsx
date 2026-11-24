@@ -1,9 +1,22 @@
 import React, { useSyncExternalStore } from 'react';
-import { StudioView, VoiceRecorderView, InsightsView, RecordingsView, VocabularyView, SettingsView, CoachView, PronunciationView, QuestionsView, SpeakingTopicsView } from '../../config/workspaceRoutes.js';
+import {
+  StudioView,
+  VoiceRecorderView,
+  InsightsView,
+  RecordingsView,
+  VocabularyView,
+  SettingsView,
+  CoachView,
+  PronunciationView,
+  QuestionsView,
+  SpeakingTopicsView,
+} from '../../config/workspaceRoutes.js';
 
 function LiveStudio({ timer, seconds, phase, ...props }) {
   const elapsed = useSyncExternalStore(timer.subscribe, timer.getSnapshot, timer.getSnapshot);
-  return <StudioView {...props} phase={phase} seconds={phase === 'recording' ? elapsed : seconds} />;
+  return (
+    <StudioView {...props} phase={phase} seconds={phase === 'recording' ? elapsed : seconds} />
+  );
 }
 export default function WorkspaceRoutes({ navigation, session, studio, preferences, library }) {
   const { view, navigate, logout } = navigation;
