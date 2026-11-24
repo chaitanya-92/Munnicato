@@ -30,7 +30,7 @@ import { registerQuestionAcademyRoutes } from './routes/question-academy.js';
 import { registerStoryRoutes } from './routes/stories.js';
 import { registerAdminRoutes } from './routes/admin.js';
 import { registerDictionaryRoutes } from './dictionary.js';
-import { isAdmin, accountAccess } from './admin-policy.js';
+import { isAdmin, accountAccess, adminEmails } from './admin-policy.js';
 import { getAccount, observeAccount } from './account-directory.js';
 
 const onVercel = Boolean(process.env.VERCEL);
@@ -89,7 +89,10 @@ const approvedEmails = new Set(
     .map((x) => x.trim().toLowerCase())
     .filter(Boolean),
 );
-const approved = (email) => emailAllowed(email, ACCESS_MODE, approvedEmails);
+// The explicitly configured owner can sign in even in invite mode; admin APIs still require verified Google identity.
+const ownerEmails=adminEmails();
+const workspaceEmails=new Set([...approvedEmails,...ownerEmails]);
+const approved = (email) => emailAllowed(email, ACCESS_MODE, workspaceEmails);
 const configured = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const oauth = () =>
   new google.auth.OAuth2(
@@ -161,7 +164,7 @@ app.get('/api/status',async(req,res,next)=>{
 app.get('/auth/google', (req, res) => {
   const destination = safeDestination(req.query.next);
   if (!configured()) return res.redirect(home('oauth_unconfigured', destination));
-  if (ACCESS_MODE !== 'public' && !approvedEmails.size)
+  if (ACCESS_MODE !== 'public' && !workspaceEmails.size)
     return res.redirect(home('no_approved_emails', destination));
   const attempt = newOAuthAttempt(destination);
   req.session.oauthAttempt = attempt;

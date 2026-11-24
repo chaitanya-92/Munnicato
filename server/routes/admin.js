@@ -1,5 +1,8 @@
 import { database } from '../firestore.js';
 import { accounts } from '../account-directory.js';
+import { limitRecordingUpload } from '../upload-limits.js';
+import { evaluateStoredTranscript } from '../transcription.js';
+import { publicProviderNames } from '../ai-provider.js';
 import { adminEmails,isAdmin,recentAdminAuth,canManageAccount,validAccountId,serializeAccount } from '../admin-policy.js';
 const audit=()=>database().collection('adminAudit');
 const count=async query=>(await query.count().get()).data().count;
@@ -14,6 +17,13 @@ export function registerAdminRoutes(app,guard,origin){
     if(!['GET','HEAD'].includes(req.method)&&(req.get('Origin')!==origin||req.get('X-Munnicato-Admin')!=='1'))return res.status(403).json({error:'Invalid admin request origin.'});
     next();
   };
+  app.post('/api/admin/check-coaching',guard,owner,limitRecordingUpload,async(req,res,next)=>{
+    try{
+      const result=await evaluateStoredTranscript({transcript:'I want to explain three steps clearly. First, prepare. Next, practice. Finally, review the result.',topic:'Synthetic service check'});
+      await log(req,'coaching_service_check');
+      res.set('Cache-Control','no-store').json({ok:result.analysisStatus==='complete',providers:publicProviderNames(),model:result.analysisModel||null,error:result.analysisError||null});
+    }catch(error){next(error);}
+  });
   app.get('/api/admin/overview',guard,owner,async(req,res,next)=>{
     try{
       const now=Date.now(),directory=accounts();

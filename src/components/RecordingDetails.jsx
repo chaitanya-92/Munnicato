@@ -92,7 +92,6 @@ export default function RecordingDetails({ record, close, remove, edit, onUpdate
 
       <div className="recording-details-body review-theater-body">
         <div className="review-theater-player">
-          {(!record.analysis||needsTranscript)&&<section className="rounded-lg border border-base-300 bg-base-100 p-3 space-y-3" aria-label="Transcript recovery"><h4 className="font-semibold text-sm">{needsTranscript?'Recover missing transcript':'Generate communication feedback'}</h4><p className="text-xs">{needsTranscript?'Recover this saved recording without recording it again. Video audio is extracted on your device at playback speed before sending it to the configured speech provider. Keep this window open.':'Use the existing stored transcript without uploading audio again.'}</p><ConsentField className="flex items-start gap-2 text-xs" checked={consent} onChange={setConsent} disabled={busy} title="I agree to AI processing" description={needsTranscript?'Audio and transcript text are processed by Groq (or OpenAI if configured).':'Only the stored transcript is sent to the configured AI provider.'}/><button className="btn btn-primary btn-sm w-full" disabled={!consent||busy} onClick={recover}>{busy?'Working…':needsTranscript?'Generate transcript & feedback':'Retry analysis'}</button>{busy&&<div role="status" className="space-y-2"><progress className="progress progress-primary w-full"/><p className="text-xs">{stage}</p></div>}{error&&<p role="alert" className="text-error text-xs">{error}</p>}</section>}
           <RecordingReview record={record} />
         </div>
         <aside
@@ -203,28 +202,8 @@ export default function RecordingDetails({ record, close, remove, edit, onUpdate
                 </section>
               )}
             </section>
-          ) : (
-            <section
-              className="recording-details-notice"
-              role="status"
-              aria-label="Analysis status"
-            >
-              <AlertCircle size={18} className="shrink-0 mt-0.5 text-primary" />
-              <div>
-                <strong className="block text-sm font-semibold mb-1">
-                  AI feedback unavailable
-                </strong>
-                <p>
-                  {record.analysisError ||
-                    'No AI transcript-based evaluation was saved for this recording.'}
-                </p>
-                <p className="text-xs text-base-content/60 mt-1">
-                  You can still listen, watch and manage this session. No score is shown without an
-                  analysis.
-                </p>
-              </div>
-            </section>
-          )}
+          ) : null}
+          {(!record.analysis||needsTranscript)&&<section className="rounded-lg border border-base-300 bg-base-100 p-3 space-y-3" aria-label="Transcript and feedback recovery"><h4 className="font-semibold text-sm">{needsTranscript?'Recover missing transcript':'Coaching feedback not yet generated'}</h4><p className="text-xs">{needsTranscript?'Recover this saved recording without recording it again. Video audio is extracted on your device at playback speed before sending it to the configured speech provider. Keep this window open.':record.analysisError||'Use the existing stored transcript without uploading audio again.'}</p><ConsentField className="flex items-start gap-2 text-xs" checked={consent} onChange={setConsent} disabled={busy} title="I agree to AI processing" description={needsTranscript?'Audio and transcript text are processed by Groq (or OpenAI if configured).':'Only the stored transcript is sent to the configured AI provider.'}/><button className="btn btn-primary btn-sm w-full" disabled={!consent||busy} onClick={recover}>{busy?'Working…':needsTranscript?'Generate transcript & feedback':'Retry analysis'}</button>{busy&&<div role="status" className="space-y-2"><progress className="progress progress-primary w-full"/><p className="text-xs">{stage}</p></div>}{error&&<p role="alert" className="text-error text-xs">{error}</p>}</section>}
           <p className="text-xs text-base-content/55">
             AI feedback, when available, is based on the recorded transcript and is not a validated
             measure of real-world speaking confidence.

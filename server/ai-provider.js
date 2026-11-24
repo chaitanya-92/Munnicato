@@ -21,3 +21,7 @@ export function mayFallback(error){return ['quota','configuration','unavailable'
 export function transcriptionOptions(provider){
  return {model:provider.transcriptionModel,...(provider.name==='groq'||provider.transcriptionModel==='whisper-1'?{response_format:'verbose_json',timestamp_granularities:['segment']}: {})};
 }
+
+// Only retry a missing/decommissioned model, never quota or credentials.
+export function isMissingModel(error){return Number(error?.status)===404||['model_not_found','model_decommissioned'].includes(String(error?.code||error?.error?.code||''));}
+export function evaluationModels(provider){return provider.name==='groq'?[...new Set([provider.evaluationModel,'openai/gpt-oss-20b','openai/gpt-oss-120b'])].slice(0,3):[provider.evaluationModel];}

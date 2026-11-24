@@ -87,7 +87,6 @@ function Transcript({ record, onSeek }) {
       {Array.isArray(record.findings) && record.findings.length > 0 && (
         <EvidenceList findings={record.findings} onSeek={onSeek} />
       )}
-      {text && record.analysisError && <p role="status" className="text-xs text-base-content/70">{record.analysisError}</p>}
       {record.analysis && <section className="transcript-coaching" aria-label="Transcript coaching suggestions"><h4><Sparkles size={16}/> Improve your delivery</h4><p>{record.analysis.summary}</p>{record.analysis.improvements?.length > 0 && <ul>{record.analysis.improvements.map((tip,index)=><li key={index}>{tip}</li>)}</ul>}{record.analysis.corrections?.length > 0 && <div className="transcript-corrections">{record.analysis.corrections.map((item,index)=><article key={index}><p><strong>Original:</strong> {item.original}</p><p><strong>Try:</strong> {item.better}</p><p>{item.why}</p></article>)}</div>}{record.analysis.nextExercise && <p><strong>Next exercise:</strong> {record.analysis.nextExercise}</p>}</section>}
       {segments.length === 0 && record.transcript && (
         <p className="text-xs text-base-content/50">

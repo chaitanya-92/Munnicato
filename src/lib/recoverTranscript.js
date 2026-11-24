@@ -25,6 +25,7 @@ export async function recoverTranscript(record,onStage,onUpdate){
   onStage('Generating feedback from stored transcript…');
   current=await request('/api/recordings/'+encodeURIComponent(current.id)+'/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({consent:true})});
   onUpdate(current);
+  if(!current.analysis)throw Error(current.analysisError||'Coaching is unavailable. Retry analysis when the service is ready.');
  }
  return current;
 }
