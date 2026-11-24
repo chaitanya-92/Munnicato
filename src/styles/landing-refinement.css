@@ -1,14 +1,14 @@
 /* Landing refinement: restrained Beast-style rhythm, Munnicato's own palette.
    Loaded last so breakpoints from older landing styles cannot resize the text. */
 .ml-page {
-  --ml-refine-ink: #f4f0f5;
-  --ml-refine-soft: #bbb5c1;
-  --ml-refine-line: #3b313e;
+  --ml-refine-ink: var(--muni-text);
+  --ml-refine-soft: var(--muni-muted);
+  --ml-refine-line: var(--muni-border);
   font-size: 14px;
   line-height: 1.58;
 }
 .ml-page :is(h1, h2, h3) {
-  font-weight: 575;
+  font-weight: 500;
   letter-spacing: -0.037em;
   text-wrap: balance;
 }
@@ -16,16 +16,16 @@
   font-weight: 400;
 }
 .ml-page strong {
-  font-weight: 610;
+  font-weight: 600;
 }
 .ml-page em {
-  color: #e7a2c8;
+  color: var(--muni-accent);
   font-weight: inherit;
 }
 .ml-page .ml-kicker,
 .ml-page .ml-eyebrow {
   font-size: 10px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: 0.1em;
 }
 .ml-page .ml-header {
@@ -47,12 +47,12 @@
 }
 .ml-page .ml-header-cta {
   font-size: 12px;
-  font-weight: 590;
+  font-weight: 500;
 }
 .ml-page .ml-hero {
   min-height: 0;
   padding: 73px 30px 34px;
-  background: linear-gradient(160deg, #17121b 0%, #121018 55%, #111018 95%);
+  background: linear-gradient(160deg, var(--muni-surface) 0%, var(--muni-surface) 55%, var(--muni-surface) 95%);
 }
 .ml-page .ml-hero::before {
   opacity: 0.16;
@@ -64,7 +64,7 @@
 }
 .ml-page .ml-hero h1 {
   font-size: clamp(2.9rem, 4.2vw, 4.45rem);
-  font-weight: 590;
+  font-weight: 500;
   line-height: 1.13;
   letter-spacing: -0.049em;
   margin: 17px 0 18px;
@@ -74,7 +74,7 @@
   font-size: clamp(0.98rem, 1.13vw, 1.06rem);
   line-height: 1.72;
   max-width: 520px;
-  color: #bab4c1;
+  color: var(--muni-muted);
 }
 .ml-page .ml-hero-actions {
   margin-top: 26px;
@@ -85,7 +85,7 @@
   min-height: 43px;
   padding-inline: 17px;
   font-size: 12px;
-  font-weight: 610;
+  font-weight: 600;
   box-shadow: none;
 }
 .ml-page .ml-hero-trust {
@@ -109,26 +109,26 @@
 }
 .ml-page .ml-hero-preview {
   transform: none;
-  border-color: #59435a;
+  border-color: var(--muni-control-border);
   border-radius: 13px;
-  box-shadow: 0 22px 58px #0005;
+  box-shadow: 0 22px 58px rgb(0 0 0 / 0.20);
 }
 .ml-page .ml-window-stage-center strong {
   font-size: 1.1rem;
-  font-weight: 585;
+  font-weight: 500;
 }
 .ml-page .ml-window-toolbar {
   font-weight: 600;
 }
 .ml-page .ml-window-progress strong {
-  font-weight: 570;
+  font-weight: 500;
 }
 .ml-page .ml-hero-float {
-  font-weight: 550;
+  font-weight: 500;
 }
 .ml-page .ml-metrics {
-  background: #151219;
-  border-color: #39303b;
+  background: var(--muni-surface);
+  border-color: var(--muni-border);
 }
 .ml-page .ml-metric {
   min-height: 120px;
@@ -138,14 +138,14 @@
 .ml-page .ml-metric strong {
   font-size: clamp(1.85rem, 2.55vw, 2.55rem);
   line-height: 1.17;
-  font-weight: 570;
+  font-weight: 500;
   letter-spacing: -0.033em;
 }
 .ml-page .ml-metric > span {
   font-size: 11px;
 }
 .ml-page .ml-metric + .ml-metric {
-  border-color: #39303b;
+  border-color: var(--muni-border);
 }
 /* Logo Loop: icon + product-capability label, never implying external logos.
    Two equal groups translate exactly one group width for a seamless loop. */
@@ -154,8 +154,8 @@
   align-items: center;
   height: 78px;
   overflow: hidden;
-  background: #151119;
-  border-bottom: 1px solid #3d2e3d;
+  background: var(--muni-surface);
+  border-bottom: 1px solid var(--muni-control-border);
   mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
 }
 .ml-page .ml-logo-loop-track {
@@ -182,15 +182,15 @@
   align-items: center;
   gap: 12px;
   flex: none;
-  color: #c9bac8;
+  color: var(--muni-accent);
   font-size: 13px;
-  font-weight: 530;
+  font-weight: 500;
   letter-spacing: 0;
   white-space: nowrap;
   text-transform: none;
 }
 .ml-page .ml-logo-loop-item svg {
-  color: #d48bad;
+  color: var(--muni-accent);
   flex: none;
   opacity: 0.95;
 }
@@ -204,11 +204,11 @@
   max-width: 350px;
   padding: 9px 13px;
   cursor: pointer;
-  color: #faf1f9;
-  background: #221a27;
-  border: 1px solid #71536f;
+  color: var(--muni-text);
+  background: var(--muni-surface);
+  border: 1px solid var(--muni-control-border);
   border-radius: 12px;
-  box-shadow: 0 14px 42px #0005;
+  box-shadow: 0 14px 42px rgb(0 0 0 / 0.20);
   text-align: left;
   transition:
     background 0.2s,
@@ -216,12 +216,12 @@
     transform 0.2s;
 }
 .ml-page .ml-voice-pill:hover {
-  background: #322339;
-  border-color: #d28ab5;
+  background: var(--muni-selected);
+  border-color: var(--muni-accent);
   transform: translateY(-2px);
 }
 .ml-page .ml-voice-pill:focus-visible {
-  outline: 2px solid #f3b9d9;
+  outline: 2px solid var(--muni-accent);
   outline-offset: 3px;
 }
 .ml-page .ml-voice-pill-mic {
@@ -231,9 +231,9 @@
   width: 34px;
   height: 34px;
   border-radius: 9px;
-  border: 1px solid #8c567c;
-  background: #623650;
-  color: #ffc3e0;
+  border: 1px solid var(--muni-control-border);
+  background: var(--muni-selected);
+  color: var(--muni-accent);
 }
 .ml-page .ml-voice-pill-label {
   min-width: 0;
@@ -243,12 +243,12 @@
   gap: 1px;
 }
 .ml-page .ml-voice-pill-label strong {
-  font-weight: 615;
+  font-weight: 600;
   font-size: 12px;
   line-height: 1.4;
 }
 .ml-page .ml-voice-pill-label > span {
-  color: #bba8bf;
+  color: var(--muni-accent);
   font-size: 10px;
   white-space: nowrap;
 }
@@ -264,12 +264,12 @@
   height: var(--wave-height);
   width: 3px;
   border-radius: 3px;
-  background: #da8cba;
+  background: var(--muni-accent);
   transform-origin: center;
   animation: ml-voice-pill-wave 1s ease-in-out var(--wave-delay) infinite alternate;
 }
 .ml-page .ml-voice-pill-arrow {
-  color: #d5acc7;
+  color: var(--muni-accent);
   flex: none;
 }
 .ml-page .ml-voice-pill--hero {
@@ -302,7 +302,7 @@
     .ml-final-call h2
   ) {
   font-size: clamp(2.1rem, 3.25vw, 3.45rem);
-  font-weight: 565;
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.043em;
   margin: 15px 0 14px;
@@ -329,19 +329,19 @@
   padding: 22px;
   gap: 12px;
   border-radius: 10px;
-  border-color: #403543;
-  background: #1c1822;
+  border-color: var(--muni-border);
+  background: var(--muni-surface);
   box-shadow: none;
 }
 .ml-page .ml-overview-card:hover {
   box-shadow: none;
-  border-color: #956a88;
+  border-color: var(--muni-accent);
   transform: translateY(-2px);
 }
 .ml-page .ml-overview-card h3 {
   margin-top: 16px;
   font-size: 1.14rem;
-  font-weight: 580;
+  font-weight: 500;
   letter-spacing: -0.022em;
 }
 .ml-page .ml-overview-card p {
@@ -350,7 +350,7 @@
 }
 .ml-page .ml-overview-card-top {
   font-size: 9px;
-  font-weight: 630;
+  font-weight: 600;
 }
 .ml-page .ml-feature-row {
   max-width: 1320px;
@@ -379,7 +379,7 @@
 }
 .ml-page .ml-map-section {
   padding: 76px 30px 84px;
-  background: #15121a;
+  background: var(--muni-surface);
 }
 .ml-page .ml-map-heading {
   max-width: 1270px;
@@ -391,8 +391,8 @@
 /* The flow stays interactive, but the giant dark wrapper/card is removed. */
 .ml-page .ml-pipeline-section {
   padding: 83px 26px 77px;
-  background: #141119;
-  border-block: 1px solid #332a36;
+  background: var(--muni-surface);
+  border-block: 1px solid var(--muni-border);
 }
 .ml-page .ml-pipeline-inner {
   max-width: 1250px;
@@ -409,11 +409,11 @@
 }
 .ml-page .ml-pipeline-topline {
   border: 0;
-  border-bottom: 1px solid #433344;
+  border-bottom: 1px solid var(--muni-control-border);
   background: transparent;
   padding: 11px 0 14px;
   font-size: 9px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .ml-page .ml-pipeline-canvas {
   background: none;
@@ -425,41 +425,41 @@
 }
 .ml-page .ml-pipeline-node {
   border-radius: 10px;
-  border-color: #5a485a;
-  background: #211b25;
+  border-color: var(--muni-control-border);
+  background: var(--muni-surface);
   box-shadow: none;
 }
 .ml-page .ml-pipeline-node:is(:hover, :focus-visible, .is-selected) {
   box-shadow: none;
-  background: #302331;
+  background: var(--muni-surface-secondary);
 }
 .ml-page .ml-pipeline-node > strong {
-  font-weight: 610;
+  font-weight: 600;
   font-size: 13px;
 }
 .ml-page .ml-pipeline-node-index {
-  font-weight: 580;
+  font-weight: 500;
 }
 .ml-page .ml-pipeline-detail {
   background: transparent;
-  border-top: 1px solid #433344;
+  border-top: 1px solid var(--muni-control-border);
   padding: 18px 0;
   min-height: 106px;
 }
 .ml-page .ml-pipeline-detail-kicker {
-  font-weight: 580;
+  font-weight: 500;
 }
 .ml-page .ml-pipeline-detail-copy strong {
   font-weight: 600;
 }
 .ml-page .ml-pipeline-footer {
   background: transparent;
-  border-top: 1px solid #433344;
+  border-top: 1px solid var(--muni-control-border);
   padding: 11px 0;
 }
 .ml-page .ml-transform-section {
   padding: 80px 24px;
-  background: #17121b;
+  background: var(--muni-surface);
 }
 .ml-page .ml-transform-heading {
   margin-bottom: 31px;
@@ -479,14 +479,14 @@
 }
 .ml-page .ml-transform-paper strong,
 .ml-page .ml-transform-result > strong {
-  font-weight: 590;
+  font-weight: 500;
   letter-spacing: -0.028em;
 }
 .ml-page .ml-transform-stage-title {
-  font-weight: 580;
+  font-weight: 500;
 }
 .ml-page .ml-parallax-description strong {
-  font-weight: 580;
+  font-weight: 500;
 }
 .ml-page .ml-faq {
   max-width: 1250px;
@@ -497,7 +497,7 @@
   background: transparent;
 }
 .ml-page .ml-faq-item .collapse-title {
-  font-weight: 550;
+  font-weight: 500;
 }
 .ml-page .ml-final-call {
   padding: 84px 26px 88px;

@@ -61,3 +61,5 @@
 html, body { font-family: var(--muni-font-sans); }
 button, input, textarea, select { font-family: inherit; }
 :where(code,kbd,pre,samp,.font-mono,.muni-timecode) { font-family: var(--muni-font-mono); font-variant-numeric: tabular-nums; }
+
+.theme-palette-previews{display:flex;gap:8px;flex-wrap:wrap}.theme-palette-preview{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--muni-border);border-radius:var(--muni-radius-control);background:var(--muni-page);color:var(--muni-text);font-size:12px;font-weight:500}.theme-palette-swatches{display:flex;gap:3px}.theme-palette-swatches i{width:14px;height:14px;border-radius:50%;border:1px solid var(--muni-border);background:var(--muni-surface)}.theme-palette-swatches i:nth-child(2){background:var(--muni-accent)}.theme-palette-swatches i:nth-child(3){background:var(--muni-selected)}
