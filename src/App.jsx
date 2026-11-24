@@ -71,6 +71,7 @@ export default function App() {
   const dismissOverview = () => {setOverviewDismissed(true);try{localStorage.setItem('munnicato-overview-v1','seen');}catch{}};
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
   const [settingsShortcut, setSettingsShortcut] = useState(null);
+  const [dailyLibraryEntry,setDailyLibraryEntry]=useState(null);
   const [practiceChoice, setPracticeChoice] = useState(null),
     [speakingTopic, setSpeakingTopic] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
@@ -221,6 +222,7 @@ export default function App() {
       release();
     }
     setMobileNavOpen(false);
+    if(next==='daily-plan')setDailyLibraryEntry(null);
     setView(next);
     window.history.pushState(null, '', '#' + next);
     window.scrollTo(0, 0);
@@ -266,6 +268,7 @@ export default function App() {
         release();
       }
       setMobileNavOpen(false);
+      if(next==='daily-plan')setDailyLibraryEntry(null);
       setView(next);
       window.scrollTo(0, 0);
     };
@@ -401,7 +404,7 @@ export default function App() {
             transition={{ duration: prefersReduced ? 0 : 0.14, ease: 'easeOut' }}
           >
             <WorkspaceRoutes
-              navigation={{ view, navigate, logout }}
+              navigation={{ view, navigate, logout, dailyLibraryEntry, openLearningLibrary:kind=>{if(navigate('daily-plan')!==false)setDailyLibraryEntry(kind);} }}
               session={{
                 status,
                 voicePractice,
@@ -490,6 +493,7 @@ export default function App() {
                 setVisibleCount,
                 refreshRecords,
                 loadingRecords,
+                libraryError,
                 editSavedRecording,
                 confirmDelete,
               }}

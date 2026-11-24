@@ -1,6 +1,5 @@
 import { database, firestoreLearning } from '../firestore.js';
-import { DEFAULT_GOALS, GOAL_LIMITS, normalizeGoals } from '../../src/config/dailyPractice.js';
-import { FieldValue } from 'firebase-admin/firestore';
+import { GOAL_LIMITS, normalizeGoals } from '../../src/config/dailyPractice.js';
 const validDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().startsWith(date);
 const empty=()=>({questions:[],words:[],phrases:[],mouthMinutes:0});
 function readProgress(data={}) {
@@ -14,7 +13,7 @@ export function registerDailyPracticeRoutes(app,guard){
       const {goals,day}=refs(req);
       const [g,d,old]=await Promise.all([goals.get(),day.get(),firestoreLearning.get(req.session.user.id,req.params.date)]);
       const progress=readProgress(d.data());
-      progress.words=[...new Set([...progress.words,...(old.practicedWords||[])])];
+      progress.words=Array.isArray(old.practicedWords)?[...new Set(old.practicedWords)]:progress.words;
       res.set('Cache-Control','private,no-store').json({goals:normalizeGoals(g.data()),progress});
     }catch(error){next(error);}
   });
@@ -39,7 +38,7 @@ export function registerDailyPracticeRoutes(app,guard){
         const value=readProgress(snap.data());
         if(validMouth)value.mouthMinutes=minutes;
         else{
-          if(kind==='words')value.words=[...new Set([...value.words,...(legacy.data()?.practicedWords||[])])];
+          if(kind==='words'&&Array.isArray(legacy.data()?.practicedWords))value.words=[...new Set(legacy.data().practicedWords)];
           const set=new Set(value[kind]);
           if(done)set.add(id);else set.delete(id);
           if(set.size>200)throw Object.assign(new Error('Daily practice limit reached.'),{status:400});

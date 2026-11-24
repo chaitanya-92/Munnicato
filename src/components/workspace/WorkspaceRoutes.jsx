@@ -20,7 +20,7 @@ function LiveStudio({ timer, seconds, phase, ...props }) {
   );
 }
 export default function WorkspaceRoutes({ navigation, session, studio, preferences, library }) {
-  const { view, navigate, logout } = navigation;
+  const { view, navigate, logout, dailyLibraryEntry, openLearningLibrary } = navigation;
   const {
     status,
     voicePractice,
@@ -109,12 +109,13 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     setVisibleCount,
     refreshRecords,
     loadingRecords,
+    libraryError,
     editSavedRecording,
     confirmDelete,
   } = library;
   return (
     <>
-      {view === 'daily-plan' && <DailyPracticeView key={status?.user?.id || 'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} navigate={navigate} onPractice={setPracticeChoice}/>}
+      {view === 'daily-plan' && <DailyPracticeView key={status?.user?.id || 'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} libraryError={libraryError} refreshRecords={refreshRecords} initialKind={dailyLibraryEntry} navigate={navigate} onPractice={setPracticeChoice}/>}
       {view === 'studio' && (
         <LiveStudio
           timer={timer}
@@ -238,11 +239,11 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
         />
       )}
       {view === 'vocabulary' && (
-        <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} onOpenLibrary={()=>navigate('daily-plan')} />
+        <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} onOpenLibrary={()=>openLearningLibrary('words')} />
       )}
       {view === 'questions' && (
         <QuestionsView
-          onOpenLibrary={()=>navigate('daily-plan')}
+          onOpenLibrary={()=>openLearningLibrary('questions')}
           connected={status?.connected}
           userId={status?.user?.id || 'guest'}
           onPractice={setPracticeChoice}
