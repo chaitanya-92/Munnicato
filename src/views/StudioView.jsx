@@ -340,7 +340,7 @@ export default function StudioView({
               <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="I agree to required transcription" description={status.aiConfigured === false ? 'Transcription is unavailable. You can download your local recording, but saving to the library requires transcription.' : 'Saving sends audio to OpenAI for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in your Google Drive.'} />
             </div>
           )}
-          {inReview && status?.aiConfigured===false && <a className="btn btn-outline btn-sm" href={exportKind==='audio'?audioUrl:videoUrl} download="munnicato-recording">Download local backup</a>}
+          {inReview && !saving && (exportKind==='audio'?audioUrl:videoUrl) && <a className="btn btn-ghost btn-sm" href={exportKind==='audio'?audioUrl:videoUrl} download={exportKind==='audio'?'munnicato-audio':'munnicato-recording.'+(videoBlob?.type.includes('mp4')?'mp4':'webm')}>Download local backup</a>}
           {inReview && saving && <UploadProgress state={uploadStatus}/>}
           <StudioCaptureDock
             {...{
