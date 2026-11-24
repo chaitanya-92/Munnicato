@@ -39,3 +39,5 @@
   .ml-page .ml-voice-wave i, .ml-page .ml-hero-trust i { animation: none !important; }
   .ml-page .ml-floating-header.is-compact .ml-header-inner { backdrop-filter: none; }
 }
+
+.ml-page .ml-performance-orb:has(.strands-container canvas) .ml-static-voice-orb { visibility: hidden; }

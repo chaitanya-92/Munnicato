@@ -44,11 +44,20 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
     update();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
-  
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+  const scrollFromMobile = (target) => {
+    setMobileMenuOpen(false);
+    scrollTo(target);
+  };
   return (
       <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
         <motion.div
-          layout
+          layout={!reduced && window.matchMedia('(min-width: 800px) and (pointer: fine)').matches}
           transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
           className="ml-header-inner"
         >

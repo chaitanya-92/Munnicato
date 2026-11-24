@@ -12,7 +12,8 @@
     "format": "prettier --write \"src/**/*.{js,jsx,css}\" \"server/**/*.js\" \"tests/**/*.js\" \"e2e/**/*.js\" \"vite.config.js\" \"playwright.config.js\"",
     "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"server/**/*.js\" \"tests/**/*.js\" \"e2e/**/*.js\" \"vite.config.js\" \"playwright.config.js\"",
     "test:e2e": "playwright test",
-    "build:report": "node scripts/report-bundle.mjs"
+    "build:report": "node scripts/report-bundle.mjs",
+    "benchmark:mobile": "node scripts/benchmark-mobile.mjs"
   },
   "engines": {
     "node": ">=20"

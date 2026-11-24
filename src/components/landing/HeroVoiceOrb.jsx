@@ -13,7 +13,7 @@ function HeroVoiceOrb() {
     let idle = null, timeout = null, observer = null, disposed = false;
     const schedule = () => {
       if (idle !== null || timeout !== null || disposed) return;
-      const run = () => { if (!disposed && query.matches && !document.hidden) setEnabled(true); };
+      const run = () => { idle = null; timeout = null; if (!disposed && query.matches && !document.hidden) setEnabled(true); };
       if ('requestIdleCallback' in window) idle = window.requestIdleCallback(run, { timeout: 1800 });
       else timeout = window.setTimeout(run, 350);
     };

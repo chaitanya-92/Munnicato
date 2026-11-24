@@ -73,16 +73,6 @@ export default function LandingPage({
       behavior: reduced ? 'instant' : 'smooth',
       block: 'start',
     }), [reduced]);
-  return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, []);
-  const scrollFromMobile = (target) => {
-    setMobileMenuOpen(false);
-    scrollTo(target);
-  };
   return (
     <div ref={root} className="ml-page" data-testid="landing-page">
       <LandingHeader connected={connected} onOpenWorkspace={onOpenWorkspace} scrollTo={scrollTo} />
@@ -140,7 +130,7 @@ export default function LandingPage({
               <div
                 className="ml-hero-preview ml-voice-canvas"
                 role="img"
-                aria-label="Munnicato voice studio illustration, ready to practice, with an animated voice orb and a record reflect improve sequence"
+                aria-label="Munnicato voice studio illustration, ready to practice, with a voice orb and a record reflect improve sequence"
               >
                 <div className="ml-voice-canvas-header">
                   <span className="ml-voice-canvas-brand">
