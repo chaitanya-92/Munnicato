@@ -9,12 +9,14 @@ import {
   MessageCircleQuestion,
   Lightbulb,
   Settings2,
+  AudioLines,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
   { id: 'studio', label: 'Studio', icon: Video, description: 'Video practice' },
   { id: 'voice', label: 'Voice Recorder', icon: Mic, description: 'Audio-only practice' },
   { id: 'coach', label: 'Coach', icon: GraduationCap, description: 'Exercises and guidance' },
+  { id: 'pronunciation', label: 'Pronunciation Studio', icon: AudioLines, description: 'Mouth movements and vocal projection' },
   { id: 'topics', label: 'Speaking Topics', icon: Lightbulb, description: 'Random 5-minute talks' },
   {
     id: 'vocabulary',
@@ -50,3 +52,10 @@ export const NAV_ITEMS = [
 ];
 
 export const isView = (name) => name === 'welcome' || NAV_ITEMS.some(({ id }) => id === name);
+
+export const NAV_GROUPS = [
+  { label: 'Practice', items: ['studio', 'voice', 'coach', 'pronunciation', 'topics'] },
+  { label: 'Learn', items: ['vocabulary', 'questions'] },
+  { label: 'Your activity', items: ['insights', 'recordings', 'audio-recordings'] },
+  { label: 'Account', items: ['settings'] },
+];

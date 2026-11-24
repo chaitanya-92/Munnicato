@@ -2,15 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { LayoutGroup } from 'motion/react';
 import { SlidingIndicator } from './motion/PremiumMotion.jsx';
 import { X, Mic2 } from 'lucide-react';
-import { NAV_ITEMS } from '../config/navigation.js';
+import { NAV_ITEMS, NAV_GROUPS } from '../config/navigation.js';
 import Logo from './Logo.jsx';
-
-const NAV_GROUPS = [
-  { label: 'Practice', items: ['studio', 'voice', 'coach', 'topics'] },
-  { label: 'Learn', items: ['vocabulary', 'questions'] },
-  { label: 'Your activity', items: ['insights', 'recordings', 'audio-recordings'] },
-  { label: 'Account', items: ['settings'] },
-];
 
 export function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   const groupId = useId();

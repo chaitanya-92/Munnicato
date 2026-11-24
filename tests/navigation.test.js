@@ -17,6 +17,7 @@ test('sidebar entries are unique and have real routes', () => {
     'studio',
     'voice',
     'coach',
+    'pronunciation',
     'topics',
     'vocabulary',
     'questions',
