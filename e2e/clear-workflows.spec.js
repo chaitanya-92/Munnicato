@@ -40,3 +40,17 @@ test('vocabulary uses one daily goal and searchable library',async({page})=>{
  await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
  await expect(page.locator('body').evaluate(el=>el.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+
+test('vocabulary displays sourced meanings, examples and written pronunciation',async({page})=>{
+ await setup(page);
+ await page.route('**/api/dictionary/*',r=>r.fulfill({json:{phonetics:[{text:'/kəˌmjuːnɪˈkeɪʃən/',audio:null}],senses:[{part:'noun',definition:'The exchange of information.',example:'Clear communication helps a team.'}],license:'https://creativecommons.org/licenses/by-sa/3.0/'}}));
+ await page.goto('/#vocabulary');
+ await expect(page.getByRole('region',{name:'How to learn a word'})).toBeVisible();
+ await page.getByRole('button',{name:/Full library/}).click();
+ await page.getByRole('textbox',{name:'Search vocabulary'}).fill('communication');
+ await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
+ await expect(page.getByText('/kəˌmjuːnɪˈkeɪʃən/',{exact:true})).toBeVisible();
+ await expect(page.getByText('The exchange of information.',{exact:true})).toBeVisible();
+ await expect(page.getByText('“Clear communication helps a team.”',{exact:true})).toBeVisible();
+});

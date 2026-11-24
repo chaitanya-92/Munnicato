@@ -10,14 +10,17 @@ const clean=(value,max=500)=>typeof value==='string'?value.trim().slice(0,max):'
 export function safeAudio(value){
  try{const url=new URL(value?.startsWith('//')?'https:'+value:value);return url.protocol==='https:'&&!url.username&&!url.password&&['api.dictionaryapi.dev','upload.wikimedia.org'].includes(url.hostname)?url.href:null;}catch{return null;}
 }
+function safeLicense(value){try{const url=new URL(value);return url.protocol==='https:'&&url.hostname==='creativecommons.org'&&!url.username&&!url.password?url.href:null;}catch{return null;}}
 export function normalizeEntry(raw){
  const entries=Array.isArray(raw)?raw:[];
  const senses=[],phonetics=[];
+ let license=null;
  for(const entry of entries.slice(0,8)){
+  license ||= safeLicense(entry.license?.url);
   const candidates=Array.isArray(entry.phonetics)?entry.phonetics:[];
   for(const p of [...candidates,{text:entry.phonetic}]){
    const text=clean(p?.text,100),audio=safeAudio(p?.audio);
-   if((text||audio)&&!phonetics.some(item=>item.text===text&&item.audio===audio))phonetics.push({text,audio});
+   if((text||audio)&&!phonetics.some(item=>item.text===text&&item.audio===audio))phonetics.push({text,audio,license:safeLicense(p?.license?.url)});
   }
   for(const meaning of (Array.isArray(entry.meanings)?entry.meanings:[])){
    const part=clean(meaning?.partOfSpeech,40);
@@ -28,7 +31,7 @@ export function normalizeEntry(raw){
    }
   }
  }
- return {phonetics:phonetics.slice(0,6),senses:senses.slice(0,8)};
+ return {phonetics:phonetics.slice(0,6),senses:senses.slice(0,8),license};
 }
 export async function lookupWord(word,fetcher=fetch){
  if(!validWord(word))throw Object.assign(new Error('Word is not in the learning library.'),{status:404});
@@ -38,7 +41,7 @@ export async function lookupWord(word,fetcher=fetch){
  if(pending.size>=MAX_PENDING)throw Object.assign(new Error('Dictionary is busy. Please retry.'),{status:503});
  const job=(async()=>{
   const response=await fetcher('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(word),{signal:AbortSignal.timeout(6500),redirect:'error',headers:{Accept:'application/json'}});
-  if(response.status===404)return {phonetics:[],senses:[]};
+  if(response.status===404)return {phonetics:[],senses:[],license:null};
   if(!response.ok)throw Object.assign(new Error('Dictionary is temporarily unavailable.'),{status:503});
   const raw=await response.text();
   if(raw.length>1000000)throw Error('Dictionary response exceeds limit');

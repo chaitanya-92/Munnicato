@@ -402,6 +402,8 @@ export default function App() {
       )}
       <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
         {tourInProgress && !tourOpen && !assistantOpen && !practiceBlocked && <div className="workspace-tour-resume"><span>Continue exploring Munnicato</span><button type="button" className="btn btn-outline btn-sm" onClick={openTour}>Resume guide</button><button type="button" className="btn btn-ghost btn-sm" onClick={finishTour}>End guide</button></div>}
+        {!practiceBlocked && view==='questions' && <PageHint id="questions" title="How to practice better questions" steps={['Explore a conversation question','Read it aloud and consider a natural follow-up','Practice asking and answering in your own words']}/>}
+        {!practiceBlocked && ['recordings','audio-recordings'].includes(view) && <PageHint key={view} id={view} title="How to review your recordings" steps={['Open a saved session','Replay or review its transcript when available','Choose one improvement for your next practice']}/>}
         {view==='studio' && phase==='idle' && !practiceBlocked && <PageHint id="studio" title="Your first recording" steps={['Choose a speaking focus or use free practice','Enable your camera, then start recording','Review your video and save to Google Drive']}/>}
         {['studio','daily-plan'].includes(view) && !overviewDismissed && !tourInProgress && !practiceBlocked && phase==='idle' && <MobileProductOverview onTour={openTour} onDismiss={dismissOverview}/>}
         {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
