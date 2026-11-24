@@ -1,8 +1,9 @@
 import LandingShell from './components/landing/LandingShell.jsx';
 import ProductLoader from './components/ui/ProductLoader.jsx';
-import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { request } from './lib/api.js';
 import { uiStore, uiActions } from './store/uiStore.js';
+import { applyDocumentTheme } from './lib/themePreference.js';
 import { isView } from './config/navigation.js';
 
 const loadLanding = () => import('./views/LandingPage.jsx');
@@ -25,6 +26,7 @@ function StartupFallback() {
 export default function Bootstrap() {
   const [mode, setMode] = useState(initialMode);
   const [status, setStatus] = useState(null);
+  useLayoutEffect(() => { if (mode === 'workspace') applyDocumentTheme(uiStore.getState().theme); }, [mode]);
   useEffect(() => {
     if (mode === 'workspace') return;
     let active = true;

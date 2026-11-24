@@ -18,7 +18,7 @@
 }
 .workspace-shell #studio .studio-dock-consent .studio-consent-on {
   font-size: 9px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-success);
 }
 .workspace-shell #studio .studio-consent-panel {
@@ -52,7 +52,7 @@
 }
 .workspace-shell #studio .studio-consent-choice strong {
   font-size: 11.5px;
-  font-weight: 640;
+  font-weight: 600;
   color: var(--color-base-content);
 }
 .workspace-shell #studio .studio-consent-choice small {

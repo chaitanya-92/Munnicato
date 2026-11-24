@@ -20,7 +20,7 @@
   overflow: hidden;
   background: var(--lc-bg);
   color: var(--color-base-content);
-  box-shadow: 0 19px 50px rgba(0, 0, 0, 0.32);
+  box-shadow: 0 19px 50px rgb(0 0 0 / 0.20);
   animation: none !important;
   transform-origin: right bottom;
 }
@@ -126,7 +126,7 @@
 }
 .workspace-shell .learning-companion-compact-label strong {
   font-size: 11.5px;
-  font-weight: 700;
+  font-weight: 600;
   white-space: nowrap;
 }
 .workspace-shell .learning-companion-compact-label small {
@@ -193,7 +193,7 @@
 }
 .workspace-shell .learning-companion-heading strong {
   font-size: 11px;
-  font-weight: 720;
+  font-weight: 600;
 }
 .workspace-shell .learning-companion-heading small {
   color: var(--lc-muted);
@@ -211,14 +211,14 @@
   font-size: 9px;
   color: var(--color-primary);
   letter-spacing: 0.12em;
-  font-weight: 750;
+  font-weight: 600;
   margin: 3px 0 8px;
 }
 .workspace-shell .learning-companion .learning-nudge-word {
   color: var(--color-base-content);
   font-size: clamp(16px, 1.65vw, 19px);
   line-height: 1.3;
-  font-weight: 690;
+  font-weight: 600;
   letter-spacing: -0.02em;
   margin: 0;
 }
@@ -259,7 +259,7 @@
   background: var(--color-primary);
   color: var(--color-primary-content);
   font-size: 11px;
-  font-weight: 680;
+  font-weight: 600;
 }
 .workspace-shell .learning-companion-history {
   display: flex;
@@ -335,7 +335,7 @@
   border: 1px solid color-mix(in srgb, var(--color-primary) 30%, var(--color-base-content) 12%);
   border-radius: 15px;
   background: color-mix(in srgb, var(--color-base-100) 96%, var(--color-base-200));
-  box-shadow: 0 26px 85px rgb(0 0 0 / 43%);
+  box-shadow: 0 26px 85px rgb(0 0 0 / 0.20);
   color: var(--color-base-content);
   pointer-events: auto;
   overflow: visible;
@@ -377,13 +377,13 @@
 }
 .studio-floating-eyebrow {
   font-size: 8px;
-  font-weight: 740;
+  font-weight: 600;
   letter-spacing: 0.14em;
   color: var(--color-primary);
 }
 .studio-floating-heading-copy h2 {
   font-size: 15px;
-  font-weight: 695;
+  font-weight: 600;
   letter-spacing: -0.018em;
   margin: 0;
 }
@@ -422,14 +422,14 @@
   border: 0;
   border-radius: 7px;
   font-size: 10.5px;
-  font-weight: 650;
+  font-weight: 600;
   background: transparent;
   color: color-mix(in srgb, var(--color-base-content) 60%, transparent);
 }
 .studio-floating-switcher button.is-active {
   color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 12%, var(--color-base-100));
-  box-shadow: 0 1px 8px rgb(0 0 0 / 10%);
+  box-shadow: 0 1px 8px rgb(0 0 0 / 0.10);
 }
 .studio-floating-switcher button:disabled {
   opacity: 0.32;
@@ -463,7 +463,7 @@
   gap: 8px;
   color: color-mix(in srgb, var(--color-base-content) 80%, transparent);
   font-size: 10px;
-  font-weight: 665;
+  font-weight: 600;
 }
 .studio-floating-panel .studio-device-field > label svg {
   color: var(--color-primary);
@@ -511,7 +511,7 @@
 }
 .studio-floating-consent strong {
   font-size: 11px;
-  font-weight: 685;
+  font-weight: 600;
   line-height: 1.45;
 }
 .studio-floating-consent small {
@@ -568,14 +568,14 @@
 .workspace-shell #studio .studio-playback-video {
   object-fit: contain;
   object-position: center;
-  background: #09090c;
+  background: var(--muni-media-surface);
 }
 
 /* The bottom sheet is a real single surface, not a second inline Studio card. */
 @media (max-width: 699px) {
   .studio-floating-root.is-mobile .studio-floating-backdrop {
     pointer-events: auto;
-    background: rgba(7, 6, 11, 0.7);
+    background: color-mix(in srgb, var(--muni-surface) 70%, transparent);
   }
   .studio-floating-root.is-mobile .studio-floating-panel {
     left: 0 !important;

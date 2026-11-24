@@ -47,7 +47,7 @@
 }
 .workspace-shell .sidebar-brand .brand-wordmark {
   font-size: 1.19rem;
-  font-weight: 680;
+  font-weight: 600;
   letter-spacing: -0.045em;
   line-height: 1;
   white-space: nowrap;
@@ -234,7 +234,7 @@
 .workspace-shell[data-theme='munnicato-light'] .device-picker-popover.dropdown-content {
   background: var(--color-base-100);
   border-color: var(--color-base-300);
-  box-shadow: 0 14px 30px rgb(20 35 55 / 13%);
+  box-shadow: 0 14px 30px rgb(0 0 0 / 0.13);
 }
 .workspace-shell[data-theme='munnicato-light'] .device-picker-option {
   background: var(--color-base-100);

@@ -76,6 +76,7 @@ export default function AppearanceSettings({
             ))}
           </div>
         </LayoutGroup>
+        <div className="theme-palette-previews">{THEME_OPTIONS.map(({value,name})=><div key={value} data-theme={value} className="theme-palette-preview" aria-label={name}><div className="theme-palette-swatches" aria-hidden="true"><i/><i/><i/></div><span>{name}</span></div>)}</div>
         <p className="text-xs text-base-content/55">
           Theme applies immediately and is remembered in this browser. It does not call the settings
           API.

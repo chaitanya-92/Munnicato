@@ -48,7 +48,7 @@
 .coaching-focus-workspace .coaching-kicker {
   color: var(--color-primary);
   letter-spacing: 0.16em;
-  font-weight: 750;
+  font-weight: 600;
   font-size: 9px;
   line-height: 1.6;
   text-transform: uppercase;
@@ -66,7 +66,7 @@
   font-size: clamp(36px, 4.15vw, 58px);
   line-height: 1.06;
   letter-spacing: -0.055em;
-  font-weight: 650;
+  font-weight: 600;
   margin: 10px 0;
 }
 .workspace-shell .academy-page-heading h1 em,
@@ -94,19 +94,19 @@
   color: var(--color-primary);
   font-size: 9px;
   letter-spacing: 0.13em;
-  font-weight: 715;
+  font-weight: 600;
 }
 .workspace-shell .academy-heading-progress > strong {
   font-size: 25px;
   letter-spacing: -0.05em;
   line-height: 1.25;
-  font-weight: 670;
+  font-weight: 600;
 }
 .workspace-shell .academy-heading-progress > strong > span {
   color: var(--learning-muted);
   font-size: 11px;
   letter-spacing: 0;
-  font-weight: 530;
+  font-weight: 500;
 }
 .workspace-shell .academy-heading-progress small,
 .workspace-shell .coaching-heading-count small {
@@ -117,7 +117,7 @@
   font-size: 26px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  font-weight: 670;
+  font-weight: 600;
 }
 /* Every navigation/choice pill is an actual selection, not an always-moving decoration. */
 .workspace-shell .academy-tabs,
@@ -147,7 +147,7 @@
   border: 0;
   background: transparent;
   color: var(--learning-muted);
-  font-weight: 620;
+  font-weight: 600;
   font-size: 11px;
   white-space: nowrap;
 }
@@ -208,8 +208,7 @@
   padding: clamp(19px, 2.3vw, 28px);
   border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--learning-line));
   border-radius: 15px;
-  background:
-    radial-gradient(
+  background: radial-gradient(
       ellipse 61% 65% at 78% 12%,
       color-mix(in srgb, var(--color-primary) 9%, transparent),
       transparent 92%
@@ -229,13 +228,13 @@
   gap: 7px;
   font-size: 9px;
   letter-spacing: 0.06em;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--learning-faint);
   white-space: nowrap;
 }
 .workspace-shell .academy-mission h2 {
   font-size: clamp(24px, 2.9vw, 36px);
-  font-weight: 635;
+  font-weight: 600;
   letter-spacing: -0.042em;
   line-height: 1.2;
   margin: 12px 0 8px;
@@ -267,14 +266,14 @@
 .workspace-shell .academy-mission-contrast small {
   font-size: 9px;
   letter-spacing: 0.1em;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--learning-faint);
 }
 .workspace-shell .academy-mission-contrast > div:last-child small {
   color: var(--color-primary);
 }
 .workspace-shell .academy-mission-contrast strong {
-  font-weight: 550;
+  font-weight: 500;
   font-size: 11.5px;
   line-height: 1.5;
 }
@@ -293,7 +292,7 @@
   height: 41px;
   padding-inline: 17px;
   font-size: 11px;
-  font-weight: 675;
+  font-weight: 600;
 }
 .workspace-shell .academy-mission-actions > span {
   display: inline-flex;
@@ -321,12 +320,12 @@
 .workspace-shell .academy-queue-heading h2 {
   font-size: 15px;
   letter-spacing: -0.02em;
-  font-weight: 660;
+  font-weight: 600;
   margin: 5px 0 0;
 }
 .workspace-shell .academy-queue-heading > strong {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-weight: 560;
+  font-family: var(--muni-font-mono);
+  font-weight: 500;
   font-size: 17px;
   color: var(--color-primary);
 }
@@ -367,7 +366,7 @@
 .workspace-shell .academy-queue-number {
   color: var(--learning-faint);
   font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--muni-font-mono);
 }
 .workspace-shell .academy-queue-item > span:nth-child(2) {
   display: grid;
@@ -377,7 +376,7 @@
 }
 .workspace-shell .academy-queue-item strong {
   font-size: 11px;
-  font-weight: 630;
+  font-weight: 600;
   line-height: 1.35;
 }
 .workspace-shell .academy-queue-item small {
@@ -418,7 +417,7 @@
 }
 .workspace-shell .academy-context-strip strong {
   font-size: 12px;
-  font-weight: 680;
+  font-weight: 600;
 }
 .workspace-shell .academy-context-strip p {
   font-size: 10.5px;
@@ -443,7 +442,7 @@
 }
 .workspace-shell .academy-repository-head h2,
 .workspace-shell .coaching-section-heading h2 {
-  font-weight: 655;
+  font-weight: 600;
   font-size: 20px;
   letter-spacing: -0.035em;
   margin: 6px 0 0;
@@ -472,7 +471,7 @@
   background: var(--learning-raised);
   color: var(--learning-ink);
   font-size: 10.5px;
-  font-weight: 610;
+  font-weight: 600;
 }
 .workspace-shell .academy-tool-button:hover:not(:disabled) {
   border-color: color-mix(in srgb, var(--color-primary) 45%, var(--learning-line));
@@ -569,7 +568,7 @@
 .workspace-shell .coaching-category-scroll button > span:last-child {
   position: relative;
   z-index: 1;
-  font-weight: 620;
+  font-weight: 600;
 }
 .workspace-shell .academy-difficulties button.is-active,
 .workspace-shell .coaching-category-scroll button.is-active {
@@ -596,7 +595,7 @@
   color: var(--learning-faint);
   font-size: 9px;
   letter-spacing: 0.13em;
-  font-weight: 740;
+  font-weight: 600;
 }
 .workspace-shell .academy-collections button {
   position: relative;
@@ -611,7 +610,7 @@
   border: 0;
   border-radius: 8px;
   font-size: 10.5px;
-  font-weight: 590;
+  font-weight: 500;
 }
 .workspace-shell .academy-collections button > span:last-child {
   position: relative;
@@ -684,7 +683,7 @@
   background: var(--learning-muted);
 }
 .workspace-shell .academy-result-open > strong {
-  font-weight: 660;
+  font-weight: 600;
   font-size: 12.5px;
   line-height: 1.4;
 }
@@ -785,7 +784,7 @@
 }
 .workspace-shell .academy-empty h3 {
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--learning-ink);
 }
 .workspace-shell .academy-empty p {
@@ -869,27 +868,27 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(8, 7, 12, 0.86);
+  background: color-mix(in srgb, var(--muni-surface) 86%, transparent);
   backdrop-filter: blur(7px);
 }
 .academy-focus-panel {
-  --learning-ink: #f3edf3;
-  --learning-muted: #b8aabb;
-  --learning-faint: #8e8294;
-  --learning-line: rgba(255, 232, 248, 0.12);
-  --learning-surface: #1b1921;
-  --learning-raised: #25222c;
+  --learning-ink: var(--muni-text);
+  --learning-muted: var(--muni-muted);
+  --learning-faint: var(--muni-muted);
+  --learning-line: var(--muni-border);
+  --learning-surface: var(--muni-surface);
+  --learning-raised: var(--muni-surface);
   display: flex;
   flex-direction: column;
   width: min(100%, 1110px);
   height: min(87dvh, 790px);
   max-height: calc(100dvh - 42px);
   background: var(--learning-surface);
-  border: 1px solid rgba(229, 148, 190, 0.29);
+  border: 1px solid color-mix(in srgb, var(--muni-control-border) 29%, transparent);
   color: var(--learning-ink);
   border-radius: 18px;
   overflow: hidden;
-  box-shadow: 0 30px 110px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 30px 110px rgb(0 0 0 / 0.20);
 }
 .academy-focus-top {
   flex: 0 0 auto;
@@ -914,10 +913,10 @@
   place-items: center;
   width: 35px;
   height: 35px;
-  background: var(--learning-raised, #25222c);
-  border: 1px solid var(--learning-line, rgba(255, 255, 255, 0.12));
+  background: var(--learning-raised, var(--muni-surface));
+  border: 1px solid var(--learning-line, color-mix(in srgb, var(--muni-border) 12%, transparent));
   border-radius: 9px;
-  color: var(--learning-ink, #f3edf3);
+  color: var(--learning-ink, var(--muni-text));
 }
 .academy-focus-layout {
   display: grid;
@@ -930,13 +929,13 @@
   flex-direction: column;
   border-right: 1px solid var(--learning-line);
   padding: 24px 13px;
-  background: rgba(255, 255, 255, 0.018);
+  background: color-mix(in srgb, var(--muni-surface) 2%, transparent);
 }
 .academy-rail-caption {
   font-size: 9px;
   letter-spacing: 0.14em;
   color: var(--learning-faint);
-  font-weight: 715;
+  font-weight: 600;
   padding: 0 12px 18px;
 }
 .academy-focus-rail ol {
@@ -968,22 +967,22 @@
   border: 1px solid var(--learning-line);
   border-radius: 8px;
   font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--muni-font-mono);
 }
 .academy-step strong {
   font-size: 11px;
-  font-weight: 620;
+  font-weight: 600;
 }
 .academy-step.is-active {
-  color: #f1c3da;
-  background: rgba(205, 95, 148, 0.12);
+  color: var(--muni-accent);
+  background: color-mix(in srgb, var(--muni-selected) 12%, transparent);
 }
 .academy-step.is-active > span {
-  background: rgba(205, 95, 148, 0.15);
-  border-color: rgba(205, 95, 148, 0.35);
+  background: color-mix(in srgb, var(--muni-selected) 15%, transparent);
+  border-color: color-mix(in srgb, var(--muni-accent) 35%, transparent);
 }
 .academy-step.is-past > span {
-  color: #b4d9bb;
+  color: var(--color-success);
 }
 .academy-step:disabled {
   opacity: 0.3;
@@ -999,7 +998,7 @@
   color: var(--learning-faint);
 }
 .academy-focus-sidebar-note svg {
-  color: #d3a0bb;
+  color: var(--muni-accent);
   flex-shrink: 0;
 }
 .academy-focus-sidebar-note p {
@@ -1021,7 +1020,7 @@
   max-width: 23ch;
   font-size: clamp(25px, 3.5vw, 46px);
   line-height: 1.18;
-  font-weight: 635;
+  font-weight: 600;
   letter-spacing: -0.045em;
   margin: 10px 0 14px;
   text-wrap: balance;
@@ -1040,7 +1039,7 @@
 }
 .academy-focus-stage h3 {
   font-size: 20px;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: -0.03em;
   margin: 8px 0 8px;
   color: var(--learning-ink);
@@ -1065,20 +1064,20 @@
   background: var(--learning-raised);
 }
 .academy-contrast > div:nth-child(2) {
-  background: rgba(205, 95, 148, 0.08);
-  border-color: rgba(205, 95, 148, 0.25);
+  background: color-mix(in srgb, var(--muni-selected) 8%, transparent);
+  border-color: color-mix(in srgb, var(--muni-control-border) 25%, transparent);
 }
 .academy-contrast small,
 .academy-submitted-answer small {
   display: block;
   font-size: 9px;
-  font-weight: 725;
+  font-weight: 600;
   letter-spacing: 0.12em;
   color: var(--learning-faint);
   margin-bottom: 8px;
 }
 .academy-contrast > div:nth-child(2) small {
-  color: #d99abe;
+  color: var(--muni-accent);
 }
 .academy-contrast p,
 .academy-submitted-answer p {
@@ -1106,13 +1105,13 @@
   gap: 7px;
   border: 0;
   background: transparent;
-  color: #dba7c4;
+  color: var(--muni-accent);
   padding: 6px 1px;
   font-size: 11px;
-  font-weight: 635;
+  font-weight: 600;
 }
 .academy-text-button:hover {
-  color: white;
+  color: var(--muni-accent);
 }
 .academy-key-note {
   display: flex;
@@ -1127,7 +1126,7 @@
   line-height: 1.65;
 }
 .academy-key-note svg {
-  color: #dca6be;
+  color: var(--muni-accent);
   flex: 0 0 16px;
   margin-top: 2px;
 }
@@ -1201,16 +1200,16 @@
   font-size: 12px;
 }
 .academy-choice.is-selected {
-  border-color: #bd729a;
-  background: rgba(200, 93, 146, 0.11);
+  border-color: var(--muni-accent);
+  background: color-mix(in srgb, var(--muni-selected) 11%, transparent);
 }
 .academy-choice input {
-  accent-color: #c56899;
+  accent-color: var(--muni-accent);
   flex-shrink: 0;
 }
 .academy-form-error {
   font-size: 11px;
-  color: #f39aaf;
+  color: var(--color-error);
   margin-top: 9px;
 }
 .academy-graded-note {
@@ -1219,26 +1218,26 @@
   gap: 12px;
   margin: 16px 0;
   padding: 15px;
-  border: 1px solid rgba(220, 162, 191, 0.23);
+  border: 1px solid color-mix(in srgb, var(--muni-control-border) 23%, transparent);
   border-radius: 10px;
-  background: rgba(204, 105, 155, 0.06);
+  background: color-mix(in srgb, var(--muni-selected) 6%, transparent);
   color: var(--learning-ink);
 }
 .academy-graded-note.is-correct {
-  border-color: rgba(129, 198, 154, 0.25);
-  background: rgba(129, 198, 154, 0.055);
+  border-color: color-mix(in srgb, var(--muni-border) 25%, transparent);
+  background: color-mix(in srgb, var(--muni-surface-secondary) 6%, transparent);
 }
 .academy-graded-note > svg {
   flex: 0 0 20px;
-  color: #dca9c4;
+  color: var(--muni-accent);
   margin-top: 2px;
 }
 .academy-graded-note.is-correct > svg {
-  color: #add3b6;
+  color: var(--color-success);
 }
 .academy-graded-note strong {
   font-size: 12px;
-  font-weight: 680;
+  font-weight: 600;
 }
 .academy-graded-note p {
   margin: 8px 0 0;
@@ -1255,11 +1254,11 @@
 .academy-attempt-mark {
   display: inline-flex;
   margin-left: 12px;
-  color: #d3a9c0;
+  color: var(--muni-accent);
   font-size: 9px;
 }
 .academy-attempt-mark.is-right {
-  color: #aed6b7;
+  color: var(--color-success);
 }
 .academy-attempt > small {
   display: block;
@@ -1272,7 +1271,7 @@
   align-items: center;
   gap: 15px;
   margin: 17px 0;
-  color: #bad7c1;
+  color: var(--muni-muted);
 }
 .academy-feedback-hero h3 {
   color: var(--learning-ink);
@@ -1326,8 +1325,7 @@
   padding: clamp(22px, 2.7vw, 34px);
   border: 1px solid color-mix(in srgb, var(--color-primary) 27%, var(--learning-line));
   border-radius: 15px;
-  background:
-    radial-gradient(
+  background: radial-gradient(
       ellipse 65% 70% at 83% 8%,
       color-mix(in srgb, var(--color-primary) 9%, transparent),
       transparent 95%
@@ -1342,14 +1340,14 @@
 .workspace-shell .coaching-training-hero h2 {
   max-width: 18ch;
   font-size: clamp(29px, 3.1vw, 42px);
-  font-weight: 645;
+  font-weight: 600;
   line-height: 1.16;
   letter-spacing: -0.048em;
   margin: 12px 0;
 }
 .workspace-shell .coaching-training-hero h2 em,
 .coaching-focus-workspace h2 em {
-  color: var(--color-primary, #e6a0c5);
+  color: var(--color-primary, var(--muni-accent));
   font-style: normal;
 }
 .workspace-shell .coaching-hero-description {
@@ -1382,7 +1380,7 @@
 }
 .workspace-shell .coaching-hero-stats strong {
   color: var(--learning-ink);
-  font-weight: 660;
+  font-weight: 600;
   font-size: 11px;
 }
 .workspace-shell .coaching-hero-title {
@@ -1419,7 +1417,7 @@
   background: transparent;
   color: var(--color-primary);
   font-size: 11px;
-  font-weight: 630;
+  font-weight: 600;
 }
 .workspace-shell .coaching-journey {
   display: flex;
@@ -1433,7 +1431,7 @@
 .workspace-shell .coaching-journey h2 {
   font-size: 17px;
   letter-spacing: -0.03em;
-  font-weight: 665;
+  font-weight: 600;
   margin: 5px 0 13px;
 }
 .workspace-shell .coaching-journey ol {
@@ -1479,7 +1477,7 @@
 }
 .workspace-shell .coaching-journey li strong {
   font-size: 11px;
-  font-weight: 660;
+  font-weight: 600;
 }
 .workspace-shell .coaching-journey li small {
   font-size: 9.5px;
@@ -1488,7 +1486,7 @@
 .workspace-shell .coaching-journey-index {
   color: var(--learning-faint);
   font-size: 10px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--muni-font-mono);
 }
 .workspace-shell .coaching-journey > p {
   border-top: 1px solid var(--learning-line);
@@ -1580,12 +1578,12 @@
 .workspace-shell .coaching-exercise-category {
   font-size: 9px;
   letter-spacing: 0.08em;
-  font-weight: 675;
+  font-weight: 600;
   color: var(--learning-faint);
 }
 .workspace-shell .coaching-exercise-card h3 {
   font-size: 16px;
-  font-weight: 660;
+  font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.3;
   margin: 0;
@@ -1612,7 +1610,7 @@
   background: transparent;
   color: var(--color-primary);
   font-size: 10.5px;
-  font-weight: 680;
+  font-weight: 600;
   text-align: left;
 }
 .workspace-shell .coaching-resource-section {
@@ -1639,7 +1637,7 @@
 }
 .workspace-shell .coaching-mastery h2 {
   font-size: 23px;
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: -0.03em;
   margin: 7px 0;
 }
@@ -1667,29 +1665,29 @@
 .workspace-shell .coaching-mastery li span {
   font-size: 10px;
   color: var(--color-primary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--muni-font-mono);
 }
 .workspace-shell .coaching-mastery li strong {
   font-size: 11px;
-  font-weight: 610;
+  font-weight: 600;
 }
 /* A cinematic yet functional Studio — full instructions and clear recorder actions. */
 .coaching-focus-workspace {
-  --learning-ink: #f5eef4;
-  --learning-muted: #bcaebd;
-  --learning-faint: #9b8f9d;
-  --learning-line: rgba(255, 234, 248, 0.13);
-  --learning-surface: #1c1922;
-  --learning-raised: #27232d;
+  --learning-ink: var(--muni-text);
+  --learning-muted: var(--muni-muted);
+  --learning-faint: var(--muni-muted);
+  --learning-line: var(--muni-border);
+  --learning-surface: var(--muni-surface);
+  --learning-raised: var(--muni-surface);
   width: min(100%, 1000px);
   max-height: calc(100dvh - 48px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border: 1px solid rgba(228, 150, 189, 0.3);
+  border: 1px solid color-mix(in srgb, var(--muni-control-border) 30%, transparent);
   border-radius: 17px;
   background: var(--learning-surface);
   color: var(--learning-ink);
-  box-shadow: 0 30px 110px rgba(0, 0, 0, 0.52);
+  box-shadow: 0 30px 110px rgb(0 0 0 / 0.20);
 }
 .coaching-focus-head {
   display: flex;
@@ -1706,15 +1704,15 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: #d99fbd;
+  color: var(--muni-accent);
   font-size: 12px;
-  font-weight: 640;
+  font-weight: 600;
 }
 .coaching-focus-content h2 {
   font-size: clamp(36px, 5vw, 66px);
   line-height: 1.1;
   letter-spacing: -0.058em;
-  font-weight: 650;
+  font-weight: 600;
   margin: 18px 0 12px;
   max-width: 18ch;
 }
@@ -1738,18 +1736,18 @@
   background: var(--learning-raised);
 }
 .coaching-focus-brief > div:last-child {
-  background: rgba(205, 95, 148, 0.065);
-  border-color: rgba(205, 95, 148, 0.22);
+  background: color-mix(in srgb, var(--muni-selected) 7%, transparent);
+  border-color: color-mix(in srgb, var(--muni-control-border) 22%, transparent);
 }
 .coaching-focus-brief > div > span {
-  color: #cf98b6;
+  color: var(--muni-accent);
   font-size: 9px;
   letter-spacing: 0.13em;
-  font-weight: 715;
+  font-weight: 600;
 }
 .coaching-focus-brief h3 {
   font-size: 17px;
-  font-weight: 660;
+  font-weight: 600;
   margin: 10px 0 8px;
 }
 .coaching-focus-brief p {
@@ -1773,7 +1771,7 @@
   min-width: 100px;
 }
 .coaching-focus-flow > div svg {
-  color: #d89cbb;
+  color: var(--muni-accent);
 }
 .coaching-focus-flow strong {
   font-size: 11px;
@@ -1820,9 +1818,9 @@
   margin-top: 18px;
   border: 0;
   background: transparent;
-  color: #dc9fbe;
+  color: var(--muni-accent);
   font-size: 11px;
-  font-weight: 620;
+  font-weight: 600;
 }
 /* End-to-end responsive behavior: there is no forced body clipping on mobile. */
 @media (max-width: 1100px) {
