@@ -1,16 +1,13 @@
 import React, { memo, useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
-import { ArrowUpRight, Menu, X, Moon, Sun } from 'lucide-react';
+import { useReducedMotion } from 'motion/react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import Logo from '../Logo.jsx';
-import { useLandingTheme } from './LandingShell.jsx';
 import { AnimatedNavGroup } from '../motion/PremiumMotion.jsx';
 import { landingLinks } from '../../config/landingContent.js';
 
 function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
   const reduced = useReducedMotion();
-  const {theme,toggleTheme}=useLandingTheme();
-  const dark=theme==='munnicato';
-  const [navCompact, setNavCompact] = useState(false);
+  const [navCompact, setNavCompact] = useState(() => window.scrollY >= 24);
   const [activeSection, setActiveSection] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useEffect(() => {
@@ -28,7 +25,7 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
     const update = () => {
       raf = 0;
       const scroll = window.scrollY;
-      setNavCompact((old) => (scroll > 32 ? true : scroll < 14 ? false : old));
+      setNavCompact((old) => (scroll >= 24 ? true : scroll <= 8 ? false : old));
       if (!window.matchMedia('(min-width: 981px)').matches) return;
       let current = null,
         nearest = -Infinity;
@@ -59,11 +56,7 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
   };
   return (
     <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
-      <motion.div
-        layout={!reduced && window.matchMedia('(min-width: 800px) and (pointer: fine)').matches}
-        transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-        className="ml-header-inner"
-      >
+      <div className="ml-header-inner">
         <button
           type="button"
           className="ml-brand"
@@ -96,25 +89,18 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
             className="ml-mobile-menu"
             aria-label="Mobile website navigation"
           >
-            {[
-              ['Platform', 'landing-features'],
-              ['Experience', 'landing-experience'],
-              ['How it works', 'landing-pipeline'],
-              ['FAQ', 'landing-faq'],
-            ].map(([label, id]) => (
+            {landingLinks.map(({label,value:id}) => (
               <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
                 {label}
               </button>
             ))}
-            <button type="button" className="ml-mobile-theme" onClick={toggleTheme}>{dark?<Sun size={16}/>:<Moon size={16}/>} {dark?'Light appearance':'Dark appearance'}</button>
           </nav>
         ) : null}
-        <div className="ml-header-actions"><button type="button" className="btn btn-ghost btn-square ml-theme-toggle" aria-label={dark?'Switch landing to light theme':'Switch landing to dark theme'} onClick={toggleTheme}>{dark?<Sun size={17}/>:<Moon size={17}/>}</button>
         <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
           {connected ? 'Open workspace' : 'Get started'}{' '}
           <ArrowUpRight size={16} aria-hidden="true" />
-        </button></div>
-      </motion.div>
+        </button>
+      </div>
     </header>
   );
 }

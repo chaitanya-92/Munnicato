@@ -1,20 +1,18 @@
 import {test,expect} from '@playwright/test';
-test('public theme can switch and persist without touching saved workspace preference',async({page})=>{
+test('public landing stays light despite old dark preference and preserves workspace preference',async({page})=>{
  await page.setViewportSize({width:1440,height:900});
- await page.emulateMedia({reducedMotion:'reduce'});
- await page.addInitScript(()=>localStorage.setItem('munnicato-theme','munnicato-light'));
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
+ await page.addInitScript(()=>{localStorage.setItem('munnicato-theme','munnicato');localStorage.setItem('munnicato-landing-theme','munnicato');});
  await page.goto('/#welcome');
  const shell=page.locator('.landing-shell'), landing=page.getByTestId('landing-page');
  await expect(shell).toHaveAttribute('data-theme','munnicato-light');
+ await expect(page.locator('html')).toHaveAttribute('data-theme','munnicato-light');
  await expect(landing).toHaveCSS('background-color','rgb(243, 246, 240)');
  await expect(page.locator('#landing-main-title')).toHaveCSS('font-family',/Manrope/);
- await page.getByRole('button',{name:'Switch landing to dark theme'}).click();
- await expect(shell).toHaveAttribute('data-theme','munnicato');
- await expect(landing).toHaveCSS('background-color','rgb(17, 29, 25)');
- await expect(page.locator('.ml-header-cta')).toHaveCSS('color','rgb(16, 32, 25)');
+ await expect(page.getByRole('button',{name:/Switch landing to/})).toHaveCount(0);
  await page.reload();
- await expect(shell).toHaveAttribute('data-theme','munnicato');
- expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato-light');
+ await expect(shell).toHaveAttribute('data-theme','munnicato-light');
+ expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato');
 });
 test('both palette previews preserve workspace settings and native dropdown contrast',async({page})=>{
  await page.route('**/api/status',route=>route.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'theme-test',name:'Theme tester'}}}));
