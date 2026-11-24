@@ -76,6 +76,7 @@ export default function SettingsView({
 
   const cloudDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   const dirty = cloudDirty || tooltipEnabled !== savedTooltipEnabled || browserPrefsDirty;
+  React.useEffect(() => { if (dirty) setSaved(false); }, [dirty]);
   return (
     <section
       className="settings-page max-w-6xl mx-auto pt-0 pb-0 mb-0 space-y-3"
@@ -218,8 +219,8 @@ export default function SettingsView({
               {[
                 {
                   id: 'card',
-                  title: 'Floating card',
-                  caption: 'A lively pop-up at the bottom right',
+                  title: 'Floating capsule',
+                  caption: 'A compact companion at the bottom right',
                 },
                 {
                   id: 'ticker',
@@ -266,7 +267,7 @@ export default function SettingsView({
           icon={Mic2}
         />
 </>}
-        <div className="settings-footer-actions">
+        {category === "companion" && <div className="settings-footer-actions">
           <button
             type="button"
             className="btn btn-primary btn-sm"
@@ -283,8 +284,8 @@ export default function SettingsView({
           >
             <RotateCcw size={14} /> Restore defaults
           </button>
-        </div>
-        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card"><strong>Ask with intention</strong><p>What made you see it that way?</p><button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
+        </div>}
+        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card" role="region" aria-label="Learning Companion sample"><strong>Ask with intention</strong><p>What made you see it that way?</p><button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
         <p className="text-xs text-base-content/55 leading-5">
           These are in-app reminders, not browser notifications. Pop-ups never appear over dialogs
           and you can dismiss or switch them off at any time. Motion is reduced when your device

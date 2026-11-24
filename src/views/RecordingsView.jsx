@@ -88,7 +88,7 @@ export default function RecordingsView({
         <div className="flex flex-wrap gap-2 items-center">
           {status?.connected && (
             <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}>
-              <Plus size={15} /> {audioPage ? 'Record audio' : 'New video'}
+              <Plus size={15} /> {audioPage ? 'Record audio' : 'New recording'}
             </button>
           )}
           <div className="input input-bordered flex items-center gap-2 w-full sm:w-60">
@@ -197,7 +197,7 @@ export default function RecordingsView({
                     >
                       View feedback <ArrowRight size={14} />
                     </button>
-                    <details className="dropdown dropdown-end video-card-menu"><summary className="btn btn-ghost btn-sm" aria-label={'More actions for '+r.title}>•••</summary><div className="dropdown-content video-card-actions-menu"><button type="button" onClick={() => onEdit(r)} aria-label={'Edit recording '+r.title}><Pencil size={14}/> Edit details</button>{r.driveUrl && <a href={r.driveUrl} target="_blank" rel="noopener noreferrer" aria-label={'Open '+r.title+' in Google Drive'}><ExternalLink size={14}/> Open in Drive</a>}<button type="button" className="text-error" onClick={() => onDelete(r)} aria-label={'Delete recording '+r.title}><Trash2 size={14}/> Delete</button></div></details>
+                    <details className="dropdown dropdown-end video-card-menu" onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.removeAttribute('open');e.currentTarget.querySelector('summary')?.focus();}}}><summary className="btn btn-ghost btn-sm" aria-label={'More actions for '+r.title}>•••</summary><div className="dropdown-content video-card-actions-menu"><button type="button" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); onEdit(r); }} aria-label={'Edit recording '+r.title}><Pencil size={14}/> Edit details</button>{r.driveUrl && <a href={r.driveUrl} target="_blank" rel="noopener noreferrer" aria-label={'Open '+r.title+' in Google Drive'}><ExternalLink size={14}/> Open in Drive</a>}<button type="button" className="text-error" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); onDelete(r); }} aria-label={'Delete recording '+r.title}><Trash2 size={14}/> Delete</button></div></details>
                   </div>
                 </div>
               </motion.article>

@@ -86,7 +86,6 @@ export default function useLearningPreferences({
       if (tooltipChanged) setTooltipEnabled(tooltipDraft);
       commitBrowserPrefs();
       setLearningSettingsError('');
-      setMessage('Preferences saved.');
       return true;
     }
     if (!status?.connected) return false;
@@ -108,7 +107,6 @@ export default function useLearningPreferences({
       // half-saved Settings state if the cloud request failed.
       if (tooltipChanged) setTooltipEnabled(tooltipDraft);
       commitBrowserPrefs();
-      setMessage('Settings saved successfully.');
       return true;
     } catch (cause) {
       if (settingsAccountRef.current === userId) {

@@ -95,6 +95,7 @@ test('recording library has a new-recording action with voice/video choices', as
 test('recording edit saves title and notes while preserving original prompt', async ({ page }) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
   const editor = page.getByRole('dialog', { name: 'Edit recording details' });
   await expect(editor).toBeVisible();
@@ -118,6 +119,7 @@ test('recording edit saves title and notes while preserving original prompt', as
 test('unsaved metadata changes require explicit confirmation before discard', async ({ page }) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
   const editor = page.getByRole('dialog', { name: 'Edit recording details' });
   await editor.getByLabel('Recording title').fill('Unsaved name');
@@ -139,6 +141,7 @@ test('delete is protected by confirmation; cancel keeps recording, confirm remov
 }) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete recording confirmation' });
   await expect(confirmation.getByText('This action cannot be undone.')).toBeVisible();
@@ -147,6 +150,7 @@ test('delete is protected by confirmation; cancel keeps recording, confirm remov
   await expect(page.getByText('First practice').first()).toBeVisible();
   expect(requests.deletes).toHaveLength(0);
 
+  await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   await confirmation.getByRole('button', { name: 'Delete permanently' }).click();
   await expect(confirmation).toHaveCount(0);
@@ -159,6 +163,7 @@ test('failed update and deletion keep the recording and display retryable errors
 }) => {
   await setupLibrary(page, { failDelete: true, failEdit: true });
   await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
   const editor = page.getByRole('dialog', { name: 'Edit recording details' });
   await editor.getByLabel('Recording title').fill('Do not lose this');
@@ -171,6 +176,7 @@ test('failed update and deletion keep the recording and display retryable errors
     .getByRole('button', { name: 'Discard changes' })
     .click();
 
+  await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete recording confirmation' });
   await confirmation.getByRole('button', { name: 'Delete permanently' }).click();

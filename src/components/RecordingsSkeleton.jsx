@@ -28,7 +28,7 @@ export default function RecordingsSkeleton({ mediaType = 'video' }) {
     <div
       className="recordings-loading"
       role="status"
-      aria-label={'Loading your ' + (mediaType === 'audio' ? 'voice' : 'video') + ' recordings'}
+      aria-label={mediaType === 'audio' ? 'Loading your voice recordings' : 'Loading your recordings'}
       aria-live="polite"
     >
       <div className="flex items-center gap-2 text-xs text-base-content/60 mb-3">

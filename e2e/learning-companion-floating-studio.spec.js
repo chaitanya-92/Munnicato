@@ -65,7 +65,12 @@ test('manual Settings preview works when reminders are off and fully disappears 
   await page.goto('/#settings');
   await expect(page.getByRole('switch', { name: 'Continuous learning pop-ups' })).not.toBeChecked();
   await page.getByRole('button', { name: 'Show sample pop-up' }).click();
-  const preview = page.getByRole('complementary', { name: 'Learning Companion' });
+  const preview = page.getByRole('region', { name: 'Learning Companion sample' });
+  await expect(preview).toBeVisible();
+  await expect(page.locator('.learning-nudge-overlay')).toHaveCount(0);
+  await preview.getByRole('button', { name: 'Close preview' }).click();
+  await expect(preview).toHaveCount(0);
+});
   await expect(preview).toHaveClass(/is-expanded/);
   await expect(preview.locator('.learning-nudge-meaning')).not.toBeEmpty();
   await preview.getByRole('button', { name: 'Collapse Learning Companion' }).click();

@@ -80,6 +80,7 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   console.log('[dock] settings loaded');
   await expect(page.locator('.sidebar-desktop')).toBeVisible({ timeout: 5000 });
   console.log('[dock] selecting dock');
+  await page.getByRole('button', { name: 'Navigation and layout', exact: true }).click();
   await page.getByRole('button', { name: 'Floating dock' }).click({ timeout: 5000 });
   console.log('[dock] mode switched');
   await expect(page.locator('.workspace-shell')).toHaveClass(/shell-dock/);
@@ -113,6 +114,7 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
     .getByRole('button', { name: 'Settings' })
     .click({ timeout: 5000 });
   console.log('[dock] Settings selected');
+  await page.getByRole('button', { name: 'Navigation and layout', exact: true }).click();
   await page.getByRole('button', { name: 'Sidebar', exact: true }).click({ timeout: 5000 });
   console.log('[dock] sidebar restored');
   await expect(page.locator('.sidebar-desktop')).toBeVisible();

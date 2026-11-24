@@ -79,6 +79,7 @@ test('tooltip visibility changes only after Save and never makes a settings PUT'
     }
   });
   await page.goto('/#settings');
+  await page.getByRole('button', { name: 'Workspace appearance', exact: true }).click();
   const toggle = page.getByRole('switch', { name: 'Show tooltips' });
   await expect(toggle).toBeChecked();
   await toggle.uncheck();
@@ -89,6 +90,7 @@ test('tooltip visibility changes only after Save and never makes a settings PUT'
   expect(getWrites()).toBe(0);
   expect(await page.evaluate(() => localStorage.getItem('munnicato-tooltips'))).toBe('off');
   await page.reload();
+  await page.getByRole('button', { name: 'Workspace appearance', exact: true }).click();
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-tooltips', 'off');
   await expect(page.getByRole('switch', { name: 'Show tooltips' })).not.toBeChecked();
   expect(getWrites()).toBe(0);
@@ -135,6 +137,7 @@ test('five deliberate tooltip visits offer a short bottom opt-out card', async (
 test('Settings action dock stays at bottom while toast stays below navbar', async ({ page }) => {
   await mockApp(page);
   await page.goto('/#settings');
+  await page.getByRole('button', { name: 'Workspace appearance', exact: true }).click();
   const dock = page.locator('.settings-save-dock');
   await expect(dock).toHaveCount(0);
   await page.getByRole('switch', { name: 'Show tooltips' }).uncheck();
@@ -146,19 +149,7 @@ test('Settings action dock stays at bottom while toast stays below navbar', asyn
   expect(bottomGap).toBeLessThanOrEqual(26);
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(dock).toHaveCount(0);
-  const toast = page.getByTestId('app-toast-container');
-  await expect(toast).toBeVisible();
-  const gap = await toast.evaluate((node) =>
-    Math.abs(
-      node.getBoundingClientRect().top -
-        document.querySelector('.workspace-topbar').getBoundingClientRect().bottom,
-    ),
-  );
-  expect(gap).toBeLessThanOrEqual(2);
-  const alpha = await toast
-    .locator('.app-toast')
-    .evaluate((node) => getComputedStyle(node).backgroundColor);
-  expect(alpha).not.toMatch(/rgba\\([^)]*,\\s*0(?:\\.\\d+)?\\s*\\)$/);
+  await expect(page.getByText('Preferences saved', {exact:true})).toBeVisible();
 });
 
 test('theme and navigation changes expose only two actions; discard restores preview', async ({
@@ -166,6 +157,7 @@ test('theme and navigation changes expose only two actions; discard restores pre
 }) => {
   await mockApp(page);
   await page.goto('/#settings');
+  await page.getByRole('button', { name: 'Workspace appearance', exact: true }).click();
   const actions = page.locator('.settings-save-dock');
   await expect(actions).toHaveCount(0);
 
@@ -178,6 +170,7 @@ test('theme and navigation changes expose only two actions; discard restores pre
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato');
   await expect(actions).toHaveCount(0);
 
+  await page.getByRole('button', { name: 'Navigation and layout', exact: true }).click();
   await page.getByRole('button', { name: 'Floating dock' }).click();
   await expect(page.locator('.workspace-shell')).toHaveClass(/shell-dock/);
   await expect(actions.getByRole('button')).toHaveCount(2);

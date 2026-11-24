@@ -68,6 +68,7 @@ test('opening recorder pages never automatically checks Drive; settings check is
   await expect.poll(() => count.value).toBe(0);
 
   await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Account and integrations', exact: true }).click();
   await expect(page.getByText('Google Drive permissions')).toBeVisible();
   await expect.poll(() => count.value).toBe(0);
 

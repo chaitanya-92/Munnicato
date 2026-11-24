@@ -22,7 +22,7 @@ function QuestionWall({ questions = CORE_QUESTIONS, onSelect, compact = false, p
       {Array.from({length:count}, (_, col) => {
         const list = items.filter((_,i) => i % count === col);
         return <div className="question-wall-column" key={col}><div className="question-wall-track" style={{ '--wall-duration': (32 + col * 7) + 's' }}>
-          {[false,true].map(duplicate => <div key={String(duplicate)} className="question-wall-group" aria-hidden={duplicate || undefined} inert={duplicate || undefined}>{list.map(q => <button type="button" key={q.id} tabIndex={duplicate ? -1 : 0} className="question-wall-card" onClick={() => onSelect(q)}><span>{q.title || q.topic}</span><strong>{q.text}</strong><ArrowUpRight size={13}/></button>)}</div>)}
+          {[false,true].map(duplicate => <div key={String(duplicate)} className="question-wall-group" aria-hidden={duplicate || undefined}>{list.map(q => <button type="button" key={q.id} tabIndex={duplicate ? -1 : 0} onPointerDown={duplicate ? e => e.preventDefault() : undefined} className="question-wall-card" onClick={() => onSelect(q, 'wall')}><span>{q.title || q.topic}</span><strong>{q.text}</strong><ArrowUpRight size={13}/></button>)}</div>)}
         </div></div>;
       })}
     </div>
