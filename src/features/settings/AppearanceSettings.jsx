@@ -7,7 +7,7 @@ import {
 import ElasticSlider from '../../components/reactbits/ElasticSlider.jsx';
 import { LayoutPanelTop, PanelBottom, Eye, EyeOff } from 'lucide-react';
 import { THEME_OPTIONS } from '../../config/appearance.js';
-import SettingToggle from './SettingToggle.jsx';
+import SettingToggle from '../../components/ui/ToggleField.jsx';
 
 export default function AppearanceSettings({
   category = 'appearance',

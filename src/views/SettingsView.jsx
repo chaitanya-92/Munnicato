@@ -2,7 +2,7 @@ import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React from 'react';
 import { LayoutGroup } from 'motion/react';
 import { AnimatedNavGroup, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
-import DaisySelect from '../components/DaisySelect.jsx';
+import DaisySelect from '../components/ui/SelectControl.jsx';
 import {
   Bell,
   BellOff,
@@ -27,7 +27,7 @@ import {
 
 import AppearanceSettings from '../features/settings/AppearanceSettings.jsx';
 import AccountSettings from '../features/settings/AccountSettings.jsx';
-import SettingToggle from '../features/settings/SettingToggle.jsx';
+import SettingToggle from '../components/ui/ToggleField.jsx';
 
 export default function SettingsView({
   settings,

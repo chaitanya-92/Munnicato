@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-function stopTracks(stream) {
-  stream?.getTracks().forEach((track) => track.stop());
-}
+import { stopTracks } from '../../lib/mediaTracks.js';
 
 // Preview only: no MediaRecorder, network upload, or camera permission on mount.
 export default function usePracticeCapture() {

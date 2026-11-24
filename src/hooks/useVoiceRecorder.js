@@ -1,7 +1,7 @@
+import { stopTracks, preferredRecorderMime } from '../lib/mediaTracks.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { DEFAULT_PRACTICE_SECONDS as MAX_SECONDS } from '../config/mediaCapture.js';
-const AUDIO_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'];
+import { DEFAULT_PRACTICE_SECONDS as MAX_SECONDS, VOICE_CAPTURE_MIMES as AUDIO_TYPES } from '../config/mediaCapture.js';
 
 export default function useVoiceRecorder() {
   const [phase, setPhase] = useState('idle');
@@ -26,7 +26,7 @@ export default function useVoiceRecorder() {
     if (recorderRef.current?.state === 'recording') {
       recorderRef.current.stop();
     }
-    streamRef.current?.getTracks().forEach((track) => track.stop());
+    stopTracks(streamRef.current);
     streamRef.current = null;
     setStream(null);
   }, []);
@@ -57,7 +57,7 @@ export default function useVoiceRecorder() {
       streamRef.current = stream;
       setStream(stream);
 
-      const mimeType = AUDIO_TYPES.find((type) => MediaRecorder.isTypeSupported(type));
+      const mimeType = preferredRecorderMime(AUDIO_TYPES);
       const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
       chunksRef.current = [];
       recorderRef.current = recorder;
@@ -94,7 +94,7 @@ export default function useVoiceRecorder() {
       }, 250);
     } catch (cause) {
       if (!mountedRef.current || request !== requestRef.current) return;
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      stopTracks(streamRef.current);
       streamRef.current = null;
       setStream(null);
       setError(cause?.message || 'Could not open the microphone.');
@@ -132,7 +132,7 @@ export default function useVoiceRecorder() {
       if (recorderRef.current?.state === 'recording') {
         recorderRef.current.stop();
       }
-      streamRef.current?.getTracks().forEach((track) => track.stop());
+      stopTracks(streamRef.current);
     };
   }, []);
 

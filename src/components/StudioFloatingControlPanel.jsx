@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Camera, Mic2, RefreshCw, Settings2, ShieldCheck, X } from 'lucide-react';
 import { isOwnedPopoverTarget } from '../hooks/useAnchoredPopover.js';
-import DaisyDropdown from './DaisyDropdown.jsx';
+import DaisyDropdown from './ui/SelectControl.jsx';
 
 const spring = { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 };
 
