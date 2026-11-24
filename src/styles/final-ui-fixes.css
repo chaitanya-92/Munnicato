@@ -140,13 +140,13 @@
   :where(.card, .modal-box, .dropdown-content, .menu, .sidebar-mobile-panel, .sidebar-desktop) {
   color: var(--color-base-content);
 }
-.workspace-shell[data-theme='munnicato-light'] :where(.btn-ghost, .btn-outline):not(.motion-pill-item):not(:disabled) {
+.workspace-shell[data-theme='munnicato-light'] :where(.btn-ghost, .btn-outline):not(.motion-pill-item):not(.profile-trigger):not(:disabled) {
   background: var(--muni-surface) !important;
   border-color: var(--muni-border) !important;
   color: var(--muni-text) !important;
 }
 .workspace-shell[data-theme='munnicato-light']
-  :where(.btn-ghost, .btn-outline):not(.motion-pill-item):is(:hover, :focus-visible):not(:disabled) {
+  :where(.btn-ghost, .btn-outline):not(.motion-pill-item):not(.profile-trigger):is(:hover, :focus-visible):not(:disabled) {
   background: var(--muni-surface) !important;
   border-color: var(--muni-accent) !important;
   color: var(--muni-accent) !important;
@@ -308,7 +308,15 @@ body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
 }
 
 /* DaisyUI button variants must not paint a second border over Motion selections. */
-.workspace-shell .muni-segmented>.motion-pill-item.btn:not(:disabled){--border:1px;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;outline:none}
-.workspace-shell .muni-segmented>.motion-pill-item.btn:focus-visible{outline:2px solid var(--muni-focus)!important;outline-offset:2px}
+.workspace-shell .muni-segmented > .motion-pill-item:not(:disabled) {
+  --border: 1px;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.workspace-shell .muni-segmented > .motion-pill-item:focus-visible {
+  outline: 2px solid var(--muni-focus) !important;
+  outline-offset: 2px;
+}
 .workspace-shell .btn.btn-ghost.muni-text-action:not(:disabled){--border:1px;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;color:var(--muni-accent)!important}
 .workspace-shell .btn.btn-ghost.muni-text-action:hover:not(:disabled){background:var(--muni-hover-surface)!important}

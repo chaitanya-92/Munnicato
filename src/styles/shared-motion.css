@@ -80,9 +80,47 @@
 
 .vocabulary-stack-card{position:relative;isolation:isolate}.vocabulary-stack-card.is-focused-word{border-color: var(--color-base-300)}.vocabulary-stack-card>.vocabulary-moving-outline{inset:-1px;z-index:3;background: transparent;border: 1.5px solid var(--color-primary);box-shadow: none;margin:0}.workspace-shell .conversation-atlas .atlas-index-selected.motion-pill-indicator{pointer-events:none}
 
-/* Single shared selection surface, rather than a native button border plus a pill. */
-.muni-segmented{gap:3px;padding:3px;border:1px solid var(--muni-border);border-radius:10px;background:var(--muni-surface-secondary);width:fit-content;max-width:100%;flex-wrap:wrap}
-.muni-segmented>.motion-pill-item{border:1px solid transparent;box-shadow:none;min-height:34px;border-radius:7px;background:transparent;color:var(--muni-text)}
-.muni-segmented>.motion-pill-item>.motion-pill-indicator{inset:0;border-width:1px;box-shadow:none}
-.muni-segmented>.motion-pill-item>.motion-pill-active{background:var(--muni-surface);border-color:var(--muni-motion-border)}
-.muni-segmented>.motion-pill-item.is-current{color:var(--muni-accent)}
+/* One moving surface for all segmented controls. The button itself is not
+   a second bordered card. Keyboard focus remains visible outside the item. */
+.muni-segmented {
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--muni-border);
+  border-radius: 10px;
+  background: var(--muni-surface-secondary);
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.muni-segmented > .motion-pill-item {
+  appearance: none;
+  --border: 1px;
+  border: 1px solid transparent;
+  box-shadow: none;
+  min-height: 34px;
+  padding-inline: 10px;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muni-text);
+  font: inherit;
+  font-size: 12px;
+}
+.muni-segmented > .motion-pill-item > .motion-pill-indicator {
+  inset: 0;
+  border-width: 1px;
+  border-radius: inherit !important;
+  box-shadow: none;
+}
+.muni-segmented > .motion-pill-item > .motion-pill-active {
+  background: var(--muni-surface);
+  border-color: var(--muni-motion-border);
+}
+.muni-segmented > .motion-pill-item > .motion-pill-hover {
+  background: var(--muni-hover-surface);
+  border-color: transparent;
+}
+.muni-segmented > .motion-pill-item.is-current { color: var(--muni-accent); }
+.muni-segmented > .motion-pill-item:focus-visible {
+  outline: 2px solid var(--muni-focus);
+  outline-offset: 2px;
+}

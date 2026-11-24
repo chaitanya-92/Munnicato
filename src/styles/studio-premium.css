@@ -1052,3 +1052,43 @@
     transition: none;
   }
 }
+
+/* The empty preview is an interface surface, not a video canvas. Keep the
+   dark letterbox only for real media and use the light workspace for setup. */
+.workspace-shell #studio.studio-premium .studio-preview.is-camera-off {
+  background: linear-gradient(155deg, var(--muni-surface), var(--muni-surface-secondary));
+  border-color: var(--muni-border);
+  color: var(--muni-text);
+}
+.workspace-shell #studio .studio-preview.is-camera-off::before { display: none; }
+.workspace-shell #studio .studio-camera-off { color: var(--muni-text); }
+.workspace-shell #studio .studio-camera-off .studio-preview-overline { color: var(--muni-accent); }
+.workspace-shell #studio .studio-camera-off p,
+.workspace-shell #studio .studio-camera-off .studio-preview-privacy { color: var(--muni-muted-on-tint, var(--muni-muted)); }
+.workspace-shell #studio .studio-camera-off .studio-camera-icon {
+  background: var(--muni-selected);
+  color: var(--muni-accent);
+  border: 1px solid var(--muni-border);
+  box-shadow: none;
+}
+.workspace-shell #studio .studio-camera-off .studio-camera-icon > span {
+  background: var(--muni-surface);
+  color: var(--muni-accent);
+  border-color: var(--muni-border);
+}
+.workspace-shell #studio .studio-preview-shell { box-shadow: var(--muni-shadow); }
+.workspace-shell #studio .studio-capture-dock .btn {
+  --border: 1px;
+  border-width: 1px;
+  box-shadow: none;
+}
+.workspace-shell #studio .studio-capture-dock .btn:disabled {
+  border: 1px solid var(--muni-border);
+  box-shadow: none;
+}
+@media (max-width: 650px) {
+  .workspace-shell #studio.studio-premium .studio-preview.is-camera-off:not(:fullscreen) {
+    aspect-ratio: auto;
+    min-height: 245px !important;
+  }
+}
