@@ -1,3 +1,4 @@
+import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -359,14 +360,7 @@ export default function App() {
         <React.Suspense
           key={view}
           fallback={
-            <div
-              className="workspace-page-loading flex min-h-[45dvh] items-center justify-center gap-3 text-sm text-base-content/60"
-              role="status"
-              aria-live="polite"
-            >
-              <span className="loading loading-spinner loading-sm" aria-hidden="true" />
-              Loading workspace…
-            </div>
+            <ProductLoader label="Preparing this workspace" />
           }
         >
           <motion.div

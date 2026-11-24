@@ -1,4 +1,5 @@
-import React, { memo } from 'react';
+import QuestionWall from '../question-academy/QuestionWall.jsx';
+import React, { memo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   AudioLines,
@@ -31,7 +32,9 @@ function StudioSessionGuide({
   guidePrompt,
   duration,
   stageIndex,
+  onChooseQuestion,
 }) {
+  const [showQuestions, setShowQuestions] = useState(false);
   return (
     <AnimatePresence initial={false}>
       {guideOpen && (
@@ -104,6 +107,7 @@ function StudioSessionGuide({
               </li>
             ))}
           </ol>
+          {stageIndex === 0 && onChooseQuestion && <><button type="button" className="btn btn-outline btn-sm" onClick={() => setShowQuestions(v => !v)} aria-expanded={showQuestions}>{showQuestions ? "Hide question inspiration" : "Explore moving questions"}</button>{showQuestions && <QuestionWall compact onSelect={q => { setShowQuestions(false); onChooseQuestion(q); }} />}</>}
           <div className="studio-guide-tip">
             <AudioLines size={15} />
             <p>

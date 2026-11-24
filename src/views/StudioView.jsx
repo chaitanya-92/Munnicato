@@ -54,6 +54,7 @@ export default function StudioView({
   micId,
   setMicId,
   mics,
+  onChooseQuestion,
 }) {
   const reduced = useReducedMotion();
   const previewRef = useRef(null);
@@ -448,6 +449,7 @@ export default function StudioView({
           guidePrompt={guidePrompt}
           duration={duration}
           stageIndex={stageIndex}
+          onChooseQuestion={onChooseQuestion}
         />
       </div>
     </section>

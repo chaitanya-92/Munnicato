@@ -114,6 +114,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
       {view === 'studio' && (
         <LiveStudio
           timer={timer}
+          onChooseQuestion={q => setPracticeChoice({ mode: 'impromptu', label: q.title, prompt: q.text })}
           status={status}
           cameraBusy={cameraBusy}
           cameraError={

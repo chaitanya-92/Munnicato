@@ -1,3 +1,4 @@
+import ProductLoader from '../ui/ProductLoader.jsx';
 import React from 'react';
 import { isView } from '../../config/navigation.js';
 const LandingPage = React.lazy(() => import('../../views/LandingPage.jsx'));
@@ -7,9 +8,7 @@ export default function PublicLanding({ theme, status, navigate }) {
     <div data-theme={theme} className="landing-shell">
       <React.Suspense
         fallback={
-          <div className="landing-load-skeleton" role="status">
-            Loading Munnicato…
-          </div>
+          <ProductLoader variant="screen" label="Preparing Munnicato" />
         }
       >
         <LandingPage
