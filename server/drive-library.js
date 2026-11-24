@@ -8,8 +8,11 @@ export async function findOrCreateFolder(drive, name, parent) {
     FOLDER_MIME +
     "' and trashed = false and 'me' in owners" +
     " and '" + escapeQuery(parent || 'root') + "' in parents";
-  const result = await drive.files.list({ q, fields: 'files(id)', pageSize: 100 });
-  if (result.data.files?.length) return result.data.files[0].id;
+  // Avoid inheriting permissions from a previously shared folder. A new
+  // private folder is created when only shared matches exist.
+  const result = await drive.files.list({ q, fields: 'files(id,shared,ownedByMe)', pageSize: 100 });
+  const privateFolder = result.data.files?.find(file => file.ownedByMe === true && file.shared === false);
+  if (privateFolder) return privateFolder.id;
   return (
     await drive.files.create({
       requestBody: { name, mimeType: FOLDER_MIME, ...(parent ? { parents: [parent] } : {}) },

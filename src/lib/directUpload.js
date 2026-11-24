@@ -1,5 +1,19 @@
 import { request } from './api.js';
 
+// Keep a completed Drive receipt only in memory while the local Blob is alive.
+// Retrying a failed library write must not upload another copy of the recording.
+const uploadedReceipts = new WeakMap();
+
+async function finalizeUpload(blob, receipt) {
+  const result = await request('/api/uploads/complete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(receipt),
+  });
+  uploadedReceipts.delete(blob);
+  return result;
+}
+
 /**
  * Large files travel directly from the approved user's browser to that user's
  * Drive resumable session. OAuth access/refresh tokens never enter the browser.
@@ -19,6 +33,11 @@ export async function uploadRecordingDirect({
 }) {
   if (!(blob instanceof Blob) || !blob.size) {
     throw new Error('Record audio or video before saving.');
+  }
+  const existing = uploadedReceipts.get(blob);
+  if (existing) {
+    onProgress(100);
+    return finalizeUpload(blob, existing);
   }
   const mime = (blob.type || (kind === 'audio' ? 'audio/webm' : 'video/webm'))
     .split(';')[0]
@@ -79,9 +98,7 @@ export async function uploadRecordingDirect({
     xhr.send(blob);
   });
   onProgress(100);
-  return request('/api/uploads/complete', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ uploadId: started.uploadId, fileId: uploaded.id }),
-  });
+  const receipt = { uploadId: started.uploadId, fileId: uploaded.id };
+  uploadedReceipts.set(blob, receipt);
+  return finalizeUpload(blob, receipt);
 }

@@ -7,6 +7,7 @@ import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } fr
 import { normalizeAudioAnalysis } from './audio.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 import { extractDriveResumableSessionUrl } from './drive-resumable.js';
+import { limitRecordingUpload } from './upload-limits.js';
 
 export const MAX_DIRECT_UPLOAD_BYTES = 125 * 1024 * 1024;
 const ALLOWED_MIMES = new Set([
@@ -152,7 +153,7 @@ async function analyzeAudio(record, drive, file) {
 }
 
 export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
-  app.post('/api/uploads/start', guard, async (req, res, next) => {
+  app.post('/api/uploads/start', guard, limitRecordingUpload, async (req, res, next) => {
     let options;
     try {
       options = validateDirectUpload(req.body || {});

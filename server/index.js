@@ -17,6 +17,7 @@ import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { classifyFirestoreError } from './firestore-errors.js';
 import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
+import { limitRecordingUpload } from './upload-limits.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 import { serializeRecording as out } from './recording-response.js';
 import { registerRecordingLibraryRoutes } from './routes/recording-library.js';
@@ -219,6 +220,7 @@ const upload = multer({
 app.post(
   '/api/recordings',
   guard,
+  limitRecordingUpload,
   upload.fields([
     { name: 'video', maxCount: 1 },
     { name: 'audio', maxCount: 1 },
