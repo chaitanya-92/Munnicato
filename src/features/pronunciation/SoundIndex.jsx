@@ -1,3 +1,4 @@
+import SearchField from '../../components/ui/SearchField.jsx';
 import { AnimatedSegmentedControl, SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import React, { useId, useMemo, useState } from 'react';
 import { CheckCircle2, Search } from 'lucide-react';
@@ -27,16 +28,7 @@ export default function SoundIndex({ selected, onSelect, completed }) {
         <h2>Sound library</h2>
         <span className="pron-muted">{visible.length} sounds</span>
       </div>
-      <label className="input input-bordered">
-        <Search size={15} />
-        <input
-          type="search"
-          aria-label="Search pronunciation sounds"
-          placeholder="Find a sound or word"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
-      </label>
+      <SearchField className="input input-bordered" label="Search pronunciation sounds" placeholder="Find a sound or word" value={search} onChange={setSearch}/>
       <AnimatedSegmentedControl className="pron-groups" ariaLabel="Sound groups" items={SOUND_GROUPS.map(value=>({value,label:value}))} value={group} onChange={setGroup} itemClassName="btn btn-ghost btn-xs" rounded={false}/>
       <LayoutGroup id={groupId+"-sound-index"}>
         <motion.div layoutScroll className="pron-sound-list" onPointerLeave={()=>setHovered(null)}>

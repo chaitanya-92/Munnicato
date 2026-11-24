@@ -1,3 +1,4 @@
+import SearchField from '../../components/ui/SearchField.jsx';
 import { AnimatedNavGroup, AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import SelectControl from '../../components/ui/SelectControl.jsx';
 import FormField from '../../components/ui/FormField.jsx';
@@ -253,21 +254,7 @@ function QuestionRepository({
         </form>
       )}
       <div className="academy-filters">
-        <label className="academy-search">
-          <Search size={17} />
-          <input
-            type="search"
-            aria-label="Search question repository"
-            placeholder="Search by question, grammar, topic or source…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query && (
-            <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>
-              <X size={15} />
-            </button>
-          )}
-        </label>
+        <SearchField className="academy-search" iconSize={17} label="Search question repository" placeholder="Search by question, grammar, topic or source…" value={query} onChange={setQuery}/>
         <AnimatedSegmentedControl className="academy-difficulties" ariaLabel="Difficulty" items={QUESTION_DIFFICULTIES.map(value=>({value,label:value}))} value={difficulty} onChange={setDifficulty} activeClassName="is-active" rounded={false} scroll/>
       </div>
       <div className="academy-repository-grid">

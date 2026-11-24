@@ -3,3 +3,5 @@ export const RECORDING_FEEDBACK_OPTIONS = [{value:'all',label:'All sessions'},{v
 export function sortRecordings(records,sort) {
   return [...records].sort((a,b)=>sort==='title'?String(a.title||'').localeCompare(String(b.title||'')):sort==='longest'?(Number(b.duration)||0)-(Number(a.duration)||0):sort==='oldest'?new Date(a.createdAt)-new Date(b.createdAt):new Date(b.createdAt)-new Date(a.createdAt));
 }
+
+export const RECORDING_PAGE_SIZE = 12;

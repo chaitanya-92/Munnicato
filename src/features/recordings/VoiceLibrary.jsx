@@ -1,5 +1,9 @@
-import SelectControl from '../../components/ui/SelectControl.jsx';
-import { RECORDING_SORT_OPTIONS, sortRecordings } from '../../config/recordingFilters.js';
+import RecordingLibraryTabs from './RecordingLibraryTabs.jsx';
+import RecordingLibraryStats from './RecordingLibraryStats.jsx';
+import { RecordingSearch, RecordingSort, RecordingRefresh } from './RecordingLibraryControls.jsx';
+import LoadMore from '../../components/ui/LoadMore.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import { RECORDING_PAGE_SIZE, sortRecordings } from '../../config/recordingFilters.js';
 import VideoSessionMenu from './VideoSessionMenu.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
@@ -8,13 +12,10 @@ import {
   Mic2,
   Play,
   Plus,
-  RefreshCw,
-  Search,
-  Video,
 } from 'lucide-react';
 import Heading from '../../components/Heading.jsx';
 import RecordingMedia from '../../components/RecordingMedia.jsx';
-import { AnimatedTabs, SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
+import { SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import { clock } from '../../lib/format.js';
 import { getPlaybackPosition } from '../../lib/mediaWorkspace.js';
 
@@ -81,7 +82,6 @@ export default function VoiceLibrary({
   useEffect(() => {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
   }, [selected?.id, selectedId]);
-  const duration = records.reduce((sum, item) => sum + (Number(item.duration) || 0), 0);
   function select(record, play = false) {
     if (selected?.id !== record.id) {
       media.current = null;
@@ -110,56 +110,14 @@ export default function VoiceLibrary({
           </button>
         )}
       </header>
-      <AnimatedTabs
-        namespace="voice-library-tabs"
-        className="recording-library-tabbar"
-        itemClassName="recording-library-tab"
-        ariaLabel="Recording library type"
-        items={[
-          { value: 'recordings', label: 'Video recordings', icon: Video },
-          { value: 'audio-recordings', label: 'Audio recordings', icon: Mic2 },
-        ]}
-        value="audio-recordings"
-        onChange={navigate}
-        rounded={false}
-      />
-      <div className="voice-library-stats">
-        <span>
-          <strong>{records.length}</strong> recordings
-        </span>
-        <span>
-          <strong>{clock(Math.floor(duration))}</strong> practice time
-        </span>
-        <span>
-          <strong>{records.filter((item) => item.analysis).length}</strong> with feedback
-        </span>
-      </div>
+      <RecordingLibraryTabs value="audio-recordings" onChange={navigate}/>
+      <RecordingLibraryStats records={records} audio loading={loadingRecords}/>
       <div className="voice-library-grid">
         <section className="voice-library-collection">
           <div className="voice-library-toolbar">
-            <label className="input input-bordered">
-              <Search size={15} />
-              <input
-                type="search"
-                aria-label="Search recordings"
-                placeholder="Search recordings"
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setVisibleCount(12);
-                }}
-              />
-            </label>
-            <SelectControl className="voice-sort-control" size="small" label="Sort recordings" value={sort} options={RECORDING_SORT_OPTIONS} onChange={value=>{setSort(value);setVisibleCount(12);}}/>
-            <button
-              type="button"
-              className="btn btn-outline btn-square btn-sm"
-              onClick={load}
-              disabled={loadingRecords || !status?.connected}
-              aria-label="Refresh recordings"
-            >
-              <RefreshCw size={15} />
-            </button>
+            <RecordingSearch {...{search,setSearch,setVisibleCount}}/>
+            <RecordingSort className="voice-sort-control" {...{sort,setSort,setVisibleCount}}/>
+            <RecordingRefresh compact load={load} loading={loadingRecords} disabled={!status?.connected}/>
           </div>
           {loadingRecords ? (
             <div className="voice-library-loading" role="status" aria-label="Loading recordings">
@@ -183,27 +141,9 @@ export default function VoiceLibrary({
               ))}
             </motion.div>
           ) : (
-            <div className="voice-library-empty">
-              <AudioLines size={28} />
-              <strong>{search ? 'No matching recordings' : 'No voice sessions yet'}</strong>
-              <p>
-                {search
-                  ? 'Try a different search.'
-                  : status?.connected
-                    ? 'Create a voice recording to begin.'
-                    : 'Sign in to access your private recordings.'}
-              </p>
-            </div>
+            <EmptyState className="voice-library-empty" icon={AudioLines} title={search?'No matching recordings':'No voice sessions yet'} description={search?'Try a different search.':status?.connected?'Create a voice recording to begin.':'Sign in to access your private recordings.'}/>
           )}
-          {sorted.length > visibleCount && (
-            <button
-              className="btn btn-outline btn-sm self-center m-3"
-              type="button"
-              onClick={() => setVisibleCount((value) => value + 12)}
-            >
-              Load more recordings
-            </button>
-          )}
+          <LoadMore total={sorted.length} visible={visibleCount} onMore={()=>setVisibleCount(value=>value+RECORDING_PAGE_SIZE)} className="btn btn-outline btn-sm self-center m-3" label="Load more recordings"/>
         </section>
         <aside
           className={'voice-listening-desk' + (expanded ? ' is-expanded' : '')}

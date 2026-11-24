@@ -1,3 +1,4 @@
+import { lockOverlayScroll } from '../lib/overlayScrollLock.js';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { LayoutGroup } from 'motion/react';
 import { SlidingIndicator } from './motion/PremiumMotion.jsx';
@@ -107,8 +108,7 @@ export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobi
   useEffect(() => {
     if (!mobileOpen) return undefined;
     const previousFocus = document.activeElement;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const unlockScroll = lockOverlayScroll();
     const onKeyDown = (event) => {
       if (event.key === 'Escape') setMobileOpen(false);
     };
@@ -116,7 +116,7 @@ export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobi
     closeRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
+      unlockScroll();
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
         previousFocus.focus();
       }

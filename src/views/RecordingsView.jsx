@@ -1,22 +1,23 @@
+import RecordingLibraryTabs from '../features/recordings/RecordingLibraryTabs.jsx';
+import RecordingLibraryStats from '../features/recordings/RecordingLibraryStats.jsx';
+import { RecordingSearch, RecordingSort, RecordingRefresh } from '../features/recordings/RecordingLibraryControls.jsx';
+import LoadMore from '../components/ui/LoadMore.jsx';
+import EmptyState from '../components/ui/EmptyState.jsx';
 import SelectControl from '../components/ui/SelectControl.jsx';
 import FormField from '../components/ui/FormField.jsx';
-import { RECORDING_SORT_OPTIONS, RECORDING_FEEDBACK_OPTIONS, sortRecordings } from '../config/recordingFilters.js';
+import { RECORDING_PAGE_SIZE, RECORDING_FEEDBACK_OPTIONS, sortRecordings } from '../config/recordingFilters.js';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
-  Search,
-  RefreshCw,
   Video,
   Mic2,
   ArrowRight,
-  X,
   Plus,
 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import VideoSessionMenu from '../features/recordings/VideoSessionMenu.jsx';
 import VoiceLibrary from '../features/recordings/VoiceLibrary.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
-import { AnimatedTabs } from '../components/motion/PremiumMotion.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
 import { totalScore, clock } from '../lib/format.js';
 
@@ -42,7 +43,6 @@ export default function RecordingsView({
   const [sort, setSort] = React.useState('newest');
   const [feedback, setFeedback] = React.useState('all');
   const displayed = React.useMemo(() => sortRecordings(filteredRecords.filter(r => feedback === 'all' || (feedback === 'available' ? totalScore(r.analysis) != null : totalScore(r.analysis) == null)),sort),[filteredRecords,sort,feedback]);
-  const stats = React.useMemo(() => ({seconds:records.reduce((sum,r) => sum + Math.max(0,Number(r.duration)||0),0),analysed:records.filter(r => totalScore(r.analysis)!=null).length}),[records]);
   const audioPage = mediaType === 'audio';
   if (audioPage)
     return (
@@ -92,69 +92,16 @@ export default function RecordingsView({
               <Plus size={15} /> {audioPage ? 'Record audio' : 'New recording'}
             </button>
           )}
-          <div className="input input-bordered flex items-center gap-2 w-full sm:w-60">
-            <Search size={15} className="opacity-55 shrink-0" />
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setVisibleCount(12);
-              }}
-              placeholder="Search recordings"
-              className="grow min-w-0 text-xs"
-              aria-label="Search recordings"
-            />
-            {search && (
-              <button
-                type="button"
-                className="btn btn-ghost btn-xs btn-square shrink-0"
-                aria-label="Clear search"
-                onClick={() => {
-                  setSearch('');
-                  setVisibleCount(12);
-                }}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-          {(status?.connected || loadingRecords) && (
-            <button
-              type="button"
-              onClick={load}
-              disabled={loadingRecords}
-              className="btn btn-outline btn-sm"
-              aria-label={loadingRecords ? 'Loading recordings' : 'Refresh'}
-            >
-              {loadingRecords ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <RefreshCw size={15} />
-              )}
-              {loadingRecords ? 'Loading…' : 'Refresh'}
-            </button>
-          )}
+          <RecordingSearch className="w-full sm:w-60" {...{search,setSearch,setVisibleCount}}/>
+          {(status?.connected || loadingRecords) && <RecordingRefresh load={load} loading={loadingRecords}/>}
         </div>
       </div>
-      <AnimatedTabs
-        namespace="recording-library"
-        className="recording-library-tabbar"
-        itemClassName="recording-library-tab"
-        ariaLabel="Recording library type"
-        items={[
-          { value: 'recordings', label: 'Video recordings', icon: Video },
-          { value: 'audio-recordings', label: 'Audio recordings', icon: Mic2 },
-        ]}
-        value={audioPage ? 'audio-recordings' : 'recordings'}
-        onChange={navigate}
-        rounded={false}
-      />
-      {!loadingRecords && <div className="video-library-summary"><span><strong>{records.length}</strong> sessions</span><span><strong>{clock(Math.floor(stats.seconds))}</strong> total practice</span><span><strong>{stats.analysed}</strong> with scores</span></div>}
+      <RecordingLibraryTabs value={audioPage?'audio-recordings':'recordings'} onChange={navigate}/>
+      <RecordingLibraryStats records={records} loading={loadingRecords}/>
       <div className="video-library-filters">
-        <FormField label="Sort"><SelectControl size="small" label="Sort recordings" value={sort} options={RECORDING_SORT_OPTIONS} onChange={value=>{setSort(value);setVisibleCount(12);}}/></FormField>
-        <FormField label="Feedback"><SelectControl size="small" label="Filter by feedback" value={feedback} options={RECORDING_FEEDBACK_OPTIONS} onChange={value=>{setFeedback(value);setVisibleCount(12);}}/></FormField>
-        {(search || feedback!=='all' || sort!=='newest') && <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{setSearch('');setFeedback('all');setSort('newest');setVisibleCount(12);}}>Reset filters</button>}
+        <FormField label="Sort"><RecordingSort {...{sort,setSort,setVisibleCount}}/></FormField>
+        <FormField label="Feedback"><SelectControl size="small" label="Filter by feedback" value={feedback} options={RECORDING_FEEDBACK_OPTIONS} onChange={value=>{setFeedback(value);setVisibleCount(RECORDING_PAGE_SIZE);}}/></FormField>
+        {(search || feedback!=='all' || sort!=='newest') && <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{setSearch('');setFeedback('all');setSort('newest');setVisibleCount(RECORDING_PAGE_SIZE);}}>Reset filters</button>}
       </div>
       {loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
@@ -208,47 +155,14 @@ export default function RecordingsView({
               </motion.article>
             ))}
           </div>
-          {displayed.length > visibleCount && (
-            <div className="text-center mt-7">
-              <button
-                type="button"
-                className="btn btn-outline"
-                onClick={() => setVisibleCount((v) => v + 12)}
-              >
-                Load more recordings
-              </button>
-            </div>
-          )}
+          <LoadMore total={displayed.length} visible={visibleCount} onMore={()=>setVisibleCount(value=>value+RECORDING_PAGE_SIZE)} label="Load more recordings" wrapperClassName="text-center mt-7"/>
         </>
       ) : (
         <div className="card border border-dashed border-base-300 bg-base-100">
           <div className="card-body items-center text-center py-14">
-            <EmptyIcon size={33} className="text-primary mb-2" />
-            <h3 className="card-title">
-              {search || feedback !== 'all'
-                ? 'No matching recordings'
-                : audioPage
-                  ? 'Your audio library is ready'
-                  : 'Your video library is ready'}
-            </h3>
-            <p className="text-sm text-base-content/60">
-              {search || feedback !== 'all'
-                ? 'Try a different search term or feedback filter.'
-                : status?.connected
-                  ? audioPage
-                    ? 'Record your first voice session to see it here.'
-                    : 'Record your first video session to see it here.'
-                  : 'Sign in with an approved Google account to view recordings.'}
-            </p>
-            <div className="card-actions mt-3">
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={status?.connected ? onCreate : () => navigate('studio')}
-              >
-                {status?.connected ? (audioPage ? 'Record audio' : 'Record video') : 'Open studio'}
-              </button>
-            </div>
+            <EmptyState icon={EmptyIcon} iconSize={33} title={search || feedback!=='all'?'No matching recordings':'Your video library is ready'} description={search || feedback!=='all'?'Try a different search term or feedback filter.':status?.connected?'Record your first video session to see it here.':'Sign in with an approved Google account to view recordings.'}>
+              <button type="button" className="btn btn-primary" onClick={status?.connected?onCreate:()=>navigate('studio')}>{status?.connected?'Record video':'Open studio'}</button>
+            </EmptyState>
           </div>
         </div>
       )}

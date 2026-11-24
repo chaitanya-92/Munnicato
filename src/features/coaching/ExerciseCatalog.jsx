@@ -1,3 +1,4 @@
+import SearchField from '../../components/ui/SearchField.jsx';
 import { AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import React, { memo, useDeferredValue, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
@@ -35,21 +36,7 @@ function ExerciseCatalog({ reduced, onOpen }) {
       </div>
       <div className="coaching-library-controls">
         <AnimatedSegmentedControl className="coaching-category-scroll coaching-scroll" ariaLabel="Filter coaching exercises by skill" items={COACH_CATEGORIES.map(value=>({value,label:value==='Body language'?'Body Language':value}))} value={category} onChange={setCategory} activeClassName="is-active" rounded={false} scroll/>
-        <label className="coaching-search">
-          <Search size={16} />
-          <input
-            aria-label="Search coaching exercises"
-            type="search"
-            placeholder="Search exercises…"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-          {search && (
-            <button type="button" onClick={() => setSearch('')} aria-label="Clear exercise search">
-              <X size={15} />
-            </button>
-          )}
-        </label>
+        <SearchField className="coaching-search" iconSize={16} label="Search coaching exercises" placeholder="Search exercises…" value={search} onChange={setSearch} clearLabel="Clear exercise search"/>
       </div>
       <div className="coaching-exercise-grid">
         <AnimatePresence initial={false}>

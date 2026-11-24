@@ -1,3 +1,4 @@
+import SearchField from '../components/ui/SearchField.jsx';
 import '../styles/conversation-atlas.css';
 import '../styles/atlas-viewport-scrollbars.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -155,29 +156,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
         </header>
 
         <div className="atlas-filterbar">
-          <div className="atlas-search">
-            <Search size={17} aria-hidden="true" />
-            <input
-              ref={searchRef}
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search ideas, subjects, or perspectives"
-              aria-label="Search speaking topics"
-            />
-            {search && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  searchRef.current?.focus();
-                }}
-                aria-label="Clear search"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            )}
-          </div>
+          <SearchField ref={searchRef} className="atlas-search" iconSize={17} label="Search speaking topics" placeholder="Search ideas, subjects, or perspectives" value={search} onChange={setSearch}/>
           <div className="atlas-select">
             <DaisySelect
               label="Topic category"
