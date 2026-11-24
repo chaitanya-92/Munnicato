@@ -81,7 +81,8 @@ export default function VoiceLibrary({
   const [playRequest, setPlayRequest] = useState({ id: null, nonce: 0 });
   const [expanded, setExpanded] = useState(false);
   const media = useRef(null);
-  const sorted = useMemo(() => sortRecordings(filteredRecords,sort),[filteredRecords,sort]);  const selected = records.find((item) => item.id === selectedId) || sorted[0] || null;
+  const sorted = useMemo(() => sortRecordings(filteredRecords,sort),[filteredRecords,sort]);
+  const selected = records.find((item) => item.id === selectedId) || sorted[0] || null;
   useEffect(() => {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
   }, [selected?.id, selectedId]);

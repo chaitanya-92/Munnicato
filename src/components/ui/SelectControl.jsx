@@ -5,7 +5,7 @@ import useAnchoredPopover from '../../hooks/useAnchoredPopover.js';
 import '../../styles/shared-controls.css';
 
 export default function SelectControl({ label, value, options = [], onChange, disabled = false, className = '', upward = false, placeholder = 'Select an option', size = 'normal' }) {
-  const { id, open, show, close, triggerRef, popupRef, placement, theme } = useAnchoredPopover({ disabled: disabled || !options.length, preferAbove: upward });
+  const { id, open, show, close, triggerRef, popupRef, placement, theme, portalHost } = useAnchoredPopover({ disabled: disabled || !options.length, preferAbove: upward });
   const selected = options.findIndex(o => o.value === value);
   const [active, setActive] = useState(-1);
   const search = useRef({ text: '', time: 0 });
@@ -44,11 +44,11 @@ export default function SelectControl({ label, value, options = [], onChange, di
     }
   }
   return <div className={'muni-select ' + className} data-size={size}>
-    <button id={id} ref={triggerRef} type="button" role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open && active >= 0 ? listId+'-'+active : undefined} disabled={disabled || !options.length} className="muni-select-trigger" onClick={() => open ? close() : start()} onKeyDown={keyDown} onBlur={e => { if (!popupRef.current?.contains(e.relatedTarget)) close(); }}>
+    <button id={id} ref={triggerRef} type="button" role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open && active >= 0 ? listId+'-'+active : undefined} disabled={disabled || !options.length} className="muni-select-trigger" onClick={() => open ? close() : start()} onKeyDown={keyDown} onBlur={e => { if (e.relatedTarget && !popupRef.current?.contains(e.relatedTarget)) close(); }}>
       <span>{options[selected]?.label ?? placeholder}</span><ChevronDown size={15} aria-hidden="true" className={open?'is-open':''}/>
     </button>
     {open && placement && createPortal(<div ref={popupRef} id={listId} role="listbox" aria-label={label} data-theme={theme} data-muni-popover-owner={id} className="muni-popover muni-select-list" style={placement}>
-      {options.map((option,i)=><div key={String(option.value)} id={listId+'-'+i} role="option" aria-selected={i===selected} aria-disabled={option.disabled || undefined} data-active={i===active} className="muni-popover-option" onPointerDown={e=>e.preventDefault()} onPointerMove={e=>{if(e.pointerType!=='touch'&&!option.disabled)setActive(i);}} onClick={()=>choose(i)}><span>{option.label}</span>{i===selected&&<Check size={15} aria-hidden="true"/>}</div>)}
-    </div>,document.body)}
+      {options.map((option,i)=><div key={String(option.value)} id={listId+'-'+i} role="option" aria-selected={i===selected} aria-disabled={option.disabled || undefined} data-active={i===active} className="muni-popover-option" onPointerDown={e=>{if(e.pointerType!=='touch')e.preventDefault();}} onPointerMove={e=>{if(e.pointerType!=='touch'&&!option.disabled)setActive(i);}} onClick={()=>choose(i)}><span>{option.label}</span>{i===selected&&<Check size={15} aria-hidden="true"/>}</div>)}
+    </div>,portalHost)}
   </div>;
 }

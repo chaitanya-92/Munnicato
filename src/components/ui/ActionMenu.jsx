@@ -4,7 +4,7 @@ import { Ellipsis } from 'lucide-react';
 import useAnchoredPopover from '../../hooks/useAnchoredPopover.js';
 import '../../styles/shared-controls.css';
 export default function ActionMenu({label, menuLabel=label, items, trigger, header, className='', triggerClassName='btn btn-ghost btn-square btn-sm', resetKey, minWidth=180, semanticMenu=false}) {
-  const {id,open,show,close,triggerRef,popupRef,placement,theme}=useAnchoredPopover({align:'end',minWidth,maxHeight:320});
+  const {id,open,show,close,triggerRef,popupRef,placement,theme,portalHost}=useAnchoredPopover({align:'end',minWidth,maxHeight:320});
   useEffect(()=>{close();},[resetKey,close]);
   useEffect(()=>{if(open&&placement)popupRef.current?.querySelector('[data-menu-action]:not(:disabled)')?.focus({preventScroll:true});},[open,Boolean(placement)]);
   function keyboard(e){
@@ -24,6 +24,6 @@ export default function ActionMenu({label, menuLabel=label, items, trigger, head
         const props={role:semanticMenu?'menuitem':undefined,'data-menu-action':'','aria-label':item.ariaLabel||item.label,className:'muni-popover-option'+(item.danger?' is-danger':'')};
         return item.href?<a key={item.label} {...props} href={item.href} target="_blank" rel="noopener noreferrer" onClick={()=>close(true)}>{content}</a>:<button key={item.label} type="button" {...props} disabled={item.disabled} onClick={()=>{close(true);item.onClick?.();}}>{content}</button>;
       })}
-    </div>,document.body)}
+    </div>,portalHost)}
   </div>;
 }

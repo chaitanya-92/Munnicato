@@ -53,5 +53,6 @@ export default function useAnchoredPopover({ disabled = false, preferAbove = fal
     };
   }, [open, close]);
   const theme = triggerRef.current?.closest('[data-theme]')?.getAttribute('data-theme') || document.documentElement.getAttribute('data-theme') || 'munnicato';
-  return { id, open: open && !disabled, show, close, triggerRef, popupRef, placement, theme };
+  const portalHost = triggerRef.current?.closest('.muni-modal-layer') || document.body;
+  return { id, open: open && !disabled, show, close, triggerRef, popupRef, placement, theme, portalHost };
 }

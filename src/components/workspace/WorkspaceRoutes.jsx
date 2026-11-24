@@ -81,6 +81,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     tooltipEnabled,
     browserPrefsDirty,
     setTooltipDraft,
+    settingsShortcut,
+    setSettingsShortcut,
     focusTooltipSettings,
     setFocusTooltipSettings,
     setLearningDraft,
@@ -198,6 +200,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
           savedTooltipEnabled={tooltipEnabled}
           browserPrefsDirty={browserPrefsDirty}
           onTooltipChange={setTooltipDraft}
+          settingsShortcut={settingsShortcut}
+          onSettingsShortcutHandled={()=>setSettingsShortcut(null)}
           focusTooltips={focusTooltipSettings}
           onTooltipSectionFocused={() => setFocusTooltipSettings(false)}
           onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}

@@ -24,6 +24,7 @@ export default function Header({
   toggleCollapsed,
   navigationMode = 'sidebar',
   view,
+  onOpenSettingsCategory,
 }) {
   const currentPage = NAV_ITEMS.find((item) => item.id === view);
   const person = status?.user;
@@ -103,8 +104,8 @@ export default function Header({
             </span>
             <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="btn btn-ghost btn-sm profile-trigger" trigger={open=><>{person?.picture?<img src={person.picture} referrerPolicy="no-referrer" alt="" className="profile-avatar"/>:<span className="profile-avatar profile-initial" aria-hidden="true">{initial}</span>}<ChevronDown className={'profile-chevron '+(open?'is-open':'')} size={14}/></>} header={<><div className="profile-identity"><span className="profile-identity-icon"><UserRound size={18}/></span><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
               {icon:Settings2,label:'Settings',onClick:openSettings},
-              {icon:Bell,label:'Learning pop-ups',onClick:openSettings},
-              {icon:SunMoon,label:'Theme and appearance',onClick:openSettings},
+              {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},
+              {icon:SunMoon,label:'Theme and appearance',onClick:()=>onOpenSettingsCategory?.('appearance')},
               {icon:LogOut,label:'Sign out',onClick:logout,danger:true}
             ]}/>
           </>

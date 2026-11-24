@@ -151,7 +151,7 @@ export default function QuestionsView({
             <p>Learn the questions people actually use in everyday English.</p>
           </div>
           <div className="academy-heading-progress">
-            <span className="academy-stat-label">YOUR LEARNING LIBRARY</span>
+            <span className="academy-stat-label">ACADEMY EXERCISE PROGRESS</span>
             <strong>
               {totalCompleted}
               <span> / {questions.length} completed</span>
@@ -204,7 +204,7 @@ export default function QuestionsView({
           </div>
         )}
 
-        {['Everyday Questions','Question Tenses'].includes(tab) && <EverydayQuestionLibrary onPractice={onPractice} tenseOnly={tab === 'Question Tenses'}/>}
+        {['Everyday Questions','Question Tenses'].includes(tab) && <EverydayQuestionLibrary key={tab} onPractice={onPractice} tenseOnly={tab === 'Question Tenses'}/>}
         {tab === 'Today' && (
           <AcademyDailyMission
             date={date}
