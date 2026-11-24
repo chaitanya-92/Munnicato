@@ -1,0 +1,18 @@
+/* Eagerly loaded so the lazy public route and its loading state agree. */
+html:has(.landing-shell),
+body:has(.landing-shell),
+#root:has(.landing-shell) {
+  margin: 0 !important;
+  padding: 0 !important;
+  background: #faf8fb !important;
+  color-scheme: light;
+}
+.landing-shell {
+  display: flow-root;
+  width: 100%;
+  min-height: 100dvh;
+  background: #faf8fb;
+  color: #29232e;
+  color-scheme: light;
+}
+.landing-shell .muni-loader--screen { background: #faf8fb; }

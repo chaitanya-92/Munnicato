@@ -7,6 +7,7 @@ import './styles.css';
 import './styles/shared-motion.css';
 import './styles/performance.css';
 import './styles/product-loader.css';
+import './styles/landing-shell.css';
 
 const container = document.getElementById('root');
 

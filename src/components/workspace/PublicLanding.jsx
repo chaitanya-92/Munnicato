@@ -1,11 +1,12 @@
+import LandingShell from '../landing/LandingShell.jsx';
 import ProductLoader from '../ui/ProductLoader.jsx';
 import React from 'react';
 import { isView } from '../../config/navigation.js';
 const LandingPage = React.lazy(() => import('../../views/LandingPage.jsx'));
 
-export default function PublicLanding({ theme, status, navigate }) {
+export default function PublicLanding({ status, navigate }) {
   return (
-    <div data-theme={theme} className="landing-shell">
+    <LandingShell>
       <React.Suspense
         fallback={
           <ProductLoader variant="screen" label="Preparing Munnicato" />
@@ -28,6 +29,6 @@ export default function PublicLanding({ theme, status, navigate }) {
           }}
         />
       </React.Suspense>
-    </div>
+    </LandingShell>
   );
 }

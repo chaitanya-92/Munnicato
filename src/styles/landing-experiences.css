@@ -1,38 +1,6 @@
 /* Original Munnicato landing experiences — Motion state drives visual only.
    Copyright: these do not reproduce React Bits Pro implementation code/assets. */
 
-/* On refresh, public landing must start at the top with no light/blank strip
-   inherited from the root before the lazy landing module is rendered. */
-html:has(.landing-shell),
-body:has(.landing-shell),
-#root:has(.landing-shell) {
-  margin: 0 !important;
-  padding: 0 !important;
-  background: #0f1015 !important;
-  color-scheme: dark;
-}
-.landing-shell,
-.landing-shell > .ml-page {
-  margin: 0 !important;
-  padding: 0 !important;
-  width: 100%;
-  min-height: 100dvh;
-  background: #0f1015;
-}
-.landing-shell {
-  display: flow-root;
-}
-.landing-shell .landing-load-skeleton {
-  margin: 0;
-  min-height: 100dvh;
-  padding: 0;
-  display: grid;
-  place-items: center;
-  background: #0f1015;
-  color: #e8bbd5;
-  font-size: 12px;
-}
-
 .ml-page .ml-header {
   top: 0;
   margin: 0;

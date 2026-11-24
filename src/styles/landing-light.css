@@ -1,0 +1,98 @@
+/* Public-facing light palette; no changes to workspace or recording themes. */
+.landing-shell[data-theme="munnicato-light"] .ml-page {
+  --ml-bg: #faf8fb;
+  --ml-panel: #fff;
+  --ml-ink: #29232e;
+  --ml-muted: #645c6b;
+  --ml-line: #e5dce6;
+  --ml-pink: #b73570;
+  --ml-purple: #7956a3;
+  --ml-rose: #b73570;
+  --ml-lilac: #7956a3;
+  --ml-refine-ink: var(--ml-ink);
+  --ml-refine-soft: var(--ml-muted);
+  --ml-refine-line: var(--ml-line);
+  --ml-soft: #f4edf5;
+  --ml-accent-soft: #f7e6ef;
+  --ml-accent-ink: #92345f;
+  --ml-shadow: 0 16px 40px #4c25480d;
+  color: var(--ml-ink);
+  background: var(--ml-bg);
+  color-scheme: light;
+}
+.landing-shell .ml-page :is(h1,h2,h3,h4) { color: var(--ml-ink); }
+.landing-shell .ml-page em { color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-kicker,.ml-eyebrow,.ml-kicker-line,.ml-editorial-line) { color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-kicker-line,.ml-editorial-line) { background: #b96b94; }
+.landing-shell .ml-page .ml-hero { background: linear-gradient(145deg,#fff 0%,#faf6fa 52%,#f5eff9 100%); }
+.landing-shell .ml-page .ml-hero::after { background: radial-gradient(ellipse,#c98bb51c,transparent 68%); }
+.landing-shell .ml-page .ml-hero::before { opacity: .12; }
+.landing-shell .ml-page :is(.ml-hero-text > p,.ml-hero-trust,.ml-hero-bottom,.ml-hero-scroll,.ml-section-intro p,.ml-feature-copy > p,.ml-feature-list li,.ml-faq > div > p,.ml-final-call p,.ml-footer span,.ml-footer small,.ml-pipeline-intro p,.ml-transform-heading p) { color: var(--ml-muted); }
+.landing-shell .ml-page :is(.ml-hero-trust svg,.ml-feature-list li svg) { color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-brand .brand-wordmark,.ml-footer .brand-wordmark) { color: var(--ml-ink) !important; }
+.landing-shell .ml-page .ml-floating-header .ml-header-inner { background: transparent; }
+.landing-shell .ml-page .ml-floating-header.is-compact .ml-header-inner { background: #ffffffed; border-color: var(--ml-line); box-shadow: 0 8px 26px #39253e0c; }
+.landing-shell .ml-page :is(.ml-pill-navigation .motion-pill-item.btn,.ml-nav .btn,.ml-mobile-menu-toggle) { color: var(--ml-muted); }
+.landing-shell .ml-page :is(.ml-pill-navigation .motion-pill-item.is-current,.ml-pill-navigation .motion-pill-item:hover) { color: var(--ml-accent-ink); }
+.landing-shell .ml-page .ml-pill-navigation .motion-pill-active { background: #b73570 !important; }
+.landing-shell .ml-page .ml-pill-navigation .motion-pill-hover { background: #d5a0bc !important; }
+.landing-shell .ml-page .ml-mobile-menu { background: #fff; border-color: var(--ml-line); box-shadow: var(--ml-shadow); }
+.landing-shell .ml-page .ml-mobile-menu button { color: var(--ml-ink); }
+.landing-shell .ml-page .ml-mobile-menu button:is(:hover,:focus-visible) { background: var(--ml-accent-soft); color: var(--ml-accent-ink); }
+.landing-shell .ml-page .btn-primary:not(:disabled) { background: #b73570; color: #fff; border-color: #b73570; }
+.landing-shell .ml-page .btn-primary:hover:not(:disabled) { background: #98295c; border-color: #98295c; }
+.landing-shell .ml-page :is(.btn-outline,.ml-btn-secondary) { background: #fff; border-color: #dfd3e1; color: var(--ml-ink); }
+.landing-shell .ml-page .btn-outline:hover:not(:disabled) { background: var(--ml-accent-soft); color: var(--ml-accent-ink); border-color: #ca94b1; }
+.landing-shell .ml-page .btn-ghost { color: var(--ml-muted); }
+.landing-shell .ml-page .btn-ghost:hover { background: var(--ml-accent-soft); color: var(--ml-accent-ink); }
+/* A dark voice orb remains an intentional graphic, on a light studio card. */
+.landing-shell .ml-page .ml-hero .ml-voice-canvas { background: linear-gradient(145deg,#fff,#f6edf6); border: 1px solid var(--ml-line); box-shadow: var(--ml-shadow); }
+.landing-shell .ml-page :is(.ml-voice-canvas-header,.ml-voice-canvas-ready,.ml-voice-canvas-core p,.ml-voice-canvas-footer,.ml-voice-journey small) { color: var(--ml-muted); }
+.landing-shell .ml-page :is(.ml-voice-canvas-core strong,.ml-voice-journey strong) { color: var(--ml-ink); }
+.landing-shell .ml-page :is(.ml-voice-canvas-brand svg,.ml-voice-canvas-footer svg,.ml-voice-journey svg) { color: var(--ml-accent-ink); }
+.landing-shell .ml-page .ml-voice-canvas-ready i { background: #29825a; }
+.landing-shell .ml-page .ml-voice-canvas-footer { border-color: var(--ml-line); }
+.landing-shell .ml-page .ml-voice-wave i { background: #b35e90; }
+.landing-shell .ml-page .ml-voice-wave i:nth-child(4n) { background: #8b73b6; }
+/* All content sections share the same light background and readable type. */
+.landing-shell .ml-page :is(.ml-overview,.ml-showcase,.ml-pipeline-section,.ml-transform-section,.ml-faq,.ml-footer,.ml-map-section,.ml-metrics) { background: var(--ml-bg); border-color: var(--ml-line); }
+.landing-shell .ml-page :is(.ml-journey,.ml-logo-loop,.ml-skill-marquee) { background: var(--ml-soft); border-color: var(--ml-line); }
+.landing-shell .ml-page :is(.ml-journey-label,.ml-logo-loop-item,.ml-skill-item) { color: var(--ml-ink); }
+.landing-shell .ml-page :is(.ml-journey-caption,.ml-journey-check,.ml-logo-loop-item svg,.ml-skill-item svg) { color: var(--ml-muted); }
+.landing-shell .ml-page .ml-journey-icon { background: var(--ml-accent-soft); color: var(--ml-accent-ink); }
+.landing-shell .ml-page .ml-journey-connector { background: var(--ml-line); }
+.landing-shell .ml-page .ml-skill-marquee::before { background: linear-gradient(90deg,var(--ml-soft),transparent); }
+.landing-shell .ml-page .ml-skill-marquee::after { background: linear-gradient(270deg,var(--ml-soft),transparent); }
+.landing-shell .ml-page :is(.ml-bento-card,.ml-overview-card,.muni-media-panel,.ml-pipeline-surface,.ml-transform-frame,.ml-parallax-widget,.ml-voice-pill) { background: var(--ml-panel); color: var(--ml-ink); border-color: var(--ml-line); box-shadow: var(--ml-shadow); }
+.landing-shell .ml-page :is(.ml-bento-card,.ml-overview-card,.ml-voice-pill):hover { border-color: #cb96b5; }
+.landing-shell .ml-page :is(.ml-bento-top,.ml-bento-top svg,.ml-bento-arrow,.ml-overview-card-top,.ml-overview-arrow,.ml-overview-card-top svg,.ml-bento-mini-label,.ml-voice-pill-arrow) { color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-bento-copy strong,.ml-overview-card h3,.ml-voice-pill-label strong,.ml-bento-words > span,.ml-bento-chart > span) { color: var(--ml-ink); }
+.landing-shell .ml-page :is(.ml-bento-copy > span,.ml-overview-card p,.ml-voice-pill-label > span,.ml-bento-words small) { color: var(--ml-muted); }
+.landing-shell .ml-page :is(.ml-bento-video,.ml-bento-prompts span,.ml-bento-words > span,.ml-bento-target,.ml-voice-pill-mic) { background: var(--ml-soft); border-color: var(--ml-line); color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-bento-video-badge,.ml-bento-video-play) { color: var(--ml-accent-ink); background: var(--ml-accent-soft); }
+.landing-shell .ml-page :is(.ml-pipeline-canvas,.ml-transform-sequence,.ml-parallax-stage,.muni-map-surface) { background: radial-gradient(ellipse at center,#f4e9f5,#fcf9fc 74%); }
+.landing-shell .ml-page :is(.ml-pipeline-node,.ml-transform-paper,.ml-transform-result,.ml-parallax-info,.ml-parallax-pill.btn,.ml-pipeline-detail,.ml-transform-stage) { background: #fff; color: var(--ml-ink); border-color: var(--ml-line); box-shadow: none; }
+.landing-shell .ml-page :is(.ml-pipeline-node:is(:hover,:focus-visible,.is-selected),.ml-parallax-pill.btn:is(:hover,.is-selected),.ml-transform-stage:is(:hover,.is-active)) { background: var(--ml-accent-soft); border-color: #c98eaf; color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-pipeline-node > strong,.ml-pipeline-detail-copy strong,.ml-transform-paper strong,.ml-transform-result > strong,.ml-transform-stage-title,.ml-parallax-description strong) { color: var(--ml-ink); }
+.landing-shell .ml-page :is(.ml-pipeline-topline,.ml-pipeline-example,.ml-pipeline-node-index,.ml-pipeline-node-caption,.ml-pipeline-detail-copy p,.ml-pipeline-footer,.ml-transform-breadcrumb,.ml-transform-toolbar,.ml-transform-bottom,.ml-transform-paper-top,.ml-transform-paper small,.ml-transform-result p,.ml-transform-stage-index,.ml-parallax-heading small,.ml-parallax-stage-footer,.ml-parallax-description p,.ml-parallax-description small) { color: var(--ml-muted); border-color: var(--ml-line); }
+.landing-shell .ml-page :is(.ml-pipeline-topline-label,.ml-pipeline-detail-kicker,.ml-transform-demo-tag,.ml-transform-overline,.ml-parallax-info-top span) { color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-pipeline-node-icon,.ml-pipeline-detail-icon,.ml-transform-result-icon,.ml-transform-output-chips span) { background: var(--ml-accent-soft); color: var(--ml-accent-ink); }
+.landing-shell .ml-page :is(.ml-transform-paper-rule,.ml-transform-stage-meter) { background: #e6dbe8; }
+.landing-shell .ml-page .ml-parallax-glow { background: #c887b018; }
+/* Interactive audio and graph demos are light surfaces, too. */
+.landing-shell .ml-page :is(.muni-panel-topline,.muni-panel-footnote,.muni-wave-head p,.muni-wave-status,.muni-dial-reading span,.muni-graph-head p,.muni-graph-legend,.muni-particle-description p,.muni-dimension-copy small,.muni-media-choice,.muni-story-controls span,.muni-map-detail p) { color: var(--ml-muted) !important; }
+.landing-shell .ml-page :is(.muni-demo-label,.muni-panel-topline svg,.muni-wave-icon,.muni-dimension-icon,.muni-graph-legend span:first-child) { color: var(--ml-accent-ink) !important; }
+.landing-shell .ml-page :is(.muni-wave-head strong,.muni-dial-reading strong,.muni-graph-head h3,.muni-particle-description strong,.muni-dimension-copy strong,.muni-story-slide blockquote,.muni-map-detail strong) { color: var(--ml-ink); }
+.landing-shell .ml-page :is(.muni-media-choice,.muni-dimension-row,.muni-wave-bars,.muni-story-stage,.muni-map-detail) { background: var(--ml-soft); border-color: var(--ml-line); }
+.landing-shell .ml-page :is(.muni-media-choice.is-active,.muni-dimension-row.is-current) { background: var(--ml-accent-soft); color: var(--ml-accent-ink) !important; border-color: #d7abc4; }
+.landing-shell .ml-page :is(.ml-media-motion-tabs,.ml-graph-timeframe,.ml-transform-stage-picker) .motion-pill-active { background: #f2dce9; border-color: #d3a3be; }
+.landing-shell .ml-page .ml-graph-timeframe .motion-pill-item.is-current { color: var(--ml-accent-ink); }
+.landing-shell .ml-page .muni-graph-svg text { fill: var(--ml-muted); }
+.landing-shell .ml-page .muni-dial-needle path { fill: #92345f; }
+.landing-shell .ml-page .ml-faq-item { background: #fff; border-color: var(--ml-line); color: var(--ml-ink); }
+.landing-shell .ml-page .ml-faq-item .collapse-title { color: var(--ml-ink); }
+.landing-shell .ml-page .ml-faq-item .collapse-content { color: var(--ml-muted); }
+.landing-shell .ml-page .ml-faq-item[open] { background: #fff; border-color: #ceacc2; }
+.landing-shell .ml-page .ml-final-call { background: linear-gradient(145deg,#f7e9f2,#f5effa); border-color: var(--ml-line); }
+.landing-shell .ml-page .ml-scroll-cue-line { background: #dfc3d5; }
+.landing-shell .ml-page .ml-scroll-cue-line::after { background: #b73570; }

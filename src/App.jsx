@@ -308,7 +308,7 @@ export default function App() {
   const showLanding =
     view === 'welcome' ||
     (import.meta.env.PROD && status !== null && !status?.connected && !window.location.hash);
-  if (showLanding) return <PublicLanding theme={theme} status={status} navigate={navigate} />;
+  if (showLanding) return <PublicLanding status={status} navigate={navigate} />;
   // Production remains invite-only: landing exposes no library, account, or API data.
   if (import.meta.env.PROD && !status?.connected) {
     return <PrivateAccessGate checking={status === null} error={error} />;
