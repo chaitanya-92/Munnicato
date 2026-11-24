@@ -213,7 +213,8 @@ export default function StudioView({
               ref={previewRef}
               className={
                 'studio-preview relative mx-auto flex w-full items-center justify-center overflow-hidden' +
-                (isLive ? ' is-recording' : '')
+                (isLive ? ' is-recording' : '') +
+                (!hasCamera && !inReview && phase !== 'processing' ? ' is-camera-off' : '')
               }
               aria-label="Video Studio preview"
             >

@@ -1,16 +1,15 @@
 import React from 'react';
 import ActionMenu from './ui/ActionMenu.jsx';
+import ProfileAvatar from './ui/ProfileAvatar.jsx';
 import {
   ArrowRight,
   LogOut,
   Menu,
-  UserRound,
-  ChevronDown,
   PanelLeftClose,
   PanelLeftOpen,
   Settings2,
   Bell,
-  SunMoon,
+  Eye,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
@@ -28,7 +27,6 @@ export default function Header({
 }) {
   const currentPage = NAV_ITEMS.find((item) => item.id === view);
   const person = status?.user;
-  const initial = (person?.name || person?.email || 'U').trim().charAt(0).toUpperCase();
 
   const openSettings = () => navigate('settings');
 
@@ -102,10 +100,10 @@ export default function Header({
             >
               <span className="header-connection-dot" aria-hidden="true" />
             </span>
-            <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="btn btn-ghost btn-sm profile-trigger" trigger={open=><>{person?.picture?<img src={person.picture} referrerPolicy="no-referrer" alt="" className="profile-avatar"/>:<span className="profile-avatar profile-initial" aria-hidden="true">{initial}</span>}<ChevronDown className={'profile-chevron '+(open?'is-open':'')} size={14}/></>} header={<><div className="profile-identity"><span className="profile-identity-icon"><UserRound size={18}/></span><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
+            <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="profile-trigger" trigger={()=><ProfileAvatar person={person}/>} header={<><div className="profile-identity"><ProfileAvatar person={person} className="profile-identity-avatar"/><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
               {icon:Settings2,label:'Settings',onClick:openSettings},
               {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},
-              {icon:SunMoon,label:'Theme and appearance',onClick:()=>onOpenSettingsCategory?.('appearance')},
+              {icon:Eye,label:'Workspace appearance',onClick:()=>onOpenSettingsCategory?.('appearance')},
               {icon:LogOut,label:'Sign out',onClick:logout,danger:true}
             ]}/>
           </>

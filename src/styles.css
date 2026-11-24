@@ -832,14 +832,19 @@ textarea:focus-visible {
   position: relative;
 }
 .profile-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  padding: 3px 5px;
-  background: transparent;
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 2px;
+  border: 1px solid var(--muni-border);
+  border-radius: 50%;
+  background: var(--muni-surface);
   color: var(--muni-accent);
+  cursor: pointer;
+  flex: 0 0 auto;
+  box-shadow: none;
 }
 .profile-trigger:hover,
 .profile-trigger[aria-expanded='true'] {
@@ -855,12 +860,13 @@ textarea:focus-visible {
   place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: 9px;
+  border-radius: 50%;
   object-fit: cover;
+  flex: none;
 }
 .profile-initial {
   background: var(--muni-selected);
-  color: var(--muni-on-accent);
+  color: var(--muni-accent);
   font-size: 15px;
   font-weight: 600;
 }
@@ -1561,10 +1567,7 @@ body,
   background: var(--muni-surface-secondary);
   box-shadow: 0 0 0 3px rgb(0 0 0 / 0.12);
 }
-.workspace-topbar .profile-trigger {
-  padding: 3px;
-  gap: 5px;
-}
+
 .workspace-topbar .profile-avatar {
   border: 1px solid var(--muni-border);
 }

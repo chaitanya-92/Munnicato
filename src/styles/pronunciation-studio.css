@@ -94,8 +94,18 @@
 .pron-groups {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 3px;
+  width: 100%;
+  padding: 3px;
 }
+.pron-groups .muni-segment-compact {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  min-height: 30px;
+  font-size: 11px;
+  font-weight: 500;
+}
+.pron-groups .motion-pill-content { white-space: nowrap; }
 .pron-sound-list {
   display: grid;
   gap: 3px;
