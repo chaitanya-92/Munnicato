@@ -27,10 +27,10 @@ export function registerAdminRoutes(app,guard,origin){
       res.json({total,active15m,active24h,active7d,active30d,new7d,suspended,recordings,asOf:new Date(now).toISOString()});
     }catch(error){next(error);}
   });
-  app.get('/api/admin/users',guard,owner,async(req,res,next)=>{
+  app.post('/api/admin/users/search',guard,owner,async(req,res,next)=>{
     try{
-      const email=typeof req.query.email==='string'?req.query.email.trim().toLowerCase():'';
-      const cursor=req.query.cursor;
+      const email=typeof req.body?.email==='string'?req.body.email.trim().toLowerCase():'';
+      const cursor=req.body?.cursor??undefined;
       if(email&&(email.length>254||!email.includes('@')))return res.status(400).json({error:'Enter an exact email address.'});
       if(cursor!==undefined&&!validAccountId(cursor))return res.status(400).json({error:'Invalid page cursor.'});
       let query=accounts().orderBy('lastSeenAt','desc');

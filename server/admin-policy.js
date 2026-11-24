@@ -2,8 +2,13 @@
 export function adminEmails(raw=process.env.ADMIN_EMAILS||''){
   return new Set(raw.split(',').map(v=>v.trim().toLowerCase()).filter(v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)));
 }
-export function isAdmin(user,allow=adminEmails()){
-  return Boolean(user?.id&&user?.verifiedEmail===true&&typeof user.email==='string'&&allow.has(user.email.trim().toLowerCase()));
+export function adminSubjects(raw=process.env.ADMIN_GOOGLE_SUBJECTS||''){
+  return new Set(raw.split(',').map(v=>v.trim()).filter(validAccountId));
+}
+export function isAdmin(user,allow=adminEmails(),subjects=adminSubjects()){
+  // A nonempty but malformed subject configuration must fail closed.
+  const subjectRequired=Boolean((process.env.ADMIN_GOOGLE_SUBJECTS||'').trim())||subjects.size>0;
+  return Boolean(validAccountId(user?.id)&&user?.verifiedEmail===true&&typeof user.email==='string'&&allow.has(user.email.trim().toLowerCase())&&(!subjectRequired||subjects.has(user.id)));
 }
 export function recentAdminAuth(session,now=Date.now()){
   const at=session?.authenticatedAt;
