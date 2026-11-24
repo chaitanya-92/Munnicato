@@ -1,6 +1,6 @@
 import React from 'react';
 import RecordingModeDialog from '../RecordingModeDialog.jsx';
-import VideoEditor from '../VideoEditor.jsx';
+const VideoEditor = React.lazy(() => import('../VideoEditor.jsx'));
 import RecordingDetails from '../RecordingDetails.jsx';
 import RecordingEditDialog from '../RecordingEditDialog.jsx';
 import DeleteConfirm from '../DeleteConfirm.jsx';
@@ -15,12 +15,12 @@ export default function WorkspaceDialogs({ practiceChoice, setPracticeChoice, ch
         />
       )}
       {editing && videoBlob && (
-        <VideoEditor
+        <React.Suspense fallback={null}><VideoEditor
           videoBlob={videoBlob}
           recordedSeconds={seconds}
           onClose={() => setEditing(false)}
           onApply={applyVideoEdit}
-        />
+        /></React.Suspense>
       )}
       {selected && (
         <RecordingDetails

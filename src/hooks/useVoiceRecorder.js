@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-const MAX_SECONDS = 300;
+import { DEFAULT_PRACTICE_SECONDS as MAX_SECONDS } from '../config/mediaCapture.js';
 const AUDIO_TYPES = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'];
 
 export default function useVoiceRecorder() {

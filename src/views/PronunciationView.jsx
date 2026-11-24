@@ -8,23 +8,17 @@ import PracticeMirror from '../features/pronunciation/PracticeMirror.jsx';
 import PracticeSession from '../features/pronunciation/PracticeSession.jsx';
 import usePracticeCapture from '../features/pronunciation/usePracticeCapture.js';
 import useSampleVoice from '../features/pronunciation/useSampleVoice.js';
+import usePronunciationProgress from '../features/pronunciation/usePronunciationProgress.js';
 
-function loadProgress(userId) {
-  try {
-    const saved = JSON.parse(localStorage.getItem('munnicato-pronunciation:' + userId) || '[]');
-    return Array.isArray(saved) ? saved.filter((id) => SOUND_LESSONS.some((lesson) => lesson.id === id)) : [];
-  } catch { return []; }
-}
+
 
 function PronunciationWorkspace({ userId, onPracticeMedia }) {
   const [selected, setSelected] = useState(SOUND_LESSONS[0].id);
-  const [completed, setCompleted] = useState(() => loadProgress(userId));
+  const { completed, complete } = usePronunciationProgress(userId);
   const capture = usePracticeCapture();
   const voice = useSampleVoice();
   const lesson = SOUND_LESSONS.find((item) => item.id === selected);
-  function complete(id) {
-    setCompleted((old) => { const next = Array.from(new Set([...old,id])); try { localStorage.setItem('munnicato-pronunciation:' + userId, JSON.stringify(next)); } catch {} return next; });
-  }
+
   return <section className="pron-studio mt-5">
     <header className="pron-header"><Heading title="Pronunciation Studio" detail="Train English mouth movements, articulation and effortless vocal projection."/><div className="pron-progress"><AudioLines size={20}/><div><strong>{completed.length}/{SOUND_LESSONS.length} practiced</strong><progress className="progress progress-primary" value={completed.length} max={SOUND_LESSONS.length}/></div></div></header>
     <div className="pron-intro"><strong>Clarity before accent.</strong> Choose one sound, copy its mouth position, exaggerate gently, then return to your natural speech. Aim for comfortable audibility, not shouting or an artificially high pitch.</div>
