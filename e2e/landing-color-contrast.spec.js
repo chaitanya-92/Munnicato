@@ -37,6 +37,6 @@ for(const width of [390,1440]){
     await readable(page.locator('.ml-bento-video-center'));
     await readable(page.locator('.muni-wave-head strong'));
     await readable(page.locator('.muni-demo-label').first());
-    await expect(page.locator('.ml-feature-row').first()).toHaveCSS('border-top-color','rgb(229, 220, 230)');
+    await expect(page.locator('.ml-feature-row').first()).toHaveCSS('border-top-color','rgb(220, 229, 220)');
   });
 }

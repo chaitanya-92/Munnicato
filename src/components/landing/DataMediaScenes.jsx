@@ -80,11 +80,11 @@ export function SignalMap() {
         >
           <defs>
             <pattern id="muni-map-dots" width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="2.2" cy="2.2" r="1.65" fill="#797084" opacity=".55" />
+              <circle cx="2.2" cy="2.2" r="1.65" fill="var(--muni-muted)" opacity=".55" />
             </pattern>
             <linearGradient id="muni-map-link" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#cb72b2" />
-              <stop offset="1" stopColor="#8d83d8" />
+              <stop offset="0" stopColor="var(--muni-accent)" />
+              <stop offset="1" stopColor="var(--muni-chart-secondary)" />
             </linearGradient>
           </defs>
           <g fill="url(#muni-map-dots)">
@@ -116,7 +116,7 @@ export function SignalMap() {
           <path
             d="M 325 112 Q 380 169 468 194"
             fill="none"
-            stroke="#ed94c4"
+            stroke="var(--muni-accent)"
             strokeOpacity=".45"
             strokeWidth="1"
             strokeDasharray="5 9"

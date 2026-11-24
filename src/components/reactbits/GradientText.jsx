@@ -13,7 +13,7 @@ const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export default function GradientText({
   children,
-  colors = ['#5227FF', '#FF9FFC', '#B497CF'],
+  colors = ['var(--muni-accent)', 'var(--muni-accent-muted)', 'var(--muni-accent)'],
   animationSpeed = 8,
   variant = 'linear',
   angle = 90,

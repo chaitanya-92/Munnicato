@@ -85,8 +85,8 @@ function BentoVisual({ index }) {
           <svg viewBox="0 0 260 86" preserveAspectRatio="none">
             <defs>
               <linearGradient id="ml-bento-line" x1="0" y1="0" x2="1" y2="1">
-                <stop stopColor="var(--ml-accent-stroke, #ea91c1)" />
-                <stop offset="1" stopColor="var(--ml-purple-stroke, #a89bf3)" />
+                <stop stopColor="var(--ml-accent-stroke)" />
+                <stop offset="1" stopColor="var(--ml-purple-stroke)" />
               </linearGradient>
             </defs>
             <path

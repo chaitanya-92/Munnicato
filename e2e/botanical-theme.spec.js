@@ -1,0 +1,34 @@
+import {test,expect} from '@playwright/test';
+test('public theme can switch and persist without touching saved workspace preference',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.addInitScript(()=>localStorage.setItem('munnicato-theme','munnicato-light'));
+ await page.goto('/#welcome');
+ const shell=page.locator('.landing-shell'), landing=page.getByTestId('landing-page');
+ await expect(shell).toHaveAttribute('data-theme','munnicato-light');
+ await expect(landing).toHaveCSS('background-color','rgb(243, 246, 240)');
+ await expect(page.locator('#landing-main-title')).toHaveCSS('font-family',/Manrope/);
+ await page.getByRole('button',{name:'Switch landing to dark theme'}).click();
+ await expect(shell).toHaveAttribute('data-theme','munnicato');
+ await expect(landing).toHaveCSS('background-color','rgb(17, 29, 25)');
+ await expect(page.locator('.ml-header-cta')).toHaveCSS('color','rgb(16, 32, 25)');
+ await page.reload();
+ await expect(shell).toHaveAttribute('data-theme','munnicato');
+ expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato-light');
+});
+test('both palette previews preserve workspace settings and native dropdown contrast',async({page})=>{
+ await page.route('**/api/status',route=>route.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'theme-test',name:'Theme tester'}}}));
+ await page.route('**/api/settings',route=>route.fulfill({json:{enabled:false}}));
+ await page.route('**/api/recordings',route=>route.fulfill({json:[]}));
+ await page.addInitScript(()=>localStorage.setItem('munnicato-theme','munnicato-light'));
+ await page.goto('/#settings');
+ await page.getByRole('button',{name:'Workspace appearance',exact:true}).click();
+ await expect(page.locator('.theme-palette-preview')).toHaveCount(2);
+ await page.getByRole('radio',{name:'Dark theme'}).check({force:true});
+ await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme','munnicato');
+ await page.getByRole('radio',{name:'Light theme'}).check({force:true});
+ await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme','munnicato-light');
+ await page.goto('/#recordings');
+ await page.getByRole('combobox',{name:'Sort recordings'}).click();
+ await expect(page.getByRole('listbox',{name:'Sort recordings'})).toHaveCSS('background-color','rgb(255, 255, 255)');
+});

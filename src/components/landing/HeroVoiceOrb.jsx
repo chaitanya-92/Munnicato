@@ -1,7 +1,7 @@
 import React, { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 
 const Strands = lazy(() => import('../reactbits/Strands.jsx'));
-const COLORS = ['#e9a4ca', '#b9a2e4', '#edbfd7'];
+const COLORS = ['#91C6A9', '#B2B899', '#D7E6D9'];
 const DESKTOP_MOTION =
   '(min-width: 800px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 

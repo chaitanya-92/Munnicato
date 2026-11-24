@@ -6,9 +6,9 @@ import { AnimatedSegmentedControl } from '../motion/PremiumMotion.jsx';
 // Preview values are illustrative — never presented as real user analytics.
 
 const modes = [
-  { label: 'Clarity', value: 82, note: 'Make each idea easy to follow', color: '#ed80b3' },
-  { label: 'Pacing', value: 72, note: 'Give the listener room to think', color: '#9e9ffc' },
-  { label: 'Pauses', value: 67, note: 'Replace filler words with silence', color: '#7ed3c2' },
+  { label: 'Clarity', value: 82, note: 'Make each idea easy to follow', color: 'var(--muni-accent)' },
+  { label: 'Pacing', value: 72, note: 'Give the listener room to think', color: 'var(--muni-chart-secondary)' },
+  { label: 'Pauses', value: 67, note: 'Replace filler words with silence', color: 'var(--color-info)' },
 ];
 
 export function InstrumentDial() {
@@ -32,15 +32,15 @@ export function InstrumentDial() {
         >
           <defs>
             <linearGradient id="muni-gauge-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#7e79de" />
-              <stop offset="65%" stopColor="#cc74ba" />
-              <stop offset="100%" stopColor="#f18aaf" />
+              <stop offset="0%" stopColor="var(--muni-chart-secondary)" />
+              <stop offset="65%" stopColor="var(--muni-accent-muted)" />
+              <stop offset="100%" stopColor="var(--muni-accent)" />
             </linearGradient>
           </defs>
           <path
             d="M 61 180 A 105 105 0 0 1 269 180"
             fill="none"
-            stroke="var(--ml-line, #34313f)"
+            stroke="var(--ml-line)"
             strokeWidth="17"
             strokeLinecap="round"
           />
@@ -59,13 +59,13 @@ export function InstrumentDial() {
             const x2 = 165 + 129 * Math.cos(theta),
               y2 = 180 + 129 * Math.sin(theta);
             return (
-              <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ml-muted, #82798c)" strokeWidth="1.7" />
+              <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ml-muted)" strokeWidth="1.7" />
             );
           })}
           <g className="muni-dial-needle" style={{ transform: 'rotate(' + angle + 'deg)' }}>
-            <path d="M 159 175 L 165 89 L 171 175 Z" fill="var(--ml-accent-ink, #ffe5f2)" />
+            <path d="M 159 175 L 165 89 L 171 175 Z" fill="var(--ml-accent-ink)" />
           </g>
-          <circle cx="165" cy="180" r="10" fill="var(--ml-accent-stroke, #d879b2)" stroke="var(--ml-panel, #ffe5f2)" strokeWidth="3" />
+          <circle cx="165" cy="180" r="10" fill="var(--ml-accent-stroke)" stroke="var(--ml-panel)" strokeWidth="3" />
         </svg>
         <div className="muni-dial-reading" aria-live="polite">
           <strong>{skill.label}</strong>
@@ -104,13 +104,13 @@ export function Globe() {
         >
           <defs>
             <radialGradient id="muni-globe-fill" cx="33%" cy="33%">
-              <stop offset="0" stopColor="#4c3867" />
-              <stop offset=".72" stopColor="#231b34" />
-              <stop offset="1" stopColor="#13131c" />
+              <stop offset="0" stopColor="var(--muni-surface-secondary)" />
+              <stop offset=".72" stopColor="var(--muni-surface)" />
+              <stop offset="1" stopColor="var(--muni-page)" />
             </radialGradient>
             <linearGradient id="muni-globe-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#e59bc6" />
-              <stop offset="100%" stopColor="#7169be" />
+              <stop offset="0%" stopColor="var(--muni-accent)" />
+              <stop offset="100%" stopColor="var(--muni-chart-secondary)" />
             </linearGradient>
             <clipPath id="muni-globe-mask">
               <circle cx="210" cy="170" r="127" />
@@ -121,7 +121,7 @@ export function Globe() {
             cy="170"
             r="137"
             fill="none"
-            stroke="#74537e"
+            stroke="var(--muni-control-border)"
             strokeOpacity=".25"
             strokeWidth="1"
           />
@@ -143,7 +143,7 @@ export function Globe() {
                 rx={16 + i * 26}
                 ry="127"
                 fill="none"
-                stroke="#a7a1e4"
+                stroke="var(--muni-chart-secondary)"
                 strokeOpacity={i === 3 ? 0.38 : 0.18}
                 strokeWidth="1.2"
               />
@@ -156,7 +156,7 @@ export function Globe() {
                 rx="127"
                 ry={10 + i * 20}
                 fill="none"
-                stroke="#8e83c4"
+                stroke="var(--muni-chart-secondary)"
                 strokeOpacity=".2"
                 strokeWidth="1"
               />
@@ -164,7 +164,7 @@ export function Globe() {
             <path
               d="M 104 140 Q 142 104 174 124 T 222 145 T 271 118 M 127 213 Q 166 190 198 217 T 278 217"
               fill="none"
-              stroke="#f3a1d1"
+              stroke="var(--muni-accent)"
               strokeWidth="2"
               strokeLinecap="round"
               strokeDasharray="4 8"
@@ -179,13 +179,13 @@ export function Globe() {
             [206, 112],
           ].map(([x, y], i) => (
             <g key={i}>
-              <circle cx={x} cy={y} r="8" fill="#e988c1" opacity=".13" />
-              <circle cx={x} cy={y} r="3" fill="#efafd4" />
+              <circle cx={x} cy={y} r="8" fill="var(--muni-accent)" opacity=".13" />
+              <circle cx={x} cy={y} r="3" fill="var(--muni-accent)" />
             </g>
           ))}
           <path
             d="M 69 270 C 162 325 278 320 350 270"
-            stroke="#aa6fba"
+            stroke="var(--muni-chart-secondary)"
             strokeOpacity=".4"
             fill="none"
             strokeWidth="1"
@@ -328,12 +328,12 @@ export function SimpleGraph() {
       >
         <defs>
           <linearGradient id="muni-line-grad" x1="0" x2="1">
-            <stop offset="0%" stopColor="var(--ml-purple-stroke, #8e83d8)" />
-            <stop offset="100%" stopColor="var(--ml-accent-stroke, #f29cba)" />
+            <stop offset="0%" stopColor="var(--ml-purple-stroke)" />
+            <stop offset="100%" stopColor="var(--ml-accent-stroke)" />
           </linearGradient>
           <linearGradient id="muni-line-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#c96f9e" stopOpacity=".25" />
-            <stop offset="1" stopColor="#c96f9e" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--muni-accent)" stopOpacity=".25" />
+            <stop offset="1" stopColor="var(--muni-accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[33, 76, 119, 162].map((y) => (
@@ -343,7 +343,7 @@ export function SimpleGraph() {
             x2="444"
             y1={y}
             y2={y}
-            stroke="var(--ml-line, #555166)"
+            stroke="var(--ml-line)"
             strokeOpacity=".33"
             strokeDasharray="3 7"
           />
@@ -367,16 +367,16 @@ export function SimpleGraph() {
               cx={p.x}
               cy={p.y}
               r={highlight === i ? 5 : 3.2}
-              fill="var(--ml-accent-stroke, #f3a3cc)"
-              stroke="var(--ml-panel, #27212c)"
+              fill="var(--ml-accent-stroke)"
+              stroke="var(--ml-panel)"
               strokeWidth="2"
             />
           </g>
         ))}
-        <text x="17" y="197" fill="var(--ml-muted, #ada3bb)" fontSize="11">
+        <text x="17" y="197" fill="var(--ml-muted)" fontSize="11">
           Day 1
         </text>
-        <text x="443" y="197" textAnchor="end" fill="var(--ml-muted, #ada3bb)" fontSize="11">
+        <text x="443" y="197" textAnchor="end" fill="var(--ml-muted)" fontSize="11">
           Day {data.length}
         </text>
       </svg>
