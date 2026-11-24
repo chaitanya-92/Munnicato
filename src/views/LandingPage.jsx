@@ -1,50 +1,23 @@
 import '../styles/landing-route.css';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { useReducedMotion } from 'motion/react';
+import LandingHeader from '../components/landing/LandingHeader.jsx';
+import HeroVoiceOrb from '../components/landing/HeroVoiceOrb.jsx';
 import {
   ArrowRight,
-  ArrowUpRight,
   AudioLines,
   ChevronDown,
   Clock3,
   Headphones,
   LockKeyhole,
   Mic2,
-  Menu,
-  X,
-  PanelTop,
   ShieldCheck,
   TrendingUp,
-  Video,
 } from 'lucide-react';
-import GradientText from '../components/reactbits/GradientText.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
-const Strands = React.lazy(() => import('../components/reactbits/Strands.jsx'));
-import { AnimatedContent, SplitText } from '../components/landing/LandingMotionBits.jsx';
-import MagicBentoGrid from '../components/landing/MagicBentoGrid.jsx';
-import CommunicationFlow from '../components/landing/CommunicationFlow.jsx';
 import Logo from '../components/Logo.jsx';
-import {
-  InstrumentDial,
-  ParticleChart,
-  SimpleGraph,
-} from '../components/landing/DataMediaBasics.jsx';
-import { WaveformPlayer } from '../components/landing/DataMediaScenes.jsx';
-import MagicPracticeTransform from '../components/landing/MagicPracticeTransform.jsx';
-import SpeakingParallaxPills from '../components/landing/SpeakingParallaxPills.jsx';
-import SpeakingPipeline from '../components/landing/SpeakingPipeline.jsx';
-import CommunicationLogoLoop from '../components/landing/CommunicationLogoLoop.jsx';
-import VoicePill from '../components/landing/VoicePill.jsx';
-import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
-
-import { highlights, landingLinks, questions } from '../config/landingContent.js';
-
-import {
-  useReveal,
-  SectionIntro,
-  ShowcaseFeature,
-} from '../components/landing/LandingSections.jsx';
+const LandingBody = React.lazy(() => import('../components/landing/LandingBody.jsx'));
 
 export default function LandingPage({
   onOpenWorkspace,
@@ -53,29 +26,15 @@ export default function LandingPage({
   connected = false,
 }) {
   const root = useRef(null);
-  useLandingAnimationBudget(root);
+  const [bodyReady, setBodyReady] = useState(false);
+  useLandingAnimationBudget(root, bodyReady);
+  const pendingScroll = useRef(null);
   const reduced = useReducedMotion();
-  const reveal = useReveal(reduced);
-  const { scrollY } = useScroll();
-  const [navCompact, setNavCompact] = useState(false);
-  const [activeSection, setActiveSection] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMobileMenuOpen(false);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
-  useMotionValueEvent(scrollY, 'change', (y) =>
-    setNavCompact((old) => (y > 32 ? true : y < 14 ? false : old)),
-  );
-  const openDestination = (destination) => {
+  const openDestination = useCallback((destination) => {
     if (onOpenDestination) onOpenDestination(destination);
     else if (destination === 'voice') onOpenVoice();
     else onOpenWorkspace();
-  };
+  }, [onOpenDestination, onOpenVoice, onOpenWorkspace]);
   useLayoutEffect(() => {
     // Direct navigation and reload of #welcome should start at the hero,
     // not halfway through with the sticky nav clipping the headline.
@@ -88,122 +47,34 @@ export default function LandingPage({
       window.history.scrollRestoration = oldRestoration;
     };
   }, []);
-  const scrollTo = (target) =>
-    document.getElementById(target)?.scrollIntoView({
-      behavior: reduced ? 'instant' : 'smooth',
-      block: 'start',
-    });
-  useEffect(() => {
-    // Scroll spy is derived from current document geometry, not button click state.
-    // It also responds to browser scroll restoration and keyboard navigation.
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const y = window.scrollY + 185;
-      let current = null;
-      for (const item of landingLinks) {
-        const section = document.getElementById(item.value);
-        if (section && section.getBoundingClientRect().top + window.scrollY <= y) {
-          current = item.value;
-        }
-      }
-      setActiveSection((prev) => (prev === current ? prev : current));
-    };
-    const schedule = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      if (raf) window.cancelAnimationFrame(raf);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, []);
-  const scrollFromMobile = (target) => {
-    setMobileMenuOpen(false);
-    scrollTo(target);
-  };
+  const scrollTo = useCallback((target) => {
+    const element = document.getElementById(target);
+    if (!element) { pendingScroll.current = target; return; }
+    pendingScroll.current = null;
+    element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+  }, [reduced]);
+  const onBodyReady = useCallback(() => {
+    setBodyReady(true);
+    if (pendingScroll.current) scrollTo(pendingScroll.current);
+  }, [scrollTo]);
   return (
     <div ref={root} className="ml-page" data-testid="landing-page">
-      <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
-        <motion.div
-          layout
-          transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="ml-header-inner"
-        >
-          <button
-            type="button"
-            className="ml-brand"
-            aria-label="Munnicato, back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })}
-          >
-            <Logo />
-          </button>
-          <AnimatedNavGroup
-            className="ml-nav ml-pill-navigation"
-            ariaLabel="Website navigation"
-            items={landingLinks}
-            value={activeSection}
-            onChange={scrollTo}
-            itemClassName="btn btn-ghost btn-sm"
-          />
-          <button
-            type="button"
-            className="ml-mobile-menu-toggle"
-            aria-controls="landing-mobile-nav"
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMobileMenuOpen((open) => !open)}
-          >
-            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
-          {mobileMenuOpen ? (
-            <nav
-              id="landing-mobile-nav"
-              className="ml-mobile-menu"
-              aria-label="Mobile website navigation"
-            >
-              {[
-                ['Platform', 'landing-features'],
-                ['Experience', 'landing-experience'],
-                ['How it works', 'landing-pipeline'],
-                ['FAQ', 'landing-faq'],
-              ].map(([label, id]) => (
-                <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
-                  {label}
-                </button>
-              ))}
-            </nav>
-          ) : null}
-          <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
-            {connected ? 'Open workspace' : 'Get started'}{' '}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
-        </motion.div>
-      </header>
-
+      <LandingHeader connected={connected} onOpenWorkspace={onOpenWorkspace} scrollTo={scrollTo} />
       <main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
           <div className="ml-hero-orb ml-orb-one" aria-hidden="true" />
           <div className="ml-hero-orb ml-orb-two" aria-hidden="true" />
           <div className="ml-hero-inner">
-            <AnimatedContent className="ml-hero-text" delay={0.08}>
+            <div className="ml-hero-text">
               <div className="ml-eyebrow">
                 <span className="ml-editorial-line" aria-hidden="true" /> THE ART OF SPEAKING
               </div>
               <h1 id="landing-main-title">
                 <span className="ml-hero-headline-line">
-                  <SplitText text="Speak with clarity." delay={0.12} />
+                  Speak with clarity.
                 </span>
                 <span className="ml-hero-headline-line">
-                  <GradientText
-                    colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
-                    animationSpeed={7}
-                  >
-                    <SplitText text="Make it count." delay={0.35} />
-                  </GradientText>
+                  <span className="ml-critical-gradient">Make it count.</span>
                 </span>
               </h1>
               <p>
@@ -238,13 +109,12 @@ export default function LandingPage({
                 <ShieldCheck size={16} aria-hidden="true" /> Private by design <i />{' '}
                 <LockKeyhole size={16} aria-hidden="true" /> Invite-only workspace
               </div>
-            </AnimatedContent>
+            </div>
             <div className="ml-hero-visual">
-              <motion.div
-                {...reveal}
+              <div
                 className="ml-hero-preview ml-voice-canvas"
                 role="img"
-                aria-label="Munnicato voice studio illustration, ready to practice, with an animated voice orb and a record reflect improve sequence"
+                aria-label="Munnicato voice studio illustration, ready to practice, with a voice orb and a record reflect improve sequence"
               >
                 <div className="ml-voice-canvas-header">
                   <span className="ml-voice-canvas-brand">
@@ -255,25 +125,7 @@ export default function LandingPage({
                   </span>
                 </div>
                 <div className="ml-voice-canvas-core">
-                  <div className="ml-window-strands ml-voice-orb" aria-hidden="true">
-                    {!reduced ? (
-                      <React.Suspense fallback={<Mic2 size={46} strokeWidth={1.4} />}>
-                        <Strands
-                          colors={['#e9a4ca', '#b9a2e4', '#edbfd7']}
-                          count={3}
-                          speed={0.42}
-                          glow={0.25}
-                          energy={0.36}
-                          glassSize={0.92}
-                          interactive={false}
-                          clickPulse={false}
-                          maxDevicePixelRatio={1.25}
-                        />
-                      </React.Suspense>
-                    ) : (
-                      <Mic2 size={46} strokeWidth={1.4} />
-                    )}
-                  </div>
+                  <HeroVoiceOrb />
                   <strong>Make every word matter.</strong>
                   <p>Practice with intention. Speak with presence.</p>
                   <div className="ml-voice-wave" aria-hidden="true">
@@ -310,7 +162,7 @@ export default function LandingPage({
                     <small>Grow with practice</small>
                   </span>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
           <div className="ml-hero-bottom">
@@ -327,127 +179,9 @@ export default function LandingPage({
           </div>
         </section>
 
-        <CommunicationFlow />
-        <CommunicationLogoLoop />
-
-        <section id="landing-features" className="ml-overview">
-          <motion.div {...reveal}>
-            <SectionIntro
-              overline="THE PLATFORM"
-              icon={AudioLines}
-              title={
-                <>
-                  A complete studio for <em>better conversations.</em>
-                </>
-              }
-              text="Everything connects: thoughtful prompts, clear recording tools, focused feedback and a simple routine you can return to."
-            />
-          </motion.div>
-          <MagicBentoGrid items={highlights} onOpenDestination={openDestination} />
-        </section>
-
-        <SpeakingPipeline onOpenWorkspace={onOpenWorkspace} />
-        <MagicPracticeTransform onOpenWorkspace={onOpenWorkspace} />
-
-        <div className="ml-showcase">
-          <ShowcaseFeature
-            id="landing-experience"
-            overline="01 / SPEAKING STUDIO"
-            title={
-              <>
-                See your delivery. <em>Hear your progress.</em>
-              </>
-            }
-            text="Practice on camera or work with just your microphone. A simple five-minute format keeps your attention on the thing that matters: communicating more clearly."
-            features={[
-              'Video and audio recording modes',
-              'Private Google Drive saving for authorized accounts',
-              'Optional, consent-based AI speech feedback',
-            ]}
-            illustrationLabel="Interactive speech waveform player and delivery instrument"
-          >
-            <VoicePill variant="feature" onOpenVoice={onOpenVoice} />
-            <div className="ml-visual-two">
-              <WaveformPlayer />
-              <InstrumentDial />
-            </div>
-          </ShowcaseFeature>
-
-          <ShowcaseFeature
-            reverse
-            overline="02 / CONSISTENCY"
-            title={
-              <>
-                Confidence grows <em>through repetition.</em>
-              </>
-            }
-            text="Review your sessions in Insights, make small improvements and build a repeatable practice habit. There is no magic score to chase—only more intentional practice."
-            features={[
-              'Five daily speaking sessions as a repeatable routine',
-              'Progress from your own saved recordings',
-              'Focused coaching for your next practice',
-            ]}
-            illustrationLabel="Interactive example graph and constellation of skills"
-          >
-            <div className="ml-visual-two">
-              <SimpleGraph />
-              <ParticleChart />
-            </div>
-          </ShowcaseFeature>
-
-          <ShowcaseFeature
-            overline="03 / STORYTELLING & PRESENCE"
-            title={
-              <>
-                Make your message <em>stay with people.</em>
-              </>
-            }
-            text="A strong conversation has a beginning, a rhythm and a point. Use short coaching exercises to practice the mechanics instead of merely reading about them."
-            features={[
-              'Articulation and vocal clarity drills',
-              'Pacing, pauses and expressive delivery',
-              'Storytelling, listening and questioning exercises',
-            ]}
-            illustrationLabel="Interactive storytelling skill pills: select a skill to discover an exercise"
-          >
-            <SpeakingParallaxPills onOpenWorkspace={onOpenWorkspace} />
-          </ShowcaseFeature>
-        </div>
-
-        <section id="landing-faq" className="ml-faq" aria-labelledby="ml-faq-title">
-          <motion.div {...reveal}>
-            <span className="ml-kicker">
-              <PanelTop size={15} /> GOOD TO KNOW
-            </span>
-            <h2 id="ml-faq-title">
-              Questions before <em>you begin?</em>
-            </h2>
-            <p>Here's what using Munnicato looks like.</p>
-          </motion.div>
-          <div className="ml-faq-items">
-            {questions.map(({ q, a }) => (
-              <details key={q} className="collapse collapse-arrow ml-faq-item">
-                <summary className="collapse-title">{q}</summary>
-                <div className="collapse-content">{a}</div>
-              </details>
-            ))}
-          </div>
-        </section>
-
-        <section className="ml-final-call">
-          <motion.div {...reveal}>
-            <span className="ml-kicker">
-              <Mic2 size={15} /> THE NEXT CONVERSATION IS YOURS
-            </span>
-            <h2>
-              Ready to make your <em>voice count?</em>
-            </h2>
-            <p>Your first session doesn't need to be perfect. It just needs to begin.</p>
-            <button type="button" className="btn btn-primary ml-btn-main" onClick={onOpenWorkspace}>
-              {connected ? 'Go to your studio' : 'Enter Munnicato'} <ArrowRight size={18} />
-            </button>
-          </motion.div>
-        </section>
+        <React.Suspense fallback={<div className="ml-body-loading" aria-hidden="true" />}>
+          <LandingBody connected={connected} onOpenWorkspace={onOpenWorkspace} onOpenVoice={onOpenVoice} openDestination={openDestination} onReady={onBodyReady} />
+        </React.Suspense>
       </main>
       <footer className="ml-footer">
         <div>

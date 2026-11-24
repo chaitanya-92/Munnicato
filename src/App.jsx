@@ -1,3 +1,4 @@
+import './styles/workspace-route.css';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import AppToast from './components/AppToast.jsx';
