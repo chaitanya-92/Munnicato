@@ -53,7 +53,9 @@ export default function RecordingMedia({
   const [audioMuted, setAudioMuted] = useState(Boolean(muted));
   const [mediaError, setMediaError] = useState('');
   const [slowPreview, setSlowPreview] = useState(false);
-  useEffect(() => { setAudioMuted(Boolean(muted)); }, [muted]);
+  useEffect(() => {
+    setAudioMuted(Boolean(muted));
+  }, [muted]);
 
   useEffect(() => {
     setActivated(false);
@@ -71,9 +73,16 @@ export default function RecordingMedia({
   useEffect(() => {
     const element = mediaRef.current;
     return () => {
-      if (audioOnly) rememberPlaybackPosition(record.id, element?.readyState >= 1 ? element.currentTime : lastPosition.current);
+      if (audioOnly)
+        rememberPlaybackPosition(
+          record.id,
+          element?.readyState >= 1 ? element.currentTime : lastPosition.current,
+        );
       element?.pause();
-      if (audioOnly && element) { element.removeAttribute('src'); element.load(); }
+      if (audioOnly && element) {
+        element.removeAttribute('src');
+        element.load();
+      }
     };
   }, [url, audioOnly]);
 
@@ -154,8 +163,13 @@ export default function RecordingMedia({
   useEffect(() => {
     if (audioOnly && playRequest && playRequest !== lastPlayRequest.current) {
       lastPlayRequest.current = playRequest;
-      const frame = requestAnimationFrame(() => { if (mediaRef.current?.paused) toggleAudio(); });
-      return () => { cancelAnimationFrame(frame); lastPlayRequest.current = 0; };
+      const frame = requestAnimationFrame(() => {
+        if (mediaRef.current?.paused) toggleAudio();
+      });
+      return () => {
+        cancelAnimationFrame(frame);
+        lastPlayRequest.current = 0;
+      };
     }
   }, [playRequest, url, audioOnly]);
 
@@ -231,9 +245,14 @@ export default function RecordingMedia({
               pendingSeek.current ??
               (seekSeconds != null && Number.isFinite(Number(seekSeconds))
                 ? Number(seekSeconds)
-                : initialTime > 0 ? initialTime : null);
+                : initialTime > 0
+                  ? initialTime
+                  : null);
             if (target != null) {
-              const safeTarget = Math.min(Math.max(0, target), Number.isFinite(actual) && actual > 0 ? actual : Math.max(0, target));
+              const safeTarget = Math.min(
+                Math.max(0, target),
+                Number.isFinite(actual) && actual > 0 ? actual : Math.max(0, target),
+              );
               element.currentTime = safeTarget;
               lastPosition.current = safeTarget;
               setCurrentTime(safeTarget);
@@ -263,7 +282,9 @@ export default function RecordingMedia({
             playWhenReady.current = false;
           }}
           onPlay={() => {
-            window.dispatchEvent(new CustomEvent('munnicato:audio-play', { detail: instanceId.current }));
+            window.dispatchEvent(
+              new CustomEvent('munnicato:audio-play', { detail: instanceId.current }),
+            );
             setPlaying(true);
           }}
           onPause={() => setPlaying(false)}
@@ -271,7 +292,12 @@ export default function RecordingMedia({
             setPlaying(false);
             playWhenReady.current = false;
           }}
-          onTimeUpdate={(event) => { const position = event.currentTarget.currentTime || 0; lastPosition.current = position; rememberPlaybackPosition(record.id, position); setCurrentTime(position); }}
+          onTimeUpdate={(event) => {
+            const position = event.currentTarget.currentTime || 0;
+            lastPosition.current = position;
+            rememberPlaybackPosition(record.id, position);
+            setCurrentTime(position);
+          }}
         />
         <div className="recording-audio-content">
           <div className="recording-audio-heading">
@@ -299,7 +325,12 @@ export default function RecordingMedia({
               <Volume2 size={17} className="swap-off" aria-hidden="true" />
             </label>
           </div>
-          <AudioWaveform record={record} duration={safeDuration} position={currentTime} onSeek={onSeek} />
+          <AudioWaveform
+            record={record}
+            duration={safeDuration}
+            position={currentTime}
+            onSeek={onSeek}
+          />
           <div className="recording-audio-controls">
             <button
               type="button"
@@ -367,7 +398,8 @@ export default function RecordingMedia({
     <div
       ref={containerRef}
       className={
-        'recording-media recording-video-player is-video ' + (presentation === 'listen' ? ' is-listening ' : '') +
+        'recording-media recording-video-player is-video ' +
+        (presentation === 'listen' ? ' is-listening ' : '') +
         (compact ? 'is-compact ' : '') +
         (pending || unavailable ? 'is-pending' : '')
       }
@@ -381,7 +413,9 @@ export default function RecordingMedia({
         playsInline
         muted={audioMuted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
-        controlsList={compact ? 'nodownload noplaybackrate noremoteplayback' : 'nodownload noremoteplayback'}
+        controlsList={
+          compact ? 'nodownload noplaybackrate noremoteplayback' : 'nodownload noremoteplayback'
+        }
         disablePictureInPicture
         disableRemotePlayback
         className="recording-video"
@@ -390,12 +424,15 @@ export default function RecordingMedia({
         onLoadedMetadata={(event) => {
           const element = event.currentTarget;
           if (Number.isFinite(element.duration)) setDuration(element.duration);
-          if (initialTime > 0) element.currentTime = Math.min(initialTime, element.duration || initialTime);
+          if (initialTime > 0)
+            element.currentTime = Math.min(initialTime, element.duration || initialTime);
           onMediaElement?.(element);
         }}
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime || 0)}
         onPlay={() => {
-          window.dispatchEvent(new CustomEvent('munnicato:audio-play', { detail: instanceId.current }));
+          window.dispatchEvent(
+            new CustomEvent('munnicato:audio-play', { detail: instanceId.current }),
+          );
           setPlaying(true);
         }}
         onPause={() => setPlaying(false)}
@@ -424,14 +461,62 @@ export default function RecordingMedia({
       />
       {presentation === 'listen' && !pending && !unavailable && (
         <div className="video-listen-controls">
-          <AudioWaveform record={record} duration={safeDuration} position={currentTime} onSeek={(value) => { if (mediaRef.current) mediaRef.current.currentTime = value; }} />
+          <AudioWaveform
+            record={record}
+            duration={safeDuration}
+            position={currentTime}
+            onSeek={(value) => {
+              if (mediaRef.current) mediaRef.current.currentTime = value;
+            }}
+          />
           <div className="recording-audio-controls">
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => mediaRef.current?.paused ? startPlayback() : mediaRef.current?.pause()} aria-label={playing ? 'Pause audio' : 'Play audio'}>{playing ? <Pause size={17} /> : <Play size={17} />}</button>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() =>
+                mediaRef.current?.paused ? startPlayback() : mediaRef.current?.pause()
+              }
+              aria-label={playing ? 'Pause audio' : 'Play audio'}
+            >
+              {playing ? <Pause size={17} /> : <Play size={17} />}
+            </button>
             <span>{clock(Math.floor(currentTime))}</span>
-            <input type="range" className="range range-primary range-xs flex-1" aria-label="Seek recording" min={0} max={safeDuration || 1} step={0.1} value={Math.min(currentTime, safeDuration || 1)} onChange={(event) => { if (mediaRef.current) mediaRef.current.currentTime = Number(event.target.value); }} />
+            <input
+              type="range"
+              className="range range-primary range-xs flex-1"
+              aria-label="Seek recording"
+              min={0}
+              max={safeDuration || 1}
+              step={0.1}
+              value={Math.min(currentTime, safeDuration || 1)}
+              onChange={(event) => {
+                if (mediaRef.current) mediaRef.current.currentTime = Number(event.target.value);
+              }}
+            />
             <span>{clock(Math.ceil(safeDuration))}</span>
-            <button type="button" className="btn btn-ghost btn-sm" aria-label="Change playback speed" onClick={() => { const next = speed >= 1.5 ? 1 : speed + 0.25; setSpeed(next); if (mediaRef.current) mediaRef.current.playbackRate = next; }}>{speed}×</button>
-            <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label={audioMuted ? 'Unmute' : 'Mute'} onClick={() => { setAudioMuted(!audioMuted); if (mediaRef.current) mediaRef.current.muted = !audioMuted; }}>{audioMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-sm"
+              aria-label="Change playback speed"
+              onClick={() => {
+                const next = speed >= 1.5 ? 1 : speed + 0.25;
+                setSpeed(next);
+                if (mediaRef.current) mediaRef.current.playbackRate = next;
+              }}
+            >
+              {speed}×
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-square btn-sm"
+              aria-label={audioMuted ? 'Unmute' : 'Mute'}
+              onClick={() => {
+                setAudioMuted(!audioMuted);
+                if (mediaRef.current) mediaRef.current.muted = !audioMuted;
+              }}
+            >
+              {audioMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
           </div>
         </div>
       )}

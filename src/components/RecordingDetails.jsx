@@ -76,144 +76,155 @@ export default function RecordingDetails({ record, close, remove, edit }) {
       </header>
 
       <div className="recording-details-body review-theater-body">
-        <div className="review-theater-player"><RecordingReview record={record} /></div>
-        <aside className="review-theater-inspector space-y-4" aria-label="Practice details and feedback">
-
-        <section className="recording-details-section recording-details-info">
-          <div className="min-w-0 flex-1">
-            <h4>{record.topic ? 'Speaking topic' : 'Practice details'}</h4>
-            <p className="mt-1 break-words">
-              {record.topic || record.prompt || 'Free speaking practice'}
-            </p>
-            <p className="mt-2">
-              Duration: {clock(Math.floor(Number(record.duration) || 0))} · Stored privately in Google Drive
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 items-center">
-            <button type="button" className="btn btn-outline btn-sm" onClick={() => edit(record)}>
-              <Pencil size={14} /> Edit details
-            </button>
-            {record.driveUrl && (
-              <a
-                className="btn btn-outline btn-sm"
-                href={record.driveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Drive <ExternalLink size={14} />
-              </a>
-            )}
-          </div>
-        </section>
-
-        {record.notes && (
-          <section className="recording-details-section">
-            <h4 className="text-sm font-semibold mb-2">Personal notes</h4>
-            <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-base-content/75">
-              {record.notes}
-            </p>
-          </section>
-        )}
-
-        {metrics && (
-          <section className="space-y-2">
-            <h4 className="text-sm font-semibold">Speaking statistics</h4>
-            <div className="recording-details-metrics">
-              {[
-                ['Words', metrics.wordCount],
-                ['Words/min', metrics.wordsPerMinute],
-                ['Fillers', metrics.fillerCount],
-              ].map(([label, value]) => (
-                <div className="recording-details-metric" key={label}>
-                  <strong>{value ?? '—'}</strong>
-                  <span>{label}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {analysis ? (
-          <section className="space-y-3" aria-label="AI speaking feedback">
-            <div className="recording-details-feedback space-y-3">
-              <div className="flex justify-between items-center flex-wrap gap-2">
-                <h4 className="flex gap-2 items-center">
-                  <Sparkles size={16} className="text-primary" /> AI speaking feedback
-                </h4>
-                {score != null && (
-                  <span className="badge badge-primary badge-outline">{score}/100</span>
-                )}
-              </div>
-              <p className="text-sm">
-                {analysis.summary || 'Review the feedback categories below.'}
+        <div className="review-theater-player">
+          <RecordingReview record={record} />
+        </div>
+        <aside
+          className="review-theater-inspector space-y-4"
+          aria-label="Practice details and feedback"
+        >
+          <section className="recording-details-section recording-details-info">
+            <div className="min-w-0 flex-1">
+              <h4>{record.topic ? 'Speaking topic' : 'Practice details'}</h4>
+              <p className="mt-1 break-words">
+                {record.topic || record.prompt || 'Free speaking practice'}
               </p>
-              {Object.keys(analysis.scores || {}).length > 0 && (
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {Object.entries(analysis.scores).map(([name, value]) => (
-                    <Bar name={name} value={value} key={name} />
-                  ))}
-                </div>
+              <p className="mt-2">
+                Duration: {clock(Math.floor(Number(record.duration) || 0))} · Stored privately in
+                Google Drive
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2 items-center">
+              <button type="button" className="btn btn-outline btn-sm" onClick={() => edit(record)}>
+                <Pencil size={14} /> Edit details
+              </button>
+              {record.driveUrl && (
+                <a
+                  className="btn btn-outline btn-sm"
+                  href={record.driveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Drive <ExternalLink size={14} />
+                </a>
               )}
             </div>
-            <div className="grid sm:grid-cols-2 gap-3">
-              <FeedbackGroup title="What went well" entries={analysis.strengths} positive />
-              <FeedbackGroup title="What to improve" entries={analysis.improvements} />
-            </div>
-            {analysis.nextExercise && (
-              <section className="recording-details-section">
-                <h4 className="text-sm font-semibold text-primary">Suggested next exercise</h4>
-                <p className="text-sm leading-relaxed mt-2 text-base-content/75">
-                  {analysis.nextExercise}
-                </p>
-              </section>
-            )}
-            {Array.isArray(analysis.corrections) && analysis.corrections.length > 0 && (
-              <section className="recording-details-section space-y-3">
-                <h4 className="text-sm font-semibold">Suggested wording improvements</h4>
-                {analysis.corrections.map((correction, index) => (
-                  <div className="recording-feedback-list space-y-1" key={index}>
-                    <p className="text-xs text-error">Original: {correction.original}</p>
-                    <p className="text-xs text-success">Try: {correction.better}</p>
-                    {correction.why && (
-                      <p className="text-xs text-base-content/60">{correction.why}</p>
-                    )}
+          </section>
+
+          {record.notes && (
+            <section className="recording-details-section">
+              <h4 className="text-sm font-semibold mb-2">Personal notes</h4>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap break-words text-base-content/75">
+                {record.notes}
+              </p>
+            </section>
+          )}
+
+          {metrics && (
+            <section className="space-y-2">
+              <h4 className="text-sm font-semibold">Speaking statistics</h4>
+              <div className="recording-details-metrics">
+                {[
+                  ['Words', metrics.wordCount],
+                  ['Words/min', metrics.wordsPerMinute],
+                  ['Fillers', metrics.fillerCount],
+                ].map(([label, value]) => (
+                  <div className="recording-details-metric" key={label}>
+                    <strong>{value ?? '—'}</strong>
+                    <span>{label}</span>
                   </div>
                 ))}
-              </section>
-            )}
-          </section>
-        ) : (
-          <section className="recording-details-notice" role="status" aria-label="Analysis status">
-            <AlertCircle size={18} className="shrink-0 mt-0.5 text-primary" />
-            <div>
-              <strong className="block text-sm font-semibold mb-1">AI feedback unavailable</strong>
-              <p>
-                {record.analysisError ||
-                  'No AI transcript-based evaluation was saved for this recording.'}
-              </p>
-              <p className="text-xs text-base-content/60 mt-1">
-                You can still listen, watch and manage this session. No score is shown without an
-                analysis.
-              </p>
-            </div>
-          </section>
-        )}
-        <p className="text-xs text-base-content/55">
-          AI feedback, when available, is based on the recorded transcript and is not a validated
-          measure of real-world speaking confidence.
-        </p>
-        <footer className="recording-details-footer">
-          <span className="text-xs text-base-content/55 inline-flex gap-1.5 items-center">
-            <FileText size={14} /> Session details
-          </span>
-          <button
-            type="button"
-            className="btn btn-outline btn-error btn-sm"
-            onClick={() => remove(record)}
-          >
-            <Trash2 size={15} /> Delete recording
-          </button>
-        </footer>
+              </div>
+            </section>
+          )}
+
+          {analysis ? (
+            <section className="space-y-3" aria-label="AI speaking feedback">
+              <div className="recording-details-feedback space-y-3">
+                <div className="flex justify-between items-center flex-wrap gap-2">
+                  <h4 className="flex gap-2 items-center">
+                    <Sparkles size={16} className="text-primary" /> AI speaking feedback
+                  </h4>
+                  {score != null && (
+                    <span className="badge badge-primary badge-outline">{score}/100</span>
+                  )}
+                </div>
+                <p className="text-sm">
+                  {analysis.summary || 'Review the feedback categories below.'}
+                </p>
+                {Object.keys(analysis.scores || {}).length > 0 && (
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    {Object.entries(analysis.scores).map(([name, value]) => (
+                      <Bar name={name} value={value} key={name} />
+                    ))}
+                  </div>
+                )}
+              </div>
+              <div className="grid sm:grid-cols-2 gap-3">
+                <FeedbackGroup title="What went well" entries={analysis.strengths} positive />
+                <FeedbackGroup title="What to improve" entries={analysis.improvements} />
+              </div>
+              {analysis.nextExercise && (
+                <section className="recording-details-section">
+                  <h4 className="text-sm font-semibold text-primary">Suggested next exercise</h4>
+                  <p className="text-sm leading-relaxed mt-2 text-base-content/75">
+                    {analysis.nextExercise}
+                  </p>
+                </section>
+              )}
+              {Array.isArray(analysis.corrections) && analysis.corrections.length > 0 && (
+                <section className="recording-details-section space-y-3">
+                  <h4 className="text-sm font-semibold">Suggested wording improvements</h4>
+                  {analysis.corrections.map((correction, index) => (
+                    <div className="recording-feedback-list space-y-1" key={index}>
+                      <p className="text-xs text-error">Original: {correction.original}</p>
+                      <p className="text-xs text-success">Try: {correction.better}</p>
+                      {correction.why && (
+                        <p className="text-xs text-base-content/60">{correction.why}</p>
+                      )}
+                    </div>
+                  ))}
+                </section>
+              )}
+            </section>
+          ) : (
+            <section
+              className="recording-details-notice"
+              role="status"
+              aria-label="Analysis status"
+            >
+              <AlertCircle size={18} className="shrink-0 mt-0.5 text-primary" />
+              <div>
+                <strong className="block text-sm font-semibold mb-1">
+                  AI feedback unavailable
+                </strong>
+                <p>
+                  {record.analysisError ||
+                    'No AI transcript-based evaluation was saved for this recording.'}
+                </p>
+                <p className="text-xs text-base-content/60 mt-1">
+                  You can still listen, watch and manage this session. No score is shown without an
+                  analysis.
+                </p>
+              </div>
+            </section>
+          )}
+          <p className="text-xs text-base-content/55">
+            AI feedback, when available, is based on the recorded transcript and is not a validated
+            measure of real-world speaking confidence.
+          </p>
+          <footer className="recording-details-footer">
+            <span className="text-xs text-base-content/55 inline-flex gap-1.5 items-center">
+              <FileText size={14} /> Session details
+            </span>
+            <button
+              type="button"
+              className="btn btn-outline btn-error btn-sm"
+              onClick={() => remove(record)}
+            >
+              <Trash2 size={15} /> Delete recording
+            </button>
+          </footer>
         </aside>
       </div>
     </AppModal>

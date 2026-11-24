@@ -40,7 +40,28 @@ export default function RecordingsView({
 }) {
   const reduced = useReducedMotion();
   const audioPage = mediaType === 'audio';
-  if (audioPage) return <VoiceLibrary {...{ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete, activeReviewId }} />;
+  if (audioPage)
+    return (
+      <VoiceLibrary
+        {...{
+          records,
+          filteredRecords,
+          search,
+          setSearch,
+          visibleCount,
+          setVisibleCount,
+          status,
+          load,
+          loadingRecords,
+          setSelected,
+          navigate,
+          onCreate,
+          onEdit,
+          onDelete,
+          activeReviewId,
+        }}
+      />
+    );
   const title = audioPage ? 'Audio Recordings' : 'Video Recordings';
   const EmptyIcon = audioPage ? Mic2 : Video;
   return (

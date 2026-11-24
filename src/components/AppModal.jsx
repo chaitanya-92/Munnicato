@@ -12,7 +12,14 @@ const modalStack = [];
 let originalBodyOverflow = '';
 let originalRootInert = false;
 
-export default function AppModal({ children, onClose, locked = false, label, className = '', layoutId }) {
+export default function AppModal({
+  children,
+  onClose,
+  locked = false,
+  label,
+  className = '',
+  layoutId,
+}) {
   const reduced = useReducedMotion();
   const theme = useUiSelector((state) => state.theme);
   const innerRef = useRef(null);
@@ -91,7 +98,8 @@ export default function AppModal({ children, onClose, locked = false, label, cla
         const root = document.getElementById('root');
         if (root) root.inert = originalRootInert;
       }
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected)
+        previousFocus.focus({ preventScroll: true });
     };
   }, []);
 
@@ -103,7 +111,13 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       aria-modal="true"
       aria-label={label}
     >
-      <motion.div ref={innerRef} tabIndex={-1} className={'modal-box ' + className} layoutId={reduced ? undefined : layoutId} transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0.75, 0.25, 1] }}>
+      <motion.div
+        ref={innerRef}
+        tabIndex={-1}
+        className={'modal-box ' + className}
+        layoutId={reduced ? undefined : layoutId}
+        transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0.75, 0.25, 1] }}
+      >
         {children}
       </motion.div>
       <button

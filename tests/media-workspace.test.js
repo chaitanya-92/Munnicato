@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateWaveformPeaks, timecode, rememberPlaybackPosition, getPlaybackPosition } from '../src/lib/mediaWorkspace.js';
+import {
+  calculateWaveformPeaks,
+  timecode,
+  rememberPlaybackPosition,
+  getPlaybackPosition,
+} from '../src/lib/mediaWorkspace.js';
 
 test('waveform peaks reflect actual channel samples rather than decorative amplitudes', () => {
-  assert.deepEqual(calculateWaveformPeaks([new Float32Array([0, -.5, .25, 0])], 2), [.5, .25]);
-  assert.deepEqual(calculateWaveformPeaks([new Float32Array([0, 0]), new Float32Array([.75, 0])], 2), [.75, 0]);
+  assert.deepEqual(calculateWaveformPeaks([new Float32Array([0, -0.5, 0.25, 0])], 2), [0.5, 0.25]);
+  assert.deepEqual(
+    calculateWaveformPeaks([new Float32Array([0, 0]), new Float32Array([0.75, 0])], 2),
+    [0.75, 0],
+  );
   assert.deepEqual(calculateWaveformPeaks([new Float32Array([0, 0, 0, 0])], 2), [0, 0]);
   assert.deepEqual(calculateWaveformPeaks([], 2), []);
 });

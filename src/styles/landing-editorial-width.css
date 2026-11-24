@@ -93,10 +93,21 @@
   .ml-page .ml-overview,
   .ml-page .ml-feature-row,
   .ml-page .ml-faq,
-  .ml-page .ml-footer { box-sizing: border-box; max-width: var(--ml-editorial-width); margin-inline: auto; }
+  .ml-page .ml-footer {
+    box-sizing: border-box;
+    max-width: var(--ml-editorial-width);
+    margin-inline: auto;
+  }
 }
 
 @media (min-width: 981px) {
-  .ml-page .ml-logo-loop, .ml-page .ml-final-call { width: min(var(--ml-editorial-width), calc(100% - 56px)); max-width: var(--ml-editorial-width); margin-inline: auto; }
-  .ml-page .ml-hero-inner { width: 100%; }
+  .ml-page .ml-logo-loop,
+  .ml-page .ml-final-call {
+    width: min(var(--ml-editorial-width), calc(100% - 56px));
+    max-width: var(--ml-editorial-width);
+    margin-inline: auto;
+  }
+  .ml-page .ml-hero-inner {
+    width: 100%;
+  }
 }

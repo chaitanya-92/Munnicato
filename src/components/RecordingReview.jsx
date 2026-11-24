@@ -93,7 +93,10 @@ export default function RecordingReview({ record }) {
     setSeekTo(Number(seconds));
     if (audioOnly) {
       setMode('listen');
-      if (mediaRef.current?.readyState >= 1) { mediaRef.current.currentTime = Number(seconds); mediaRef.current.play().catch(() => {}); }
+      if (mediaRef.current?.readyState >= 1) {
+        mediaRef.current.currentTime = Number(seconds);
+        mediaRef.current.play().catch(() => {});
+      }
       return;
     }
     if (mediaRef.current) {
@@ -106,11 +109,35 @@ export default function RecordingReview({ record }) {
 
   return (
     <section aria-label="Recording review" className="space-y-3">
-      <AnimatedTabs namespace="review-mode" ariaLabel="Recording review modes" className="review-mode-segments" items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({ ...item, value: item.id }))} value={mode} onChange={setMode} />
-      <RecordingMedia record={record} audioOnly={audioOnly} muted={mode === 'muted'} presentation={mode === 'listen' ? 'listen' : 'original'} autoLoad seekSeconds={audioOnly ? seekTo : null} initialTime={record.reviewInitialTime ?? (audioOnly ? getPlaybackPosition(record.id) : 0)} onMediaElement={(element) => { mediaRef.current = element; }} />
+      <AnimatedTabs
+        namespace="review-mode"
+        ariaLabel="Recording review modes"
+        className="review-mode-segments"
+        items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({
+          ...item,
+          value: item.id,
+        }))}
+        value={mode}
+        onChange={setMode}
+      />
+      <RecordingMedia
+        record={record}
+        audioOnly={audioOnly}
+        muted={mode === 'muted'}
+        presentation={mode === 'listen' ? 'listen' : 'original'}
+        autoLoad
+        seekSeconds={audioOnly ? seekTo : null}
+        initialTime={record.reviewInitialTime ?? (audioOnly ? getPlaybackPosition(record.id) : 0)}
+        onMediaElement={(element) => {
+          mediaRef.current = element;
+        }}
+      />
       {mode === 'listen' && (
         <div className="rounded-lg border border-base-300 bg-base-200 p-4 space-y-4">
-          <div><h4 className="text-sm font-semibold">Focus on your voice</h4><p className="text-xs text-base-content/60">Listen for pace, fillers and pauses.</p></div>
+          <div>
+            <h4 className="text-sm font-semibold">Focus on your voice</h4>
+            <p className="text-xs text-base-content/60">Listen for pace, fillers and pauses.</p>
+          </div>
           {[
             ['Words/min', record.metrics?.wordsPerMinute],
             ['Transcript fillers', record.metrics?.fillerCount],
@@ -165,7 +192,11 @@ export default function RecordingReview({ record }) {
           </p>
         </div>
       )}
-      {mode === 'muted' && !audioOnly && <p className="text-xs text-base-content/60">Watch posture and gestures without sound. Automated visual observations are unavailable.</p>}
+      {mode === 'muted' && !audioOnly && (
+        <p className="text-xs text-base-content/60">
+          Watch posture and gestures without sound. Automated visual observations are unavailable.
+        </p>
+      )}
       {mode === 'transcript' && (
         <>
           <Transcript record={record} onSeek={seek} />

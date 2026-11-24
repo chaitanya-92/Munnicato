@@ -297,14 +297,28 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
 
   const reset = () => {
     videoRef.current?.pause();
-    setStart(0); setEnd(duration); setPosition(0); setCrop('original'); setSelection(FULL_FRAME); setFlipX(false); setFlipY(false); setFilter('none'); setMuted(false); setError('');
+    setStart(0);
+    setEnd(duration);
+    setPosition(0);
+    setCrop('original');
+    setSelection(FULL_FRAME);
+    setFlipX(false);
+    setFlipY(false);
+    setFilter('none');
+    setMuted(false);
+    setError('');
     if (videoRef.current) videoRef.current.currentTime = 0;
   };
   const setBoundary = (kind, value) => {
     const minimum = Math.min(0.15, duration);
-    const next = kind === 'start' ? clamp(value, 0, end - minimum) : clamp(value, start + minimum, duration);
-    if (kind === 'start') setStart(next); else setEnd(next);
-    if (videoRef.current) { videoRef.current.pause(); videoRef.current.currentTime = next; }
+    const next =
+      kind === 'start' ? clamp(value, 0, end - minimum) : clamp(value, start + minimum, duration);
+    if (kind === 'start') setStart(next);
+    else setEnd(next);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = next;
+    }
     setPosition(next);
   };
   const runExport = async (audioOnly) => {
@@ -443,7 +457,18 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               onChange={(event) => seekTo(event.target.value)}
             />
             <span className="text-xs tabular-nums">{clock(Math.floor(end))}</span>
-            <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label="Fullscreen preview" onClick={() => cropStageRef.current?.parentElement?.requestFullscreen?.().catch(() => setError('Fullscreen preview is unavailable.'))}><Maximize size={17} /></button>
+            <button
+              type="button"
+              className="btn btn-ghost btn-square btn-sm"
+              aria-label="Fullscreen preview"
+              onClick={() =>
+                cropStageRef.current?.parentElement
+                  ?.requestFullscreen?.()
+                  .catch(() => setError('Fullscreen preview is unavailable.'))
+              }
+            >
+              <Maximize size={17} />
+            </button>
             <button
               type="button"
               className="btn btn-ghost btn-square btn-sm"
@@ -453,11 +478,32 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
           </div>
-          <VideoTimeline blob={videoBlob} duration={duration} start={start} end={end} position={position} disabled={!ready || processing} onSeek={seekTo} onBoundary={setBoundary} />
+          <VideoTimeline
+            blob={videoBlob}
+            duration={duration}
+            start={start}
+            end={end}
+            position={position}
+            disabled={!ready || processing}
+            onSeek={seekTo}
+            onBoundary={setBoundary}
+          />
         </div>
         <aside className="video-editor-tools min-w-0">
-          <AnimatedSegmentedControl namespace="video-tools" ariaLabel="Editing tools" className="editor-tool-tabs" items={[{value:"crop",label:"Crop",icon:Crop},{value:"transform",label:"Flip",icon:FlipHorizontal2},{value:"filters",label:"Filters",icon:SlidersHorizontal},{value:"audio",label:"Audio",icon:Music2}]} value={tool} onChange={setTool} />
-          <section hidden={tool !== "crop"} className="editor-tool-panel">
+          <AnimatedSegmentedControl
+            namespace="video-tools"
+            ariaLabel="Editing tools"
+            className="editor-tool-tabs"
+            items={[
+              { value: 'crop', label: 'Crop', icon: Crop },
+              { value: 'transform', label: 'Flip', icon: FlipHorizontal2 },
+              { value: 'filters', label: 'Filters', icon: SlidersHorizontal },
+              { value: 'audio', label: 'Audio', icon: Music2 },
+            ]}
+            value={tool}
+            onChange={setTool}
+          />
+          <section hidden={tool !== 'crop'} className="editor-tool-panel">
             <label className="flex items-center gap-2 text-sm font-semibold mb-2">
               <Crop size={16} /> Crop
             </label>
@@ -532,7 +578,29 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               ))}
             </div>
           </section>
-          <section hidden={tool !== 'audio'} className="editor-tool-panel space-y-3"><h3 className="font-semibold text-sm">Audio</h3><p className="text-xs text-base-content/70">Mute the preview or extract audio from the selected interval. Preview mute does not remove audio from the saved video.</p><button type="button" className="btn btn-outline btn-sm" onClick={() => setMuted(!muted)}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}{muted ? 'Unmute preview' : 'Mute preview'}</button><button type="button" className="btn btn-outline btn-sm" disabled={!ready || processing} onClick={() => runExport(true)}><Music2 size={15} /> Extract selected audio</button></section>
+          <section hidden={tool !== 'audio'} className="editor-tool-panel space-y-3">
+            <h3 className="font-semibold text-sm">Audio</h3>
+            <p className="text-xs text-base-content/70">
+              Mute the preview or extract audio from the selected interval. Preview mute does not
+              remove audio from the saved video.
+            </p>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={() => setMuted(!muted)}
+            >
+              {muted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+              {muted ? 'Unmute preview' : 'Mute preview'}
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              disabled={!ready || processing}
+              onClick={() => runExport(true)}
+            >
+              <Music2 size={15} /> Extract selected audio
+            </button>
+          </section>
         </aside>
       </div>
       <footer className="video-editor-footer">
@@ -554,8 +622,22 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
           )}
         </div>
         <div className="video-editor-footer-actions">
-          <button type="button" className="btn btn-ghost btn-sm" disabled={processing || !ready} onClick={reset}><RotateCcw size={15} /> Reset</button>
-          <button type="button" className="btn btn-ghost btn-sm" disabled={processing} onClick={canClose}>Cancel</button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={processing || !ready}
+            onClick={reset}
+          >
+            <RotateCcw size={15} /> Reset
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            disabled={processing}
+            onClick={canClose}
+          >
+            Cancel
+          </button>
           <button
             type="button"
             className="btn btn-outline btn-sm"

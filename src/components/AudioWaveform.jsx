@@ -10,7 +10,12 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
   const [result, setResult] = useState(null);
   const abort = useRef(null);
   useEffect(() => () => abort.current?.abort(), [key]);
-  const stored = Array.isArray(record.waveformPeaks) && record.waveformPeaks.length > 0 && record.waveformPeaks.every((v) => Number.isFinite(v) && v >= 0 && v <= 1) ? record.waveformPeaks : null;
+  const stored =
+    Array.isArray(record.waveformPeaks) &&
+    record.waveformPeaks.length > 0 &&
+    record.waveformPeaks.every((v) => Number.isFinite(v) && v >= 0 && v <= 1)
+      ? record.waveformPeaks
+      : null;
   const peaks = stored || cache.get(key) || (result?.key === key ? result.peaks : null);
   const loading = result?.key === key && result.loading;
   const error = result?.key === key && result.error;
@@ -21,8 +26,14 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
     setResult({ key, loading: true });
     let context;
     try {
-      if (Number(record.duration) > 900) throw new Error('Waveform inspection is limited to recordings under 15 minutes. Playback is still available.');
-      const response = await fetch('/api/recordings/' + encodeURIComponent(record.id) + '/media', { credentials: 'same-origin', signal: controller.signal });
+      if (Number(record.duration) > 900)
+        throw new Error(
+          'Waveform inspection is limited to recordings under 15 minutes. Playback is still available.',
+        );
+      const response = await fetch('/api/recordings/' + encodeURIComponent(record.id) + '/media', {
+        credentials: 'same-origin',
+        signal: controller.signal,
+      });
       if (!response.ok || !response.body) throw new Error('Audio signal unavailable.');
       const reader = response.body.getReader();
       const chunks = [];
@@ -32,40 +43,84 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
           const { done, value } = await reader.read();
           if (done) break;
           size += value.byteLength;
-          if (size > MAX_BYTES) throw new Error('This recording is too large for local waveform inspection.');
+          if (size > MAX_BYTES)
+            throw new Error('This recording is too large for local waveform inspection.');
           chunks.push(value);
         }
-      } finally { await reader.cancel().catch(() => {}); }
+      } finally {
+        await reader.cancel().catch(() => {});
+      }
       const bytes = new Uint8Array(size);
       let offset = 0;
-      for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
+      for (const chunk of chunks) {
+        bytes.set(chunk, offset);
+        offset += chunk.length;
+      }
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) throw new Error('Waveform decoding is not supported by this browser.');
       context = new AudioContext({ sampleRate: 16000 });
       const buffer = await context.decodeAudioData(bytes.buffer);
-      const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
+      const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) =>
+        buffer.getChannelData(channel),
+      );
       const values = calculateWaveformPeaks(channels, count);
       if (controller.signal.aborted) return;
       if (cache.size >= 24) cache.delete(cache.keys().next().value);
       cache.set(key, values);
       setResult({ key, peaks: values });
     } catch (cause) {
-      if (!controller.signal.aborted) setResult({ key, error: cause.message || 'Waveform unavailable.' });
-    } finally { if (context) await context.close().catch(() => {}); }
+      if (!controller.signal.aborted)
+        setResult({ key, error: cause.message || 'Waveform unavailable.' });
+    } finally {
+      if (context) await context.close().catch(() => {});
+    }
   }
   const progress = duration > 0 ? Math.min(1, position / duration) : 0;
-  return <div className="voice-waveform">
-    {peaks ? <div className="voice-waveform-signal">
-      <svg viewBox="0 0 384 80" preserveAspectRatio="none" aria-hidden="true">
-        {peaks.map((peak, index) => {
-          const height = Math.max(1, peak * 76);
-          return <rect key={index} x={index * 384 / peaks.length} y={(80 - height) / 2} width={Math.max(0.5, 384 / peaks.length - 1.5)} height={height} rx={1} fill={index / peaks.length < progress ? 'var(--color-primary)' : 'currentColor'} opacity={index / peaks.length < progress ? 1 : 0.38} />;
-        })}
-      </svg>
-      <input type="range" min={0} max={duration || 1} step={0.1} value={Math.min(position, duration || 1)} disabled={!duration} aria-label="Seek using audio waveform" onChange={(event) => onSeek(Number(event.target.value))} />
-    </div> : <div className="voice-waveform-placeholder">
-      <span>{loading ? 'Decoding actual audio signal…' : error || 'Waveform not loaded'}</span>
-      <button type="button" className="btn btn-outline btn-xs" disabled={loading} onClick={inspect}>{loading ? 'Preparing…' : error ? 'Retry waveform' : 'Inspect waveform'}</button>
-    </div>}
-  </div>;
+  return (
+    <div className="voice-waveform">
+      {peaks ? (
+        <div className="voice-waveform-signal">
+          <svg viewBox="0 0 384 80" preserveAspectRatio="none" aria-hidden="true">
+            {peaks.map((peak, index) => {
+              const height = Math.max(1, peak * 76);
+              return (
+                <rect
+                  key={index}
+                  x={(index * 384) / peaks.length}
+                  y={(80 - height) / 2}
+                  width={Math.max(0.5, 384 / peaks.length - 1.5)}
+                  height={height}
+                  rx={1}
+                  fill={index / peaks.length < progress ? 'var(--color-primary)' : 'currentColor'}
+                  opacity={index / peaks.length < progress ? 1 : 0.38}
+                />
+              );
+            })}
+          </svg>
+          <input
+            type="range"
+            min={0}
+            max={duration || 1}
+            step={0.1}
+            value={Math.min(position, duration || 1)}
+            disabled={!duration}
+            aria-label="Seek using audio waveform"
+            onChange={(event) => onSeek(Number(event.target.value))}
+          />
+        </div>
+      ) : (
+        <div className="voice-waveform-placeholder">
+          <span>{loading ? 'Decoding actual audio signal…' : error || 'Waveform not loaded'}</span>
+          <button
+            type="button"
+            className="btn btn-outline btn-xs"
+            disabled={loading}
+            onClick={inspect}
+          >
+            {loading ? 'Preparing…' : error ? 'Retry waveform' : 'Inspect waveform'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }
