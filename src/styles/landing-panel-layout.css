@@ -18,3 +18,11 @@
 @media(max-width:980px){.ml-page .ml-pipeline-canvas{height:auto;padding:24px}.ml-page .ml-pipeline-node{min-height:106px}}
 @media(max-width:650px){.ml-page{--ml-anchor-offset:88px}.ml-page .ml-pipeline-intro{margin-bottom:24px}.ml-page .ml-pipeline-canvas{padding:16px}.ml-page .ml-pipeline-topline.muni-panel-row{font-size:10px;gap:8px}.ml-page .ml-pipeline-detail.muni-panel-row{align-items:stretch;flex-direction:column;min-height:0;padding-block:16px}.ml-page .ml-pipeline-cta{align-self:stretch}.ml-page .ml-pipeline-footer.muni-panel-row{align-items:flex-start;flex-direction:column}}
 @media(max-width:590px){.ml-page .ml-pipeline-node{min-height:88px}.ml-page .ml-pipeline-node-reflect::after{display:none}}
+
+/* Align details and toolbar edges to the shared inset, without stretching icons or actions. */
+.ml-page .ml-pipeline-detail-copy{flex:1 1 260px}
+.ml-page .ml-pipeline-topline-label{gap:8px}
+.ml-page .ml-pipeline-node-index{white-space:normal;line-height:1.25}
+.ml-page .ml-pipeline-node-head{flex-wrap:nowrap}
+.ml-page .ml-pipeline-selected-icon{flex:none}
+@media(max-width:650px){.ml-page .ml-pipeline-detail-copy{flex:0 1 auto}}
