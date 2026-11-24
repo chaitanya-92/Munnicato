@@ -14,7 +14,7 @@ export default function PracticeSession({ lesson, voice, onPracticeMedia, onComp
     onPracticeMedia({ mode: 'reading', label: 'Pronunciation · ' + lesson.name, prompt: lesson.sentence + '\n\nRead slowly with clear mouth movements, then repeat naturally and with comfortable projection.\n\n' + passage.text }, media);
   }
   return <section className="pron-panel pron-session">
-    <div className="pron-panel-heading"><h2>Five-minute mouth gym</h2><span className="pron-muted">{completed.length}/5 steps</span></div>
+    <div className="pron-panel-heading"><h2>Five-minute mouth gym</h2><button type="button" className="btn btn-ghost btn-xs" onClick={() => timer.select(3)}>Vocal projection drills</button><span className="pron-muted">{completed.length}/5 steps</span></div>
     <div className="pron-stage-list" aria-label="Practice steps">
       {PRACTICE_STAGES.map((stage,index) => <button key={stage.id} type="button" className={'pron-stage' + (timer.index === index ? ' is-active' : '')} aria-pressed={timer.index === index} onClick={() => timer.select(index)}><span>{completed.includes(stage.id) ? <Check size={14}/> : String(index + 1).padStart(2,'0')}</span><strong>{stage.title}</strong></button>)}
     </div>

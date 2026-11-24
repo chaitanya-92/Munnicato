@@ -266,7 +266,13 @@ export default function App() {
               exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
               transition={{ duration: prefersReduced ? 0 : 0.2, ease: 'easeOut' }}
             >
-              <WorkspaceRoutes {...{ view, status, cameraBusy, error, chosen, topic, speakingTopic, phase, videoBlob, videoUrl, audioUrl, exportKind, stream, player, seconds, duration, openCamera, start, release, finish, retake, saving, save, uploadFailure, setEditing, aiConsent, setAiConsent, cameraId, setCameraId, cameras, micId, setMicId, mics, voicePractice, setVoiceBusy, setRecords, setMessage, setSelected, setSpeakingTopic, setVoicePractice, navigate, setPracticeChoice, learningDraft, learningSettings, learningSettingsLoading, learningSettingsSaving, learningSettingsError, sidebarCollapsed, setSidebarCollapsed, navigationMode, setNavigationMode, motionIntensity, setMotionIntensity, theme, setTheme, tooltipDraft, tooltipEnabled, browserPrefsDirty, setTooltipDraft, focusTooltipSettings, setFocusTooltipSettings, setLearningDraft, saveLearningSettings, discardBrowserPrefs, setLearningSettingsError, setLearningPreviewSettings, setPreviewNudgeVersion, logout, records, launchPracticeMedia, todays, avg, pageRecords, filteredRecords, search, setSearch, visibleCount, setVisibleCount, refreshRecords, loadingRecords, selected, editSavedRecording, confirmDelete }} />
+              <WorkspaceRoutes
+                navigation={{ view, navigate, logout }}
+                session={{ status, voicePractice, setVoiceBusy, setSpeakingTopic, setVoicePractice, setPracticeChoice, launchPracticeMedia }}
+                studio={{ cameraBusy, error, chosen, topic, speakingTopic, phase, videoBlob, videoUrl, audioUrl, exportKind, stream, player, seconds, duration, openCamera, start, release, finish, retake, saving, save, uploadFailure, setEditing, aiConsent, setAiConsent, cameraId, setCameraId, cameras, micId, setMicId, mics }}
+                preferences={{ learningDraft, learningSettings, learningSettingsLoading, learningSettingsSaving, learningSettingsError, sidebarCollapsed, setSidebarCollapsed, navigationMode, setNavigationMode, motionIntensity, setMotionIntensity, theme, setTheme, tooltipDraft, tooltipEnabled, browserPrefsDirty, setTooltipDraft, focusTooltipSettings, setFocusTooltipSettings, setLearningDraft, saveLearningSettings, discardBrowserPrefs, setLearningSettingsError, setLearningPreviewSettings, setPreviewNudgeVersion }}
+                library={{ records, setRecords, setMessage, setSelected, selected, todays, avg, pageRecords, filteredRecords, search, setSearch, visibleCount, setVisibleCount, refreshRecords, loadingRecords, editSavedRecording, confirmDelete }}
+              />
             </motion.div>
           </AnimatePresence>
         </React.Suspense>

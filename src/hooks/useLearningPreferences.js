@@ -19,6 +19,7 @@ export default function useLearningPreferences({ status, tooltipDraft, tooltipEn
     const requestId = ++settingsLoadId.current;
     const userId = status?.connected ? status?.user?.id : null;
     if (!status) return undefined;
+    setLearningSettingsSaving(false);
     if (!userId) {
       setLearningSettings({ ...DEFAULT_LEARNING_SETTINGS });
       setLearningDraft({ ...DEFAULT_LEARNING_SETTINGS });

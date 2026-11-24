@@ -62,3 +62,5 @@
 @media(max-width:1250px) { .pron-grid { grid-template-columns:minmax(185px,.75fr) minmax(0,2fr); } .pron-mirror { position:relative; top:0; grid-column:1/-1; max-width:480px; width:100%; } }
 @media(max-width:760px) { .pron-grid { grid-template-columns:minmax(0,1fr); } .pron-index { position:relative; top:0; } .pron-sound-list { max-height:220px; } .pron-mirror { grid-column:auto; max-width:none; } .pron-panel { padding:12px; } .pron-stage-list { grid-template-columns:repeat(3,minmax(0,1fr)); } .pron-pairs { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { .pron-level-meter span { transition:none; } }
+
+@media(max-width:1250px) and (min-width:761px) { .pron-mirror { grid-column:1; grid-row:2; align-self:start; } .pron-center { grid-column:2; grid-row:1/span 2; } }

@@ -24,8 +24,6 @@ import {
   Eye,
   EyeOff,
   AlertCircle,
-  Moon,
-  Sun,
 } from 'lucide-react';
 import {
   DEFAULT_LEARNING_SETTINGS,
@@ -33,28 +31,8 @@ import {
   NUDGE_INTERVALS,
 } from '../config/learningNudges.js';
 
-function SettingToggle({ label, description, checked, onChange, disabled = false, icon: Icon }) {
-  return (
-    <label className={'settings-toggle-row ' + (disabled ? 'is-disabled' : '')}>
-      <span className="settings-toggle-icon">
-        <Icon size={18} />
-      </span>
-      <span className="flex-1 min-w-0">
-        <strong className="block text-sm">{label}</strong>
-        <span className="block text-xs text-base-content/60 mt-1 leading-5">{description}</span>
-      </span>
-      <input
-        type="checkbox"
-        role="switch"
-        className="toggle toggle-primary toggle-sm shrink-0"
-        checked={checked}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.checked)}
-        aria-label={label}
-      />
-    </label>
-  );
-}
+import { THEME_OPTIONS } from '../config/appearance.js';
+import SettingToggle from '../features/settings/SettingToggle.jsx';
 
 export default function SettingsView({
   settings,
@@ -308,10 +286,7 @@ export default function SettingsView({
               aria-label="Color theme"
               onPointerLeave={() => setThemeHover(null)}
             >
-              {[
-                { value: 'munnicato', label: 'Dark', icon: Moon },
-                { value: 'munnicato-light', label: 'Light', icon: Sun },
-              ].map(({ value, label, icon: Icon }) => (
+              {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
                 <label
                   key={value}
                   className={

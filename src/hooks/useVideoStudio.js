@@ -51,6 +51,7 @@ export default function useVideoStudio({ status, view, speakingTopic, setError, 
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     setStream(null);
+    setCameraBusy(false);
     setPhase('idle');
   };
   const openCamera = async () => {

@@ -64,6 +64,7 @@ export const PROJECTION_DRILLS = [
   { id: 'hum', title: 'Gentle hum', instruction: 'Hum at a comfortable pitch for a few seconds, then rest. Keep the jaw loose.' },
   { id: 'resonance', title: 'Easy open vowel', instruction: 'Relax the jaw as in a small yawn, then say a gentle ah. No forced stretch.' },
   { id: 'trill', title: 'Lip trill', instruction: 'Let relaxed lips vibrate with easy airflow for a few seconds. Stop before running out of breath.' },
+  { id: 'pitch', title: 'Gentle pitch variation', instruction: 'Say the same phrase with a slightly rising and falling melody within your comfortable speaking range. Pitch is different from loudness; neither needs to be forced.' },
   { id: 'ladder', title: 'Projection ladder', instruction: 'Say the sentence conversationally, then a little more clearly and loudly, as if addressing someone across a room. Return to normal volume.' },
 ];
 export const PRONUNCIATION_PASSAGES = [
