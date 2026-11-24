@@ -130,9 +130,9 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
             >
               <defs>
                 <linearGradient id="ml-pipeline-gradient" x1="0%" x2="100%">
-                  <stop offset="0%" stopColor="#df70a8" />
-                  <stop offset="55%" stopColor="#ecadd6" />
-                  <stop offset="100%" stopColor="#a391e5" />
+                  <stop offset="0%" stopColor="var(--ml-accent-stroke, #df70a8)" />
+                  <stop offset="55%" stopColor="var(--ml-accent-stroke, #ecadd6)" />
+                  <stop offset="100%" stopColor="var(--ml-purple-stroke, #a391e5)" />
                 </linearGradient>
               </defs>
               {paths.map((path, i) => (

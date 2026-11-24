@@ -509,7 +509,7 @@
   left: 52%;
   top: 24%;
   width: 43%;
-  background: #4d344b;
+  background: var(--ml-skill-alternate, #4d344b);
 }
 .ml-parallax-pill-3 {
   left: 16%;
@@ -520,7 +520,7 @@
   left: 4%;
   top: 58%;
   width: 49%;
-  background: #4d344b !important;
+  background: var(--ml-skill-alternate, #4d344b);
 }
 .ml-parallax-pill-5 {
   left: 53%;
@@ -531,7 +531,7 @@
   left: 24%;
   top: 81%;
   width: 50%;
-  background: #4d344b !important;
+  background: var(--ml-skill-alternate, #4d344b);
 }
 .ml-parallax-stage-footer {
   position: absolute;

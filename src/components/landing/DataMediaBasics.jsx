@@ -40,7 +40,7 @@ export function InstrumentDial() {
           <path
             d="M 61 180 A 105 105 0 0 1 269 180"
             fill="none"
-            stroke="#34313f"
+            stroke="var(--ml-line, #34313f)"
             strokeWidth="17"
             strokeLinecap="round"
           />
@@ -59,13 +59,13 @@ export function InstrumentDial() {
             const x2 = 165 + 129 * Math.cos(theta),
               y2 = 180 + 129 * Math.sin(theta);
             return (
-              <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#82798c" strokeWidth="1.7" />
+              <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ml-muted, #82798c)" strokeWidth="1.7" />
             );
           })}
           <g className="muni-dial-needle" style={{ transform: 'rotate(' + angle + 'deg)' }}>
-            <path d="M 159 175 L 165 89 L 171 175 Z" fill="#ffe5f2" />
+            <path d="M 159 175 L 165 89 L 171 175 Z" fill="var(--ml-accent-ink, #ffe5f2)" />
           </g>
-          <circle cx="165" cy="180" r="10" fill="#d879b2" stroke="#ffe5f2" strokeWidth="3" />
+          <circle cx="165" cy="180" r="10" fill="var(--ml-accent-stroke, #d879b2)" stroke="var(--ml-panel, #ffe5f2)" strokeWidth="3" />
         </svg>
         <div className="muni-dial-reading" aria-live="polite">
           <strong>{skill.label}</strong>
@@ -328,8 +328,8 @@ export function SimpleGraph() {
       >
         <defs>
           <linearGradient id="muni-line-grad" x1="0" x2="1">
-            <stop offset="0%" stopColor="#8e83d8" />
-            <stop offset="100%" stopColor="#f29cba" />
+            <stop offset="0%" stopColor="var(--ml-purple-stroke, #8e83d8)" />
+            <stop offset="100%" stopColor="var(--ml-accent-stroke, #f29cba)" />
           </linearGradient>
           <linearGradient id="muni-line-fill" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#c96f9e" stopOpacity=".25" />
@@ -343,7 +343,7 @@ export function SimpleGraph() {
             x2="444"
             y1={y}
             y2={y}
-            stroke="#555166"
+            stroke="var(--ml-line, #555166)"
             strokeOpacity=".33"
             strokeDasharray="3 7"
           />
@@ -367,16 +367,16 @@ export function SimpleGraph() {
               cx={p.x}
               cy={p.y}
               r={highlight === i ? 5 : 3.2}
-              fill="#f3a3cc"
-              stroke="#27212c"
+              fill="var(--ml-accent-stroke, #f3a3cc)"
+              stroke="var(--ml-panel, #27212c)"
               strokeWidth="2"
             />
           </g>
         ))}
-        <text x="17" y="197" fill="#ada3bb" fontSize="11">
+        <text x="17" y="197" fill="var(--ml-muted, #ada3bb)" fontSize="11">
           Day 1
         </text>
-        <text x="443" y="197" textAnchor="end" fill="#ada3bb" fontSize="11">
+        <text x="443" y="197" textAnchor="end" fill="var(--ml-muted, #ada3bb)" fontSize="11">
           Day {data.length}
         </text>
       </svg>
