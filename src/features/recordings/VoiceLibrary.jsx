@@ -1,16 +1,15 @@
+import SelectControl from '../../components/ui/SelectControl.jsx';
+import { RECORDING_SORT_OPTIONS, sortRecordings } from '../../config/recordingFilters.js';
+import VideoSessionMenu from './VideoSessionMenu.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   AudioLines,
-  ExternalLink,
   Mic2,
-  MoreHorizontal,
-  Pencil,
   Play,
   Plus,
   RefreshCw,
   Search,
-  Trash2,
   Video,
 } from 'lucide-react';
 import Heading from '../../components/Heading.jsx';
@@ -55,58 +54,7 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
       <span className="voice-row-feedback">
         {record.analysis ? 'Feedback ready' : 'No feedback'}
       </span>
-      <details
-        className="dropdown dropdown-end voice-row-menu"
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.stopPropagation();
-            event.currentTarget.open = false;
-            event.currentTarget.querySelector('summary')?.focus();
-          }
-        }}
-      >
-        <summary
-          className="btn btn-ghost btn-square btn-sm"
-          aria-label={'Actions for ' + record.title}
-        >
-          <MoreHorizontal size={17} />
-        </summary>
-        <ul className="menu dropdown-content bg-base-100 rounded-box border border-base-300 shadow-lg w-44">
-          <li>
-            <button
-              type="button"
-              onClick={(event) => {
-                event.currentTarget.closest('details').open = false;
-                onEdit(record);
-              }}
-            >
-              <Pencil size={14} /> Edit details
-            </button>
-          </li>
-          {record.driveUrl && (
-            <li>
-              <a href={record.driveUrl} target="_blank" rel="noopener noreferrer">
-                <ExternalLink size={14} /> Open in Drive
-              </a>
-            </li>
-          )}
-          <li>
-            <button
-              type="button"
-              className="text-error"
-              onClick={(event) => {
-                event.currentTarget.closest('details').open = false;
-                onDelete(record);
-              }}
-            >
-              <Trash2 size={14} /> Delete
-            </button>
-          </li>
-        </ul>
-      </details>
+      <VideoSessionMenu audio record={record} onEdit={onEdit} onDelete={onDelete}/>
     </motion.article>
   );
 }
@@ -133,20 +81,7 @@ export default function VoiceLibrary({
   const [playRequest, setPlayRequest] = useState({ id: null, nonce: 0 });
   const [expanded, setExpanded] = useState(false);
   const media = useRef(null);
-  const sorted = useMemo(
-    () =>
-      [...filteredRecords].sort((a, b) =>
-        sort === 'title'
-          ? String(a.title || '').localeCompare(String(b.title || ''))
-          : sort === 'longest'
-            ? (Number(b.duration) || 0) - (Number(a.duration) || 0)
-            : sort === 'oldest'
-              ? new Date(a.createdAt) - new Date(b.createdAt)
-              : new Date(b.createdAt) - new Date(a.createdAt),
-      ),
-    [filteredRecords, sort],
-  );
-  const selected = records.find((item) => item.id === selectedId) || sorted[0] || null;
+  const sorted = useMemo(() => sortRecordings(filteredRecords,sort),[filteredRecords,sort]);  const selected = records.find((item) => item.id === selectedId) || sorted[0] || null;
   useEffect(() => {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
   }, [selected?.id, selectedId]);
@@ -219,20 +154,7 @@ export default function VoiceLibrary({
                 }}
               />
             </label>
-            <select
-              className="select select-sm"
-              aria-label="Sort recordings"
-              value={sort}
-              onChange={(event) => {
-                setSort(event.target.value);
-                setVisibleCount(12);
-              }}
-            >
-              <option value="newest">Newest</option>
-              <option value="oldest">Oldest</option>
-              <option value="longest">Longest</option>
-              <option value="title">Title</option>
-            </select>
+            <SelectControl className="voice-sort-control" size="small" label="Sort recordings" value={sort} options={RECORDING_SORT_OPTIONS} onChange={value=>{setSort(value);setVisibleCount(12);}}/>
             <button
               type="button"
               className="btn btn-outline btn-square btn-sm"

@@ -1,3 +1,5 @@
+import SelectControl from '../../components/ui/SelectControl.jsx';
+import FormField from '../../components/ui/FormField.jsx';
 import React, { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, CircleHelp, Plus, Search, UploadCloud, X } from 'lucide-react';
@@ -217,32 +219,8 @@ function QuestionRepository({
                 onChange={(e) => setManual((p) => ({ ...p, topic: e.target.value }))}
               />
             </label>
-            <label>
-              Type
-              <select
-                className="select select-bordered"
-                value={manual.type}
-                onChange={(e) => setManual((p) => ({ ...p, type: e.target.value }))}
-              >
-                {QUESTION_TYPES.map((v) => (
-                  <option key={v} value={v}>
-                    {v.replace('-', ' ')}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Difficulty
-              <select
-                className="select select-bordered"
-                value={manual.difficulty}
-                onChange={(e) => setManual((p) => ({ ...p, difficulty: e.target.value }))}
-              >
-                {QUESTION_DIFFICULTIES.filter((v) => v !== 'All').map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
+            <FormField label="Type"><SelectControl label="Type" value={manual.type} options={QUESTION_TYPES.map(value=>({value,label:value.replace('-',' ')}))} onChange={value=>setManual(p=>({...p,type:value}))}/></FormField>
+            <FormField label="Difficulty"><SelectControl label="Difficulty" value={manual.difficulty} options={QUESTION_DIFFICULTIES.filter(value=>value!=='All').map(value=>({value,label:value}))} onChange={value=>setManual(p=>({...p,difficulty:value}))}/></FormField>
           </div>
           <label>
             Question text
