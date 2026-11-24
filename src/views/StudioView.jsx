@@ -337,7 +337,7 @@ export default function StudioView({
 
           {inReview && status?.connected && (
             <div className="studio-transcript-option">
-              <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="I agree to required transcription" description={status.aiConfigured === false ? 'Transcription is unavailable. You can download your local recording, but saving to the library requires transcription.' : 'Saving sends audio to OpenAI for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in your Google Drive.'} />
+              <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="I agree to required transcription" description={status.aiConfigured === false ? 'Transcription is unavailable. You can download your local recording, but saving to the library requires transcription.' : 'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in your Google Drive.'} />
             </div>
           )}
           {inReview && !saving && (exportKind==='audio'?audioUrl:videoUrl) && <a className="btn btn-ghost btn-sm" href={exportKind==='audio'?audioUrl:videoUrl} download={exportKind==='audio'?'munnicato-audio':'munnicato-recording.'+(videoBlob?.type.includes('mp4')?'mp4':'webm')}>Download local backup</a>}

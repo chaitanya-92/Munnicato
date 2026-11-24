@@ -304,7 +304,7 @@ export default function StudioFloatingControlPanel({
                   <p className="studio-floating-description">
                     Transcription is required for saved practice sessions. You can review a local recording without sending it.
                   </p>
-                  <p className="studio-floating-description">{aiConfigured===false?'Transcription is currently unavailable.':'Before saving, confirm that you agree to audio processing by OpenAI and storage of the resulting transcript in your practice history.'}</p>
+                  <p className="studio-floating-description">{aiConfigured===false?'Transcription is currently unavailable.':'Before saving, confirm that you agree to audio processing by the configured provider (Groq or OpenAI) and storage of the resulting transcript in your practice history.'}</p>
                   <p className="studio-floating-privacy">
                     <ShieldCheck size={14} /> Your recording remains local until you choose to save
                     it.

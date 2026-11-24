@@ -392,7 +392,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                 <div className="voice-capsule-local-caption">
                   <ShieldCheck size={15} aria-hidden="true" /> {saving?'Saving your recording privately.':'Stored locally until you choose to upload.'}
                 </div>
-                <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="I agree to required transcription" description={aiConfigured===false?'Transcription is unavailable. Download your local recording instead.':'Saving sends audio to OpenAI for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in Google Drive.'}/>
+                <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="I agree to required transcription" description={aiConfigured===false?'Transcription is unavailable. Download your local recording instead.':'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in Google Drive.'}/>
                 {!saving && previewUrl && <a className="btn btn-ghost btn-sm" href={previewUrl} download={'munnicato-voice-recording.'+(audioBlob?.type.includes('mp4')?'m4a':audioBlob?.type.includes('ogg')?'ogg':'webm')}>Download local backup</a>}
                 {saving && <UploadProgress state={uploadStatus}/>}
                 <div className="voice-capsule-review-actions">

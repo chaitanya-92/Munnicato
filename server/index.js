@@ -11,6 +11,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MODES } from './coach.js';
 import { requireTranscription, validateSpeechAudio, transcribeAudio, evaluateStoredTranscript, sendTranscriptionError } from './transcription.js';
+import { aiConfigured, publicProviderNames } from './ai-provider.js';
 import { findOrCreateFolder } from './drive-library.js';
 import { firestoreLibrary, firebaseConfigured } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
@@ -152,7 +153,7 @@ app.get('/api/status',async(req,res,next)=>{
     }
     res.set('Cache-Control','private,no-store').json({
       connected:valid,user:valid?req.session.user:null,admin:valid&&isAdmin(req.session.user),
-      accessError,oauthConfigured:configured(),accessMode:ACCESS_MODE,aiConfigured:!!process.env.OPENAI_API_KEY,
+      accessError,oauthConfigured:configured(),accessMode:ACCESS_MODE,aiConfigured:aiConfigured(),aiProviders:publicProviderNames(),
       persistent:firebaseConfigured(),storage:'firestore',modes:MODES
     });
   }catch(error){next(error);}

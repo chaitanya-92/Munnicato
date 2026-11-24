@@ -51,7 +51,7 @@ export const questions = [
   },
   {
     q: 'Is transcription required to save a recording?',
-    a: 'Yes. Before saving, confirm audio processing by OpenAI. Your original stays in Google Drive and the transcript is stored in your practice history. You can review or download a local recording without submitting it.',
+    a: 'Yes. Before saving, confirm audio processing by the configured provider (Groq or OpenAI). Your original stays in Google Drive and the transcript is stored in your practice history. You can review or download a local recording without submitting it.',
   },
   {
     q: 'Can anyone open the private workspace?',
