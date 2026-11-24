@@ -143,6 +143,7 @@
     top: calc(100% + 8px);
     right: 0;
     width: min(260px, 100%);
+    min-width: 0;
     z-index: 111;
   }
   .ml-page .ml-floating-header .ml-header-cta {

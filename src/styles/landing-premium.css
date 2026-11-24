@@ -801,8 +801,4 @@
     outline-offset: 2px;
   }
 }
-@media (min-width: 651px) {
-  .ml-page .ml-mobile-menu {
-    display: none;
-  }
-}
+

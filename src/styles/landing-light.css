@@ -167,7 +167,7 @@
 .landing-shell .ml-page :is(.ml-bento-video-center,.ml-parallax-heading span,.muni-demo-label,.muni-wave-icon){color:var(--muni-accent)}
 
 /* Quiet light-only editorial surfaces, with stronger secondary text on tinted cards. */
-.landing-shell .ml-page .ml-hero { background: linear-gradient(160deg, var(--muni-surface) 0%, var(--muni-page) 80%); }
+.landing-shell .ml-page .ml-hero { background-color: var(--muni-page); background-image: linear-gradient(160deg, var(--muni-surface) 0%, var(--muni-page) 80%); }
 .landing-shell .ml-page .ml-hero .ml-voice-canvas { background: var(--muni-surface); box-shadow: 0 12px 34px rgb(27 47 40 / 6%); }
 .landing-shell .ml-page .ml-voice-canvas-ready i { background: var(--color-success); }
 .landing-shell .ml-page :is(.ml-bento-card,.muni-media-panel,.ml-parallax-widget,.ml-pipeline-surface,.ml-transform-frame) { box-shadow: 0 5px 20px rgb(27 47 40 / 4%); }

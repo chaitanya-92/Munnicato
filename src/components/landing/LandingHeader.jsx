@@ -89,12 +89,7 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
             className="ml-mobile-menu"
             aria-label="Mobile website navigation"
           >
-            {[
-              ['Platform', 'landing-features'],
-              ['Experience', 'landing-experience'],
-              ['How it works', 'landing-pipeline'],
-              ['FAQ', 'landing-faq'],
-            ].map(([label, id]) => (
+            {landingLinks.map(({label,value:id}) => (
               <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
                 {label}
               </button>
