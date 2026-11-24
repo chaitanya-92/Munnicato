@@ -103,3 +103,29 @@ test('two compact Settings actions appear only when changed, above viewport edge
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(dock).toHaveCount(0);
 });
+
+
+test('delete confirmation is padded, accessible and safely cancellable in light mode', async ({ page }) => {
+  await mockLibrary(page);
+  await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'Review recording' }).first().click();
+  const review = page.getByRole('dialog').last();
+  await expect(review).toBeVisible();
+  await review.getByRole('button', { name: /delete/i }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Delete recording confirmation' });
+  await expect(dialog).toBeVisible();
+  const cancel = dialog.getByRole('button', { name: 'Cancel', exact: true });
+  const remove = dialog.getByRole('button', { name: 'Delete permanently' });
+  await expect(cancel).toBeFocused();
+  await expect(remove).toBeEnabled();
+  const layout = await dialog.locator('.delete-confirm-actions').evaluate(node => ({
+    display: getComputedStyle(node).display,
+    padding: parseFloat(getComputedStyle(node).paddingLeft),
+    gap: parseFloat(getComputedStyle(node).gap),
+  }));
+  expect(layout.display).toBe('flex');
+  expect(layout.padding).toBeGreaterThanOrEqual(14);
+  expect(layout.gap).toBeGreaterThanOrEqual(8);
+  await cancel.click();
+  await expect(dialog).toHaveCount(0);
+});

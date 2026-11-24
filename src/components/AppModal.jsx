@@ -56,7 +56,8 @@ export default function AppModal({
           'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ) || [],
       ).filter((element) => element.getClientRects().length);
-    (focusable()[0] || innerRef.current)?.focus({ preventScroll: true });
+    const controls = focusable();
+    (controls.find((element) => element.hasAttribute('data-modal-initial-focus')) || controls[0] || innerRef.current)?.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
       if (modalStack[modalStack.length - 1] !== token) return;

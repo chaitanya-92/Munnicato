@@ -3,7 +3,7 @@ import AsyncButton from './ui/AsyncButton.jsx';
 import InlineError from './ui/InlineError.jsx';
 import React from 'react';
 import AppModal from './AppModal.jsx';
-import { Trash2, X, AlertTriangle } from 'lucide-react';
+import { Trash2, AlertTriangle } from 'lucide-react';
 
 export default function DeleteConfirm({ record, cancel, confirm, deleting = false, error = '' }) {
   return (
@@ -22,13 +22,14 @@ export default function DeleteConfirm({ record, cancel, confirm, deleting = fals
       <div className="delete-confirm-actions">
         <button
           type="button"
-          className="delete-confirm-cancel"
+          className="btn btn-outline delete-confirm-cancel"
+          data-modal-initial-focus
           onClick={cancel}
           disabled={deleting}
         >
           Cancel
         </button>
-        <AsyncButton className="delete-confirm-action" onClick={confirm} pending={deleting} pendingLabel="Deleting…" icon={Trash2}>Delete permanently</AsyncButton>
+        <AsyncButton className="btn btn-error delete-confirm-action" onClick={confirm} pending={deleting} pendingLabel="Deleting…" icon={Trash2}>Delete permanently</AsyncButton>
       </div>
     </AppModal>
   );
