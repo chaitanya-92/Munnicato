@@ -1,0 +1,20 @@
+import { test, expect } from '@playwright/test';
+test('mobile visitor can explore the product and build a personalized prompt',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/api/status',route=>route.fulfill({json:{connected:false,oauthConfigured:true,accessMode:'public'}}));
+  await page.goto('/#welcome');
+  await expect(page.getByRole('region',{name:'Munnicato overview'})).toBeVisible();
+  await page.getByRole('button',{name:'Take a quick tour'}).click();
+  const tour=page.getByRole('dialog',{name:'Munnicato walkthrough'});
+  await expect(tour).toBeVisible();
+  for(let i=0;i<5;i++) await tour.getByRole('button',{name:'Next',exact:true}).click();
+  await tour.getByRole('button',{name:'Build a practice prompt'}).click();
+  const assistant=page.getByRole('dialog',{name:'Practice with AI'});
+  await assistant.getByRole('button',{name:'Job interview'}).click();
+  await assistant.getByRole('button',{name:'Continue'}).click();
+  await assistant.getByRole('button',{name:'Generate prompt'}).click();
+  await expect(assistant.getByRole('textbox',{name:'Your personalized prompt'})).toHaveValue(/mock interview/i);
+  await expect(assistant.getByRole('link',{name:'Open ChatGPT'})).toHaveAttribute('href','https://chatgpt.com/');
+  await assistant.getByRole('button',{name:'Close practice assistant'}).click();
+  await expect(assistant).toHaveCount(0);
+});

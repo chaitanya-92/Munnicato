@@ -1,0 +1,41 @@
+.practice-ai-trigger {position:fixed;z-index:34;right:20px;bottom:24px;display:flex;align-items:center;gap:9px;padding:7px 13px 7px 7px;border:1px solid var(--color-base-300);border-radius:14px;background:var(--color-base-100);color:var(--color-base-content);box-shadow:0 5px 22px rgb(20 45 35/.13);text-align:left;cursor:pointer;max-width:calc(100vw - 32px)}
+.practice-ai-trigger:hover{border-color:var(--color-primary)}
+.practice-ai-trigger-icon,.practice-ai-icon{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:10px;background:color-mix(in srgb,var(--color-primary) 12%,var(--color-base-100));color:var(--color-primary)}
+.practice-ai-trigger strong,.practice-ai-trigger small{display:block;line-height:1.4}
+.practice-ai-trigger strong{font-size:12px;font-weight:650}.practice-ai-trigger small{font-size:10px;color:color-mix(in srgb,var(--color-base-content) 72%,var(--color-base-100))}
+.shell-dock .practice-ai-trigger{bottom:90px}
+.workspace-shell:has(.practice-ai-trigger) #home{padding-bottom:80px}
+.workspace-shell.shell-dock:has(.practice-ai-trigger) #home{padding-bottom:140px}
+.practice-ai-trigger:focus-visible,.practice-ai-choice:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.muni-modal-layer:has(.practice-ai-modal){background:rgb(20 35 29/.38)}
+.muni-modal-layer .practice-ai-modal{width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 24px);display:flex;flex-direction:column;padding:0;overflow:hidden;border:1px solid var(--color-base-300);border-radius:16px;background:var(--color-base-100);color:var(--color-base-content)}
+.practice-ai-header{display:flex;align-items:center;gap:10px;padding:17px 18px;border-bottom:1px solid var(--color-base-300);flex:none}
+.practice-ai-header>div{flex:1;min-width:0}.practice-ai-header h2{font-size:16px;font-weight:650;line-height:1.4}.practice-ai-header p{font-size:12px;line-height:1.4;color:color-mix(in srgb,var(--color-base-content) 72%,var(--color-base-100))}
+.practice-ai-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:13px 18px;border-bottom:1px solid var(--color-base-300);flex:none}
+.practice-ai-progress span{display:flex;align-items:center;gap:5px;font-size:11px;color:color-mix(in srgb,var(--color-base-content) 68%,var(--color-base-100))}
+.practice-ai-progress i{display:grid;place-items:center;width:21px;height:21px;border-radius:50%;font-style:normal;background:var(--color-base-200)}
+.practice-ai-progress .is-current{color:var(--color-primary);font-weight:650}.practice-ai-progress .is-current i,.practice-ai-progress .is-done i{background:var(--color-primary);color:var(--color-primary-content)}
+.practice-ai-body{display:grid;align-content:start;gap:12px;padding:18px;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.practice-ai-body h3{font-size:16px;font-weight:650;outline:none}.practice-ai-body p{font-size:12px;line-height:1.6;color:color-mix(in srgb,var(--color-base-content) 82%,var(--color-base-100))}
+.practice-ai-scenarios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.practice-ai-choice{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:10px;text-align:left;border:1px solid var(--color-base-300);border-radius:9px;font-size:12px;min-height:44px;background:var(--color-base-100);color:var(--color-base-content);cursor:pointer}
+.practice-ai-choice.is-selected{border-color:var(--color-primary);background:color-mix(in srgb,var(--color-primary) 9%,var(--color-base-100));color:var(--color-primary)}
+.practice-ai-field{display:grid;gap:5px;min-width:0}.practice-ai-label{font-size:12px;font-weight:600}.practice-ai-fields{display:grid;gap:12px}
+.practice-ai-field textarea,.practice-ai-field input{font-size:13px;background:var(--color-base-100);color:var(--color-base-content);border:1px solid var(--color-base-300);min-width:0}
+.practice-ai-prompt{width:100%;resize:vertical;max-height:240px;line-height:1.6}
+.practice-ai-footer{display:flex;justify-content:space-between;gap:8px;padding:12px 18px;border-top:1px solid var(--color-base-300);flex:none;background:var(--color-base-100)}
+.practice-ai-footer .btn{min-height:42px;font-size:13px;border-radius:9px}.practice-ai-copy-status{color:var(--color-primary)!important}
+.practice-ai-privacy{padding:9px;border-radius:8px;background:var(--color-base-200)}
+.mobile-product-overview{display:none}.product-tour-track{display:flex;gap:5px;padding:13px 18px;flex:none}.product-tour-track span{height:4px;border-radius:4px;flex:1;background:var(--color-base-300)}.product-tour-track .is-filled{background:var(--color-primary)}
+.product-tour-body{text-align:center;justify-items:center;padding:20px 24px 26px}.product-tour-art{width:100px;height:100px;border-radius:24px;background:var(--color-base-200);color:var(--color-primary);display:grid;place-items:center}.product-tour-body h3{font-size:20px}.product-tour-body p{max-width:350px}
+@media(max-width:767px){
+.mobile-product-overview{display:grid;gap:10px;margin:12px 0;padding:12px;border:1px solid var(--color-base-300);border-radius:12px;background:var(--color-base-100);color:var(--color-base-content);text-align:left}
+.mobile-overview-heading{display:flex;align-items:flex-start;gap:8px}.mobile-overview-heading>div{flex:1;min-width:0}.mobile-overview-heading h2{font-size:14px;font-weight:650;line-height:1.4}.mobile-overview-heading p{font-size:12px;line-height:1.5;margin-top:3px}
+.mobile-overview-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.mobile-overview-steps span{display:flex;align-items:center;justify-content:center;gap:5px;background:var(--color-base-200);color:var(--color-base-content);padding:8px 4px;border-radius:7px;font-size:11px}
+.mobile-overview-steps svg,.mobile-overview-privacy svg{color:var(--color-primary);flex:none}.mobile-overview-privacy{display:flex;align-items:center;gap:6px;font-size:11px;line-height:1.5}
+.practice-ai-trigger{right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:7px 10px 7px 7px}.shell-dock .practice-ai-trigger{bottom:calc(82px + env(safe-area-inset-bottom))}
+.practice-ai-trigger small{display:none}.practice-ai-trigger-icon{width:33px;height:33px}
+.practice-ai-header,.practice-ai-body{padding:14px}.practice-ai-footer{padding:10px 14px max(10px,env(safe-area-inset-bottom))}
+.practice-ai-progress{padding:10px 14px}.practice-ai-progress span{font-size:10px}
+}
+@media(max-width:350px){.practice-ai-scenarios{grid-template-columns:1fr}.practice-ai-footer .btn{padding-inline:9px}.practice-ai-progress span{gap:3px}}

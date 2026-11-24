@@ -18,6 +18,9 @@ import {
 } from 'lucide-react';
 import Magnet from '../components/reactbits/Magnet.jsx';
 import Logo from '../components/Logo.jsx';
+import { MobileProductOverview } from '../components/ProductWalkthrough.jsx';
+import ProductWalkthrough from '../components/ProductWalkthrough.jsx';
+import PracticeWithAI from '../components/PracticeWithAI.jsx';
 const LandingBody = React.lazy(() => import('../components/landing/LandingBody.jsx'));
 
 export default function LandingPage({
@@ -28,6 +31,8 @@ export default function LandingPage({
 }) {
   const root = useRef(null);
   const [bodyReady, setBodyReady] = useState(false);
+  const [tourOpen,setTourOpen]=useState(false);
+  const [assistantOpen,setAssistantOpen]=useState(false);
   useLandingAnimationBudget(root, bodyReady);
   const pendingScroll = useRef(null);
   const reduced = useReducedMotion();
@@ -108,7 +113,7 @@ export default function LandingPage({
                 <button
                   type="button"
                   className="btn btn-outline ml-btn-main ml-btn-secondary"
-                  onClick={() => scrollTo('landing-pipeline')}
+                  onClick={() => setTourOpen(true)}
                 >
                   See how it works <ChevronDown size={18} aria-hidden="true" />
                 </button>
@@ -117,6 +122,7 @@ export default function LandingPage({
                 <ShieldCheck size={16} aria-hidden="true" /> Private by design <i />{' '}
                 <HardDrive size={16} aria-hidden="true" /> Recordings in your Google Drive
               </div>
+              <MobileProductOverview onTour={()=>setTourOpen(true)}/>
             </div>
             <div className="ml-hero-visual">
               <div
@@ -197,6 +203,8 @@ export default function LandingPage({
           />
         </React.Suspense>
       </main>
+      {tourOpen&&<ProductWalkthrough onClose={()=>setTourOpen(false)} onFinish={()=>setTourOpen(false)} onNavigate={target=>{setTourOpen(false);openDestination(target);}} onPractice={()=>{setTourOpen(false);setAssistantOpen(true);}}/>}
+      {assistantOpen&&<PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
       <footer className="ml-footer">
         <div>
           <Logo />
