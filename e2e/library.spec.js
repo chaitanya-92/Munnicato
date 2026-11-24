@@ -74,12 +74,17 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('Speaking statistics')).toBeVisible();
   await expect(dialog.getByText('AI feedback unavailable')).toBeVisible();
+  await expect(dialog.locator('video')).toHaveCount(1);
+  await dialog.locator('video').evaluate((node) => { node.dataset.reviewInstance = 'original-player'; });
+  const close = dialog.getByRole('button', { name: 'Close recording details' });
+  await expect.poll(() => close.evaluate((node) => { const box = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)); })).toBe(true);
   await dialog.getByRole('tab', { name: 'Transcript' }).click();
   await expect(dialog.getByText('Transcript review')).toBeVisible();
   await expect(dialog.getByText('Transcript-supported observations')).toBeVisible();
 
   await dialog.getByRole('tab', { name: 'Watch muted' }).click();
   await expect(dialog.locator('video')).toBeVisible();
+  await expect(dialog.locator('video')).toHaveAttribute('data-review-instance', 'original-player');
   await expect.poll(() => dialog.locator('video').evaluate((video) => video.muted)).toBe(true);
   await dialog.getByRole('button', { name: 'Delete recording' }).click();
   await expect(page.getByText('Delete recording?')).toBeVisible();

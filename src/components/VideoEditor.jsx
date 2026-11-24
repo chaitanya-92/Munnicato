@@ -3,7 +3,6 @@ import {
   Crop,
   FlipHorizontal2,
   FlipVertical2,
-  Scissors,
   SlidersHorizontal,
   Music2,
   X,
@@ -14,12 +13,14 @@ import {
   VolumeX,
   RotateCcw,
   ChevronDown,
+  Maximize,
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, cropRect, exportEditedMedia } from '../lib/videoEditing.js';
 import AppModal from './AppModal.jsx';
+import { AnimatedSegmentedControl } from './motion/PremiumMotion.jsx';
+import VideoTimeline from '../features/recordings/VideoTimeline.jsx';
 
-const seconds = (value) => Number(value || 0).toFixed(1);
 const FULL_FRAME = { x: 0, y: 0, width: 1, height: 1 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
@@ -38,17 +39,18 @@ function CropPicker({ value, onChange, disabled }) {
       if (!rootRef.current?.contains(event.target)) setOpen(false);
     };
     const escape = (event) => {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && rootRef.current?.contains(event.target)) {
+        event.preventDefault();
         event.stopPropagation();
         setOpen(false);
         triggerRef.current?.focus();
       }
     };
     document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape);
+    document.addEventListener('keydown', escape, true);
     return () => {
       document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', escape);
+      document.removeEventListener('keydown', escape, true);
     };
   }, [open]);
   const pick = (index) => {
@@ -150,6 +152,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   const [processing, setProcessing] = useState(false);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState('');
+  const [tool, setTool] = useState('crop');
 
   // Generate a fresh object URL for each effect setup. StrictMode runs effect
   // cleanup/setup twice in development, so a useMemo-created URL can be revoked
@@ -186,8 +189,9 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
     if (!video?.videoWidth || !video?.videoHeight) return;
     try {
       const canvas = document.createElement('canvas');
-      canvas.width = 160;
-      canvas.height = 100;
+      const scale = Math.min(160 / video.videoWidth, 100 / video.videoHeight);
+      canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+      canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
       const ctx = canvas.getContext('2d');
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       setThumbnail(canvas.toDataURL('image/jpeg', 0.65));
@@ -276,7 +280,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      if (video.currentTime >= end - 0.05) video.currentTime = start;
+      if (video.currentTime < start || video.currentTime >= end - 0.05) video.currentTime = start;
       try {
         await video.play();
       } catch {
@@ -291,6 +295,18 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
     if (videoRef.current) videoRef.current.currentTime = next;
   };
 
+  const reset = () => {
+    videoRef.current?.pause();
+    setStart(0); setEnd(duration); setPosition(0); setCrop('original'); setSelection(FULL_FRAME); setFlipX(false); setFlipY(false); setFilter('none'); setMuted(false); setError('');
+    if (videoRef.current) videoRef.current.currentTime = 0;
+  };
+  const setBoundary = (kind, value) => {
+    const minimum = Math.min(0.15, duration);
+    const next = kind === 'start' ? clamp(value, 0, end - minimum) : clamp(value, start + minimum, duration);
+    if (kind === 'start') setStart(next); else setEnd(next);
+    if (videoRef.current) { videoRef.current.pause(); videoRef.current.currentTime = next; }
+    setPosition(next);
+  };
   const runExport = async (audioOnly) => {
     if (processing || !ready) return;
     setError('');
@@ -316,11 +332,11 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
       label="Video editor"
       onClose={canClose}
       locked={processing}
-      className="video-editor-modal max-w-5xl p-0"
+      className="video-editor-modal editing-workspace p-0"
     >
       <header className="video-editor-heading flex items-center justify-between gap-3 border-b border-base-300 bg-base-100 px-5 py-3">
         <div>
-          <h2 className="text-base font-semibold">Edit recording</h2>
+          <h2 className="text-base font-semibold">Video editing workspace</h2>
           <p className="text-xs text-base-content/60">
             Preview your changes, then save an edited copy locally.
           </p>
@@ -353,7 +369,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               ref={cropStageRef}
               style={{
                 aspectRatio: videoSize.width + ' / ' + videoSize.height,
-                width: 'min(100%, 520px, ' + (295 * videoSize.width) / videoSize.height + 'px)',
+                '--video-ratio': videoSize.width / videoSize.height,
               }}
               onPointerDown={beginCrop}
               onPointerMove={moveCrop}
@@ -427,6 +443,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               onChange={(event) => seekTo(event.target.value)}
             />
             <span className="text-xs tabular-nums">{clock(Math.floor(end))}</span>
+            <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label="Fullscreen preview" onClick={() => cropStageRef.current?.parentElement?.requestFullscreen?.().catch(() => setError('Fullscreen preview is unavailable.'))}><Maximize size={17} /></button>
             <button
               type="button"
               className="btn btn-ghost btn-square btn-sm"
@@ -436,56 +453,11 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
           </div>
-          <section className="video-editor-trim rounded-xl border border-base-300 p-3 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="flex items-center gap-2 text-sm font-semibold">
-                <Scissors size={17} /> Trim video
-              </h3>
-              <span className="text-xs tabular-nums text-base-content/60">
-                {seconds(start)}s – {seconds(end)}s
-              </span>
-            </div>
-            <label className="block text-xs text-base-content/70">
-              Start · {clock(Math.floor(start))}
-              <input
-                type="range"
-                className="range range-primary range-xs mt-2 w-full"
-                min={0}
-                max={Math.max(0.1, duration - 0.1)}
-                step={0.1}
-                value={start}
-                disabled={processing || !ready}
-                onChange={(event) => {
-                  const next = Math.min(Number(event.target.value), end - 0.1);
-                  setStart(next);
-                  seekTo(next);
-                }}
-              />
-            </label>
-            <label className="block text-xs text-base-content/70">
-              End · {clock(Math.floor(end))}
-              <input
-                type="range"
-                className="range range-primary range-xs mt-2 w-full"
-                min={0.1}
-                max={Math.max(duration, 0.1)}
-                step={0.1}
-                value={end}
-                disabled={processing || !ready}
-                onChange={(event) => {
-                  const next = Math.max(start + 0.1, Number(event.target.value));
-                  setEnd(next);
-                  if (videoRef.current?.currentTime > next) seekTo(next);
-                }}
-              />
-            </label>
-            <p className="text-xs text-base-content/55">
-              Selected clip: {seconds(Math.max(0, end - start))} seconds
-            </p>
-          </section>
+          <VideoTimeline blob={videoBlob} duration={duration} start={start} end={end} position={position} disabled={!ready || processing} onSeek={seekTo} onBoundary={setBoundary} />
         </div>
-        <aside className="video-editor-tools min-w-0 space-y-4">
-          <section>
+        <aside className="video-editor-tools min-w-0">
+          <AnimatedSegmentedControl namespace="video-tools" ariaLabel="Editing tools" className="editor-tool-tabs" items={[{value:"crop",label:"Crop",icon:Crop},{value:"transform",label:"Flip",icon:FlipHorizontal2},{value:"filters",label:"Filters",icon:SlidersHorizontal},{value:"audio",label:"Audio",icon:Music2}]} value={tool} onChange={setTool} />
+          <section hidden={tool !== "crop"} className="editor-tool-panel">
             <label className="flex items-center gap-2 text-sm font-semibold mb-2">
               <Crop size={16} /> Crop
             </label>
@@ -508,7 +480,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               </button>
             )}
           </section>
-          <section>
+          <section hidden={tool !== 'transform'} className="editor-tool-panel">
             <p className="text-sm font-semibold mb-2">Flip video</p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -534,7 +506,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               Only the video image flips. Controls remain unchanged.
             </p>
           </section>
-          <section>
+          <section hidden={tool !== 'filters'} className="editor-tool-panel">
             <h3 className="flex items-center gap-2 text-sm font-semibold mb-2">
               <SlidersHorizontal size={16} /> Filters
             </h3>
@@ -560,6 +532,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               ))}
             </div>
           </section>
+          <section hidden={tool !== 'audio'} className="editor-tool-panel space-y-3"><h3 className="font-semibold text-sm">Audio</h3><p className="text-xs text-base-content/70">Mute the preview or extract audio from the selected interval. Preview mute does not remove audio from the saved video.</p><button type="button" className="btn btn-outline btn-sm" onClick={() => setMuted(!muted)}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}{muted ? 'Unmute preview' : 'Mute preview'}</button><button type="button" className="btn btn-outline btn-sm" disabled={!ready || processing} onClick={() => runExport(true)}><Music2 size={15} /> Extract selected audio</button></section>
         </aside>
       </div>
       <footer className="video-editor-footer">
@@ -581,6 +554,8 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
           )}
         </div>
         <div className="video-editor-footer-actions">
+          <button type="button" className="btn btn-ghost btn-sm" disabled={processing || !ready} onClick={reset}><RotateCcw size={15} /> Reset</button>
+          <button type="button" className="btn btn-ghost btn-sm" disabled={processing} onClick={canClose}>Cancel</button>
           <button
             type="button"
             className="btn btn-outline btn-sm"

@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { useUiSelector } from '../store/uiStore.js';
 
 /**
@@ -9,8 +10,10 @@ import { useUiSelector } from '../store/uiStore.js';
  */
 const modalStack = [];
 let originalBodyOverflow = '';
+let originalRootInert = false;
 
-export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
+export default function AppModal({ children, onClose, locked = false, label, className = '', layoutId }) {
+  const reduced = useReducedMotion();
   const theme = useUiSelector((state) => state.theme);
   const innerRef = useRef(null);
   const portalRoot = useRef(null);
@@ -34,6 +37,9 @@ export default function AppModal({ children, onClose, locked = false, label, cla
     const previousFocus = document.activeElement;
     if (modalStack.length === 0) {
       originalBodyOverflow = document.body.style.overflow;
+      const root = document.getElementById('root');
+      originalRootInert = root?.inert || false;
+      if (root) root.inert = true;
       document.body.style.overflow = 'hidden';
     }
     modalStack.push(token);
@@ -44,10 +50,11 @@ export default function AppModal({ children, onClose, locked = false, label, cla
           'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ) || [],
       ).filter((element) => element.getClientRects().length);
-    focusable()[0]?.focus();
+    (focusable()[0] || innerRef.current)?.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
       if (modalStack[modalStack.length - 1] !== token) return;
+      if (event.defaultPrevented) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -62,7 +69,10 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       }
       const first = elements[0];
       const last = elements[elements.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (!innerRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -76,25 +86,30 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       document.removeEventListener('keydown', onKeyDown);
       const index = modalStack.lastIndexOf(token);
       if (index >= 0) modalStack.splice(index, 1);
-      if (modalStack.length === 0) document.body.style.overflow = originalBodyOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (modalStack.length === 0) {
+        document.body.style.overflow = originalBodyOverflow;
+        const root = document.getElementById('root');
+        if (root) root.inert = originalRootInert;
+      }
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
 
   return createPortal(
     <div
       data-theme={theme}
-      className="modal modal-open z-[100]"
+      className="modal modal-open muni-modal-layer"
       role="dialog"
       aria-modal="true"
       aria-label={label}
     >
-      <div ref={innerRef} tabIndex={-1} className={'modal-box ' + className}>
+      <motion.div ref={innerRef} tabIndex={-1} className={'modal-box ' + className} layoutId={reduced ? undefined : layoutId} transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0.75, 0.25, 1] }}>
         {children}
-      </div>
+      </motion.div>
       <button
         type="button"
         className="modal-backdrop"
+        tabIndex={-1}
         disabled={locked}
         onClick={() => {
           if (!locked) onClose?.();

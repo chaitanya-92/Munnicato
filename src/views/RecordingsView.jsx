@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   Search,
   RefreshCw,
@@ -12,6 +13,7 @@ import {
   Plus,
 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
+import VoiceLibrary from '../features/recordings/VoiceLibrary.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
 import { AnimatedTabs } from '../components/motion/PremiumMotion.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
@@ -34,8 +36,11 @@ export default function RecordingsView({
   onEdit,
   onDelete,
   mediaType = 'video',
+  activeReviewId,
 }) {
+  const reduced = useReducedMotion();
   const audioPage = mediaType === 'audio';
+  if (audioPage) return <VoiceLibrary {...{ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete, activeReviewId }} />;
   const title = audioPage ? 'Audio Recordings' : 'Video Recordings';
   const EmptyIcon = audioPage ? Mic2 : Video;
   return (
@@ -126,8 +131,10 @@ export default function RecordingsView({
         <>
           <div className="recordings-grid grid sm:grid-cols-2 xl:grid-cols-3 gap-3 ui-cascade">
             {filteredRecords.slice(0, visibleCount).map((r) => (
-              <article
+              <motion.article
                 key={r.id}
+                layoutId={reduced ? undefined : 'recording-review-' + r.id}
+                transition={{ duration: reduced ? 0 : 0.22 }}
                 className="card bg-base-100 border border-base-300 overflow-hidden"
               >
                 <RecordingMedia
@@ -191,7 +198,7 @@ export default function RecordingsView({
                     </a>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
             {filteredRecords.length < 3 && (
               <aside
