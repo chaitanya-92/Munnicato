@@ -15,6 +15,7 @@ export function SlidingIndicator({
   hovered = false,
   className = '',
   rounded = true,
+  radius,
 }) {
   const reduce = useReducedMotion();
   return (
@@ -26,7 +27,7 @@ export function SlidingIndicator({
           layoutId="hover"
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
-          style={{ borderRadius: rounded ? 999 : 10 }}
+          style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
         />
       )}
       {active && (
@@ -36,7 +37,7 @@ export function SlidingIndicator({
           layoutId="selection"
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
-          style={{ borderRadius: rounded ? 999 : 10 }}
+          style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
         />
       )}
     </>
@@ -58,13 +59,16 @@ export function AnimatedNavGroup({
   selectionMode = 'current',
   rounded = true,
   namespace,
+  activeClassName = '',
+  scroll = false,
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
-  const Tag = role === 'navigation' ? 'nav' : 'div';
+  const Tag = role === 'navigation' ? motion.nav : motion.div;
   return (
     <LayoutGroup id={namespace || 'navgroup-' + instance}>
       <Tag
+        layoutScroll={scroll}
         className={'motion-pill-group ' + className}
         aria-label={ariaLabel}
         role={role === 'navigation' ? undefined : role}
@@ -76,7 +80,7 @@ export function AnimatedNavGroup({
             <button
               key={key}
               type="button"
-              className={'motion-pill-item ' + itemClassName + (selected ? ' is-current' : '')}
+              className={'motion-pill-item ' + itemClassName + (selected ? ' is-current ' + activeClassName : '')}
               disabled={disabled}
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
@@ -85,7 +89,7 @@ export function AnimatedNavGroup({
                 role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined
               }
               onPointerEnter={(event) => {
-                if (event.pointerType !== 'touch') setHovered(key);
+                if (!disabled && event.pointerType !== 'touch') setHovered(key);
               }}
               onFocus={() => setHovered(key)}
               onBlur={() => setHovered(null)}
