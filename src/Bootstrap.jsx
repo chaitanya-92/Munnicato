@@ -1,3 +1,4 @@
+import LandingShell from './components/landing/LandingShell.jsx';
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { request } from './lib/api.js';
@@ -24,7 +25,6 @@ function StartupFallback() {
 export default function Bootstrap() {
   const [mode, setMode] = useState(initialMode);
   const [status, setStatus] = useState(null);
-  const [theme] = useState(() => uiStore.getState().theme);
   useEffect(() => {
     if (mode === 'workspace') return;
     let active = true;
@@ -66,20 +66,20 @@ export default function Bootstrap() {
   const openWorkspace = useCallback(() => open('studio'), [open]);
   const openVoice = useCallback(() => open('voice'), [open]);
   return (
-    <Suspense fallback={<StartupFallback />}>
+    <Suspense fallback={mode === 'workspace' ? <StartupFallback /> : <LandingShell><StartupFallback /></LandingShell>}>
       {mode === 'workspace' ? (
         <Workspace />
       ) : mode === 'checking' ? (
-        <StartupFallback />
+        <LandingShell><StartupFallback /></LandingShell>
       ) : (
-        <div className="landing-shell" data-theme={theme}>
+        <LandingShell>
           <Landing
             connected={Boolean(status?.connected)}
             onOpenWorkspace={openWorkspace}
             onOpenVoice={openVoice}
             onOpenDestination={open}
           />
-        </div>
+        </LandingShell>
       )}
     </Suspense>
   );

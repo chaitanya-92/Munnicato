@@ -7,6 +7,7 @@
 @import './landing-interactions.css';
 @import './landing-navigation.css';
 @import './landing-editorial-width.css';
+@import './landing-light.css';
 
 .ml-page [data-animation-paused],
 .ml-page [data-animation-paused] * {
@@ -15,8 +16,8 @@
 
 /* First paint is independent of animation readiness. */
 .ml-page .ml-critical-gradient {
-  color: #ef9dca;
-  background: linear-gradient(100deg, #ef9dca, #e4b1e5 60%, #f6c1de);
+  color: #a82f69;
+  background: linear-gradient(100deg, #b73570, #8b438f 60%, #a82f69);
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
