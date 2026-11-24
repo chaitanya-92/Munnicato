@@ -16,6 +16,7 @@ export function SlidingIndicator({
   className = '',
   rounded = true,
   radius,
+  layoutKey = '',
 }) {
   const reduce = useReducedMotion();
   return (
@@ -24,7 +25,7 @@ export function SlidingIndicator({
         <motion.span
           aria-hidden="true"
           className={'motion-pill-indicator motion-pill-hover ' + className}
-          layoutId="hover"
+          layoutId={layoutKey + "hover"}
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
           style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
@@ -34,7 +35,7 @@ export function SlidingIndicator({
         <motion.span
           aria-hidden="true"
           className={'motion-pill-indicator motion-pill-active ' + className}
-          layoutId="selection"
+          layoutId={layoutKey + "selection"}
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
           style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}

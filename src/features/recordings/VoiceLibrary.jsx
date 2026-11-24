@@ -2,7 +2,7 @@ import SelectControl from '../../components/ui/SelectControl.jsx';
 import { RECORDING_SORT_OPTIONS, sortRecordings } from '../../config/recordingFilters.js';
 import VideoSessionMenu from './VideoSessionMenu.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import {
   AudioLines,
   Mic2,
@@ -18,7 +18,7 @@ import { AnimatedTabs, SlidingIndicator } from '../../components/motion/PremiumM
 import { clock } from '../../lib/format.js';
 import { getPlaybackPosition } from '../../lib/mediaWorkspace.js';
 
-function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
+function RecordingRow({ record, active, select, play, onEdit, onDelete, indicatorKey }) {
   const reduced = useReducedMotion();
   return (
     <motion.article
@@ -26,7 +26,7 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
       layoutId={reduced ? undefined : 'recording-review-' + record.id}
       transition={{ duration: reduced ? 0 : 0.22 }}
     >
-      <SlidingIndicator active={active} rounded={false} radius={9} className="voice-library-moving"/>
+      {active && <SlidingIndicator active layoutKey={indicatorKey} rounded={false} radius={9} className="voice-library-moving voice-library-selection"/>}
       <button
         className="btn btn-ghost btn-square btn-sm voice-row-play"
         type="button"
@@ -168,19 +168,20 @@ export default function VoiceLibrary({
               ))}
             </div>
           ) : sorted.length ? (
-            <LayoutGroup id={listGroupId}><motion.div layoutScroll className="voice-library-list">
+            <motion.div layoutScroll className="voice-library-list">
               {sorted.slice(0, visibleCount).map((record) => (
                 <RecordingRow
                   key={record.id}
                   record={record}
                   active={record.id === selected?.id}
+                  indicatorKey={listGroupId}
                   select={() => select(record)}
                   play={() => select(record, true)}
                   onEdit={onEdit}
                   onDelete={onDelete}
                 />
               ))}
-            </motion.div></LayoutGroup>
+            </motion.div>
           ) : (
             <div className="voice-library-empty">
               <AudioLines size={28} />

@@ -77,3 +77,5 @@
 .video-filter-card>.video-filter-moving{inset:0;z-index:3;background:transparent;border:2px solid var(--color-primary);box-shadow:none}
 .voice-library-row>.voice-library-moving{inset:3px 0;z-index:-1}
 @media(prefers-reduced-motion:reduce){.motion-pill-indicator{transition:none!important}}
+
+.vocabulary-stack-card{position:relative;isolation:isolate}.vocabulary-stack-card.is-focused-word{border-color:var(--color-base-300)}.vocabulary-stack-card>.vocabulary-moving-outline{inset:-1px;z-index:3;background:transparent;border:1.5px solid var(--color-primary);box-shadow:none;margin:0}.workspace-shell .conversation-atlas .atlas-index-selected.motion-pill-indicator{pointer-events:none}

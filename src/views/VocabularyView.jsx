@@ -14,8 +14,8 @@ import {
 const VocabularyInfiniteMenu = React.lazy(
   () => import('../components/reactbits/VocabularyInfiniteMenu.jsx'),
 );
-import { motion, useReducedMotion } from 'motion/react';
-import { AnimatedSegmentedControl } from '../components/motion/PremiumMotion.jsx';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { AnimatedSegmentedControl, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
 import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
@@ -281,7 +281,7 @@ export default function VocabularyView({ connected, onPractice }) {
           {error}
         </p>
       )}
-      <div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
+      <LayoutGroup id="vocabulary-word-selection"><div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
         {words.map((word, index) => {
           const done = isWordPracticed(state.practicedWords, word.word);
           return (
@@ -290,6 +290,7 @@ export default function VocabularyView({ connected, onPractice }) {
                 key={word.word}
                 className={"card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3" + (focused?.word === word.word ? " is-focused-word" : "")}
               >
+                {focused?.word === word.word && <SlidingIndicator active className="vocabulary-moving-outline" rounded={false} radius={12}/>}
                 <div className="flex items-center justify-between gap-2">
                   <BookOpen size={17} className="text-primary" aria-hidden="true" />
                   <span
@@ -346,7 +347,7 @@ export default function VocabularyView({ connected, onPractice }) {
             </div>
           );
         })}
-      </div>
+      </div></LayoutGroup>
       {focused && <motion.section key={focused.word} initial={reduced ? false : {opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced ? 0 : .2}} className="vocabulary-focus-panel"><div><span className="premium-kicker">UNDERSTAND · FOCUSED WORD</span><h2>{focused.word}</h2><p>{focused.meaning}</p></div><div><p>“{focused.example}”</p><p>{focused.prompt}</p><div className="flex flex-wrap gap-2"><button className="btn btn-outline btn-sm" disabled={!voices.length} onClick={() => speak(focused.example)}><Volume2 size={15}/> Hear example</button><button className="btn btn-primary btn-sm" onClick={() => onPractice({mode:'free',prompt:focused.prompt || focused.example,label:'Vocabulary · '+focused.word})}><Mic size={15}/> Speak this word</button></div></div></motion.section>}
       <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
         <h2 className="font-semibold text-sm">Apply Your Learning</h2>

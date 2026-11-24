@@ -24,3 +24,45 @@ test('everyday questions are directly visible, filterable and launch a real prac
 test('profile appearance shortcut opens the correct category',async({page})=>{
  await session(page);await page.goto('/#studio');await page.getByRole('button',{name:'Open profile'}).click();await page.getByRole('menuitem',{name:'Theme and appearance'}).click();await expect(page).toHaveURL(/#settings$/);await expect(page.getByRole('radio',{name:'Dark theme'})).toBeVisible();
 });
+
+test('dropdown has a single moving highlight while selection remains committed only on activation',async({page})=>{
+ await session(page);await page.goto('/#recordings');
+ const trigger=page.getByRole('combobox',{name:'Sort recordings'});
+ await trigger.click();
+ const list=page.getByRole('listbox',{name:'Sort recordings'});
+ const newest=list.getByRole('option',{name:'Newest'});
+ const oldest=list.getByRole('option',{name:'Oldest'});
+ await expect(newest).toHaveAttribute('aria-selected','true');
+ await expect(list.locator('.motion-pill-active')).toHaveCount(1);
+ await oldest.hover();
+ await expect(oldest.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(newest).toHaveAttribute('aria-selected','true');
+ await expect(trigger).toContainText('Newest');
+ await page.keyboard.press('End');
+ await expect(list.getByRole('option',{name:'Longest'}).locator('.motion-pill-active')).toHaveCount(1);
+ await page.keyboard.press('Enter');
+ await expect(trigger).toContainText('Longest');
+ await expect(list).toHaveCount(0);
+});
+test('question tabs share a moving selected indicator without hover navigation',async({page})=>{
+ await session(page);await page.goto('/#questions');
+ const nav=page.getByRole('navigation',{name:'Question Academy views'});
+ const everyday=nav.getByRole('button',{name:'Everyday Questions'});
+ const tenses=nav.getByRole('button',{name:'Question Tenses'});
+ await expect(everyday.locator('.motion-pill-active')).toHaveCount(1);
+ await tenses.hover();
+ await expect(tenses.locator('.motion-pill-hover')).toHaveCount(1);
+ await expect(everyday).toHaveAttribute('aria-current','page');
+ await tenses.click();
+ await expect(nav.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(tenses.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(tenses).toHaveAttribute('aria-current','page');
+});
+test('reduced motion keeps dropdown selection functional',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await session(page);await page.goto('/#recordings');
+ const trigger=page.getByRole('combobox',{name:'Sort recordings'});
+ await trigger.click();
+ await page.getByRole('option',{name:'Oldest'}).click();
+ await expect(trigger).toContainText('Oldest');
+});
