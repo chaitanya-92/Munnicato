@@ -9,6 +9,7 @@ import { useUiSelector } from '../store/uiStore.js';
  */
 const modalStack = [];
 let originalBodyOverflow = '';
+let originalRootInert = false;
 
 export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
   const theme = useUiSelector((state) => state.theme);
@@ -34,6 +35,9 @@ export default function AppModal({ children, onClose, locked = false, label, cla
     const previousFocus = document.activeElement;
     if (modalStack.length === 0) {
       originalBodyOverflow = document.body.style.overflow;
+      const root = document.getElementById('root');
+      originalRootInert = root?.inert || false;
+      if (root) root.inert = true;
       document.body.style.overflow = 'hidden';
     }
     modalStack.push(token);
@@ -80,8 +84,12 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       document.removeEventListener('keydown', onKeyDown);
       const index = modalStack.lastIndexOf(token);
       if (index >= 0) modalStack.splice(index, 1);
-      if (modalStack.length === 0) document.body.style.overflow = originalBodyOverflow;
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (modalStack.length === 0) {
+        document.body.style.overflow = originalBodyOverflow;
+        const root = document.getElementById('root');
+        if (root) root.inert = originalRootInert;
+      }
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
 

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { AudioLines, ExternalLink, Mic2, MoreHorizontal, Pencil, Play, Plus, RefreshCw, Search, Trash2, Video } from 'lucide-react';
 import Heading from '../../components/Heading.jsx';
@@ -15,7 +15,7 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
       <strong>{record.title || 'Voice recording'}</strong>
       <small>{record.topic || record.prompt || 'Speaking practice'} · {record.createdAt ? new Date(record.createdAt).toLocaleDateString() : 'Date unavailable'}</small>
     </button>
-    <span className="voice-row-duration">{Number(record.duration) > 0 ? clock(record.duration) : '—'}</span>
+    <span className="voice-row-duration">{Number(record.duration) > 0 ? clock(Math.floor(Number(record.duration))) : '—'}</span>
     <span className="voice-row-feedback">{record.analysis ? 'Feedback ready' : 'No feedback'}</span>
     <details className="dropdown dropdown-end voice-row-menu" onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false; }} onKeyDown={(event) => { if (event.key === 'Escape') { event.stopPropagation(); event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); } }}>
       <summary className="btn btn-ghost btn-square btn-sm" aria-label={'Actions for ' + record.title}><MoreHorizontal size={17} /></summary>
@@ -31,24 +31,26 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
 export default function VoiceLibrary({ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete }) {
   const [selectedId, setSelectedId] = useState(null);
   const [sort, setSort] = useState('newest');
-  const [playRequest, setPlayRequest] = useState(0);
+  const [playRequest, setPlayRequest] = useState({ id: null, nonce: 0 });
   const [expanded, setExpanded] = useState(false);
   const media = useRef(null);
   const sorted = useMemo(() => [...filteredRecords].sort((a, b) => sort === 'title' ? String(a.title || '').localeCompare(String(b.title || '')) : sort === 'longest' ? (Number(b.duration) || 0) - (Number(a.duration) || 0) : sort === 'oldest' ? new Date(a.createdAt) - new Date(b.createdAt) : new Date(b.createdAt) - new Date(a.createdAt)), [filteredRecords, sort]);
   const selected = records.find((item) => item.id === selectedId) || sorted[0] || null;
+  useEffect(() => { if (selected && selected.id !== selectedId) setSelectedId(selected.id); }, [selected?.id, selectedId]);
   const duration = records.reduce((sum, item) => sum + (Number(item.duration) || 0), 0);
   function select(record, play = false) {
-    if (selected?.id !== record.id) media.current = null;
+    if (selected?.id !== record.id) { media.current = null; if (!play) setPlayRequest((value) => ({ id: null, nonce: value.nonce })); }
+    else if (play && media.current && !media.current.paused) { media.current.pause(); return; }
     setSelectedId(record.id);
-    if (play) { setPlayRequest((value) => value + 1); setExpanded(true); }
+    if (play) { setPlayRequest((value) => ({ id: record.id, nonce: value.nonce + 1 })); setExpanded(true); }
   }
   return <section className="voice-library mt-5" aria-busy={loadingRecords}>
     <header className="voice-library-header">
-      <Heading title="Voice Library" detail="Listen, reflect and revisit your speaking practice." />
+      <Heading title="Audio Recordings" detail="Voice library · Listen, reflect and revisit your speaking practice." />
       {status?.connected && <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}><Plus size={16} /> New recording</button>}
     </header>
     <AnimatedTabs namespace="voice-library-tabs" className="recording-library-tabbar" itemClassName="recording-library-tab" ariaLabel="Recording library type" items={[{ value: 'recordings', label: 'Video recordings', icon: Video }, { value: 'audio-recordings', label: 'Audio recordings', icon: Mic2 }]} value="audio-recordings" onChange={navigate} rounded={false} />
-    <div className="voice-library-stats"><span><strong>{records.length}</strong> recordings</span><span><strong>{clock(duration)}</strong> practice time</span><span><strong>{records.filter((item) => item.analysis).length}</strong> with feedback</span></div>
+    <div className="voice-library-stats"><span><strong>{records.length}</strong> recordings</span><span><strong>{clock(Math.floor(duration))}</strong> practice time</span><span><strong>{records.filter((item) => item.analysis).length}</strong> with feedback</span></div>
     <div className="voice-library-grid">
       <section className="voice-library-collection">
         <div className="voice-library-toolbar">
@@ -62,7 +64,7 @@ export default function VoiceLibrary({ records, filteredRecords, search, setSear
       <aside className={'voice-listening-desk' + (expanded ? ' is-expanded' : '')} aria-label="Listening desk">
         <div className="voice-desk-header"><span><AudioLines size={17} /> Listening desk</span>{selected && <button type="button" className="btn btn-ghost btn-xs voice-desk-toggle" onClick={() => setExpanded((value) => !value)} aria-expanded={expanded}>{expanded ? 'Collapse' : 'Expand'}</button>}</div>
         {selected ? <><div className="voice-desk-title"><h2>{selected.title || 'Voice recording'}</h2><p>{selected.topic || selected.prompt || 'Speaking practice'}</p></div>
-          <RecordingMedia key={selected.id} record={selected} audioOnly playRequest={selected.id === selectedId ? playRequest : 0} onMediaElement={(element) => { media.current = element; }} />
+          <RecordingMedia key={selected.id} record={selected} audioOnly playRequest={selected.id === playRequest.id ? playRequest.nonce : 0} onMediaElement={(element) => { media.current = element; }} />
           <div className="voice-desk-context"><span>Transcript <strong>{selected.transcript || selected.transcriptSegments?.length ? 'Available' : 'Unavailable'}</strong></span><span>AI feedback <strong>{selected.analysis ? 'Available' : 'Unavailable'}</strong></span></div>
           <button className="btn btn-outline btn-sm voice-review-action" type="button" onClick={() => { const initialTime = media.current?.currentTime || 0; media.current?.pause(); setSelected({ ...selected, reviewInitialTime: initialTime }); }}>Review feedback</button>
         </> : <div className="voice-library-empty"><Mic2 size={26} /><p>Select a recording to listen.</p></div>}

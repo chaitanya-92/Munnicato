@@ -81,3 +81,17 @@
     max-width: min(100%, var(--ml-editorial-width));
   }
 }
+
+@media (min-width: 981px) {
+  .ml-page .ml-hero-inner,
+  .ml-page .ml-hero-bottom,
+  .ml-page .ml-journey-inner,
+  .ml-page .ml-pipeline-inner,
+  .ml-page .ml-transform-frame,
+  .ml-page .ml-map-heading,
+  .ml-page .ml-wide-visual,
+  .ml-page .ml-overview,
+  .ml-page .ml-feature-row,
+  .ml-page .ml-faq,
+  .ml-page .ml-footer { box-sizing: border-box; max-width: var(--ml-editorial-width); margin-inline: auto; }
+}

@@ -3,7 +3,7 @@ import { Video, Headphones, EyeOff, FileText } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import EvidenceList from './EvidenceList.jsx';
 import RecordingMedia from './RecordingMedia.jsx';
-import { AnimatedSegmentedControl } from './motion/PremiumMotion.jsx';
+import { AnimatedTabs } from './motion/PremiumMotion.jsx';
 
 const MODES = [
   { id: 'original', label: 'Original', icon: Video },
@@ -90,17 +90,18 @@ export default function RecordingReview({ record }) {
   function seek(seconds) {
     if (!Number.isFinite(Number(seconds))) return;
     setSeekTo(Number(seconds));
+    if (audioOnly) { setMode('listen'); return; }
     if (mediaRef.current) {
-      mediaRef.current.currentTime = Number(seconds);
-      mediaRef.current.play().catch(() => {});
-    } else {
-      setMode('listen');
+      if (mediaRef.current.readyState >= 1) {
+        mediaRef.current.currentTime = Number(seconds);
+        mediaRef.current.play().catch(() => {});
+      }
     }
   }
 
   return (
     <section aria-label="Recording review" className="space-y-3">
-      <AnimatedSegmentedControl namespace="review-mode" ariaLabel="Recording review modes" className="review-mode-segments" items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({ ...item, value: item.id }))} value={mode} onChange={setMode} />
+      <AnimatedTabs namespace="review-mode" ariaLabel="Recording review modes" className="review-mode-segments" items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({ ...item, value: item.id }))} value={mode} onChange={setMode} />
       <RecordingMedia record={record} audioOnly={audioOnly} muted={mode === 'muted'} presentation={mode === 'listen' ? 'listen' : 'original'} autoLoad seekSeconds={audioOnly ? seekTo : null} initialTime={record.reviewInitialTime || 0} onMediaElement={(element) => { mediaRef.current = element; }} />
       {mode === 'listen' && (
         <div className="rounded-lg border border-base-300 bg-base-200 p-4 space-y-4">

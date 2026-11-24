@@ -45,7 +45,7 @@ export default function RecordingMedia({
   const [state, setState] = useState(audioOnly ? 'idle' : 'loading');
   const [attempt, setAttempt] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [currentTime, setCurrentTime] = useState(initialTime || 0);
   const [duration, setDuration] = useState(Number(record.duration) || 0);
   const [speed, setSpeed] = useState(1);
   const [audioMuted, setAudioMuted] = useState(Boolean(muted));
@@ -56,14 +56,14 @@ export default function RecordingMedia({
     setActivated(false);
     setState(audioOnly ? 'idle' : 'loading');
     setPlaying(false);
-    setCurrentTime(0);
+    setCurrentTime(initialTime || 0);
     setDuration(Number(record.duration) || 0);
     setVisible(!compact);
     playWhenReady.current = false;
     pendingSeek.current = null;
     setMediaError('');
     setSlowPreview(false);
-  }, [url, audioOnly, compact, record.duration]);
+  }, [url, audioOnly, compact]);
 
   useEffect(() => {
     if (audioOnly || !compact) return undefined;
@@ -215,10 +215,9 @@ export default function RecordingMedia({
             if (Number.isFinite(actual) && actual > 0) setDuration(actual);
             const target =
               pendingSeek.current ??
-              (initialTime > 0 ? initialTime : null) ??
               (seekSeconds != null && Number.isFinite(Number(seekSeconds))
                 ? Number(seekSeconds)
-                : null);
+                : initialTime > 0 ? initialTime : null);
             if (target != null) {
               element.currentTime = target;
               setCurrentTime(target);
@@ -366,7 +365,7 @@ export default function RecordingMedia({
         playsInline
         muted={muted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
-        controlsList="nodownload noplaybackrate noremoteplayback"
+        controlsList={compact ? 'nodownload noplaybackrate noremoteplayback' : 'nodownload noremoteplayback'}
         disablePictureInPicture
         disableRemotePlayback
         className="recording-video"
