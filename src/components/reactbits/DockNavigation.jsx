@@ -17,6 +17,7 @@ import {
 } from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import { NAV_ITEMS } from '../../config/navigation.js';
+import { prefetchWorkspaceRoute } from '../../config/workspaceRoutes.js';
 
 function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, hovered, onHover }) {
   const buttonRef = useRef(null);
@@ -45,6 +46,7 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
       onPointerEnter={(event) => {
         if (event.pointerType !== 'touch') onHover(entry.id);
       }}
+      onPointerDown={() => prefetchWorkspaceRoute(entry.id)}
       onFocus={() => onHover(entry.id)}
       onBlur={() => onHover(null)}
       onClick={() => navigate(entry.id)}

@@ -4,6 +4,7 @@ import { SlidingIndicator } from './motion/PremiumMotion.jsx';
 import { X, Mic2 } from 'lucide-react';
 import { NAV_ITEMS, NAV_GROUPS } from '../config/navigation.js';
 import Logo from './Logo.jsx';
+import { prefetchWorkspaceRoute } from '../config/workspaceRoutes.js';
 
 export function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
   const groupId = useId();
@@ -41,6 +42,7 @@ export function NavigationLinks({ view, navigate, collapsed = false, onNavigated
                       onPointerEnter={(event) => {
                         if (event.pointerType !== 'touch') setHovered(id);
                       }}
+                      onPointerDown={() => prefetchWorkspaceRoute(id)}
                       onFocus={() => setHovered(id)}
                       onBlur={() => setHovered(null)}
                       onClick={() => {

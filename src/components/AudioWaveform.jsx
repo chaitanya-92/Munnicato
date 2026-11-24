@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { calculateWaveformPeaks } from '../lib/mediaWorkspace.js';
 
 const MAX_BYTES = 24 * 1024 * 1024;
@@ -75,27 +75,22 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
       if (context) await context.close().catch(() => {});
     }
   }
-  const progress = duration > 0 ? Math.min(1, position / duration) : 0;
+  const progress = duration > 0 ? Math.max(0, Math.min(1, position / duration)) : 0;
+  const clipId = useId();
+  const signalPath = useMemo(() => (peaks || []).map((peak, index) => {
+    const height = Math.max(1, peak * 76);
+    const x = (index * 384) / peaks.length;
+    const width = Math.max(0.5, 384 / peaks.length - 1.5);
+    return 'M' + x + ' ' + ((80 - height) / 2) + 'h' + width + 'v' + height + 'h-' + width + 'Z';
+  }).join(' '), [peaks]);
   return (
     <div className="voice-waveform">
       {peaks ? (
         <div className="voice-waveform-signal">
           <svg viewBox="0 0 384 80" preserveAspectRatio="none" aria-hidden="true">
-            {peaks.map((peak, index) => {
-              const height = Math.max(1, peak * 76);
-              return (
-                <rect
-                  key={index}
-                  x={(index * 384) / peaks.length}
-                  y={(80 - height) / 2}
-                  width={Math.max(0.5, 384 / peaks.length - 1.5)}
-                  height={height}
-                  rx={1}
-                  fill={index / peaks.length < progress ? 'var(--color-primary)' : 'currentColor'}
-                  opacity={index / peaks.length < progress ? 1 : 0.38}
-                />
-              );
-            })}
+            <defs><clipPath id={clipId}><rect x="0" y="0" width={384 * progress} height="80" /></clipPath></defs>
+            <path d={signalPath} fill="currentColor" opacity=".38" />
+            <path d={signalPath} fill="var(--color-primary)" clipPath={'url(#' + clipId + ')'} />
           </svg>
           <input
             type="range"
