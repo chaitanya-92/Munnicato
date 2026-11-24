@@ -21,6 +21,7 @@ export default function SoundLesson({ lesson, voice }) {
           {voice.playing ? 'Stop sample' : 'Hear examples'}
         </button>
       </div>
+      <div className="pron-lesson-step"><strong>1. Listen and copy the mouth shape</strong><p>Look at the illustration, relax your jaw and repeat the example words slowly.</p></div>
       <MouthGuide lesson={lesson} />
       <div className="pron-cues">
         {[
@@ -39,7 +40,7 @@ export default function SoundLesson({ lesson, voice }) {
         <strong>Watch for:</strong> {lesson.mistake}
       </p>
       <div className="pron-panel-heading">
-        <h3>Minimal-pair practice</h3>
+        <h3>2. Compare similar sounds</h3>
         <label className="pron-muted">
           Speed{' '}
           <select
@@ -72,7 +73,7 @@ export default function SoundLesson({ lesson, voice }) {
         ))}
       </div>
       <div className="pron-sentence">
-        <span className="pron-kicker">Practice sentence</span>
+        <span className="pron-kicker">3. Say the practice sentence</span>
         <p>{lesson.sentence}</p>
         <button
           type="button"

@@ -1,6 +1,7 @@
 import React,{useDeferredValue,useMemo,useState} from 'react';
 import { Video,BookOpen,MessageCircleQuestion,AudioLines,Check,ArrowRight,SlidersHorizontal,Quote,Volume2,ExternalLink,ChevronLeft,ChevronRight } from 'lucide-react';
 import AppModal from '../components/AppModal.jsx';
+import WordDetails from '../features/vocabulary/WordDetails.jsx';
 import SelectControl from '../components/ui/SelectControl.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
 import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection,videoProgress } from '../config/dailyPractice.js';
@@ -8,6 +9,7 @@ import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary
 import questions from '../data/conversation-questions.json';
 import phrases from '../data/sentence-starters.json';
 import '../styles/daily-practice.css';
+import '../styles/clear-learning.css';
 const vocabulary=VOCABULARY_LIBRARY;
 const LIBRARY={questions,words:vocabulary,phrases};
 const LABELS={questions:'Questions',words:'Vocabulary',phrases:'Sentence starters'};
@@ -23,7 +25,7 @@ function ProgressCard({icon:Icon,label,value,target,detail,onClick,action}){
 }
 function speak(text){if(typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replaceAll('…',''));u.lang='en';window.speechSynthesis.speak(u);}}
 function LearningList({kind,items,progress,mark,saving,onPractice}){
- return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{item.meaning&&<p>{item.meaning}</p>}{item.example&&<p>{item.example}</p>}{kind==='words'&&<a href={'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(item.text)} target="_blank" rel="noopener noreferrer">Meaning &amp; examples <ExternalLink size={12}/></a>}</div><div className="daily-item-actions"><button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this sentence starter in a natural response: '+item.text+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
+ return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{kind==='words'?<WordDetails item={item} speak={speak} compact/>:item.example&&<p>{item.example}</p>}</div><div className="daily-item-actions"><button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this sentence starter in a natural response: '+item.text+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
 }
 export default function DailyPracticeView({connected,records=[],loadingRecords,libraryError,refreshRecords,initialKind,navigate,onPractice}){
  const plan=useDailyPractice(connected);
@@ -57,7 +59,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  <header><div><h2>Learn &amp; speak</h2><p>Daily suggestions or the full learning library.</p></div><div className="daily-segments" role="group" aria-label="Learning view">{[['today','Today'],['library','Full library']].map(([value,label])=><button key={value} className={'btn btn-sm '+(tab===value?'btn-primary':'btn-ghost')} aria-pressed={tab===value} onClick={()=>{setTab(value);setPage(0);}}>{label}</button>)}</div></header>
  <nav className="daily-library-tabs" aria-label="Learning categories">{Object.keys(LIBRARY).map(value=><button key={value} className={'btn btn-sm '+(kind===value?'btn-primary':'btn-outline')} aria-pressed={kind===value} onClick={()=>chooseKind(value)}>{LABELS[value]} <span>{LIBRARY[value].length.toLocaleString()}</span></button>)}</nav>
  {tab==='library'&&<div className="daily-library-tools"><input className="input input-bordered w-full" placeholder={'Search '+LABELS[kind].toLowerCase()} aria-label={'Search '+LABELS[kind].toLowerCase()} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/><SelectControl label="Library category" options={[{value:'all',label:'All categories'},...categories.map(value=>({value,label:value}))]} value={category} onChange={v=>{setCategory(v);setPage(0);}}/></div>}
- <p className="daily-list-note">{tab==='today'?items.length+' suggestions for today':matches.length+' matching items'} · Mark learned after saying each aloud. {kind==='words'?'Open the dictionary for a definition and usage examples.':''}</p>
+ <p className="daily-list-note">{tab==='today'?items.length+' suggestions for today':matches.length+' matching items'} · Mark learned after saying each aloud. {kind==='words'?'Read the meaning and pronunciation before marking a word learned.':''}</p>
  <LearningList kind={kind} items={items} progress={progress[kind]} mark={mark} saving={!ready} onPractice={onPractice}/>
  {!items.length&&<p role="status">No matching items.</p>}
  {tab==='library'&&<footer className="daily-pagination"><button className="btn btn-outline btn-sm" disabled={index===0} onClick={()=>setPage(index-1)}><ChevronLeft size={15}/> Previous</button><span>Page {index+1} of {Math.max(1,Math.ceil(matches.length/20))}</span><button className="btn btn-outline btn-sm" disabled={(index+1)*20>=matches.length} onClick={()=>setPage(index+1)}>Next<ChevronRight size={15}/></button></footer>}

@@ -29,7 +29,7 @@ export const NAV_ITEMS = [
     id: 'vocabulary',
     label: 'Daily Vocabulary',
     icon: BookOpen,
-    description: 'Three words each day',
+    description: 'Personalized daily words and pronunciation',
   },
   {
     id: 'questions',

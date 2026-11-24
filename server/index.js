@@ -27,6 +27,7 @@ import { registerDailyLearningRoutes } from './routes/daily-learning.js';
 import { registerQuestionAcademyRoutes } from './routes/question-academy.js';
 import { registerStoryRoutes } from './routes/stories.js';
 import { registerAdminRoutes } from './routes/admin.js';
+import { registerDictionaryRoutes } from './dictionary.js';
 import { isAdmin, accountAccess } from './admin-policy.js';
 import { getAccount, observeAccount } from './account-directory.js';
 
@@ -220,6 +221,7 @@ app.post('/api/logout', (req, res) =>
   }),
 );
 registerAdminRoutes(app, guard, frontend);
+registerDictionaryRoutes(app, guard);
 registerSettingsRoutes(app, guard);
 registerDailyLearningRoutes(app, guard);
 registerDailyPracticeRoutes(app, guard);

@@ -13,12 +13,14 @@ import usePracticeTimer from './usePracticeTimer.js';
 
 export default function PracticeSession({
   lesson,
+  active = true,
   voice,
   onPracticeMedia,
   onComplete,
   onBeforeRecord,
 }) {
   const timer = usePracticeTimer();
+  React.useEffect(()=>{if(!active&&timer.running)timer.toggle();},[active,timer.running]);
   const groupId=React.useId();
   const [hovered,setHovered]=React.useState(null);
   const [passageId, setPassageId] = React.useState(PRONUNCIATION_PASSAGES[0].id);
@@ -72,14 +74,14 @@ export default function PracticeSession({
       </div></LayoutGroup>
       <div className="pron-stage-work">
         <div>
-          <h3>{timer.stage.title}</h3>
+          <span className="pron-kicker">Step {timer.index+1} of {PRACTICE_STAGES.length}</span><h3>{timer.stage.title}</h3>
           <p>{timer.stage.instruction}</p>
         </div>
         <div className="pron-timer">
           <strong>{clock(timer.remaining)}</strong>
           <button
             type="button"
-            className="btn btn-outline btn-sm"
+            className="btn btn-primary btn-sm"
             disabled={!timer.remaining}
             onClick={timer.toggle}
           >
@@ -125,7 +127,7 @@ export default function PracticeSession({
             }
           }}
         >
-          {timer.index === 4 ? 'Complete step' : 'Mark step complete'} <ChevronRight size={15} />
+          {completed.length===PRACTICE_STAGES.length-1?'Finish practice':'Mark step complete'} <ChevronRight size={15} />
         </button>
         <span className="pron-muted">Self-reported practice, not a pronunciation score.</span>
       </div>

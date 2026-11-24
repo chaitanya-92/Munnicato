@@ -23,6 +23,7 @@ export default function PracticeMirror({ capture }) {
         <Camera size={17} />
         <h2>Private practice mirror</h2>
       </div>
+      <p className="pron-mirror-intro">Use the camera to compare your mouth shape, or the microphone meter to check relative voice activity. Neither records anything.</p>
       <div className="pron-mirror-preview">
         {camera ? (
           <video ref={video} muted playsInline autoPlay aria-label="Live mirrored camera preview" />
@@ -37,7 +38,7 @@ export default function PracticeMirror({ capture }) {
       <div className="pron-device-actions">
         <button
           type="button"
-          className="btn btn-outline btn-sm"
+          className={'btn btn-sm '+(camera?'btn-outline':'btn-primary')}
           disabled={capture.pending}
           onClick={() => (camera ? capture.stop() : capture.start('camera'))}
         >
