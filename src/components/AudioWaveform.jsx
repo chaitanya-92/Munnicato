@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { calculateWaveformPeaks } from '../lib/mediaWorkspace.js';
 
 const MAX_BYTES = 24 * 1024 * 1024;
 const cache = new Map();
@@ -20,6 +21,7 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
     setResult({ key, loading: true });
     let context;
     try {
+      if (Number(record.duration) > 900) throw new Error('Waveform inspection is limited to recordings under 15 minutes. Playback is still available.');
       const response = await fetch('/api/recordings/' + encodeURIComponent(record.id) + '/media', { credentials: 'same-origin', signal: controller.signal });
       if (!response.ok || !response.body) throw new Error('Audio signal unavailable.');
       const reader = response.body.getReader();
@@ -39,18 +41,10 @@ export default function AudioWaveform({ record, duration, position, onSeek }) {
       for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.length; }
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) throw new Error('Waveform decoding is not supported by this browser.');
-      context = new AudioContext();
+      context = new AudioContext({ sampleRate: 16000 });
       const buffer = await context.decodeAudioData(bytes.buffer);
-      const values = Array.from({ length: count }, (_, i) => {
-        let peak = 0;
-        const start = Math.floor(i * buffer.length / count);
-        const end = Math.floor((i + 1) * buffer.length / count);
-        for (let channel = 0; channel < buffer.numberOfChannels; channel++) {
-          const data = buffer.getChannelData(channel);
-          for (let sample = start; sample < end; sample++) peak = Math.max(peak, Math.abs(data[sample]));
-        }
-        return Math.min(1, peak);
-      });
+      const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
+      const values = calculateWaveformPeaks(channels, count);
       if (controller.signal.aborted) return;
       if (cache.size >= 24) cache.delete(cache.keys().next().value);
       cache.set(key, values);

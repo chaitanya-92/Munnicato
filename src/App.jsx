@@ -1071,6 +1071,7 @@ export default function App() {
                   load={refreshRecords}
                   loadingRecords={loadingRecords}
                   setSelected={setSelected}
+                  activeReviewId={selected?.id}
                   navigate={navigate}
                   onCreate={() => {
                     if (view === 'audio-recordings') {

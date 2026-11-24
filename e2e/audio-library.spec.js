@@ -86,6 +86,13 @@ test('audio and video libraries have independent pages without duplicate list re
 
   await page.getByRole('button', { name: 'Play audio' }).click();
   await expect.poll(() => audioStreamReads).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Review feedback' }).click();
+  const review = page.getByRole('dialog', { name: 'Recording details' });
+  await expect(review).toBeVisible();
+  await expect(page.locator('audio')).toHaveCount(1);
+  await expect(review.getByText('AI feedback unavailable')).toBeVisible();
+  await review.getByRole('button', { name: 'Close recording details' }).click();
+  await expect(page.locator('audio')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Video recordings' }).click();
   await expect(page).toHaveURL(/#recordings$/);
   expect(libraryReads).toBe(1);

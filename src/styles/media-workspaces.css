@@ -97,3 +97,24 @@ body:has(.muni-modal-layer) .workspace-shell, body:has(.muni-modal-layer) #home 
 .editor-timeline-fields input { width: 90px; font-size: 12px; }
 @media(max-width: 760px) { .muni-modal-layer.modal:has(.editing-workspace) { padding: 0; } .muni-modal-layer .editing-workspace.modal-box { height: 100dvh; max-height: 100dvh !important; border-radius: 0; } .editing-workspace .video-editor-content { display: block; overflow: auto; } .editing-workspace .video-editor-main,.editing-workspace .video-editor-tools { overflow: visible; } .editing-workspace .video-editor-tools { border-left: 0; border-top: 1px solid var(--color-base-300); } .editor-tool-tabs { grid-template-columns: repeat(4,minmax(0,1fr)); } .editing-workspace .video-editor-footer { flex-wrap: wrap; padding-bottom: max(10px,env(safe-area-inset-bottom)); } .editing-workspace .video-editor-footer-actions { flex-wrap: wrap; } }
 @media(prefers-reduced-motion: reduce) { .voice-library *, .review-theater *, .editing-workspace * { scroll-behavior: auto !important; } }
+
+.muni-modal-layer .editing-workspace .video-editor-content { align-items: stretch; }
+.muni-modal-layer .editing-workspace .video-editor-footer-actions .btn { min-width: 0; white-space: nowrap; }
+.muni-modal-layer .review-theater .recording-details-body { align-items: stretch; }
+.muni-modal-layer .review-theater .recording-details-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.muni-modal-layer .review-theater .recording-details-info { flex-direction: column; align-items: flex-start; }
+.review-theater-player > section { min-width: 0; }
+@media (min-width: 641px) and (max-width: 1000px) {
+  .voice-desk-toggle { display: inline-flex; }
+  .voice-listening-desk:not(.is-expanded) .voice-waveform, .voice-listening-desk:not(.is-expanded) .voice-desk-context { display: none; }
+}
+@media (max-width: 640px) {
+  .voice-library { padding-bottom: max(24px,env(safe-area-inset-bottom)); }
+  .voice-listening-desk { bottom: max(8px,env(safe-area-inset-bottom)); max-height: 65dvh; overflow: auto; overscroll-behavior: contain; }
+  .voice-listening-desk:not(.is-expanded) { gap: 6px; padding: 10px; }
+  .voice-listening-desk:not(.is-expanded) .recording-audio-heading { display: none; }
+  .voice-listening-desk:not(.is-expanded) .voice-desk-title h2 { font-size: 14px; }
+  .voice-listening-desk:not(.is-expanded) .voice-desk-title p { display: none; }
+  .voice-listening-desk:not(.is-expanded) .recording-audio-content { padding: 6px; }
+  .workspace-shell.shell-dock .voice-listening-desk { bottom: 88px; }
+}

@@ -35,9 +35,10 @@ export default function RecordingsView({
   onEdit,
   onDelete,
   mediaType = 'video',
+  activeReviewId,
 }) {
   const audioPage = mediaType === 'audio';
-  if (audioPage) return <VoiceLibrary {...{ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete }} />;
+  if (audioPage) return <VoiceLibrary {...{ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete, activeReviewId }} />;
   const title = audioPage ? 'Audio Recordings' : 'Video Recordings';
   const EmptyIcon = audioPage ? Mic2 : Video;
   return (

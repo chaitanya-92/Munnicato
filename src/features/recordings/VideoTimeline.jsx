@@ -1,12 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Scissors } from 'lucide-react';
+import { timecode } from '../../lib/mediaWorkspace.js';
 
 const FRAME_COUNT = 8;
-const timecode = (value) => {
-  const ms = Math.round(Math.max(0, value || 0) * 1000);
-  return String(Math.floor(ms / 60000)).padStart(2, '0') + ':' + String(Math.floor(ms / 1000) % 60).padStart(2, '0') + '.' + String(ms % 1000).padStart(3, '0');
-};
-
 function waitFor(video, event, signal) {
   return new Promise((resolve, reject) => {
     if (signal.aborted) { reject(new Error('Cancelled')); return; }

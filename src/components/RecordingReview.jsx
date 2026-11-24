@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Video, Headphones, EyeOff, FileText } from 'lucide-react';
 import { clock } from '../lib/format.js';
+import { getPlaybackPosition } from '../lib/mediaWorkspace.js';
 import EvidenceList from './EvidenceList.jsx';
 import RecordingMedia from './RecordingMedia.jsx';
 import { AnimatedTabs } from './motion/PremiumMotion.jsx';
@@ -102,7 +103,7 @@ export default function RecordingReview({ record }) {
   return (
     <section aria-label="Recording review" className="space-y-3">
       <AnimatedTabs namespace="review-mode" ariaLabel="Recording review modes" className="review-mode-segments" items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({ ...item, value: item.id }))} value={mode} onChange={setMode} />
-      <RecordingMedia record={record} audioOnly={audioOnly} muted={mode === 'muted'} presentation={mode === 'listen' ? 'listen' : 'original'} autoLoad seekSeconds={audioOnly ? seekTo : null} initialTime={record.reviewInitialTime || 0} onMediaElement={(element) => { mediaRef.current = element; }} />
+      <RecordingMedia record={record} audioOnly={audioOnly} muted={mode === 'muted'} presentation={mode === 'listen' ? 'listen' : 'original'} autoLoad seekSeconds={audioOnly ? seekTo : null} initialTime={record.reviewInitialTime ?? (audioOnly ? getPlaybackPosition(record.id) : 0)} onMediaElement={(element) => { mediaRef.current = element; }} />
       {mode === 'listen' && (
         <div className="rounded-lg border border-base-300 bg-base-200 p-4 space-y-4">
           <div><h4 className="text-sm font-semibold">Focus on your voice</h4><p className="text-xs text-base-content/60">Listen for pace, fillers and pauses.</p></div>

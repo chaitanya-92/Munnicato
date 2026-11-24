@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import AudioWaveform from './AudioWaveform.jsx';
+import { rememberPlaybackPosition } from '../lib/mediaWorkspace.js';
 
 /**
  * Playback loads only when needed:
@@ -39,6 +40,7 @@ export default function RecordingMedia({
   const playWhenReady = useRef(false);
   const pendingSeek = useRef(null);
   const lastPlayRequest = useRef(0);
+  const lastPosition = useRef(initialTime);
   const instanceId = useRef(Symbol('playback'));
   const [visible, setVisible] = useState(!compact);
   const [activated, setActivated] = useState(false);
@@ -64,6 +66,15 @@ export default function RecordingMedia({
     setMediaError('');
     setSlowPreview(false);
   }, [url, audioOnly, compact]);
+
+  useEffect(() => {
+    const element = mediaRef.current;
+    return () => {
+      if (audioOnly) rememberPlaybackPosition(record.id, element?.readyState >= 1 ? element.currentTime : lastPosition.current);
+      element?.pause();
+      if (audioOnly && element) { element.removeAttribute('src'); element.load(); }
+    };
+  }, [url, audioOnly]);
 
   useEffect(() => {
     if (audioOnly || !compact) return undefined;
@@ -182,6 +193,7 @@ export default function RecordingMedia({
     if (media.readyState >= 1) {
       media.currentTime = Number(seekSeconds);
       setCurrentTime(Number(seekSeconds));
+      playWhenReady.current = false;
       startPlayback();
     }
   }, [seekSeconds, audioOnly, url]);
@@ -219,8 +231,10 @@ export default function RecordingMedia({
                 ? Number(seekSeconds)
                 : initialTime > 0 ? initialTime : null);
             if (target != null) {
-              element.currentTime = target;
-              setCurrentTime(target);
+              const safeTarget = Math.min(Math.max(0, target), Number.isFinite(actual) && actual > 0 ? actual : Math.max(0, target));
+              element.currentTime = safeTarget;
+              lastPosition.current = safeTarget;
+              setCurrentTime(safeTarget);
               pendingSeek.current = null;
             }
             onMediaElement?.(element);
@@ -255,7 +269,7 @@ export default function RecordingMedia({
             setPlaying(false);
             playWhenReady.current = false;
           }}
-          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime || 0)}
+          onTimeUpdate={(event) => { const position = event.currentTarget.currentTime || 0; lastPosition.current = position; rememberPlaybackPosition(record.id, position); setCurrentTime(position); }}
         />
         <div className="recording-audio-content">
           <div className="recording-audio-heading">
