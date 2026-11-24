@@ -9,7 +9,7 @@ body {
 }
 .workspace-shell {
   color: var(--color-base-content);
-  background: var(--color-base-200);
+  background: var(--muni-page);
   font-size: var(--muni-font-body-size);
 }
 .workspace-shell :where(button, input, select, textarea) {

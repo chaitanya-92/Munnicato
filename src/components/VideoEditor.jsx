@@ -344,7 +344,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
             >
               {playing ? <Pause size={18} /> : <Play size={18} />}
             </button>
-            <span className="text-xs tabular-nums min-w-12">{clock(Math.floor(position))}</span>
+            <span className="text-xs muni-timecode tabular-nums min-w-12">{clock(Math.floor(position))}</span>
             <input
               type="range"
               aria-label="Preview timeline"
@@ -356,7 +356,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               disabled={!ready || processing}
               onChange={(event) => seekTo(event.target.value)}
             />
-            <span className="text-xs tabular-nums">{clock(Math.floor(end))}</span>
+            <span className="text-xs muni-timecode tabular-nums">{clock(Math.floor(end))}</span>
             <button
               type="button"
               className="btn btn-ghost btn-square btn-sm"

@@ -17,7 +17,7 @@
 /* First paint is independent of animation readiness. */
 .ml-page .ml-critical-gradient {
   color: var(--muni-accent);
-  background: linear-gradient(100deg, var(--muni-selected), var(--muni-selected) 60%, var(--muni-selected));
+  background: linear-gradient(100deg, var(--muni-accent), var(--muni-hover) 60%, var(--muni-accent));
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -46,9 +46,9 @@
   border-radius: 50%;
   background: radial-gradient(
     ellipse at center,
-    var(--muni-media-raised) 0%,
-    var(--muni-media-raised) 18%,
-    color-mix(in srgb, var(--muni-media-raised) 35%, transparent) 46%,
+    var(--muni-media-ink) 0%,
+    var(--muni-media-accent) 18%,
+    color-mix(in srgb, var(--muni-media-accent) 35%, transparent) 46%,
     transparent 70%
   );
   transform: rotate(-7deg);

@@ -134,7 +134,7 @@
   
   
   
-  color: #263145;
+  color: var(--muni-text);
 }
 .workspace-shell[data-theme='munnicato-light']
   :where(.card, .modal-box, .dropdown-content, .menu, .sidebar-mobile-panel, .sidebar-desktop) {
@@ -143,7 +143,7 @@
 .workspace-shell[data-theme='munnicato-light'] :where(.btn-ghost, .btn-outline):not(:disabled) {
   background: var(--muni-surface) !important;
   border-color: var(--muni-border) !important;
-  color: #344054 !important;
+  color: var(--muni-text) !important;
 }
 .workspace-shell[data-theme='munnicato-light']
   :where(.btn-ghost, .btn-outline):is(:hover, :focus-visible):not(:disabled) {
@@ -166,7 +166,7 @@
   color: var(--muni-on-accent) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .btn:disabled {
-  color: #677489 !important;
+  color: var(--muni-muted) !important;
   border-color: var(--muni-border) !important;
   background: var(--muni-surface) !important;
   opacity: 0.65 !important;
@@ -183,25 +183,25 @@
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-trigger.select,
 .workspace-shell[data-theme='munnicato-light'] .device-picker-trigger,
 .workspace-shell[data-theme='munnicato-light'] :is(.input, .textarea, .select) {
-  color: #263145 !important;
+  color: var(--muni-text) !important;
   background: var(--muni-input) !important;
   border-color: var(--muni-border) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-trigger:is(:hover, :focus-visible),
 .workspace-shell[data-theme='munnicato-light'] .device-picker-trigger:is(:hover, :focus-visible) {
-  color: #263145 !important;
+  color: var(--muni-text) !important;
   border-color: var(--muni-accent) !important;
   background: var(--muni-input) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-list.dropdown-content,
 .workspace-shell[data-theme='munnicato-light'] .device-picker-popover.dropdown-content {
-  color: #263145 !important;
+  color: var(--muni-text) !important;
   background: var(--muni-surface) !important;
   border: 1px solid var(--muni-border) !important;
   box-shadow: 0 15px 35px rgb(0 0 0 / 0.17);
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-option {
-  color: #344054 !important;
+  color: var(--muni-text) !important;
   background: transparent !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-option:is(:hover, :focus-visible),
@@ -215,7 +215,7 @@
 }
 .workspace-shell[data-theme='munnicato-light']
   :where(.badge-ghost, .badge-outline):not(.badge-success) {
-  color: #465368;
+  color: var(--muni-muted);
   background: var(--muni-surface);
   border-color: var(--muni-border);
 }
@@ -235,12 +235,12 @@
   border-color: var(--muni-accent) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-example {
-  color: #344054 !important;
+  color: var(--muni-text) !important;
   background: var(--muni-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .reactbits-infinite-word {
   background: var(--muni-surface) !important;
-  color: #263145 !important;
+  color: var(--muni-text) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .reactbits-infinite-word.is-active {
   background: var(--muni-selected) !important;
@@ -288,7 +288,7 @@
   animation: muni-tooltip-in 120ms ease-out both;
 }
 body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
-  color: #263145;
+  color: var(--muni-text);
   background: var(--muni-surface);
   border-color: var(--muni-border);
   box-shadow: 0 12px 28px rgb(0 0 0 / 0.18);

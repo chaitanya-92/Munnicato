@@ -1,4 +1,11 @@
 @import 'tailwindcss';
+@theme inline {
+  --font-sans: var(--muni-font-sans);
+  --font-mono: var(--muni-font-mono);
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+}
 @plugin "daisyui" {
   themes: false;
 }
@@ -879,7 +886,7 @@ textarea:focus-visible {
 }
 .profile-initial {
   background: var(--muni-selected);
-  color: white;
+  color: var(--muni-on-accent);
   font-size: 15px;
   font-weight: 600;
 }
@@ -959,7 +966,7 @@ textarea:focus-visible {
 .studio-record-start:not(:disabled) {
   background: var(--muni-selected);
   border-color: var(--muni-control-border);
-  color: white;
+  color: var(--muni-on-accent);
 }
 .studio-record-start:not(:disabled):hover {
   background: var(--muni-selected);
@@ -1982,7 +1989,7 @@ body,
   max-height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #48505c transparent;
+  scrollbar-color: var(--muni-control-border) transparent;
   padding-right: 2px;
 }
 [data-theme='munnicato'] .video-editor-tools {
@@ -1991,7 +1998,7 @@ body,
   max-height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #48505c transparent;
+  scrollbar-color: var(--muni-control-border) transparent;
   padding-inline: 2px 5px;
 }
 [data-theme='munnicato'] .video-editor-preview {
@@ -2435,7 +2442,7 @@ body,
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #4d5360 transparent;
+  scrollbar-color: var(--muni-control-border) transparent;
   scrollbar-width: thin;
 }
 .recording-analysis-notice {
@@ -2793,7 +2800,7 @@ body,
   .btn.btn-outline:not(.btn-primary):not(.btn-error):hover:not(:disabled) {
   background: var(--muni-hover);
   color: var(--muni-on-danger);
-  border-color: #687589;
+  border-color: var(--muni-control-border);
 }
 
 /* Library loading placeholders match the finished recording cards. */

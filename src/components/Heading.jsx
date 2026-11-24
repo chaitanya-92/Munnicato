@@ -5,12 +5,12 @@ export default function Heading({ small, title, detail }) {
   return (
     <div className="mb-4">
       {small && (
-        <p className="text-primary font-semibold text-[10px] uppercase tracking-widest mb-1">
+        <p className="muni-page-kicker mb-1">
           {small}
         </p>
       )}
-      <h1 className="font-semibold text-xl tracking-tight">{title}</h1>
-      {detail && <p className="text-xs text-base-content/60 mt-1">{detail}</p>}
+      <h1 className="muni-page-heading">{title}</h1>
+      {detail && <p className="muni-page-description mt-1">{detail}</p>}
     </div>
   );
 }

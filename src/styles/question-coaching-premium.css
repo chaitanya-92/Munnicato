@@ -1111,7 +1111,7 @@
   font-weight: 600;
 }
 .academy-text-button:hover {
-  color: white;
+  color: var(--muni-accent);
 }
 .academy-key-note {
   display: flex;

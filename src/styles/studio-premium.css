@@ -387,7 +387,7 @@
   font-variant-numeric: tabular-nums;
   font-family: var(--muni-font-mono);
   font-size: 13px;
-  color: white;
+  color: var(--muni-media-ink);
 }
 .workspace-shell #studio .studio-live-time span {
   color: var(--muni-muted);
