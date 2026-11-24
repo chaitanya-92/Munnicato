@@ -15,7 +15,8 @@ import {
   Square,
 } from 'lucide-react';
 import useVoiceRecorder from '../hooks/useVoiceRecorder.js';
-import { request } from '../lib/api.js';
+import { uploadViaServer,uploadStatus as uploadLabel } from '../lib/uploadProgress.js';
+import UploadProgress from '../components/ui/UploadProgress.jsx';
 import { uploadRecordingDirect } from '../lib/directUpload.js';
 import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
@@ -37,6 +38,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
   const mounted = useRef(false);
   const saveLock = useRef(false);
   const [saving, setSaving] = useState(false);
+  const [uploadStatus,setUploadStatus] = useState(null);
   const [uploadSucceeded, setUploadSucceeded] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
   const [uploadIssue, setUploadIssue] = useState(null);
@@ -66,7 +68,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
   const statusText = uploadSucceeded
     ? 'Saved to Google Drive'
     : saving
-      ? 'Saving to Google Drive…'
+      ? uploadLabel(uploadStatus)
       : uploadIssue
         ? 'Upload needs attention'
         : processing
@@ -104,6 +106,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
     audioRef.current?.pause();
     setIsPlaying(false);
     setUploadIssue(null);
+    setUploadStatus(null);
     setUploadSucceeded(false);
     setPlaybackError('');
     reset();
@@ -145,6 +148,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
 
     saveLock.current = true;
     setSaving(true);
+    setUploadStatus({stage:'preparing'});
     setUploadSucceeded(false);
     setUploadIssue(null);
     const isMp4 = audioBlob.type.includes('mp4');
@@ -171,8 +175,9 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
             duration: Math.max(1, elapsed),
             aiConsent,
             audioAnalysis: measurement,
+            onStatus:state=>{if(mounted.current)setUploadStatus(state);},
           })
-        : await request('/api/recordings', { method: 'POST', body: form });
+        : await uploadViaServer(form,{onStatus:state=>{if(mounted.current)setUploadStatus(state);}});
       // The success mark appears only after the actual Drive request resolves.
       // Keep it on screen briefly before the existing app navigation/toast.
       setUploadSucceeded(true);
@@ -181,6 +186,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
         onSaved(savedRecording);
       }
     } catch (cause) {
+      setUploadStatus(null);
       setUploadIssue({
         message: cause.message || 'Upload failed. Please retry.',
         code: cause.code || null,
@@ -381,9 +387,9 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                   </div>
                 )}
                 <div className="voice-capsule-local-caption">
-                  <ShieldCheck size={15} aria-hidden="true" /> Stored locally until you choose to
-                  upload.
+                  <ShieldCheck size={15} aria-hidden="true" /> {saving?'Saving your recording privately.':'Stored locally until you choose to upload.'}
                 </div>
+                {saving && <UploadProgress state={uploadStatus}/>}
                 <div className="voice-capsule-review-actions">
                   <button
                     type="button"
@@ -393,7 +399,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                   >
                     <RotateCcw size={16} aria-hidden="true" /> Retake
                   </button>
-                  <AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob} pending={saving} pendingLabel="Uploading…" icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>
+                  <AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>
                 </div>
               </motion.div>
             )}

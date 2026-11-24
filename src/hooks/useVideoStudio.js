@@ -10,6 +10,7 @@ import {
   TIMER_TICK_MS,
 } from '../config/mediaCapture.js';
 import { request } from '../lib/api.js';
+import { uploadViaServer } from '../lib/uploadProgress.js';
 import useBlobUrl from './useBlobUrl.js';
 import { createElapsedStore } from '../lib/elapsedStore.js';
 import { createMirroredCapture } from '../lib/mirroredCapture.js';
@@ -24,6 +25,7 @@ export default function useVideoStudio({
   onNavigate,
 }) {
   const [aiConsent, setAiConsent] = useState(false);
+  const [uploadStatus,setUploadStatus] = useState(null);
   const [mode, setMode] = useState('free'),
     [topic, setTopic] = useState(''),
     [duration, setDuration] = useState(DEFAULT_PRACTICE_SECONDS),
@@ -250,6 +252,7 @@ export default function useVideoStudio({
     }
   };
   const retake = () => {
+    setUploadStatus(null);
     setUploadFailure(null);
     setVideoBlob(null);
     setAudioBlob(null);
@@ -264,9 +267,10 @@ export default function useVideoStudio({
     if (isAudioOnly ? !audioBlob : !videoBlob) return;
     saveLock.current = true;
     setSaving(true);
+    setUploadStatus({stage:'preparing'});
     setUploadFailure(null);
     setError('');
-    setMessage('Uploading to your Google Drive…');
+    setMessage('');
     const fd = new FormData();
     if (isAudioOnly) {
       fd.append('voice', audioBlob, audioBlob.type.includes('mp4') ? 'voice.m4a' : 'voice.webm');
@@ -297,10 +301,10 @@ export default function useVideoStudio({
       const { measureAudioBlob } = await import('../lib/audioAnalysis.js');
       if (!isAudioOnly) {
         const { verifyPlayableVideoBlob } = await import('../lib/mediaValidation.js');
-        setMessage('Checking that your video can play before upload…');
+        setUploadStatus({stage:'preparing'});
         await verifyPlayableVideoBlob(videoBlob);
       }
-      setMessage('Uploading to your Google Drive…');
+      setUploadStatus({stage:'preparing'});
       const measurement = await measureAudioBlob(audioBlob);
       if (measurement) fd.append('audioAnalysis', JSON.stringify(measurement));
       const saved = import.meta.env.PROD
@@ -317,14 +321,16 @@ export default function useVideoStudio({
             aiConsent,
             transcriptionAudio: !isAudioOnly && aiConsent ? audioBlob : null,
             audioAnalysis: measurement,
+            onStatus:setUploadStatus,
           })
-        : await request('/api/recordings', { method: 'POST', body: fd });
+        : await uploadViaServer(fd,{onStatus:setUploadStatus});
       onSaved(saved);
       setMessage(isAudioOnly ? 'Audio saved to Google Drive.' : 'Video saved to Google Drive.');
       retake();
       release();
       onNavigate(isAudioOnly ? 'audio-recordings' : 'recordings');
     } catch (e) {
+      setUploadStatus(null);
       setUploadFailure({
         message: e.message || 'Could not save this recording. Please retry.',
         code: e.code || null,
@@ -375,6 +381,7 @@ export default function useVideoStudio({
     setEditing,
     audioBlob,
     saving,
+    uploadStatus,
     uploadFailure,
     cameras,
     mics,

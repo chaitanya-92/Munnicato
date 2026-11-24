@@ -52,6 +52,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     finish,
     retake,
     saving,
+    uploadStatus,
     save,
     uploadFailure,
     setEditing,
@@ -147,6 +148,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
           finish={finish}
           retake={retake}
           saving={saving}
+          uploadStatus={uploadStatus}
           save={save}
           uploadFailure={uploadFailure}
           edit={() => setEditing(true)}

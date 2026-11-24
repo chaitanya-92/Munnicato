@@ -1,4 +1,5 @@
 import { request } from './api.js';
+import { transferState } from './uploadProgress.js';
 
 // Keep a completed Drive receipt only in memory while the local Blob is alive.
 // Retrying a failed library write must not upload another copy of the recording.
@@ -43,18 +44,26 @@ export async function uploadRecordingDirect({
   transcriptionAudio = null,
   audioAnalysis = null,
   onProgress = () => {},
+  onStatus = () => {},
 }) {
   if (!(blob instanceof Blob) || !blob.size) {
     throw new Error('Record audio or video before saving.');
   }
+  const finish = async receipt => {
+    onStatus({stage: aiConsent ? 'feedback' : 'finalizing', loaded:blob.size,total:blob.size,percent:100});
+    const result = await finalizeUpload(blob, receipt, aiConsent ? transcriptionAudio : null);
+    onStatus({stage:'complete',loaded:blob.size,total:blob.size,percent:100});
+    return result;
+  };
   const existing = uploadedReceipts.get(blob);
   if (existing) {
     onProgress(100);
-    return finalizeUpload(blob, existing, aiConsent ? transcriptionAudio : null);
+    return finish(existing);
   }
   const mime = (blob.type || (kind === 'audio' ? 'audio/webm' : 'video/webm'))
     .split(';')[0]
     .toLowerCase();
+  onStatus({stage:'connecting'});
   const started = await request('/api/uploads/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -77,9 +86,13 @@ export async function uploadRecordingDirect({
     xhr.responseType = 'json';
     xhr.timeout = 180000;
     xhr.setRequestHeader('Content-Type', mime);
+    onStatus(transferState(0,blob.size));
     xhr.upload.addEventListener('progress', (event) => {
-      if (event.lengthComputable) onProgress(Math.round((event.loaded * 100) / event.total));
+      const state=transferState(event.loaded,blob.size);
+      onProgress(state.percent);
+      onStatus(state);
     });
+    xhr.upload.addEventListener('load',()=>onStatus({stage:'confirming',loaded:blob.size,total:blob.size,percent:100}));
     xhr.addEventListener('load', () => {
       if (xhr.status < 200 || xhr.status >= 300) {
         reject(
@@ -108,10 +121,11 @@ export async function uploadRecordingDirect({
         new Error('The Google Drive upload timed out. Your local recording is still available.'),
       ),
     );
+    xhr.addEventListener('abort',()=>reject(new Error('Drive upload interrupted. Your local recording is still available.')));
     xhr.send(blob);
   });
   onProgress(100);
   const receipt = { uploadId: started.uploadId, fileId: uploaded.id };
   uploadedReceipts.set(blob, receipt);
-  return finalizeUpload(blob, receipt, aiConsent ? transcriptionAudio : null);
+  return finish(receipt);
 }

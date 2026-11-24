@@ -1,4 +1,5 @@
 import AsyncButton from '../components/ui/AsyncButton.jsx';
+import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
 import VideoPlayer from '../components/ui/VideoPlayer.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
@@ -47,6 +48,7 @@ export default function StudioView({
   finish,
   retake,
   saving,
+  uploadStatus,
   save,
   uploadFailure,
   edit,
@@ -303,7 +305,7 @@ export default function StudioView({
               )}
               {inReview && (
                 <span className="studio-local-overlay">
-                  <CircleDot size={12} /> Local preview · not uploaded
+                  <CircleDot size={12} /> {saving?'Saving recording…':'Local preview'}
                 </span>
               )}
               {fullscreen && (
@@ -338,6 +340,7 @@ export default function StudioView({
               <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="Generate transcript and speaking feedback" description={status.aiConfigured === false ? 'AI transcription is not configured. You can still save your recording privately.' : 'Optional: send only the audio to the AI provider for transcription and filler-word feedback when saving.'} />
             </div>
           )}
+          {inReview && saving && <UploadProgress state={uploadStatus}/>}
           <StudioCaptureDock
             {...{
               showCameraAction,
@@ -352,6 +355,7 @@ export default function StudioView({
               hasMic,
               start,
               saving,
+              uploadStatus,
               isLive,
               finish,
               inReview,
@@ -418,7 +422,7 @@ export default function StudioView({
               </span>
             </div>
           )}
-          {inReview && !uploadFailure && status?.connected && (
+          {inReview && !saving && !uploadFailure && status?.connected && (
             <div className="studio-local-note">
               <ShieldCheck size={14} /> Your session is still stored locally. Review it, then choose
               Save to Google Drive.

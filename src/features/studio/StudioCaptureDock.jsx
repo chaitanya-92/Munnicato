@@ -1,4 +1,5 @@
 import AsyncButton from '../../components/ui/AsyncButton.jsx';
+import {uploadStatus as uploadLabel} from '../../lib/uploadProgress.js';
 import React from 'react';
 import {
   VideoOff,
@@ -27,6 +28,7 @@ export default function StudioCaptureDock({
   hasMic,
   start,
   saving,
+  uploadStatus,
   isLive,
   finish,
   inReview,
@@ -126,7 +128,7 @@ export default function StudioCaptureDock({
             >
               <Pencil size={15} /> Edit video
             </button>
-            <AsyncButton className="btn btn-primary" disabled={saveDisabled} onClick={save} pending={saving} pendingLabel="Uploading…" icon={CloudUpload} iconSize={16}>{exportKind==='audio'?'Save audio to Drive':'Save to Google Drive'}</AsyncButton>
+            <AsyncButton className="btn btn-primary" disabled={saveDisabled} onClick={save} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={CloudUpload} iconSize={16}>{exportKind==='audio'?'Save audio to Drive':'Save to Google Drive'}</AsyncButton>
           </div>
         )}
       </div>
