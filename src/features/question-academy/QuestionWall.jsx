@@ -16,6 +16,7 @@ function QuestionWall({ questions = CORE_QUESTIONS, onSelect, compact = false, p
   }, []);
   const count = compact ? 1 : 3;
   const items = questions.filter(q => q.type === 'communication' && q.text).slice(0,12);
+  if (!items.length) return null;
   return <section ref={root} className={'question-wall' + (compact ? ' question-wall--compact' : '')} aria-label="Practice question inspiration">
     <header><div><strong>Questions in motion</strong><p>Choose a prompt to practise.</p></div><button type="button" className="btn btn-ghost btn-xs" aria-label={stopped ? 'Resume moving questions' : 'Pause moving questions'} onClick={() => setStopped(v => !v)}>{stopped ? <Play size={14}/> : <Pause size={14}/>}</button></header>
     <div className="question-wall-viewport" data-paused={stopped || paused || !visible || !foreground} data-static={stopped || paused}>

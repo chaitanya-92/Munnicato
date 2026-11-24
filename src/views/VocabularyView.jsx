@@ -254,10 +254,10 @@ export default function VocabularyView({ connected, onPractice }) {
               disabled={!voices.length}
             />
           </label>
-          <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
+          <div className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
             Delivery
             <AnimatedSegmentedControl ariaLabel="Pronunciation delivery" items={DELIVERY_OPTIONS.map(option => ({...option,label:option.label.split(' · ')[0]}))} value={DELIVERY[delivery] ? delivery : 'natural'} onChange={value => { setDelivery(value); storePreference('munnicato-pronunciation-delivery', value); }} itemClassName="btn btn-sm" rounded={false}/>
-          </label>
+          </div>
         </div>
         {!voices.length && (
           <p role="status" className="text-xs text-base-content/60 mt-2">

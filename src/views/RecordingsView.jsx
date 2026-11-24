@@ -6,13 +6,11 @@ import {
   Video,
   Mic2,
   ArrowRight,
-  ExternalLink,
   X,
-  Pencil,
-  Trash2,
   Plus,
 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
+import VideoSessionMenu from '../features/recordings/VideoSessionMenu.jsx';
 import VoiceLibrary from '../features/recordings/VoiceLibrary.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
 import { AnimatedTabs } from '../components/motion/PremiumMotion.jsx';
@@ -126,9 +124,7 @@ export default function RecordingsView({
               className="btn btn-outline btn-sm"
               aria-label={loadingRecords ? 'Loading recordings' : 'Refresh'}
             >
-              {!loadingRecords && <div className="video-library-summary"><span><strong>{records.length}</strong> sessions</span><span><strong>{clock(Math.floor(stats.seconds))}</strong> total practice</span><span><strong>{stats.analysed}</strong> with feedback</span></div>}
-      <div className="video-library-filters"><label>Sort <select className="select select-sm" value={sort} onChange={e=>{setSort(e.target.value);setVisibleCount(12);}}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title</option><option value="duration">Longest</option></select></label><label>Feedback <select className="select select-sm" value={feedback} onChange={e=>{setFeedback(e.target.value);setVisibleCount(12);}}><option value="all">All sessions</option><option value="available">With scores</option><option value="unavailable">No scores</option></select></label></div>
-      {loadingRecords ? (
+              {loadingRecords ? (
                 <span className="loading loading-spinner loading-xs" />
               ) : (
                 <RefreshCw size={15} />
@@ -151,6 +147,8 @@ export default function RecordingsView({
         onChange={navigate}
         rounded={false}
       />
+      {!loadingRecords && <div className="video-library-summary"><span><strong>{records.length}</strong> sessions</span><span><strong>{clock(Math.floor(stats.seconds))}</strong> total practice</span><span><strong>{stats.analysed}</strong> with scores</span></div>}
+      <div className="video-library-filters"><label>Sort <select className="select select-sm" value={sort} onChange={e=>{setSort(e.target.value);setVisibleCount(12);}}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title</option><option value="duration">Longest</option></select></label><label>Feedback <select className="select select-sm" value={feedback} onChange={e=>{setFeedback(e.target.value);setVisibleCount(12);}}><option value="all">All sessions</option><option value="available">With scores</option><option value="unavailable">No scores</option></select></label></div>
       {loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
       ) : displayed.length ? (
@@ -197,7 +195,7 @@ export default function RecordingsView({
                     >
                       View feedback <ArrowRight size={14} />
                     </button>
-                    <details className="dropdown dropdown-end video-card-menu" onKeyDown={e=>{if(e.key==='Escape'){e.currentTarget.removeAttribute('open');e.currentTarget.querySelector('summary')?.focus();}}}><summary className="btn btn-ghost btn-sm" aria-label={'More actions for '+r.title}>•••</summary><div className="dropdown-content video-card-actions-menu"><button type="button" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); onEdit(r); }} aria-label={'Edit recording '+r.title}><Pencil size={14}/> Edit details</button>{r.driveUrl && <a href={r.driveUrl} target="_blank" rel="noopener noreferrer" aria-label={'Open '+r.title+' in Google Drive'}><ExternalLink size={14}/> Open in Drive</a>}<button type="button" className="text-error" onClick={e => { e.currentTarget.closest('details')?.removeAttribute('open'); onDelete(r); }} aria-label={'Delete recording '+r.title}><Trash2 size={14}/> Delete</button></div></details>
+                    <VideoSessionMenu record={r} onEdit={onEdit} onDelete={onDelete} />
                   </div>
                 </div>
               </motion.article>
@@ -227,8 +225,8 @@ export default function RecordingsView({
                   : 'Your video library is ready'}
             </h3>
             <p className="text-sm text-base-content/60">
-              {search
-                ? 'Try a different search term.'
+              {search || feedback !== 'all'
+                ? 'Try a different search term or feedback filter.'
                 : status?.connected
                   ? audioPage
                     ? 'Record your first voice session to see it here.'

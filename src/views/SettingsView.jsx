@@ -16,10 +16,10 @@ import {
   BellRing,
   Type,
   Eye,
-  AlertCircle,
 } from 'lucide-react';
 import {
   DEFAULT_LEARNING_SETTINGS,
+  activeLearningCards,
   NUDGE_DURATIONS,
   NUDGE_INTERVALS,
 } from '../config/learningNudges.js';
@@ -52,13 +52,13 @@ export default function SettingsView({
   focusTooltips = false,
   onTooltipSectionFocused,
   onChange,
-  onPreview,
   onSignOut,
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
   const [styleHover, setStyleHover] = React.useState(null);
   const [category, setCategory] = React.useState('companion');
   const [previewExpanded, setPreviewExpanded] = React.useState(false);
+  const sample = React.useMemo(() => activeLearningCards(settings)[0], [settings.words, settings.phrases, settings.questions]);
   const [saved, setSaved] = React.useState(false);
   React.useEffect(() => { if (focusTooltips) setCategory('appearance'); }, [focusTooltips]);
   React.useEffect(() => {
@@ -285,7 +285,7 @@ export default function SettingsView({
             <RotateCcw size={14} /> Restore defaults
           </button>
         </div>}
-        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card" role="region" aria-label="Learning Companion sample"><strong>Ask with intention</strong><p>What made you see it that way?</p><button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
+        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card" role="region" aria-label="Learning Companion sample">{sample ? <><span className="premium-kicker">{sample.type}</span><strong className="block">{sample.title}</strong><p>{sample.meaning}</p><p className="text-base-content/70 mt-2">{sample.example}</p></> : <p>Enable a learning content type to preview its card.</p>}<button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
         <p className="text-xs text-base-content/55 leading-5">
           These are in-app reminders, not browser notifications. Pop-ups never appear over dialogs
           and you can dismiss or switch them off at any time. Motion is reduced when your device
