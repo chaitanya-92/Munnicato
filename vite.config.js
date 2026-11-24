@@ -16,5 +16,5 @@ export default defineConfig({
       '/auth': 'http://localhost:3000',
     },
   },
-  build: { outDir: 'dist' },
+  build: { outDir: 'dist', manifest: true, cssCodeSplit: true },
 });

@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import AudioWaveform from './AudioWaveform.jsx';
+import { observePreview } from '../lib/observePreview.js';
 import { rememberPlaybackPosition } from '../lib/mediaWorkspace.js';
 
 /**
@@ -89,23 +90,7 @@ export default function RecordingMedia({
 
   useEffect(() => {
     if (audioOnly || !compact) return undefined;
-    if (typeof IntersectionObserver === 'undefined') {
-      setVisible(true);
-      return undefined;
-    }
-    const node = containerRef.current;
-    if (!node) return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '120px 0px' },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
+    return observePreview(containerRef.current, () => setVisible(true));
   }, [audioOnly, compact, url]);
 
   // Slow Drive responses are not proof of an unsupported file. Keep the

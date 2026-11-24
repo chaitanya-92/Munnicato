@@ -28,7 +28,8 @@ export function request(path, options = {}) {
     !options.signal &&
     !options.body &&
     !options.headers &&
-    !options.cache;
+    !options.cache &&
+    Object.keys(options).every((key) => key === 'method');
   if (!canShare) return performRequest(path, options);
   if (pendingReads.has(path)) return pendingReads.get(path);
   const task = performRequest(path, options);

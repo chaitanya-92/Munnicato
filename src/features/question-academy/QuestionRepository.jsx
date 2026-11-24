@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
+import React, { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, CircleHelp, Plus, Search, UploadCloud, X } from 'lucide-react';
 import {
@@ -42,6 +42,7 @@ function QuestionRepository({
   const [collection, setCollection] = useState('All Questions');
   const [difficulty, setDifficulty] = useState('All');
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [page, setPage] = useState(0);
   const [adding, setAdding] = useState(false);
   const [manual, setManual] = useState(BLANK);
@@ -51,7 +52,7 @@ function QuestionRepository({
   useEffect(() => setCollection('All Questions'), [tab]);
   useEffect(() => setPage(0), [tab, collection, difficulty, query]);
   const filtered = useMemo(() => {
-    const filterQuery = query.trim().toLowerCase();
+    const filterQuery = deferredQuery.trim().toLowerCase();
     return questions.filter((question) => {
       const p = progress[question.id] || {};
       const collections = getQuestionCollections(question, p);
@@ -76,7 +77,7 @@ function QuestionRepository({
         )
       );
     });
-  }, [questions, progress, tab, collection, difficulty, query, todayQuestionId, legacyPracticed]);
+  }, [questions, progress, tab, collection, difficulty, deferredQuery, todayQuestionId, legacyPracticed]);
   const maxPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentPage = Math.min(page, maxPages - 1);
   const paged = filtered.slice(currentPage * PER_PAGE, (currentPage + 1) * PER_PAGE);

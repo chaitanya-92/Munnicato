@@ -356,6 +356,7 @@ export default function App() {
           </div>
         )}
         <React.Suspense
+          key={view}
           fallback={
             <div
               className="workspace-page-loading flex min-h-[45dvh] items-center justify-center gap-3 text-sm text-base-content/60"

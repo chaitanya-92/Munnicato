@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 import { google } from 'googleapis';
-import OpenAI, { toFile } from 'openai';
 import { database, firestoreLibrary } from './firestore.js';
 import { findOrCreateFolder } from './drive-library.js';
 import { recordingExtension } from './media-validation.js';
@@ -109,6 +108,7 @@ async function analyzeAudio(record, drive, file) {
       { responseType: 'arraybuffer', timeout: 60000, maxContentLength: 26 * 1024 * 1024 },
     );
     const buffer = Buffer.from(download.data);
+    const { default: OpenAI, toFile } = await import('openai');
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
     const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
     const transcription = await ai.audio.transcriptions.create({
