@@ -1,6 +1,7 @@
 import React, { useSyncExternalStore } from 'react';
 import {
   StudioView,
+  DailyPracticeView,
   VoiceRecorderView,
   InsightsView,
   RecordingsView,
@@ -113,6 +114,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
   } = library;
   return (
     <>
+      {view === 'daily-plan' && <DailyPracticeView key={status?.user?.id || 'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} navigate={navigate} onPractice={setPracticeChoice}/>}
       {view === 'studio' && (
         <LiveStudio
           timer={timer}
@@ -236,10 +238,11 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
         />
       )}
       {view === 'vocabulary' && (
-        <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} />
+        <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} onOpenLibrary={()=>navigate('daily-plan')} />
       )}
       {view === 'questions' && (
         <QuestionsView
+          onOpenLibrary={()=>navigate('daily-plan')}
           connected={status?.connected}
           userId={status?.user?.id || 'guest'}
           onPractice={setPracticeChoice}

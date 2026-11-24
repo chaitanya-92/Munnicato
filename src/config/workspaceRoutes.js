@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 const loaders = {
+  'daily-plan': () => import('../views/DailyPracticeView.jsx'),
   studio: () => import('../views/StudioView.jsx'),
   voice: () => import('../views/VoiceRecorderView.jsx'),
   insights: () => import('../views/InsightsView.jsx'),
@@ -42,3 +43,5 @@ export const CoachView = lazy(() => loadWorkspaceRoute('coach'));
 export const PronunciationView = lazy(() => loadWorkspaceRoute('pronunciation'));
 export const QuestionsView = lazy(() => loadWorkspaceRoute('questions'));
 export const SpeakingTopicsView = lazy(() => loadWorkspaceRoute('topics'));
+
+export const DailyPracticeView = lazy(() => loadWorkspaceRoute('daily-plan'));

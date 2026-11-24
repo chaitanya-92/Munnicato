@@ -77,7 +77,7 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
           }
           text="Review your sessions in Insights, make small improvements and build a repeatable practice habit. There is no magic score to chase—only more intentional practice."
           features={[
-            'Five daily speaking sessions as a repeatable routine',
+            'Customizable daily goals for speaking and learning',
             'Progress from your own saved recordings',
             'Focused coaching for your next practice',
           ]}

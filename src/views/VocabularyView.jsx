@@ -30,7 +30,7 @@ import {
   replaceVocabularyCards,
 } from '../lib/vocabularyDeck.js';
 
-export default function VocabularyView({ connected, onPractice }) {
+export default function VocabularyView({ connected, onPractice, onOpenLibrary }) {
   const { date, state, saving, loading, error, save } = useDailyLearning(connected);
   const [deck, setDeck] = useState(() => readVocabularyDeck(date));
   const [practiceSentence, setPracticeSentence] = useState('');
@@ -101,6 +101,7 @@ export default function VocabularyView({ connected, onPractice }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button type="button" className="btn btn-outline btn-sm" onClick={onOpenLibrary}><BookOpen size={15}/> Full vocabulary library & daily goals</button>
           <button
             type="button"
             className="btn btn-outline btn-sm"

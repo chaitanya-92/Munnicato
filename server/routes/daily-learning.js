@@ -22,7 +22,7 @@ export function registerDailyLearningRoutes(app, guard) {
     const words = req.body?.practicedWords;
     if (
       !Array.isArray(words) ||
-      words.length > 10 ||
+      words.length > 200 ||
       words.some((word) => typeof word !== 'string' || word.length > 40) ||
       typeof req.body?.questionPracticed !== 'boolean'
     ) {

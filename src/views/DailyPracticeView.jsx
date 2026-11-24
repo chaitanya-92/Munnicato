@@ -1,0 +1,65 @@
+import React,{useDeferredValue,useMemo,useState} from 'react';
+import { Video,BookOpen,MessageCircleQuestion,AudioLines,Check,ArrowRight,SlidersHorizontal,Quote,Volume2,ExternalLink,ChevronLeft,ChevronRight } from 'lucide-react';
+import AppModal from '../components/AppModal.jsx';
+import SelectControl from '../components/ui/SelectControl.jsx';
+import useDailyPractice from '../hooks/useDailyPractice.js';
+import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection,videoProgress } from '../config/dailyPractice.js';
+import headwords from '../data/ngsl-headwords.json';
+import questions from '../data/conversation-questions.json';
+import phrases from '../data/sentence-starters.json';
+import '../styles/daily-practice.css';
+const vocabulary=headwords.map(word=>({id:word,text:word,category:'Core vocabulary'}));
+const LIBRARY={questions,words:vocabulary,phrases};
+const LABELS={questions:'Questions',words:'Vocabulary',phrases:'Sentence starters'};
+const GOAL_LABELS={videos:'Five-minute videos',questions:'Questions to read aloud',words:'Words to learn',phrases:'Sentence starters',mouthMinutes:'Mouth gym minutes'};
+function GoalsDialog({goals,saving,onClose,onSave}){
+ const [draft,setDraft]=useState(goals);
+ return <AppModal label="Customize daily goals" onClose={onClose} locked={saving} className="daily-goal-modal max-w-lg"><h2>Customize your daily goals</h2><p>Choose a routine that fits your day. You can change these targets any time.</p>
+ {Object.entries(GOAL_LIMITS).map(([key,[min,max]])=><label key={key} className="daily-goal-field"><span>{GOAL_LABELS[key]}</span><input type="number" className="input input-bordered" min={min} max={max} value={draft[key]} onChange={e=>setDraft(old=>({...old,[key]:e.target.value===''?'':Number(e.target.value)}))}/></label>)}
+ <footer><button className="btn btn-ghost" disabled={saving} onClick={()=>setDraft({...DEFAULT_GOALS})}>Restore defaults</button><button className="btn btn-primary" disabled={saving||Object.entries(GOAL_LIMITS).some(([k,[min,max]])=>!Number.isInteger(draft[k])||draft[k]<min||draft[k]>max)} onClick={async()=>{if(await onSave(draft))onClose();}}>{saving?'Saving…':'Save goals'}</button></footer><button className="btn btn-ghost btn-sm" disabled={saving} onClick={onClose}>Cancel</button></AppModal>;
+}
+function ProgressCard({icon:Icon,label,value,target,detail,onClick,action}){
+ return <article className="daily-progress-card"><div><Icon size={19}/><span>{label}</span></div><strong>{value}<small> / {target}</small></strong><progress className="progress progress-primary" max={target} value={Math.min(value,target)} aria-label={label+' progress'}/><p>{detail}</p>{action&&<button className="btn btn-outline btn-sm" onClick={onClick}>{action}<ArrowRight size={14}/></button>}</article>;
+}
+function speak(text){if(typeof window!=='undefined'&&'speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replaceAll('…',''));u.lang='en';window.speechSynthesis.speak(u);}}
+function LearningList({kind,items,progress,mark,saving,onPractice}){
+ return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{item.example&&<p>{item.example}</p>}{kind==='words'&&<a href={'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(item.text)} target="_blank" rel="noopener noreferrer">Meaning &amp; examples <ExternalLink size={12}/></a>}</div><div className="daily-item-actions"><button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this sentence starter in a natural response: '+item.text+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
+}
+export default function DailyPracticeView({connected,records=[],loadingRecords,navigate,onPractice}){
+ const plan=useDailyPractice(connected);
+ const {date,goals,progress,loading,saving,error,mark}=plan;
+ const [tab,setTab]=useState('today'),[kind,setKind]=useState('questions'),[query,setQuery]=useState(''),[category,setCategory]=useState('all'),[page,setPage]=useState(0),[edit,setEdit]=useState(false);
+ const deferred=useDeferredValue(query.trim().toLowerCase());
+ const video=videoProgress(records,date);
+ const categories=useMemo(()=>[...new Set(LIBRARY[kind].map(item=>item.category))],[kind]);
+ const matches=useMemo(()=>LIBRARY[kind].filter(item=>(category==='all'||item.category===category)&&(item.text+' '+item.category+' '+(item.example||'')).toLowerCase().includes(deferred)),[kind,category,deferred]);
+ const index=Math.min(page,Math.max(0,Math.ceil(matches.length/20)-1));
+ const selection=dailySelection(LIBRARY[kind],date,goals[kind],kind==='phrases'?5:10);
+ const items=tab==='today'?selection:matches.slice(index*20,index*20+20);
+ const chooseKind=value=>{setKind(value);setQuery('');setCategory('all');setPage(0);};
+ const chooseLearning=value=>{chooseKind(value);setTab('today');document.getElementById('daily-learning-content')?.scrollIntoView({block:'start'});};
+ const ready=connected&&!loading&&!saving;
+ return <section className="daily-practice-page" aria-label="Daily practice plan">
+ <header className="daily-practice-heading"><div><span>YOUR DAILY COMMUNICATION ROUTINE</span><h1>Daily Practice</h1><p>{date} · Small, consistent steps toward clearer speech.</p></div><button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button></header>
+ {error&&<div role="alert" className="alert alert-warning"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
+ {loading?<p role="status">Loading daily progress…</p>:<div className="daily-progress-grid">
+ <ProgressCard icon={Video} label="Five-minute videos" value={loadingRecords?'…':video.complete} target={goals.videos} detail={loadingRecords?'Loading saved recordings…':Math.floor(video.seconds/60)+' min recorded · '+video.total+' videos saved'} action="Record video" onClick={()=>navigate('studio')}/>
+ <ProgressCard icon={MessageCircleQuestion} label="Questions" value={progress.questions.length} target={goals.questions} detail="Read aloud and practice asking." action="Start questions" onClick={()=>chooseLearning('questions')}/>
+ <ProgressCard icon={BookOpen} label="Vocabulary" value={progress.words.length} target={goals.words} detail="Understand, say and use new words." action="Start vocabulary" onClick={()=>chooseLearning('words')}/>
+ <ProgressCard icon={Quote} label="Sentence starters" value={progress.phrases.length} target={goals.phrases} detail="Start answers naturally." action="Practice phrases" onClick={()=>chooseLearning('phrases')}/>
+ <ProgressCard icon={AudioLines} label="Mouth gym" value={progress.mouthMinutes} target={goals.mouthMinutes} detail="Minutes logged · self-reported" action="Open pronunciation" onClick={()=>navigate('pronunciation')}/>
+ </div>}
+ <section className="daily-mouth-log"><div><h2>Mouth movement &amp; vocal projection</h2><p>Practice clear articulation at a comfortable volume. After your mouth gym session, log the minutes you actually practiced.</p></div><div className="daily-mouth-actions"><button className="btn btn-outline btn-sm" disabled={!ready} onClick={()=>plan.setMouth(Math.min(120,progress.mouthMinutes+5))}>Log 5 min</button><button className="btn btn-outline btn-sm" disabled={!ready} onClick={()=>plan.setMouth(Math.min(120,progress.mouthMinutes+10))}>Log 10 min</button><button className="btn btn-ghost btn-sm" disabled={!ready||!progress.mouthMinutes} onClick={()=>plan.setMouth(0)}>Reset log</button></div></section>
+ <section id="daily-learning-content" className="daily-learning-panel">
+ <header><div><h2>Learn &amp; speak</h2><p>Daily suggestions or the full learning library.</p></div><div className="daily-segments" role="group" aria-label="Learning view">{[['today','Today'],['library','Full library']].map(([value,label])=><button key={value} className={'btn btn-sm '+(tab===value?'btn-primary':'btn-ghost')} aria-pressed={tab===value} onClick={()=>{setTab(value);setPage(0);}}>{label}</button>)}</div></header>
+ <nav className="daily-library-tabs" aria-label="Learning categories">{Object.keys(LIBRARY).map(value=><button key={value} className={'btn btn-sm '+(kind===value?'btn-primary':'btn-outline')} aria-pressed={kind===value} onClick={()=>chooseKind(value)}>{LABELS[value]} <span>{LIBRARY[value].length.toLocaleString()}</span></button>)}</nav>
+ {tab==='library'&&<div className="daily-library-tools"><input className="input input-bordered w-full" placeholder={'Search '+LABELS[kind].toLowerCase()} aria-label={'Search '+LABELS[kind].toLowerCase()} value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/><SelectControl label="Library category" options={[{value:'all',label:'All categories'},...categories.map(value=>({value,label:value}))]} value={category} onChange={v=>{setCategory(v);setPage(0);}}/></div>}
+ <p className="daily-list-note">{tab==='today'?items.length+' suggestions for today':matches.length+' matching items'} · Mark learned after saying each aloud. {kind==='words'?'Open the dictionary for a definition and usage examples.':''}</p>
+ <LearningList kind={kind} items={items} progress={progress[kind]} mark={mark} saving={!ready} onPractice={onPractice}/>
+ {!items.length&&<p role="status">No matching items.</p>}
+ {tab==='library'&&<footer className="daily-pagination"><button className="btn btn-outline btn-sm" disabled={index===0} onClick={()=>setPage(index-1)}><ChevronLeft size={15}/> Previous</button><span>Page {index+1} of {Math.max(1,Math.ceil(matches.length/20))}</span><button className="btn btn-outline btn-sm" disabled={(index+1)*20>=matches.length} onClick={()=>setPage(index+1)}>Next<ChevronRight size={15}/></button></footer>}
+ <p className="daily-attribution">Vocabulary: <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener noreferrer">New General Service List</a>, Browne, Culligan &amp; Phillips, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (adapted headword list). Questions and phrase examples are original practice material, informed by everyday conversation and discourse-marker teaching; not a measured frequency ranking.</p>
+ </section>
+ {edit&&<GoalsDialog goals={goals} saving={saving} onClose={()=>setEdit(false)} onSave={plan.saveGoals}/>}
+ </section>;
+}

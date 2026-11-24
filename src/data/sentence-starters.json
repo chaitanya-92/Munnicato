@@ -1,0 +1,458 @@
+[
+  {
+    "id": "p-1",
+    "category": "Opening an answer",
+    "text": "I think that…",
+    "example": "I think that we should start with a smaller goal."
+  },
+  {
+    "id": "p-2",
+    "category": "Opening an answer",
+    "text": "In my opinion…",
+    "example": "In my opinion, clear instructions save time."
+  },
+  {
+    "id": "p-3",
+    "category": "Opening an answer",
+    "text": "From my perspective…",
+    "example": "From my perspective, the main issue is timing."
+  },
+  {
+    "id": "p-4",
+    "category": "Opening an answer",
+    "text": "The way I see it…",
+    "example": "The way I see it, we have two options."
+  },
+  {
+    "id": "p-5",
+    "category": "Opening an answer",
+    "text": "I'd say that…",
+    "example": "I'd say that practice matters more than perfection."
+  },
+  {
+    "id": "p-6",
+    "category": "Opening an answer",
+    "text": "My first thought is…",
+    "example": "My first thought is that we need more context."
+  },
+  {
+    "id": "p-7",
+    "category": "Opening an answer",
+    "text": "What stands out to me is…",
+    "example": "What stands out to me is the simplicity of the idea."
+  },
+  {
+    "id": "p-8",
+    "category": "Opening an answer",
+    "text": "As far as I can tell…",
+    "example": "As far as I can tell, the problem is resolved."
+  },
+  {
+    "id": "p-9",
+    "category": "Explaining an idea",
+    "text": "The main point is…",
+    "example": "The main point is that everyone needs a clear role."
+  },
+  {
+    "id": "p-10",
+    "category": "Explaining an idea",
+    "text": "What I mean is…",
+    "example": "What I mean is that we should test it first."
+  },
+  {
+    "id": "p-11",
+    "category": "Explaining an idea",
+    "text": "In simple terms…",
+    "example": "In simple terms, it helps people organize their work."
+  },
+  {
+    "id": "p-12",
+    "category": "Explaining an idea",
+    "text": "To put it another way…",
+    "example": "To put it another way, we are trading speed for accuracy."
+  },
+  {
+    "id": "p-13",
+    "category": "Explaining an idea",
+    "text": "Here's how it works…",
+    "example": "Here's how it works: you record, review, and try again."
+  },
+  {
+    "id": "p-14",
+    "category": "Explaining an idea",
+    "text": "It goes like this…",
+    "example": "It goes like this: we choose a topic and speak for five minutes."
+  },
+  {
+    "id": "p-15",
+    "category": "Explaining an idea",
+    "text": "The reason is…",
+    "example": "The reason is that our users need a simpler process."
+  },
+  {
+    "id": "p-16",
+    "category": "Explaining an idea",
+    "text": "What matters here is…",
+    "example": "What matters here is whether the solution is useful."
+  },
+  {
+    "id": "p-17",
+    "category": "Giving examples",
+    "text": "For example…",
+    "example": "For example, we could practice one question every morning."
+  },
+  {
+    "id": "p-18",
+    "category": "Giving examples",
+    "text": "Let me give you an example…",
+    "example": "Let me give you an example from my last project."
+  },
+  {
+    "id": "p-19",
+    "category": "Giving examples",
+    "text": "A good example would be…",
+    "example": "A good example would be asking for clarification."
+  },
+  {
+    "id": "p-20",
+    "category": "Giving examples",
+    "text": "Imagine that…",
+    "example": "Imagine that you have to explain this to a new teammate."
+  },
+  {
+    "id": "p-21",
+    "category": "Giving examples",
+    "text": "Take this situation…",
+    "example": "Take this situation: a customer has misunderstood the instructions."
+  },
+  {
+    "id": "p-22",
+    "category": "Giving examples",
+    "text": "One instance of this is…",
+    "example": "One instance of this is our weekly review."
+  },
+  {
+    "id": "p-23",
+    "category": "Adding ideas",
+    "text": "Another thing to consider is…",
+    "example": "Another thing to consider is the cost."
+  },
+  {
+    "id": "p-24",
+    "category": "Adding ideas",
+    "text": "On top of that…",
+    "example": "On top of that, it is easier to maintain."
+  },
+  {
+    "id": "p-25",
+    "category": "Adding ideas",
+    "text": "I'd also add that…",
+    "example": "I'd also add that the feedback was helpful."
+  },
+  {
+    "id": "p-26",
+    "category": "Adding ideas",
+    "text": "There's another reason…",
+    "example": "There's another reason we should test this."
+  },
+  {
+    "id": "p-27",
+    "category": "Adding ideas",
+    "text": "More importantly…",
+    "example": "More importantly, people need to feel heard."
+  },
+  {
+    "id": "p-28",
+    "category": "Adding ideas",
+    "text": "That brings me to…",
+    "example": "That brings me to our next priority."
+  },
+  {
+    "id": "p-29",
+    "category": "Agreeing",
+    "text": "I see your point.",
+    "example": "I see your point. The deadline is important."
+  },
+  {
+    "id": "p-30",
+    "category": "Agreeing",
+    "text": "That makes sense.",
+    "example": "That makes sense. We can try your approach."
+  },
+  {
+    "id": "p-31",
+    "category": "Agreeing",
+    "text": "I agree, especially because…",
+    "example": "I agree, especially because it reduces confusion."
+  },
+  {
+    "id": "p-32",
+    "category": "Agreeing",
+    "text": "We're on the same page.",
+    "example": "We're on the same page about the main goal."
+  },
+  {
+    "id": "p-33",
+    "category": "Agreeing",
+    "text": "That's a fair point.",
+    "example": "That's a fair point about the budget."
+  },
+  {
+    "id": "p-34",
+    "category": "Agreeing",
+    "text": "I'd build on that by…",
+    "example": "I'd build on that by asking for examples."
+  },
+  {
+    "id": "p-35",
+    "category": "Disagreeing politely",
+    "text": "I see it a little differently.",
+    "example": "I see it a little differently. We may need more time."
+  },
+  {
+    "id": "p-36",
+    "category": "Disagreeing politely",
+    "text": "I understand your concern, but…",
+    "example": "I understand your concern, but there is another option."
+  },
+  {
+    "id": "p-37",
+    "category": "Disagreeing politely",
+    "text": "I'm not sure I agree with…",
+    "example": "I'm not sure I agree with that assumption."
+  },
+  {
+    "id": "p-38",
+    "category": "Disagreeing politely",
+    "text": "Could we consider another approach?",
+    "example": "Could we consider another approach before deciding?"
+  },
+  {
+    "id": "p-39",
+    "category": "Disagreeing politely",
+    "text": "That may be true, although…",
+    "example": "That may be true, although the evidence is limited."
+  },
+  {
+    "id": "p-40",
+    "category": "Disagreeing politely",
+    "text": "My concern is that…",
+    "example": "My concern is that this could confuse new users."
+  },
+  {
+    "id": "p-41",
+    "category": "Buying thinking time",
+    "text": "Let me think about that.",
+    "example": "Let me think about that for a moment."
+  },
+  {
+    "id": "p-42",
+    "category": "Buying thinking time",
+    "text": "That's a good question.",
+    "example": "That's a good question. I'd start with the basics."
+  },
+  {
+    "id": "p-43",
+    "category": "Buying thinking time",
+    "text": "I'd like to consider both sides.",
+    "example": "I'd like to consider both sides before answering."
+  },
+  {
+    "id": "p-44",
+    "category": "Buying thinking time",
+    "text": "I'm not certain, but…",
+    "example": "I'm not certain, but I can share what I know."
+  },
+  {
+    "id": "p-45",
+    "category": "Buying thinking time",
+    "text": "Let me organize my thoughts.",
+    "example": "Let me organize my thoughts before I explain."
+  },
+  {
+    "id": "p-46",
+    "category": "Buying thinking time",
+    "text": "The first thing that comes to mind is…",
+    "example": "The first thing that comes to mind is the user's experience."
+  },
+  {
+    "id": "p-47",
+    "category": "Clarifying",
+    "text": "Do you mean that…?",
+    "example": "Do you mean that we should postpone the meeting?"
+  },
+  {
+    "id": "p-48",
+    "category": "Clarifying",
+    "text": "Could you walk me through…?",
+    "example": "Could you walk me through the process?"
+  },
+  {
+    "id": "p-49",
+    "category": "Clarifying",
+    "text": "Let me check if I understood…",
+    "example": "Let me check if I understood: you need the report today."
+  },
+  {
+    "id": "p-50",
+    "category": "Clarifying",
+    "text": "When you say…, do you mean…?",
+    "example": "When you say ready, do you mean tested?"
+  },
+  {
+    "id": "p-51",
+    "category": "Clarifying",
+    "text": "Could you be more specific about…?",
+    "example": "Could you be more specific about the deadline?"
+  },
+  {
+    "id": "p-52",
+    "category": "Clarifying",
+    "text": "What I'm hearing is…",
+    "example": "What I'm hearing is that you need more support."
+  },
+  {
+    "id": "p-53",
+    "category": "Storytelling",
+    "text": "It all started when…",
+    "example": "It all started when I joined a new team."
+  },
+  {
+    "id": "p-54",
+    "category": "Storytelling",
+    "text": "At first…",
+    "example": "At first, I wasn't sure what to do."
+  },
+  {
+    "id": "p-55",
+    "category": "Storytelling",
+    "text": "A little later…",
+    "example": "A little later, we found a better solution."
+  },
+  {
+    "id": "p-56",
+    "category": "Storytelling",
+    "text": "The turning point was…",
+    "example": "The turning point was when we asked for feedback."
+  },
+  {
+    "id": "p-57",
+    "category": "Storytelling",
+    "text": "What happened next was…",
+    "example": "What happened next was completely unexpected."
+  },
+  {
+    "id": "p-58",
+    "category": "Storytelling",
+    "text": "Looking back…",
+    "example": "Looking back, I learned to ask for help sooner."
+  },
+  {
+    "id": "p-59",
+    "category": "Contrasting and transitioning",
+    "text": "On the other hand…",
+    "example": "On the other hand, this option takes longer."
+  },
+  {
+    "id": "p-60",
+    "category": "Contrasting and transitioning",
+    "text": "That said…",
+    "example": "That said, we still need to test it."
+  },
+  {
+    "id": "p-61",
+    "category": "Contrasting and transitioning",
+    "text": "By contrast…",
+    "example": "By contrast, the second approach is less expensive."
+  },
+  {
+    "id": "p-62",
+    "category": "Contrasting and transitioning",
+    "text": "Going back to…",
+    "example": "Going back to your earlier question, I would choose the first option."
+  },
+  {
+    "id": "p-63",
+    "category": "Contrasting and transitioning",
+    "text": "Moving on to…",
+    "example": "Moving on to the next topic, let's discuss the schedule."
+  },
+  {
+    "id": "p-64",
+    "category": "Contrasting and transitioning",
+    "text": "This leads to…",
+    "example": "This leads to a more important question."
+  },
+  {
+    "id": "p-65",
+    "category": "Summarizing and closing",
+    "text": "To sum up…",
+    "example": "To sum up, we need a clear plan and a deadline."
+  },
+  {
+    "id": "p-66",
+    "category": "Summarizing and closing",
+    "text": "In short…",
+    "example": "In short, consistency makes practice easier."
+  },
+  {
+    "id": "p-67",
+    "category": "Summarizing and closing",
+    "text": "The key takeaway is…",
+    "example": "The key takeaway is to listen before responding."
+  },
+  {
+    "id": "p-68",
+    "category": "Summarizing and closing",
+    "text": "What I'd suggest next is…",
+    "example": "What I'd suggest next is a short trial."
+  },
+  {
+    "id": "p-69",
+    "category": "Summarizing and closing",
+    "text": "Before we wrap up…",
+    "example": "Before we wrap up, let's confirm the next steps."
+  },
+  {
+    "id": "p-70",
+    "category": "Summarizing and closing",
+    "text": "So, the next step is…",
+    "example": "So, the next step is to gather feedback."
+  },
+  {
+    "id": "p-71",
+    "category": "Professional communication",
+    "text": "For context…",
+    "example": "For context, we started this project last month."
+  },
+  {
+    "id": "p-72",
+    "category": "Professional communication",
+    "text": "My understanding is…",
+    "example": "My understanding is that the scope has changed."
+  },
+  {
+    "id": "p-73",
+    "category": "Professional communication",
+    "text": "I'd appreciate your feedback on…",
+    "example": "I'd appreciate your feedback on this draft."
+  },
+  {
+    "id": "p-74",
+    "category": "Professional communication",
+    "text": "Could we align on…?",
+    "example": "Could we align on the main priorities?"
+  },
+  {
+    "id": "p-75",
+    "category": "Professional communication",
+    "text": "I'll follow up with…",
+    "example": "I'll follow up with a short summary."
+  },
+  {
+    "id": "p-76",
+    "category": "Professional communication",
+    "text": "Here's what I propose…",
+    "example": "Here's what I propose: a two-week pilot."
+  }
+]

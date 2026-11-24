@@ -28,6 +28,7 @@ export default function QuestionsView({
   userId = 'guest',
   onPractice,
   onPracticeMedia,
+  onOpenLibrary,
 }) {
   const reduced = useReducedMotion();
   const {
@@ -162,6 +163,7 @@ export default function QuestionsView({
           </div>
         </header>
 
+        <button type="button" className="btn btn-outline btn-sm" onClick={onOpenLibrary}><BookOpen size={15}/> Full question library & daily goals</button>
         <AnimatedNavGroup className="academy-tabs" ariaLabel="Question Academy views" items={TABS.map(value=>({value,label:value}))} value={tab} onChange={setTab} activeClassName="is-active" rounded={false} scroll/>
         {!connected && (
           <div className="academy-status-note" role="status">
