@@ -4,13 +4,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
-  BookOpen,
-  CheckCircle2,
   ChevronDown,
   Clock3,
-  Target,
   Headphones,
-  Lightbulb,
   LockKeyhole,
   Mic2,
   Menu,
@@ -40,125 +36,9 @@ import CommunicationLogoLoop from '../components/landing/CommunicationLogoLoop.j
 import VoicePill from '../components/landing/VoicePill.jsx';
 import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 
-const highlights = [
-  {
-    icon: Video,
-    heading: 'Video Studio',
-    text: 'Practice in front of your camera. Replay and review how you deliver each idea.',
-  },
-  {
-    icon: Mic2,
-    heading: 'Voice Recorder',
-    text: 'Keep the camera off and work on articulation, pacing and vocal clarity.',
-  },
-  {
-    icon: Target,
-    heading: 'Focused Coach',
-    text: 'Pick one improvement target and follow an actionable speaking drill.',
-  },
-  {
-    icon: BookOpen,
-    heading: 'Daily Vocabulary',
-    text: 'Hear useful words, make your own sentences and revisit them.',
-  },
-  {
-    icon: Lightbulb,
-    heading: 'Speaking Topics',
-    text: 'Explore conversation prompts and talk through them for five minutes.',
-  },
-  {
-    icon: TrendingUp,
-    heading: 'Progress & Insights',
-    text: 'Review your own sessions and track your practice over time.',
-  },
-];
+import { highlights, landingLinks, questions } from '../config/landingContent.js';
 
-const landingLinks = [
-  { value: 'landing-features', label: 'Platform' },
-  { value: 'landing-experience', label: 'Experience' },
-  { value: 'landing-pipeline', label: 'How it works' },
-  { value: 'landing-faq', label: 'FAQ' },
-];
-
-const questions = [
-  {
-    q: 'Do I need a camera to practice?',
-    a: 'No. Munnicato has a dedicated voice-only recorder as well as the video studio.',
-  },
-  {
-    q: 'Where are recordings stored?',
-    a: 'Approved users save their recordings privately in their connected Google Drive account.',
-  },
-  {
-    q: 'Is AI transcription always enabled?',
-    a: 'No. AI transcription and speech feedback are optional and require your consent on the recording.',
-  },
-  {
-    q: 'Can anyone open the private workspace?',
-    a: 'The studio requires a Google account authorized for the Munnicato workspace. The public landing page does not expose your recordings.',
-  },
-];
-
-function useReveal(reduced) {
-  return {
-    initial: reduced ? false : { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.16 },
-    transition: { duration: reduced ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] },
-  };
-}
-function SectionIntro({ overline, title, text, icon: Icon }) {
-  return (
-    <div className="ml-section-intro">
-      <span className="ml-kicker">
-        {Icon && <Icon size={15} aria-hidden="true" />}
-        {overline}
-      </span>
-      <h2>{title}</h2>
-      <p>{text}</p>
-    </div>
-  );
-}
-function ShowcaseFeature({
-  overline,
-  title,
-  text,
-  features,
-  children,
-  reverse = false,
-  id,
-  illustrationLabel,
-}) {
-  const reduced = useReducedMotion();
-  const reveal = useReveal(reduced);
-  return (
-    <section
-      id={id}
-      className={'ml-feature-row' + (reverse ? ' is-reverse' : '')}
-      aria-label={overline}
-    >
-      <motion.div {...reveal} className="ml-feature-copy">
-        <span className="ml-kicker">
-          <span className="ml-kicker-line" />
-          {overline}
-        </span>
-        <h2>{title}</h2>
-        <p>{text}</p>
-        <ul className="ml-feature-list">
-          {features.map((point) => (
-            <li key={point}>
-              <CheckCircle2 size={16} aria-hidden="true" />
-              {point}
-            </li>
-          ))}
-        </ul>
-      </motion.div>
-      <motion.div {...reveal} className="ml-feature-visual" aria-label={illustrationLabel}>
-        {children}
-      </motion.div>
-    </section>
-  );
-}
+import { useReveal, SectionIntro, ShowcaseFeature } from '../components/landing/LandingSections.jsx';
 
 export default function LandingPage({
   onOpenWorkspace,

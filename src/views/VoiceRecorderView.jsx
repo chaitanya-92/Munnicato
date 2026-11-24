@@ -3,8 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   AlertCircle,
   CheckCircle2,
-  AudioLines,
-  Clock3,
   CloudUpload,
   Headphones,
   Mic2,
@@ -20,6 +18,7 @@ import { uploadRecordingDirect } from '../lib/directUpload.js';
 import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
+import VoiceStudioHeader from '../features/voice/VoiceStudioHeader.jsx';
 import {
   FadeContent,
   LiveVoiceWave,
@@ -194,33 +193,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   return (
     <section className="voice-capsule-page w-full" aria-label="Voice Recorder">
       <FadeContent className="voice-capsule-shell">
-        <header className="voice-capsule-header">
-          <div className="voice-capsule-header-title">
-            <span className="voice-capsule-header-icon">
-              <AudioLines size={23} strokeWidth={1.7} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="voice-capsule-kicker">MUNNICATO / AUDIO STUDIO</p>
-              <h1>Voice Capsule Studio</h1>
-              <p>A focused space to capture, review and refine your voice.</p>
-            </div>
-          </div>
-          <div className="voice-capsule-header-status">
-            <span className={'voice-capsule-status-chip' + (recording ? ' is-live' : '')}>
-              {busy || uploadIssue || uploadSucceeded ? (
-                <StatusMark status={workflowStatus} label={statusText} />
-              ) : (
-                <>
-                  <span className="voice-capsule-status-dot" aria-hidden="true" />
-                  <span>{statusText}</span>
-                </>
-              )}
-            </span>
-            <span className="voice-capsule-time-chip">
-              <Clock3 size={15} aria-hidden="true" /> Five-minute session
-            </span>
-          </div>
-        </header>
+        <VoiceStudioHeader {...{ recording, busy, uploadIssue, uploadSucceeded, workflowStatus, statusText }} />
 
         {topicTitle || practice?.prompt ? (
           <div className="voice-capsule-prompt" role="note">

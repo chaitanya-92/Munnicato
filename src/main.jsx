@@ -30,6 +30,7 @@ import './styles/learning-studio-floating.css';
 import './styles/atlas-viewport-scrollbars.css';
 import './styles/question-coaching-premium.css';
 import './styles/media-workspaces.css';
+import './styles/pronunciation-studio.css';
 
 const container = document.getElementById('root');
 
