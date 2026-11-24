@@ -1,3 +1,4 @@
+import '../styles/pronunciation-studio.css';
 import React, { useState } from 'react';
 import { AudioLines } from 'lucide-react';
 import { SOUND_LESSONS, PRONUNCIATION_SOURCES } from '../config/pronunciation.js';

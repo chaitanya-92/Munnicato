@@ -9,10 +9,8 @@ import {
   TIMER_TICK_MS,
 } from '../config/mediaCapture.js';
 import { request } from '../lib/api.js';
-import { uploadRecordingDirect } from '../lib/directUpload.js';
-import { measureAudioBlob } from '../lib/audioAnalysis.js';
-import { verifyPlayableVideoBlob } from '../lib/mediaValidation.js';
 import useBlobUrl from './useBlobUrl.js';
+import { createElapsedStore } from '../lib/elapsedStore.js';
 
 export default function useVideoStudio({
   status,
@@ -41,6 +39,7 @@ export default function useVideoStudio({
     [cameraId, setCameraId] = useState(''),
     [micId, setMicId] = useState(''),
     [cameraBusy, setCameraBusy] = useState(false);
+  const [timer] = useState(createElapsedStore);
   const cameraGeneration = useRef(0);
   const recordingActive = useRef(false);
   const player = useRef(),
@@ -135,6 +134,9 @@ export default function useVideoStudio({
     if (!recordingActive.current) return;
     recordingActive.current = false;
     clearInterval(interval.current);
+    const finalElapsed = Math.min(duration, Math.floor((Date.now() - startAt.current) / 1000));
+    timer.set(finalElapsed);
+    setSeconds(finalElapsed);
     setPhase('processing');
     if (videoRec.current?.state === 'recording') videoRec.current.stop();
     if (audioRec.current?.state === 'recording') audioRec.current.stop();
@@ -206,11 +208,12 @@ export default function useVideoStudio({
       vr.start(RECORDER_CHUNK_MS);
       ar.start(RECORDER_CHUNK_MS);
       startAt.current = Date.now();
+      timer.set(0);
       setSeconds(0);
       setPhase('recording');
       interval.current = setInterval(() => {
         const elapsed = Math.floor((Date.now() - startAt.current) / 1000);
-        setSeconds(Math.min(duration, elapsed));
+        timer.set(Math.min(duration, elapsed));
         if (elapsed >= duration) finish();
       }, TIMER_TICK_MS);
     } catch (cause) {
@@ -269,7 +272,9 @@ export default function useVideoStudio({
     fd.append('duration', String(seconds || duration));
     fd.append('aiConsent', aiConsent ? 'true' : 'false');
     try {
+      const { measureAudioBlob } = await import('../lib/audioAnalysis.js');
       if (!isAudioOnly) {
+        const { verifyPlayableVideoBlob } = await import('../lib/mediaValidation.js');
         setMessage('Checking that your video can play before upload…');
         await verifyPlayableVideoBlob(videoBlob);
       }
@@ -277,7 +282,7 @@ export default function useVideoStudio({
       const measurement = await measureAudioBlob(audioBlob);
       if (measurement) fd.append('audioAnalysis', JSON.stringify(measurement));
       const saved = import.meta.env.PROD
-        ? await uploadRecordingDirect({
+        ? await (await import('../lib/directUpload.js')).uploadRecordingDirect({
             blob: isAudioOnly ? audioBlob : videoBlob,
             kind: isAudioOnly ? 'audio' : 'video',
             title: sessionTitle,
@@ -337,6 +342,7 @@ export default function useVideoStudio({
     stream,
     setStream,
     seconds,
+    timer,
     videoBlob,
     exportKind,
     editing,

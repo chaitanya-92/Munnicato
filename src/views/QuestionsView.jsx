@@ -1,3 +1,4 @@
+import '../styles/question-coaching-premium.css';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { BookOpen, History, Info, X } from 'lucide-react';

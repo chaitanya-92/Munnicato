@@ -90,7 +90,7 @@ export default function App() {
     remove,
     confirmDelete,
     invalidateLibrary,
-  } = useRecordingLibrary({ setError, setMessage });
+  } = useRecordingLibrary({ view, setError, setMessage });
   const {
     learningSettings,
     learningDraft,
@@ -126,6 +126,7 @@ export default function App() {
     phase,
     stream,
     seconds,
+    timer,
     videoBlob,
     exportKind,
     editing,
@@ -400,6 +401,7 @@ export default function App() {
                   stream,
                   player,
                   seconds,
+                  timer,
                   duration,
                   openCamera,
                   start,

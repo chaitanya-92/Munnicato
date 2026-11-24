@@ -1,3 +1,4 @@
+import '../styles/question-coaching-premium.css';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
 import { COACH_EXERCISES, getCoachFocus } from '../config/coaching.js';

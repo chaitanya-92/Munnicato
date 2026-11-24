@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { needsRecordingLibrary } from '../config/recordingRoutes.js';
 import { request } from '../lib/api.js';
 
-export default function useRecordingLibrary({ setError, setMessage }) {
+export default function useRecordingLibrary({ view, setError, setMessage }) {
   const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
@@ -12,75 +13,70 @@ export default function useRecordingLibrary({ setError, setMessage }) {
     [loadingRecords, setLoadingRecords] = useState(true);
   const [selected, setSelected] = useState(null);
   const libraryRequestId = useRef(0);
+  const statusRequestId = useRef(0);
+  const loadedAccount = useRef(null);
+  const account = useRef(null);
 
   const load = async () => {
-    // StrictMode can start this request twice. Only the newest request may
-    // update library state, including when an earlier request finishes last.
-    const requestId = ++libraryRequestId.current;
-    const isCurrent = () => requestId === libraryRequestId.current;
-    setLoadingRecords(true);
+    const requestId = ++statusRequestId.current;
     try {
       const data = await request('/api/status');
-      if (!isCurrent()) return;
-      setStatus(data);
-      if (data.connected) {
-        try {
-          const recordings = await request('/api/recordings');
-          if (isCurrent()) {
-            setRecords(recordings);
-            setLibraryError('');
-          }
-        } catch (e) {
-          if (isCurrent()) {
-            // A failed Refresh should not erase recordings already fetched.
-            setLibraryError(
-              'Your recordings could not be loaded. Check storage configuration or retry.',
-            );
-          }
-        }
-      } else if (isCurrent()) {
+      if (requestId !== statusRequestId.current) return;
+      const nextAccount = data.connected ? data.user?.id || 'connected' : null;
+      if (account.current !== nextAccount) {
+        libraryRequestId.current++;
+        loadedAccount.current = null;
+        account.current = nextAccount;
         setRecords([]);
+        setSelected(null);
         setLibraryError('');
+        setLoadingRecords(Boolean(nextAccount));
       }
-    } catch (e) {
-      if (isCurrent()) {
-        setStatus({ connected: false, oauthConfigured: false });
-        setError(
-          import.meta.env.PROD
-            ? 'Munnicato is temporarily unavailable. Please try again shortly.'
-            : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.',
-        );
-        setLibraryError('');
-      }
-    } finally {
-      if (isCurrent()) setLoadingRecords(false);
+      if (!nextAccount) setLoadingRecords(false);
+      setStatus(data);
+    } catch {
+      if (requestId !== statusRequestId.current) return;
+      libraryRequestId.current++;
+      account.current = null;
+      loadedAccount.current = null;
+      setRecords([]);
+      setSelected(null);
+      setStatus({ connected: false, oauthConfigured: false });
+      setLoadingRecords(false);
+      setLibraryError('');
+      setError(import.meta.env.PROD
+        ? 'Munnicato is temporarily unavailable. Please try again shortly.'
+        : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.');
     }
   };
-  // Manual Refresh only re-queries the library. Session status is already
-  // known; re-check it only if the recording request reports expired auth.
+
   const refreshRecords = async () => {
     if (!status?.connected) return load();
+    const owner = account.current;
     const requestId = ++libraryRequestId.current;
     setLoadingRecords(true);
     try {
       const recordings = await request('/api/recordings');
-      if (requestId === libraryRequestId.current) {
-        setRecords(recordings);
-        setLibraryError('');
-      }
+      if (requestId !== libraryRequestId.current || account.current !== owner) return;
+      setRecords(recordings);
+      loadedAccount.current = owner;
+      setLibraryError('');
     } catch (cause) {
-      if (requestId !== libraryRequestId.current) return;
+      if (requestId !== libraryRequestId.current || account.current !== owner) return;
       if (cause.httpStatus === 401 || cause.httpStatus === 403) {
         await load();
-        return;
+        if (account.current !== owner) return;
       }
-      setLibraryError(
-        'Unable to refresh recordings. Your previously loaded sessions are still available.',
-      );
+      setLibraryError('Unable to refresh recordings. Your previously loaded sessions are still available.');
     } finally {
       if (requestId === libraryRequestId.current) setLoadingRecords(false);
     }
   };
+
+  useEffect(() => {
+    if (!status?.connected || !needsRecordingLibrary(view) || loadedAccount.current === account.current) return;
+    void refreshRecords();
+  }, [view, status?.connected, status?.user?.id]);
 
   const editSavedRecording = (record) => {
     setSelected(null);
@@ -122,7 +118,10 @@ export default function useRecordingLibrary({ setError, setMessage }) {
   };
 
   function invalidateLibrary() {
+    statusRequestId.current += 1;
     libraryRequestId.current += 1;
+    account.current = null;
+    loadedAccount.current = null;
     setLoadingRecords(false);
     setRecords([]);
     setLibraryError('');

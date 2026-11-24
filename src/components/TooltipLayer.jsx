@@ -66,8 +66,10 @@ export default function TooltipLayer() {
         setTip(null);
       }
     };
+    let frame = 0;
     const refresh = () => {
-      if (active.current) updatePosition(active.current);
+      if (!active.current || frame) return;
+      frame = requestAnimationFrame(() => { frame = 0; if (active.current) updatePosition(active.current); });
     };
 
     document.addEventListener('mouseover', show, true);
@@ -77,6 +79,7 @@ export default function TooltipLayer() {
     window.addEventListener('resize', refresh, { passive: true });
     window.addEventListener('scroll', refresh, { capture: true, passive: true });
     return () => {
+      if (frame) cancelAnimationFrame(frame);
       document.removeEventListener('mouseover', show, true);
       document.removeEventListener('mouseout', hide, true);
       document.removeEventListener('focusin', show, true);

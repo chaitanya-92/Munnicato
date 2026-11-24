@@ -1,14 +1,10 @@
-import React from 'react';
-import StudioView from '../../views/StudioView.jsx';
-import InsightsView from '../../views/InsightsView.jsx';
-import RecordingsView from '../../views/RecordingsView.jsx';
-import VoiceRecorderView from '../../views/VoiceRecorderView.jsx';
-import VocabularyView from '../../views/VocabularyView.jsx';
-import SettingsView from '../../views/SettingsView.jsx';
-const CoachView = React.lazy(() => import('../../views/CoachView.jsx'));
-const PronunciationView = React.lazy(() => import('../../views/PronunciationView.jsx'));
-const QuestionsView = React.lazy(() => import('../../views/QuestionsView.jsx'));
-const SpeakingTopicsView = React.lazy(() => import('../../views/SpeakingTopicsView.jsx'));
+import React, { useSyncExternalStore } from 'react';
+import { StudioView, VoiceRecorderView, InsightsView, RecordingsView, VocabularyView, SettingsView, CoachView, PronunciationView, QuestionsView, SpeakingTopicsView } from '../../config/workspaceRoutes.js';
+
+function LiveStudio({ timer, seconds, phase, ...props }) {
+  const elapsed = useSyncExternalStore(timer.subscribe, timer.getSnapshot, timer.getSnapshot);
+  return <StudioView {...props} phase={phase} seconds={phase === 'recording' ? elapsed : seconds} />;
+}
 export default function WorkspaceRoutes({ navigation, session, studio, preferences, library }) {
   const { view, navigate, logout } = navigation;
   const {
@@ -34,6 +30,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     stream,
     player,
     seconds,
+    timer,
     duration,
     openCamera,
     start,
@@ -102,7 +99,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
   return (
     <>
       {view === 'studio' && (
-        <StudioView
+        <LiveStudio
+          timer={timer}
           status={status}
           cameraBusy={cameraBusy}
           cameraError={

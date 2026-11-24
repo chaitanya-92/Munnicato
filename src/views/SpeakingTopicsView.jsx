@@ -1,3 +1,5 @@
+import '../styles/conversation-atlas.css';
+import '../styles/atlas-viewport-scrollbars.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LayoutGroup, useReducedMotion } from 'motion/react';
 import { ArrowRight, Bookmark, Search, SlidersHorizontal, X } from 'lucide-react';

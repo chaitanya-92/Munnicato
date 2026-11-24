@@ -1,0 +1,37 @@
+import { lazy } from 'react';
+const loaders = {
+  'studio': () => import('../views/StudioView.jsx'),
+  'voice': () => import('../views/VoiceRecorderView.jsx'),
+  'insights': () => import('../views/InsightsView.jsx'),
+  'recordings': () => import('../views/RecordingsView.jsx'),
+  'vocabulary': () => import('../views/VocabularyView.jsx'),
+  'settings': () => import('../views/SettingsView.jsx'),
+  'coach': () => import('../views/CoachView.jsx'),
+  'pronunciation': () => import('../views/PronunciationView.jsx'),
+  'questions': () => import('../views/QuestionsView.jsx'),
+  'topics': () => import('../views/SpeakingTopicsView.jsx'),
+};
+const promises = new Map();
+export function loadWorkspaceRoute(id) {
+  const route = id === 'audio-recordings' ? 'recordings' : id;
+  if (!loaders[route]) return Promise.resolve(null);
+  if (!promises.has(route)) {
+    const promise = loaders[route]().catch((error) => { promises.delete(route); throw error; });
+    promises.set(route, promise);
+  }
+  return promises.get(route);
+}
+export function prefetchWorkspaceRoute(id) {
+  if (typeof navigator !== 'undefined' && (navigator.connection?.saveData || /(^|-)2g$/.test(navigator.connection?.effectiveType || ''))) return;
+  void loadWorkspaceRoute(id).catch(() => {});
+}
+export const StudioView = lazy(() => loadWorkspaceRoute('studio'));
+export const VoiceRecorderView = lazy(() => loadWorkspaceRoute('voice'));
+export const InsightsView = lazy(() => loadWorkspaceRoute('insights'));
+export const RecordingsView = lazy(() => loadWorkspaceRoute('recordings'));
+export const VocabularyView = lazy(() => loadWorkspaceRoute('vocabulary'));
+export const SettingsView = lazy(() => loadWorkspaceRoute('settings'));
+export const CoachView = lazy(() => loadWorkspaceRoute('coach'));
+export const PronunciationView = lazy(() => loadWorkspaceRoute('pronunciation'));
+export const QuestionsView = lazy(() => loadWorkspaceRoute('questions'));
+export const SpeakingTopicsView = lazy(() => loadWorkspaceRoute('topics'));
