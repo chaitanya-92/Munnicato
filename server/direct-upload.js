@@ -246,9 +246,11 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
       // Only a valid, non-empty transcript can enter the recording library.
       const speech=pending.kind==='video'?req.file:{buffer:Buffer.from((await drive.files.get({fileId,alt:'media'},{responseType:'arraybuffer',timeout:60000,maxContentLength:MAX_SPEECH_BYTES+1024})).data),mimetype:pending.mime};
       validateSpeechAudio(speech);
+      console.info('Direct upload confirmed; starting required transcription:',pending.kind);
       Object.assign(record,await transcribeAudio(speech,pending.duration),{analysisStatus:'pending',analysisError:'Transcript saved. Coaching feedback is being prepared.'});
       try {
         await firestoreLibrary.add(uid, record);
+        console.info('Required transcript persisted');
       } catch (error) {
         if (error.code !== 6 && error.code !== 'already-exists') throw error;
         const existing = await firestoreLibrary.recording(uid, uploadId);

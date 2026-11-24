@@ -80,7 +80,7 @@ function Transcript({ record, onSeek }) {
           <FileText size={24} className="text-primary" />
           <strong>No transcript available</strong>
           <p>
-            {record.analysisError || 'This older session has no saved transcript. New recordings require transcription before saving.'}
+            {record.analysisError || 'This session has no saved transcript. Use Generate transcript & feedback to recover it without recording again.'}
           </p>
         </div>
       )}

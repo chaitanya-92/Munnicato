@@ -103,7 +103,7 @@ function recordChunks(recorder) {
  */
 export async function exportEditedMedia(input, options, onProgress = () => {}) {
   if (!input?.size) throw new Error('Record a video before opening the editor.');
-  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream || !window.AudioContext) {
+  if (!window.MediaRecorder || (!options.audioOnly && !HTMLCanvasElement.prototype.captureStream) || !window.AudioContext) {
     throw new Error('This browser does not support local editing. Try the latest Chrome.');
   }
   const videoMime = chooseMime(VIDEO_MIMES);
@@ -207,7 +207,7 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
 
     recorder = new MediaRecorder(outputStream, {
       mimeType: audioOnly ? audioMime : videoMime,
-      ...(audioOnly ? {} : { videoBitsPerSecond: 1700000 }),
+      ...(audioOnly ? {audioBitsPerSecond:48000} : { videoBitsPerSecond: 1700000 }),
     });
     const exported = recordChunks(recorder);
 

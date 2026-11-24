@@ -25,6 +25,7 @@ export function classifyFirestoreError(error) {
       error:
         'Firestore access was denied. Verify the server service-account permissions for the configured Firebase project.',
     };
+  if ([4,14,'4','14','DEADLINE_EXCEEDED','UNAVAILABLE'].includes(code)) return {status:503,code:'FIRESTORE_TEMPORARILY_UNAVAILABLE',error:'The practice database is temporarily unavailable. Keep your recording and retry. Do not discard the local copy.'};
   if (code === 16 || code === '16')
     return {
       status: 503,

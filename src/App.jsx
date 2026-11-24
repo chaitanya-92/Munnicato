@@ -583,6 +583,7 @@ export default function App() {
           applyVideoEdit,
           selected,
           setSelected,
+          upsertRecording,
           confirmDelete,
           editSavedRecording,
           editingRecord,

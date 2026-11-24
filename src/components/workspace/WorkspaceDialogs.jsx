@@ -17,6 +17,7 @@ export default function WorkspaceDialogs({
   applyVideoEdit,
   selected,
   setSelected,
+  upsertRecording,
   confirmDelete,
   editSavedRecording,
   editingRecord,
@@ -56,6 +57,7 @@ export default function WorkspaceDialogs({
         <RecordingDetails
           key={selected.id}
           record={selected}
+          onUpdate={record=>{upsertRecording(record);setSelected(record);}}
           close={() => setSelected(null)}
           remove={confirmDelete}
           edit={editSavedRecording}

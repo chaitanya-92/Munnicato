@@ -1,5 +1,7 @@
 import { PanelRow } from './ui/Panel.jsx';
-import React from 'react';
+import React,{useState,useRef} from 'react';
+import ConsentField from './ui/ConsentField.jsx';
+import {recoverTranscript} from '../lib/recoverTranscript.js';
 import {
   AlertCircle,
   CheckCircle2,
@@ -40,7 +42,17 @@ function FeedbackGroup({ title, entries, positive = false }) {
   );
 }
 
-export default function RecordingDetails({ record, close, remove, edit }) {
+export default function RecordingDetails({ record, close, remove, edit, onUpdate }) {
+  const [consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[stage,setStage]=useState(''),[error,setError]=useState('');
+  const lock=useRef(false);
+  const needsTranscript=!record.transcript?.trim();
+  async function recover(){
+    if(lock.current||!consent)return;
+    lock.current=true;setBusy(true);setError('');
+    try{await recoverTranscript(record,setStage,onUpdate);}
+    catch(cause){setError(cause.message||'Could not complete transcript recovery. Try again.');}
+    finally{lock.current=false;setBusy(false);setStage('');}
+  }
   const audio = isAudioRecord(record);
   const score = totalScore(record.analysis);
   const metrics = record.metrics;
@@ -50,6 +62,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
     <AppModal
       label="Recording details"
       onClose={close}
+      locked={busy}
       className="recording-details-modal review-theater p-0"
       layoutId={'recording-review-' + record.id}
     >
@@ -71,6 +84,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
           aria-label="Close recording details"
           className="btn btn-ghost btn-square btn-sm shrink-0"
           onClick={close}
+          disabled={busy}
         >
           <X size={19} />
         </button>
@@ -78,6 +92,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
 
       <div className="recording-details-body review-theater-body">
         <div className="review-theater-player">
+          {(!record.analysis||needsTranscript)&&<section className="rounded-lg border border-base-300 bg-base-100 p-3 space-y-3" aria-label="Transcript recovery"><h4 className="font-semibold text-sm">{needsTranscript?'Recover missing transcript':'Generate communication feedback'}</h4><p className="text-xs">{needsTranscript?'Recover this saved recording without recording it again. Video audio is extracted on your device at playback speed before sending it to the configured speech provider. Keep this window open.':'Use the existing stored transcript without uploading audio again.'}</p><ConsentField className="flex items-start gap-2 text-xs" checked={consent} onChange={setConsent} disabled={busy} title="I agree to AI processing" description={needsTranscript?'Audio and transcript text are processed by Groq (or OpenAI if configured).':'Only the stored transcript is sent to the configured AI provider.'}/><button className="btn btn-primary btn-sm w-full" disabled={!consent||busy} onClick={recover}>{busy?'Working…':needsTranscript?'Generate transcript & feedback':'Retry analysis'}</button>{busy&&<div role="status" className="space-y-2"><progress className="progress progress-primary w-full"/><p className="text-xs">{stage}</p></div>}{error&&<p role="alert" className="text-error text-xs">{error}</p>}</section>}
           <RecordingReview record={record} />
         </div>
         <aside
@@ -96,7 +111,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
               </p>
             </div>
             <div className="flex flex-wrap gap-2 items-center">
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => edit(record)}>
+              <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => edit(record)}>
                 <Pencil size={14} /> Edit details
               </button>
               {record.driveUrl && (
@@ -221,6 +236,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
             <button
               type="button"
               className="btn btn-outline btn-error btn-sm"
+              disabled={busy}
               onClick={() => remove(record)}
             >
               <Trash2 size={15} /> Delete recording

@@ -46,8 +46,11 @@ export async function transcribeAudio(audio,duration){
  for(const [i,provider] of providers.entries()){
   try{
    const ai=new OpenAI(clientOptions(provider,50000));
+   console.info('Transcription request:',provider.name,provider.transcriptionModel);
    const result=await ai.audio.transcriptions.create({...transcriptionOptions(provider),file:await toFile(audio.buffer,'speech.'+recordingExtension(mime),{type:mime}),prompt:'Transcribe verbatim, preserving audible hesitation sounds, repetitions and filler expressions. Do not invent speech or correct grammar.'});
-   return {...transcriptFields(result,duration,provider.transcriptionModel),transcriptionProvider:provider.name};
+   const fields=transcriptFields(result,duration,provider.transcriptionModel);
+   console.info('Transcription succeeded:',provider.name);
+   return {...fields,transcriptionProvider:provider.name};
   }catch(error){
    if(error.publicTranscriptionError)throw error;
    last=error;
