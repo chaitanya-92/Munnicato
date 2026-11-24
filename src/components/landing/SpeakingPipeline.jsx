@@ -1,79 +1,17 @@
+import { Panel, PanelRow, PanelLabel } from '../ui/Panel.jsx';
+import { SPEAKING_PIPELINE_NODES as nodes, SPEAKING_PIPELINE_PATHS as paths } from '../../config/speakingPipeline.js';
 import React, { useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   AudioLines,
-  BookOpen,
   CheckCircle2,
-  Headphones,
-  Lightbulb,
-  Mic2,
   RotateCcw,
-  ShieldCheck,
   GitBranch,
 } from 'lucide-react';
 
 // Original Munnicato workflow visualisation. This is a marketing demonstration,
 // not a recording, backend job monitor or React Bits Pro implementation.
-const nodes = [
-  {
-    id: 'topic',
-    title: 'Pick a topic',
-    subtitle: 'A starting point',
-    detail:
-      'Choose a five-minute speaking topic, a coaching drill, or speak freely about something that matters to you.',
-    eyebrow: '01 / PREPARE',
-    icon: Lightbulb,
-    position: 'topic',
-  },
-  {
-    id: 'record',
-    title: 'Record your take',
-    subtitle: 'Voice or video',
-    detail:
-      'Give yourself five minutes to speak. Use the camera when you want to work on presence, or record audio to focus on your voice.',
-    eyebrow: '02 / CAPTURE',
-    icon: Mic2,
-    position: 'record',
-  },
-  {
-    id: 'replay',
-    title: 'Watch & listen',
-    subtitle: 'Replay privately',
-    detail:
-      'Return to a recording from your private library. Notice the pacing, clarity and structure of your actual delivery.',
-    eyebrow: '03 / REVISIT',
-    icon: Headphones,
-    position: 'replay',
-  },
-  {
-    id: 'reflect',
-    title: 'Reflect yourself',
-    subtitle: 'One useful takeaway',
-    detail:
-      'Pick one thing to improve next time. You do not need an AI score to make thoughtful, measurable progress.',
-    eyebrow: '04A / REFLECT',
-    icon: BookOpen,
-    position: 'reflect',
-  },
-  {
-    id: 'coach',
-    title: 'Optional AI feedback',
-    subtitle: 'Only with consent',
-    detail:
-      'If AI speech feedback is configured and you opt in, use it as an additional perspective. Otherwise, continue with your own review.',
-    eyebrow: '04B / OPTIONAL',
-    icon: ShieldCheck,
-    position: 'coach',
-  },
-];
-const paths = [
-  { id: 'topic-record', from: 'topic', to: 'record', d: 'M 258 215 C 274 215 305 215 324 215' },
-  { id: 'record-replay', from: 'record', to: 'replay', d: 'M 558 215 C 574 215 602 215 624 215' },
-  { id: 'replay-reflect', from: 'replay', to: 'reflect', d: 'M 858 215 C 897 215 898 116 936 116' },
-  { id: 'replay-coach', from: 'replay', to: 'coach', d: 'M 858 215 C 897 215 898 314 936 314' },
-];
-
 export default function SpeakingPipeline({ onOpenWorkspace }) {
   const reduced = useReducedMotion();
   const ref = useRef(null);
@@ -107,15 +45,13 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
             Watch your practice turn into progress. Select any stage to see how the journey works.
           </p>
         </motion.div>
-        <div
+        <Panel
           className={'ml-pipeline-surface' + (visible && !reduced ? ' ml-pipeline-running' : '')}
         >
-          <div className="ml-pipeline-topline">
-            <span className="ml-pipeline-topline-label">
-              <span className="ml-pipeline-live-dot" /> SPEAKING PRACTICE / FLOW
-            </span>
+          <PanelRow part="header" className="ml-pipeline-topline">
+            <PanelLabel className="ml-pipeline-topline-label"><span className="ml-pipeline-live-dot" aria-hidden="true"/> SPEAKING PRACTICE / FLOW</PanelLabel>
             <span className="ml-pipeline-example">ILLUSTRATIVE WORKFLOW</span>
-          </div>
+          </PanelRow>
           <div
             className="ml-pipeline-canvas"
             role="group"
@@ -187,7 +123,7 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
               </motion.button>
             ))}
           </div>
-          <div className="ml-pipeline-detail" aria-live="polite" aria-atomic="true">
+          <PanelRow part="detail" className="ml-pipeline-detail" aria-live="polite" aria-atomic="true">
             <AnimatePresence initial={false} mode="wait">
               <motion.div
                 key={selected.id}
@@ -214,16 +150,16 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
             >
               Try a session <ArrowRight size={16} aria-hidden="true" />
             </button>
-          </div>
-          <div className="ml-pipeline-footer">
+          </PanelRow>
+          <PanelRow part="footer" className="ml-pipeline-footer">
             <span>
               <AudioLines size={15} aria-hidden="true" /> Practice with video or just your voice
             </span>
             <span>
               <RotateCcw size={15} aria-hidden="true" /> Repeat at your own pace
             </span>
-          </div>
-        </div>
+          </PanelRow>
+        </Panel>
       </div>
     </section>
   );

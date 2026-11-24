@@ -1,0 +1,20 @@
+/* Shared panel geometry, not a second visual theme. */
+.ml-page{--ml-anchor-offset:104px}
+.ml-page .ml-pipeline-section{padding-block:clamp(52px,6vw,76px)}
+.ml-page .ml-pipeline-intro{margin:0 auto 28px}
+.ml-page .ml-pipeline-surface.muni-panel,.ml-page .ml-transform-frame.muni-panel,.ml-page .ml-parallax-widget.muni-panel{border:1px solid var(--muni-border);border-radius:16px;background:var(--muni-surface);box-shadow:var(--muni-shadow);overflow:hidden}
+.ml-page .ml-pipeline-surface .muni-panel-row,.ml-page .ml-transform-frame .muni-panel-row,.ml-page .ml-parallax-widget .muni-panel-row{padding-inline:var(--muni-panel-padding-x)}
+.ml-page .ml-pipeline-topline.muni-panel-row{padding-block:14px;font-size:11px;letter-spacing:.06em}
+.ml-page .ml-pipeline-canvas{background:var(--muni-surface);mask-image:none}
+.ml-page .ml-pipeline-node{min-height:116px}
+.ml-page .ml-pipeline-detail.muni-panel-row{padding-block:18px;min-height:122px;gap:var(--muni-panel-gap)}
+.ml-page .ml-pipeline-detail-copy>div{gap:6px}
+.ml-page .ml-pipeline-detail-copy p{color:var(--muni-muted-on-tint)}
+.ml-page .ml-pipeline-cta{flex:none;white-space:nowrap}
+.ml-page .ml-pipeline-footer.muni-panel-row{padding-block:13px;gap:12px}
+.ml-page .ml-transform-toolbar.muni-panel-row,.ml-page .ml-transform-bottom.muni-panel-row{padding-block:14px}
+.ml-page .ml-parallax-heading.muni-panel-row{padding-block:16px}
+.ml-page .ml-parallax-info.muni-panel-row{padding-block:20px}
+@media(max-width:980px){.ml-page .ml-pipeline-canvas{height:auto;padding:24px}.ml-page .ml-pipeline-node{min-height:106px}}
+@media(max-width:650px){.ml-page{--ml-anchor-offset:88px}.ml-page .ml-pipeline-intro{margin-bottom:24px}.ml-page .ml-pipeline-canvas{padding:16px}.ml-page .ml-pipeline-topline.muni-panel-row{font-size:10px;gap:8px}.ml-page .ml-pipeline-detail.muni-panel-row{align-items:stretch;flex-direction:column;min-height:0;padding-block:16px}.ml-page .ml-pipeline-cta{align-self:stretch}.ml-page .ml-pipeline-footer.muni-panel-row{align-items:flex-start;flex-direction:column}}
+@media(max-width:590px){.ml-page .ml-pipeline-node{min-height:88px}.ml-page .ml-pipeline-node-reflect::after{display:none}}

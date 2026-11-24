@@ -7,7 +7,7 @@
 }
 .ml-page
   :is(#landing-features, #landing-experience, #landing-faq, #landing-pipeline, #landing-transform) {
-  scroll-margin-top: 84px;
+  scroll-margin-top: var(--ml-anchor-offset, 104px);
 }
 
 /* Magic Transform — documents turn into a concise set of speaking outcomes. */
