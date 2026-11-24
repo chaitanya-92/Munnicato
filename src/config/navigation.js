@@ -58,7 +58,7 @@ export const NAV_ITEMS = [
   },
 ];
 
-export const isView = (name) => name === 'welcome' || NAV_ITEMS.some(({ id }) => id === name);
+export const isView = (name) => name === 'welcome' || name === 'admin' || NAV_ITEMS.some(({ id }) => id === name);
 
 export const NAV_GROUPS = [
   { label: 'Practice', items: ['daily-plan', 'studio', 'voice', 'coach', 'pronunciation', 'topics'] },

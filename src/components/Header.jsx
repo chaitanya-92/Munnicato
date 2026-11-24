@@ -11,6 +11,7 @@ import {
   Bell,
   Eye,
   BookOpen,
+  ShieldCheck,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
@@ -79,7 +80,7 @@ export default function Header({
           <span className="topbar-breadcrumb-divider" aria-hidden="true">
             /
           </span>
-          <span className="topbar-breadcrumb-page">{currentPage?.label || 'Studio'}</span>
+          <span className="topbar-breadcrumb-page">{view==='admin'?'Administration':currentPage?.label || 'Studio'}</span>
         </div>
       </div>
       <div className="navbar-center hidden lg:flex" />
@@ -104,6 +105,7 @@ export default function Header({
               <span className="header-connection-dot" aria-hidden="true" />
             </span>
             <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="profile-trigger" trigger={()=><ProfileAvatar person={person}/>} header={<><div className="profile-identity"><ProfileAvatar person={person} className="profile-identity-avatar"/><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
+              ...(status.admin===true?[{icon:ShieldCheck,label:'Admin dashboard',onClick:()=>navigate('admin')}]:[]),
               {icon:BookOpen,label:'Product walkthrough',disabled:tourDisabled,onClick:onOpenTour},
               {icon:Settings2,label:'Settings',onClick:openSettings},
               {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},

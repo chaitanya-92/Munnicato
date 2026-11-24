@@ -26,6 +26,9 @@ import { registerDailyPracticeRoutes } from './routes/daily-practice.js';
 import { registerDailyLearningRoutes } from './routes/daily-learning.js';
 import { registerQuestionAcademyRoutes } from './routes/question-academy.js';
 import { registerStoryRoutes } from './routes/stories.js';
+import { registerAdminRoutes } from './routes/admin.js';
+import { isAdmin, accountAccess } from './admin-policy.js';
+import { getAccount, observeAccount } from './account-directory.js';
 
 const onVercel = Boolean(process.env.VERCEL);
 const canonicalUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
@@ -100,16 +103,23 @@ const client = (req) => {
   });
   return c;
 };
-const guard = (req, res, next) =>
-  !req.session.user || !req.session.tokens
-    ? res.status(401).json({ error: 'Connect Google Drive first' })
-    : !approved(req.session.user.email)
-      ? res.status(403).json({ error: 'This Google account is not approved for Munnicato' })
-      : !firebaseConfigured()
-        ? res
-            .status(503)
-            .json({ error: 'Set up Firebase Firestore credentials in the backend .env first' })
-        : next();
+const guard = async (req,res,next) => {
+  if(!req.session.user||!req.session.tokens)return res.status(401).json({error:'Connect Google Drive first'});
+  if(!approved(req.session.user.email))return res.status(403).json({error:'This Google account is not approved for Munnicato'});
+  if(!firebaseConfigured())return res.status(503).json({error:'Set up Firebase Firestore credentials in the backend .env first'});
+  try{
+    const denied=accountAccess(await getAccount(req.session.user.id),req.session.authenticatedAt);
+    if(denied)return res.status(403).json({code:denied,error:denied==='ACCOUNT_SUSPENDED'?'This account is suspended. Contact Munnicato support.':'Your session expired. Sign in again.'});
+    next();
+  }catch(error){next(error);}
+};
+app.post('/api/activity',guard,async(req,res,next)=>{
+  try{
+    const result=await observeAccount(req.session.user,{authenticatedAt:req.session.authenticatedAt});
+    if(result.denied)return res.status(403).json({code:result.denied,error:'Account access changed. Sign in again.'});
+    res.json({ok:true});
+  }catch(error){next(error);}
+});
 app.get('/api/drive/readiness', guard, async (req, res) => {
   try {
     // This read-only probe checks the *user's OAuth Drive grant and the
@@ -130,19 +140,20 @@ app.get('/api/drive/readiness', guard, async (req, res) => {
   }
 });
 
-app.get('/api/status', (req, res) => {
-  const valid = !!(req.session.user && req.session.tokens && approved(req.session.user.email));
-  res.set('Cache-Control', 'no-store');
-  res.json({
-    connected: valid,
-    user: valid ? req.session.user : null,
-    oauthConfigured: configured(),
-    accessMode: ACCESS_MODE,
-    aiConfigured: !!process.env.OPENAI_API_KEY,
-    persistent: firebaseConfigured(),
-    storage: 'firestore',
-    modes: MODES,
-  });
+app.get('/api/status',async(req,res,next)=>{
+  let valid=!!(req.session.user&&req.session.tokens&&approved(req.session.user.email));
+  let accessError=null;
+  try{
+    if(valid&&firebaseConfigured()){
+      const result=await observeAccount(req.session.user,{authenticatedAt:req.session.authenticatedAt});
+      if(result.denied){valid=false;accessError=result.denied;}
+    }
+    res.set('Cache-Control','private,no-store').json({
+      connected:valid,user:valid?req.session.user:null,admin:valid&&isAdmin(req.session.user),
+      accessError,oauthConfigured:configured(),accessMode:ACCESS_MODE,aiConfigured:!!process.env.OPENAI_API_KEY,
+      persistent:firebaseConfigured(),storage:'firestore',modes:MODES
+    });
+  }catch(error){next(error);}
 });
 app.get('/auth/google', (req, res) => {
   const destination = safeDestination(req.query.next);
@@ -184,15 +195,16 @@ app.get('/auth/google/callback', async (req, res) => {
     const info = (await google.oauth2({ version: 'v2', auth: c }).userinfo.get()).data;
     if (!info.id || info.verified_email !== true || !approved(info.email))
       return res.redirect(home('not_approved', destination));
+    const authenticatedAt=Date.now();
+    const user={id:String(info.id),name:info.given_name||info.name||'Speaker',email:info.email,picture:info.picture,verifiedEmail:true};
+    if(!firebaseConfigured())return res.redirect(home('session_error',destination));
+    const observation=await observeAccount(user,{login:true,authenticatedAt});
+    if(observation.denied)return res.redirect(home('account_suspended',destination));
     req.session.regenerate((err) => {
       if (err) return res.redirect(home('session_error', destination));
       req.session.tokens = tokens;
-      req.session.user = {
-        id: String(info.id),
-        name: info.given_name || info.name || 'Speaker',
-        email: info.email,
-        picture: info.picture,
-      };
+      req.session.user=user;
+      req.session.authenticatedAt=authenticatedAt;
       req.session.save((saveErr) => res.redirect(saveErr ? home('session_error', destination) : frontend + '/#' + destination));
     });
   } catch (error) {
@@ -207,6 +219,7 @@ app.post('/api/logout', (req, res) =>
     res.json({ ok: true });
   }),
 );
+registerAdminRoutes(app, guard, frontend);
 registerSettingsRoutes(app, guard);
 registerDailyLearningRoutes(app, guard);
 registerDailyPracticeRoutes(app, guard);

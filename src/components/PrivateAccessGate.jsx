@@ -25,7 +25,7 @@ export default function PrivateAccessGate({ checking = false, error = '', status
             <HardDrive size={20} aria-hidden="true" />
             <span><strong>Your recordings, your Google Drive.</strong><br />Saved audio and video files live in your connected Drive. Practice history and feedback are stored separately; AI analysis is optional.</span>
           </div>
-          {error && <div className="private-access-error" role="alert">{error}</div>}
+          {(error||status?.accessError) && <div className="private-access-error" role="alert">{error||(status.accessError==='ACCOUNT_SUSPENDED'?'This account is suspended. Contact Munnicato support.':'Your session has expired. Sign in again.')}</div>}
           {checking ? (
             <div className="private-access-check" role="status"><LoaderCircle className="animate-spin" size={20} /> Checking your access…</div>
           ) : unavailable ? (

@@ -31,6 +31,7 @@ import { useUiSelector, useUiSetter } from './store/uiStore.js';
 // React Bits visuals are code-split: users do not download them in regular sidebar mode.
 // Learning routes are loaded only on first visit; the recording studio remains
 // in the startup bundle to keep camera and microphone launch instantaneous.
+const AdminView = React.lazy(()=>import('./views/AdminView.jsx'));
 const DockNavigation = React.lazy(() => import('./components/reactbits/DockNavigation.jsx'));
 
 export default function App() {
@@ -190,6 +191,18 @@ export default function App() {
   const prefersReduced = useReducedMotion();
 
   useToastTimeout(error, message, setError, setMessage);
+  useEffect(()=>{
+    if(!status?.connected)return;
+    let alive=true,inFlight=false,last=0;
+    const heartbeat=async()=>{
+      if(!alive||inFlight||document.visibilityState!=='visible'||Date.now()-last<4*60*1000)return;
+      last=Date.now();inFlight=true;
+      try{await request('/api/activity',{method:'POST'});}catch(cause){if(alive&&(cause.httpStatus===401||cause.httpStatus===403))void load();}finally{inFlight=false;}
+    };
+    const interval=window.setInterval(heartbeat,5*60*1000);
+    document.addEventListener('visibilitychange',heartbeat);
+    return()=>{alive=false;window.clearInterval(interval);document.removeEventListener('visibilitychange',heartbeat);};
+  },[status?.connected,status?.user?.id]);
   useEffect(() => {
     if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing)
       return;
@@ -332,7 +345,7 @@ export default function App() {
   // The public landing view is static marketing content, not the private workspace.
   // Anonymous visitors get only a marketing page at the root URL; protected
   // workspace routes still require the existing invite-only access gate.
-  const practiceBlocked = !status?.connected || voiceBusy || saving || cameraBusy || phase !== 'idle' || editing || deleting || mobileNavOpen || Boolean(practiceChoice || selected || pendingDelete || editingRecord);
+  const practiceBlocked = view==='admin' || !status?.connected || voiceBusy || saving || cameraBusy || phase !== 'idle' || editing || deleting || mobileNavOpen || Boolean(practiceChoice || selected || pendingDelete || editingRecord);
   const showLanding =
     view === 'welcome' ||
     (import.meta.env.PROD && status !== null && !status?.connected && !window.location.hash);
@@ -341,6 +354,7 @@ export default function App() {
   if (import.meta.env.PROD && !status?.connected) {
     return <PrivateAccessGate checking={status === null} error={error} status={status} destination={view} retry={load} />;
   }
+  if(view==='admin') return <div data-theme={theme}><React.Suspense fallback={<ProductLoader label="Preparing administration"/>}>{status?.admin===true?<AdminView onExit={()=>navigate('studio')} onLogout={logout}/>:<main className="p-6 max-w-lg mx-auto"><h1 className="text-xl font-semibold">Administrator access required</h1><p className="my-3">This area is available only to authorized administrators.</p><button className="btn btn-primary" onClick={()=>navigate('studio')}>Back to workspace</button><a className="btn btn-ghost" href="/auth/google?next=admin">Sign in with another account</a></main>}</React.Suspense></div>;
   return (
     <div
       data-theme={theme}

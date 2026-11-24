@@ -1,0 +1,7 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // This application uses Firebase Admin SDK on the server, not client access.
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,4 +1,5 @@
 export const AUTH_ERRORS = {
+  account_suspended: 'This account is suspended. Contact Munnicato support.',
   not_approved: 'This Google account cannot access this workspace. Try another account or contact the operator.',
   no_approved_emails: 'Registration is not currently open. Please contact the operator.',
   oauth_unconfigured: 'Google sign-in is temporarily unavailable. Please try again later.',

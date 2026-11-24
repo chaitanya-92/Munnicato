@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const ACCESS_MODE = process.env.ACCESS_MODE === 'public' ? 'public' : 'invite';
-const WORKSPACE_ROUTES = new Set(['daily-plan','studio','voice','coach','pronunciation','topics','vocabulary','questions','insights','recordings','audio-recordings','settings']);
+const WORKSPACE_ROUTES = new Set(['admin','daily-plan','studio','voice','coach','pronunciation','topics','vocabulary','questions','insights','recordings','audio-recordings','settings']);
 export function safeDestination(value) {
   return typeof value === 'string' && WORKSPACE_ROUTES.has(value) ? value : 'studio';
 }
