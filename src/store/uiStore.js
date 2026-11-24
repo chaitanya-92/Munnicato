@@ -2,7 +2,8 @@ import { createStore } from 'redux';
 import { useCallback, useSyncExternalStore } from 'react';
 import { isView } from '../config/navigation.js';
 
-export const THEMES = ['munnicato', 'munnicato-light'];
+import { THEME_IDS, applyDocumentTheme } from '../lib/themePreference.js';
+export const THEMES = THEME_IDS;
 
 function initialState() {
   const safeRead = (storageName, key) => {
@@ -125,7 +126,7 @@ if (typeof window !== 'undefined') {
       try {
         window.localStorage.setItem('munnicato-theme', next.theme);
       } catch {}
-      document.documentElement.setAttribute('data-theme', next.theme);
+      applyDocumentTheme(next.theme);
     }
     if (next.tooltipEnabled !== previous.tooltipEnabled) {
       try {
@@ -152,5 +153,5 @@ if (typeof window !== 'undefined') {
     }
     previous = next;
   });
-  document.documentElement.setAttribute('data-theme', previous.theme);
+  if (window.location.hash && window.location.hash !== '#welcome') applyDocumentTheme(previous.theme);
 }

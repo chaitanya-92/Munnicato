@@ -1,0 +1,63 @@
+/* Semantic design system. DaisyUI owns core colors and existing theme IDs. */
+:root, [data-theme="munnicato"] {
+  --muni-page: #111D19;
+  --muni-elevated: #2B3A31;
+  --muni-muted: #A0B6AA;
+  --muni-hover: #A8D8BA;
+  --muni-input: #182720;
+  --muni-chart-secondary: #B2B899;
+  --muni-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+[data-theme="munnicato-light"] {
+  --muni-page: #F3F6F0;
+  --muni-elevated: #FFFFFF;
+  --muni-muted: #61736B;
+  --muni-hover: #245A49;
+  --muni-input: #FFFFFF;
+  --muni-chart-secondary: #697D4C;
+  --muni-shadow: 0 4px 16px rgb(27 47 40 / 5%);
+}
+:root, [data-theme] {
+  --muni-font-sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --muni-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  --muni-text: var(--color-base-content);
+  --muni-surface: var(--color-base-100);
+  --muni-surface-secondary: var(--color-base-200);
+  --muni-border: var(--color-base-300);
+  --muni-accent: var(--color-primary);
+  --muni-accent-muted: var(--color-accent);
+  --muni-on-accent: var(--color-primary-content);
+  --muni-selected: var(--color-secondary);
+  --muni-focus: var(--color-primary);
+  --muni-hover-surface: color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100));
+  --muni-control-border: color-mix(in srgb, var(--muni-muted) 45%, var(--muni-border));
+  --muni-media-surface: #111D19;
+  --muni-media-raised: #26382F;
+  --muni-media-ink: #F0F5EF;
+  --muni-media-muted: #A0B6AA;
+  --muni-media-accent: #91C6A9;
+  --muni-recording: #E65E73;
+  --muni-danger-fill: #B93657;
+  --muni-on-danger: #FFFFFF;
+  --muni-font-body-size: 14px;
+  --muni-font-label-size: 13px;
+  --muni-font-meta-size: 12px;
+  --muni-font-page-size: clamp(22px, 2.1vw, 26px);
+  --muni-font-section-size: 17px;
+  --muni-font-card-size: 15px;
+  --muni-weight-normal: 400;
+  --muni-weight-medium: 500;
+  --muni-weight-emphasis: 600;
+  --muni-line-body: 1.55;
+  --muni-radius-control: 8px;
+  --muni-radius-panel: 12px;
+  --muni-space-unit: 4px;
+  --muni-motion-duration: 180ms;
+}
+@theme inline {
+  --font-sans: var(--muni-font-sans);
+  --font-mono: var(--muni-font-mono);
+}
+html, body { font-family: var(--muni-font-sans); }
+button, input, textarea, select { font-family: inherit; }
+:where(code,kbd,pre,samp,.font-mono,.muni-timecode) { font-family: var(--muni-font-mono); font-variant-numeric: tabular-nums; }

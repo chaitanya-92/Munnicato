@@ -7,63 +7,63 @@
   default: true;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #17191e;
-  --color-base-200: #1e2127;
-  --color-base-300: #30343c;
-  --color-base-content: #e9eaf0;
-  --color-primary: #c43b78;
-  --color-primary-content: #ffffff;
-  --color-secondary: #382a37;
-  --color-secondary-content: #f6e8f1;
-  --color-accent: #a83567;
-  --color-accent-content: #ffffff;
-  --color-neutral: #252932;
-  --color-neutral-content: #ffffff;
-  --color-info: #79b5e0;
-  --color-success: #55c28b;
-  --color-warning: #f2bd70;
-  --color-error: #e6788c;
+  --color-base-100: #1D2B25;
+  --color-base-200: #26382F;
+  --color-base-300: #34483C;
+  --color-base-content: #F0F5EF;
+  --color-primary: #91C6A9;
+  --color-primary-content: #102019;
+  --color-secondary: #304A3D;
+  --color-secondary-content: #F0F5EF;
+  --color-accent: #78AE91;
+  --color-accent-content: #102019;
+  --color-neutral: #2B3A31;
+  --color-neutral-content: #F0F5EF;
+  --color-info: #91BBD9;
+  --color-success: #91C6A9;
+  --color-warning: #F2BD70;
+  --color-error: #F18FA0;
+  --color-info-content: #102019;
+  --color-success-content: #102019;
+  --color-warning-content: #102019;
+  --color-error-content: #30141B;
   --radius-selector: 0.55rem;
   --radius-field: 0.55rem;
   --radius-box: 0.75rem;
 }
-/* Second DaisyUI color scheme; selected entirely on the client. */
 @plugin "daisyui/theme" {
   name: 'munnicato-light';
   default: false;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: #ffffff;
-  --color-base-200: #f6f7fa;
-  --color-base-300: #e3e7ed;
-  --color-base-content: #202631;
-  --color-primary: #b73570;
-  --color-primary-content: #ffffff;
-  --color-secondary: #f8e8f0;
-  --color-secondary-content: #92365f;
-  --color-accent: #a92e6e;
-  --color-accent-content: #ffffff;
-  --color-neutral: #303847;
-  --color-neutral-content: #ffffff;
-  --color-info: #2678ab;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #EAF0E8;
+  --color-base-300: #DCE5DC;
+  --color-base-content: #1B2F28;
+  --color-primary: #2D705A;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #DEEBE3;
+  --color-secondary-content: #1B2F28;
+  --color-accent: #36755E;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #34483C;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #2678AB;
   --color-success: #218257;
-  --color-warning: #94630b;
-  --color-error: #b93657;
+  --color-warning: #94630B;
+  --color-error: #B93657;
+  --color-info-content: #FFFFFF;
+  --color-success-content: #FFFFFF;
+  --color-warning-content: #FFFFFF;
+  --color-error-content: #FFFFFF;
   --radius-selector: 0.55rem;
   --radius-field: 0.55rem;
   --radius-box: 0.75rem;
 }
 :root {
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
-  background: #121418;
-  color: #e9eaf0;
+  font-family: var(--muni-font-sans);
+  background: var(--muni-page);
+  color: var(--color-base-content);
   -webkit-font-smoothing: antialiased;
 }
 html {
