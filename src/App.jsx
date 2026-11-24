@@ -39,6 +39,7 @@ const LandingPage = React.lazy(() => import('./views/LandingPage.jsx'));
 // Learning routes are loaded only on first visit; the recording studio remains
 // in the startup bundle to keep camera and microphone launch instantaneous.
 const CoachView = React.lazy(() => import('./views/CoachView.jsx'));
+const PronunciationView = React.lazy(() => import('./views/PronunciationView.jsx'));
 const QuestionsView = React.lazy(() => import('./views/QuestionsView.jsx'));
 const SpeakingTopicsView = React.lazy(() => import('./views/SpeakingTopicsView.jsx'));
 const DockNavigation = React.lazy(() => import('./components/reactbits/DockNavigation.jsx'));
@@ -1039,6 +1040,9 @@ export default function App() {
                   onPracticeMedia={launchPracticeMedia}
                 />
               )}
+              {view === 'pronunciation' && (
+                <PronunciationView userId={status?.user?.id || 'guest'} onPracticeMedia={launchPracticeMedia} />
+              )}
               {view === 'vocabulary' && (
                 <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} />
               )}
@@ -1101,6 +1105,7 @@ export default function App() {
         settings={{ ...learningSettings, enabled: learningSettings.enabled && !nudgeSuppressed }}
         paused={
           !status?.connected ||
+          view === 'pronunciation' ||
           learningSettingsLoading ||
           Boolean(
             practiceChoice ||
