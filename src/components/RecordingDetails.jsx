@@ -49,7 +49,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
     <AppModal
       label="Recording details"
       onClose={close}
-      className="recording-details-modal max-w-3xl p-0"
+      className="recording-details-modal review-theater p-0"
     >
       <header className="recording-details-header p-4 border-b border-base-300 flex items-start justify-between gap-3">
         <div className="recording-details-title">
@@ -74,8 +74,9 @@ export default function RecordingDetails({ record, close, remove, edit }) {
         </button>
       </header>
 
-      <div className="recording-details-body p-4 space-y-4">
-        <RecordingReview record={record} />
+      <div className="recording-details-body review-theater-body">
+        <div className="review-theater-player"><RecordingReview record={record} /></div>
+        <aside className="review-theater-inspector space-y-4" aria-label="Practice details and feedback">
 
         <section className="recording-details-section recording-details-info">
           <div className="min-w-0 flex-1">
@@ -212,6 +213,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
             <Trash2 size={15} /> Delete recording
           </button>
         </footer>
+        </aside>
       </div>
     </AppModal>
   );

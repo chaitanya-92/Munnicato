@@ -44,10 +44,11 @@ export default function AppModal({ children, onClose, locked = false, label, cla
           'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ) || [],
       ).filter((element) => element.getClientRects().length);
-    focusable()[0]?.focus();
+    (focusable()[0] || innerRef.current)?.focus({ preventScroll: true });
 
     const onKeyDown = (event) => {
       if (modalStack[modalStack.length - 1] !== token) return;
+      if (event.defaultPrevented) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -62,7 +63,10 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       }
       const first = elements[0];
       const last = elements[elements.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (!innerRef.current?.contains(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -84,7 +88,7 @@ export default function AppModal({ children, onClose, locked = false, label, cla
   return createPortal(
     <div
       data-theme={theme}
-      className="modal modal-open z-[100]"
+      className="modal modal-open muni-modal-layer"
       role="dialog"
       aria-modal="true"
       aria-label={label}

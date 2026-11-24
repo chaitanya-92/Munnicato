@@ -3,6 +3,7 @@ import { Video, Headphones, EyeOff, FileText } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import EvidenceList from './EvidenceList.jsx';
 import RecordingMedia from './RecordingMedia.jsx';
+import { AnimatedSegmentedControl } from './motion/PremiumMotion.jsx';
 
 const MODES = [
   { id: 'original', label: 'Original', icon: Video },
@@ -99,57 +100,11 @@ export default function RecordingReview({ record }) {
 
   return (
     <section aria-label="Recording review" className="space-y-3">
-      <div
-        role="tablist"
-        aria-label="Recording review modes"
-        className="recording-review-tabs tabs tabs-box bg-base-200 flex-wrap h-auto p-1 gap-1"
-      >
-        {MODES.filter(
-          (item) =>
-            !audioOnly ||
-            item.id === 'original' ||
-            item.id === 'listen' ||
-            item.id === 'transcript',
-        ).map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={mode === id}
-            className={'tab gap-1.5 text-xs ' + (mode === id ? 'tab-active' : '')}
-            onClick={() => {
-              setMode(id);
-              setSeekTo(null);
-            }}
-          >
-            <Icon size={14} />
-            {label}
-          </button>
-        ))}
-      </div>
-      {mode === 'original' &&
-        (audioOnly ? (
-          <RecordingMedia record={record} audioOnly autoLoad />
-        ) : (
-          <RecordingMedia record={record} autoLoad />
-        ))}
+      <AnimatedSegmentedControl namespace="review-mode" ariaLabel="Recording review modes" className="review-mode-segments" items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({ ...item, value: item.id }))} value={mode} onChange={setMode} />
+      <RecordingMedia record={record} audioOnly={audioOnly} muted={mode === 'muted'} presentation={mode === 'listen' ? 'listen' : 'original'} autoLoad seekSeconds={audioOnly ? seekTo : null} initialTime={record.reviewInitialTime || 0} onMediaElement={(element) => { mediaRef.current = element; }} />
       {mode === 'listen' && (
-        <div className="rounded-lg border border-base-300 bg-base-200 p-5 space-y-4">
-          <div>
-            <h4 className="text-sm font-semibold">Focus on your voice</h4>
-            <p className="text-xs text-base-content/60 mt-1">
-              Listen without moving video to notice pace, fillers and pauses.
-            </p>
-          </div>
-          <RecordingMedia
-            record={record}
-            audioOnly
-            autoLoad
-            seekSeconds={seekTo}
-            onMediaElement={(element) => {
-              mediaRef.current = element;
-            }}
-          />
+        <div className="rounded-lg border border-base-300 bg-base-200 p-4 space-y-4">
+          <div><h4 className="text-sm font-semibold">Focus on your voice</h4><p className="text-xs text-base-content/60">Listen for pace, fillers and pauses.</p></div>
           {[
             ['Words/min', record.metrics?.wordsPerMinute],
             ['Transcript fillers', record.metrics?.fillerCount],
@@ -204,21 +159,13 @@ export default function RecordingReview({ record }) {
           </p>
         </div>
       )}
-      {mode === 'muted' && !audioOnly && (
-        <div className="space-y-2">
-          <RecordingMedia record={record} muted autoLoad />
-          <p className="text-xs text-base-content/60">
-            Watch your visible posture, gestures and movement without sound. Automated visual
-            observations are unavailable; the app does not infer confidence or eye contact.
-          </p>
-        </div>
-      )}
+      {mode === 'muted' && !audioOnly && <p className="text-xs text-base-content/60">Watch posture and gestures without sound. Automated visual observations are unavailable.</p>}
       {mode === 'transcript' && (
         <>
           <Transcript record={record} onSeek={seek} />
           {seekTo != null && (
             <div className="text-xs text-base-content/60">
-              Playback starts at {clock(Math.floor(seekTo))} in Listen only mode.
+              Selected timestamp: {clock(Math.floor(seekTo))}.
             </div>
           )}
         </>

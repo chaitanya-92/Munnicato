@@ -12,6 +12,7 @@ import {
   Plus,
 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
+import VoiceLibrary from '../features/recordings/VoiceLibrary.jsx';
 import RecordingMedia from '../components/RecordingMedia.jsx';
 import { AnimatedTabs } from '../components/motion/PremiumMotion.jsx';
 import RecordingsSkeleton from '../components/RecordingsSkeleton.jsx';
@@ -36,6 +37,7 @@ export default function RecordingsView({
   mediaType = 'video',
 }) {
   const audioPage = mediaType === 'audio';
+  if (audioPage) return <VoiceLibrary {...{ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete }} />;
   const title = audioPage ? 'Audio Recordings' : 'Video Recordings';
   const EmptyIcon = audioPage ? Mic2 : Video;
   return (
