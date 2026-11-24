@@ -43,10 +43,12 @@ export function uiReducer(state = initialState(), action) {
   switch (action.type) {
     case 'ui/theme':
       return THEMES.includes(action.value) && state.theme !== action.value
-        ? { ...state, theme: action.value } : state;
+        ? { ...state, theme: action.value }
+        : state;
     case 'ui/view':
       return isView(action.value) && state.view !== action.value
-        ? { ...state, view: action.value } : state;
+        ? { ...state, view: action.value }
+        : state;
     case 'ui/sidebar': {
       const next = Boolean(action.value);
       return state.sidebarCollapsed === next ? state : { ...state, sidebarCollapsed: next };
@@ -56,9 +58,9 @@ export function uiReducer(state = initialState(), action) {
       return state.mobileNavOpen === next ? state : { ...state, mobileNavOpen: next };
     }
     case 'ui/navigation-mode':
-      return ['sidebar', 'dock'].includes(action.value) &&
-        state.navigationMode !== action.value
-        ? { ...state, navigationMode: action.value } : state;
+      return ['sidebar', 'dock'].includes(action.value) && state.navigationMode !== action.value
+        ? { ...state, navigationMode: action.value }
+        : state;
     case 'ui/motion-intensity': {
       const raw = Number(action.value);
       if (!Number.isFinite(raw)) return state;

@@ -39,5 +39,4 @@ function SurpriseDeck({ onSurprise, disabled, nonce, reduced }) {
   );
 }
 
-
 export default React.memo(SurpriseDeck);

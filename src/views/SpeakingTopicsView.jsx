@@ -3,8 +3,11 @@ import { LayoutGroup, useReducedMotion } from 'motion/react';
 import { ArrowRight, Bookmark, Search, SlidersHorizontal, X } from 'lucide-react';
 import DaisySelect from '../components/DaisySelect.jsx';
 import {
-  SPEAKING_TOPICS, TOPIC_CATEGORIES, TOPIC_DIFFICULTIES,
-  topicOfTheDay, pickRandomTopic,
+  SPEAKING_TOPICS,
+  TOPIC_CATEGORIES,
+  TOPIC_DIFFICULTIES,
+  topicOfTheDay,
+  pickRandomTopic,
 } from '../config/speakingTopics.js';
 import { readFavorites } from '../features/speaking-topics/atlasUtils.js';
 import ConversationArc from '../features/speaking-topics/ConversationArc.jsx';
@@ -64,18 +67,22 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
   }, []);
   const favoritesRef = useRef(favorites);
   favoritesRef.current = favorites;
-  const toggleSaved = useCallback((id) => {
-    const previous = favoritesRef.current;
-    const next = previous.includes(id)
-      ? previous.filter((value) => value !== id) : [...previous, id];
-    favoritesRef.current = next;
-    setFavorites(next);
-    try {
-      localStorage.setItem('munnicato-topic-saved:' + userId, JSON.stringify(next));
-    } catch {
-      // Bookmarks still work for this browser session when storage is blocked.
-    }
-  }, [userId]);
+  const toggleSaved = useCallback(
+    (id) => {
+      const previous = favoritesRef.current;
+      const next = previous.includes(id)
+        ? previous.filter((value) => value !== id)
+        : [...previous, id];
+      favoritesRef.current = next;
+      setFavorites(next);
+      try {
+        localStorage.setItem('munnicato-topic-saved:' + userId, JSON.stringify(next));
+      } catch {
+        // Bookmarks still work for this browser session when storage is blocked.
+      }
+    },
+    [userId],
+  );
   const resetFilters = () => {
     setCategory('All');
     setDifficulty('All');
@@ -253,13 +260,17 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
               {available.length ? (
                 <ul className="atlas-index-list">
                   {available.map((topic) => (
-                    <TopicIndexRow key={topic.id}
+                    <TopicIndexRow
+                      key={topic.id}
                       ref={current?.id === topic.id ? currentItemRef : null}
-                      topic={topic} ordinal={TOPIC_ORDINAL.get(topic.id)}
+                      topic={topic}
+                      ordinal={TOPIC_ORDINAL.get(topic.id)}
                       active={current?.id === topic.id}
                       saved={savedIds.has(topic.id)}
-                      onSelect={selectTopic} onSaved={toggleSaved}
-                      reduced={reduced}/>
+                      onSelect={selectTopic}
+                      onSaved={toggleSaved}
+                      reduced={reduced}
+                    />
                   ))}
                 </ul>
               ) : (

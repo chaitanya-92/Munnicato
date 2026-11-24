@@ -65,5 +65,4 @@ function useMicrophoneLevel(stream, enabled, barRef) {
   return available;
 }
 
-
 export default useMicrophoneLevel;

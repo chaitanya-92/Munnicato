@@ -247,21 +247,51 @@ export default function QuestionFocusWorkspace({
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
                 transition={{ duration: reduced ? 0 : 0.22 }}
               >
-                {stage === 0 && <UnderstandStage question={question}
-                  unverified={unverified} reveal={reveal} setReveal={setReveal}
-                  setStage={setStage}/>}
-                {stage === 1 && <AnswerStage question={question}
-                  answer={answer} setAnswer={setAnswer}
-                  options={options} isChoice={isChoice} supportsVoice={supportsVoice}
-                  record={record} connected={connected} saving={saving}
-                  localError={localError} complete={complete}
-                  onDraftBlur={onDraftChange}/>}
-                {stage === 2 && <FeedbackStage submission={submission}
-                  question={question} answer={answer} setStage={setStage}/>}
-                {stage === 3 && <ReviewStage attemptLoading={attemptLoading}
-                  attempts={attempts} setStage={setStage} setSubmission={setSubmission}
-                  setAnswer={setAnswer} onDraftChange={onDraftChange}
-                  question={question} close={close}/>}
+                {stage === 0 && (
+                  <UnderstandStage
+                    question={question}
+                    unverified={unverified}
+                    reveal={reveal}
+                    setReveal={setReveal}
+                    setStage={setStage}
+                  />
+                )}
+                {stage === 1 && (
+                  <AnswerStage
+                    question={question}
+                    answer={answer}
+                    setAnswer={setAnswer}
+                    options={options}
+                    isChoice={isChoice}
+                    supportsVoice={supportsVoice}
+                    record={record}
+                    connected={connected}
+                    saving={saving}
+                    localError={localError}
+                    complete={complete}
+                    onDraftBlur={onDraftChange}
+                  />
+                )}
+                {stage === 2 && (
+                  <FeedbackStage
+                    submission={submission}
+                    question={question}
+                    answer={answer}
+                    setStage={setStage}
+                  />
+                )}
+                {stage === 3 && (
+                  <ReviewStage
+                    attemptLoading={attemptLoading}
+                    attempts={attempts}
+                    setStage={setStage}
+                    setSubmission={setSubmission}
+                    setAnswer={setAnswer}
+                    onDraftChange={onDraftChange}
+                    question={question}
+                    close={close}
+                  />
+                )}
               </motion.div>
             </AnimatePresence>
           </div>

@@ -31,15 +31,27 @@ function AppToast({ error, message, onDismiss }) {
 
   if (!error && !message) return null;
   return (
-    <div ref={containerRef} className="app-toast-container"
-      aria-live={error ? 'assertive' : 'polite'} data-testid="app-toast-container">
-      <div role={error ? 'alert' : 'status'}
-        className={'alert app-toast ' +
-          (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')}>
+    <div
+      ref={containerRef}
+      className="app-toast-container"
+      aria-live={error ? 'assertive' : 'polite'}
+      data-testid="app-toast-container"
+    >
+      <div
+        role={error ? 'alert' : 'status'}
+        className={
+          'alert app-toast ' +
+          (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')
+        }
+      >
         <span className="text-sm">{error || message}</span>
-        <button type="button" className="btn btn-ghost btn-sm btn-square"
-          onClick={onDismiss} aria-label="Dismiss notification">
-          <X size={15}/>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm btn-square"
+          onClick={onDismiss}
+          aria-label="Dismiss notification"
+        >
+          <X size={15} />
         </button>
       </div>
     </div>

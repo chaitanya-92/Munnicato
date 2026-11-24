@@ -574,12 +574,18 @@ export default function StudioView({
           )}
         </div>
 
-        <StudioSessionGuide guideOpen={guideOpen} reduced={reduced}
-          changeGuide={changeGuide} speakingTopic={speakingTopic}
-          topic={topic} practiceMode={practiceMode}
-          guideTitle={guideTitle} guidePrompt={guidePrompt}
-          duration={duration} stageIndex={stageIndex}/>
-
+        <StudioSessionGuide
+          guideOpen={guideOpen}
+          reduced={reduced}
+          changeGuide={changeGuide}
+          speakingTopic={speakingTopic}
+          topic={topic}
+          practiceMode={practiceMode}
+          guideTitle={guideTitle}
+          guidePrompt={guidePrompt}
+          duration={duration}
+          stageIndex={stageIndex}
+        />
       </div>
     </section>
   );

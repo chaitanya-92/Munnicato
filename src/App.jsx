@@ -27,7 +27,6 @@ import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 
 import VocabularyView from './views/VocabularyView.jsx';
 
-
 import SettingsView from './views/SettingsView.jsx';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
@@ -793,16 +792,24 @@ export default function App() {
   // Recordings and insight summaries do not change on each recording-timer tick.
   // These arrays can contain hundreds of Drive records, so compute them only
   // when the underlying library/filter actually changes.
-  const pageRecords = useMemo(() => records.filter((r) =>
-    view === 'audio-recordings'
-      ? r.kind === 'audio' || r.mime?.startsWith('audio/')
-      : r.kind !== 'audio' && !r.mime?.startsWith('audio/'),
-  ), [records, view]);
+  const pageRecords = useMemo(
+    () =>
+      records.filter((r) =>
+        view === 'audio-recordings'
+          ? r.kind === 'audio' || r.mime?.startsWith('audio/')
+          : r.kind !== 'audio' && !r.mime?.startsWith('audio/'),
+      ),
+    [records, view],
+  );
   const filteredRecords = useMemo(() => {
     const query = search.trim().toLowerCase();
     return pageRecords.filter((r) =>
       [r.title, r.notes, r.prompt, r.topic, r.mode, r.kind]
-        .filter(Boolean).join(' ').toLowerCase().includes(query));
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query),
+    );
   }, [pageRecords, search]);
   const { todays, avg } = useMemo(() => {
     const today = new Date().toDateString();
@@ -810,8 +817,7 @@ export default function App() {
     const rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null);
     return {
       todays,
-      avg: rated.length
-        ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null,
+      avg: rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null,
     };
   }, [records]);
   // The public landing view is static marketing content, not the private workspace.
@@ -899,181 +905,188 @@ export default function App() {
             </button>
           </div>
         )}
-        <React.Suspense fallback={
-          <div className="workspace-page-loading flex min-h-[45dvh] items-center justify-center gap-3 text-sm text-base-content/60"
-            role="status" aria-live="polite">
-            <span className="loading loading-spinner loading-sm" aria-hidden="true"/>
-            Loading workspace…
-          </div>
-        }>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={view}
-            className="workspace-page-frame"
-            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
-            transition={{ duration: prefersReduced ? 0 : 0.2, ease: 'easeOut' }}
-          >
-            {view === 'studio' && (
-              <StudioView
-                status={status}
-                cameraBusy={cameraBusy}
-                cameraError={
-                  /camera|microphone|permission|recording failed|unable to start recording|video frames/i.test(
-                    error,
-                  )
-                    ? error
-                    : ''
-                }
-                practiceMode={chosen}
-                topic={topic}
-                speakingTopic={speakingTopic}
-                phase={phase}
-                videoBlob={videoBlob}
-                videoUrl={videoUrl}
-                audioUrl={audioUrl}
-                exportKind={exportKind}
-                stream={stream}
-                player={player}
-                seconds={seconds}
-                duration={duration}
-                openCamera={openCamera}
-                start={start}
-                release={release}
-                finish={finish}
-                retake={retake}
-                saving={saving}
-                save={save}
-                uploadFailure={uploadFailure}
-                edit={() => setEditing(true)}
-                aiConsent={aiConsent}
-                setAiConsent={setAiConsent}
-                cameraId={cameraId}
-                setCameraId={setCameraId}
-                cameras={cameras}
-                micId={micId}
-                setMicId={setMicId}
-                mics={mics}
-              />
-            )}
-            {view === 'voice' && (
-              <VoiceRecorderView
-                connected={status?.connected}
-                practice={voicePractice}
-                onPendingChange={setVoiceBusy}
-                onSaved={(recording) => {
-                  setRecords((old) => [recording, ...old]);
-                  setMessage('Voice recording saved to Google Drive.');
-                  setSelected(recording);
-                  setSpeakingTopic(null);
-                  setVoicePractice(null);
-                  navigate('audio-recordings', true);
-                }}
-              />
-            )}
-            {view === 'topics' && (
-              <SpeakingTopicsView
-                userId={status?.user?.id || 'guest'}
-                onPractice={(picked) =>
-                  setPracticeChoice({ mode: 'free', speakingTopic: picked, label: picked.title })
-                }
-              />
-            )}
-            {view === 'settings' && (
-              <SettingsView
-                settings={learningDraft}
-                savedSettings={learningSettings}
-                loading={learningSettingsLoading}
-                saving={learningSettingsSaving}
-                error={learningSettingsError}
-                status={status}
-                sidebarCollapsed={sidebarCollapsed}
-                onSidebarCollapsed={setSidebarCollapsed}
-                navigationMode={navigationMode}
-                onNavigationModeChange={setNavigationMode}
-                motionIntensity={motionIntensity}
-                onMotionIntensityChange={setMotionIntensity}
-                theme={theme}
-                onThemeChange={setTheme}
-                tooltipEnabled={tooltipDraft}
-                savedTooltipEnabled={tooltipEnabled}
-                browserPrefsDirty={browserPrefsDirty}
-                onTooltipChange={setTooltipDraft}
-                focusTooltips={focusTooltipSettings}
-                onTooltipSectionFocused={() => setFocusTooltipSettings(false)}
-                onChange={(changes) => setLearningDraft((current) => ({ ...current, ...changes }))}
-                onSave={() => saveLearningSettings(learningDraft)}
-                onDiscard={() => {
-                  setLearningDraft({ ...learningSettings });
-                  setTooltipDraft(tooltipEnabled);
-                  discardBrowserPrefs();
-                  setLearningSettingsError('');
-                }}
-                onPreview={(draft) => {
-                  setLearningPreviewSettings({ ...draft });
-                  setPreviewNudgeVersion((value) => value + 1);
-                }}
-                onSignOut={logout}
-              />
-            )}
-            {view === 'coach' && (
-              <CoachView
-                records={records}
-                connected={status?.connected}
-                onReview={(record) => setSelected(record)}
-                onPractice={setPracticeChoice}
-                onPracticeMedia={launchPracticeMedia}
-              />
-            )}
-            {view === 'vocabulary' && (
-              <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} />
-            )}
-            {view === 'questions' && (
-              <QuestionsView
-                connected={status?.connected}
-                userId={status?.user?.id || 'guest'}
-                onPractice={setPracticeChoice}
-                onPracticeMedia={launchPracticeMedia}
-              />
-            )}
-            {view === 'insights' && (
-              <InsightsView
-                records={records}
-                todays={todays}
-                avg={avg}
-                onPractice={setPracticeChoice}
-              />
-            )}
-            {['recordings', 'audio-recordings'].includes(view) && (
-              <RecordingsView
-                mediaType={view === 'audio-recordings' ? 'audio' : 'video'}
-                records={pageRecords}
-                filteredRecords={filteredRecords}
-                search={search}
-                setSearch={setSearch}
-                visibleCount={visibleCount}
-                setVisibleCount={setVisibleCount}
-                status={status}
-                load={refreshRecords}
-                loadingRecords={loadingRecords}
-                setSelected={setSelected}
-                navigate={navigate}
-                onCreate={() => {
-                  if (view === 'audio-recordings') {
-                    setVoicePractice(null);
-                    setSpeakingTopic(null);
-                    navigate('voice');
-                  } else {
-                    setPracticeChoice({ mode: 'free', prompt: '' });
+        <React.Suspense
+          fallback={
+            <div
+              className="workspace-page-loading flex min-h-[45dvh] items-center justify-center gap-3 text-sm text-base-content/60"
+              role="status"
+              aria-live="polite"
+            >
+              <span className="loading loading-spinner loading-sm" aria-hidden="true" />
+              Loading workspace…
+            </div>
+          }
+        >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={view}
+              className="workspace-page-frame"
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 1 } : { opacity: 0, y: -8 }}
+              transition={{ duration: prefersReduced ? 0 : 0.2, ease: 'easeOut' }}
+            >
+              {view === 'studio' && (
+                <StudioView
+                  status={status}
+                  cameraBusy={cameraBusy}
+                  cameraError={
+                    /camera|microphone|permission|recording failed|unable to start recording|video frames/i.test(
+                      error,
+                    )
+                      ? error
+                      : ''
                   }
-                }}
-                onEdit={editSavedRecording}
-                onDelete={confirmDelete}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
+                  practiceMode={chosen}
+                  topic={topic}
+                  speakingTopic={speakingTopic}
+                  phase={phase}
+                  videoBlob={videoBlob}
+                  videoUrl={videoUrl}
+                  audioUrl={audioUrl}
+                  exportKind={exportKind}
+                  stream={stream}
+                  player={player}
+                  seconds={seconds}
+                  duration={duration}
+                  openCamera={openCamera}
+                  start={start}
+                  release={release}
+                  finish={finish}
+                  retake={retake}
+                  saving={saving}
+                  save={save}
+                  uploadFailure={uploadFailure}
+                  edit={() => setEditing(true)}
+                  aiConsent={aiConsent}
+                  setAiConsent={setAiConsent}
+                  cameraId={cameraId}
+                  setCameraId={setCameraId}
+                  cameras={cameras}
+                  micId={micId}
+                  setMicId={setMicId}
+                  mics={mics}
+                />
+              )}
+              {view === 'voice' && (
+                <VoiceRecorderView
+                  connected={status?.connected}
+                  practice={voicePractice}
+                  onPendingChange={setVoiceBusy}
+                  onSaved={(recording) => {
+                    setRecords((old) => [recording, ...old]);
+                    setMessage('Voice recording saved to Google Drive.');
+                    setSelected(recording);
+                    setSpeakingTopic(null);
+                    setVoicePractice(null);
+                    navigate('audio-recordings', true);
+                  }}
+                />
+              )}
+              {view === 'topics' && (
+                <SpeakingTopicsView
+                  userId={status?.user?.id || 'guest'}
+                  onPractice={(picked) =>
+                    setPracticeChoice({ mode: 'free', speakingTopic: picked, label: picked.title })
+                  }
+                />
+              )}
+              {view === 'settings' && (
+                <SettingsView
+                  settings={learningDraft}
+                  savedSettings={learningSettings}
+                  loading={learningSettingsLoading}
+                  saving={learningSettingsSaving}
+                  error={learningSettingsError}
+                  status={status}
+                  sidebarCollapsed={sidebarCollapsed}
+                  onSidebarCollapsed={setSidebarCollapsed}
+                  navigationMode={navigationMode}
+                  onNavigationModeChange={setNavigationMode}
+                  motionIntensity={motionIntensity}
+                  onMotionIntensityChange={setMotionIntensity}
+                  theme={theme}
+                  onThemeChange={setTheme}
+                  tooltipEnabled={tooltipDraft}
+                  savedTooltipEnabled={tooltipEnabled}
+                  browserPrefsDirty={browserPrefsDirty}
+                  onTooltipChange={setTooltipDraft}
+                  focusTooltips={focusTooltipSettings}
+                  onTooltipSectionFocused={() => setFocusTooltipSettings(false)}
+                  onChange={(changes) =>
+                    setLearningDraft((current) => ({ ...current, ...changes }))
+                  }
+                  onSave={() => saveLearningSettings(learningDraft)}
+                  onDiscard={() => {
+                    setLearningDraft({ ...learningSettings });
+                    setTooltipDraft(tooltipEnabled);
+                    discardBrowserPrefs();
+                    setLearningSettingsError('');
+                  }}
+                  onPreview={(draft) => {
+                    setLearningPreviewSettings({ ...draft });
+                    setPreviewNudgeVersion((value) => value + 1);
+                  }}
+                  onSignOut={logout}
+                />
+              )}
+              {view === 'coach' && (
+                <CoachView
+                  records={records}
+                  connected={status?.connected}
+                  onReview={(record) => setSelected(record)}
+                  onPractice={setPracticeChoice}
+                  onPracticeMedia={launchPracticeMedia}
+                />
+              )}
+              {view === 'vocabulary' && (
+                <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} />
+              )}
+              {view === 'questions' && (
+                <QuestionsView
+                  connected={status?.connected}
+                  userId={status?.user?.id || 'guest'}
+                  onPractice={setPracticeChoice}
+                  onPracticeMedia={launchPracticeMedia}
+                />
+              )}
+              {view === 'insights' && (
+                <InsightsView
+                  records={records}
+                  todays={todays}
+                  avg={avg}
+                  onPractice={setPracticeChoice}
+                />
+              )}
+              {['recordings', 'audio-recordings'].includes(view) && (
+                <RecordingsView
+                  mediaType={view === 'audio-recordings' ? 'audio' : 'video'}
+                  records={pageRecords}
+                  filteredRecords={filteredRecords}
+                  search={search}
+                  setSearch={setSearch}
+                  visibleCount={visibleCount}
+                  setVisibleCount={setVisibleCount}
+                  status={status}
+                  load={refreshRecords}
+                  loadingRecords={loadingRecords}
+                  setSelected={setSelected}
+                  navigate={navigate}
+                  onCreate={() => {
+                    if (view === 'audio-recordings') {
+                      setVoicePractice(null);
+                      setSpeakingTopic(null);
+                      navigate('voice');
+                    } else {
+                      setPracticeChoice({ mode: 'free', prompt: '' });
+                    }
+                  }}
+                  onEdit={editSavedRecording}
+                  onDelete={confirmDelete}
+                />
+              )}
+            </motion.div>
+          </AnimatePresence>
         </React.Suspense>
       </main>
       <TooltipHelpNudge
@@ -1112,7 +1125,7 @@ export default function App() {
         onOpenSettings={() => navigate('settings')}
         onOpenLearning={(target) => navigate(target)}
       />
-      <AppToast error={error} message={message} onDismiss={dismissToast}/>
+      <AppToast error={error} message={message} onDismiss={dismissToast} />
       {tooltipEnabled && <TooltipLayer />}
       {practiceChoice && (
         <RecordingModeDialog

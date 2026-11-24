@@ -94,5 +94,4 @@ function FocusOverlay({ current, saved, onSaved, onPractice, onClose, reduced, c
   );
 }
 
-
 export default FocusOverlay;

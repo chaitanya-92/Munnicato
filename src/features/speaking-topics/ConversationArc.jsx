@@ -182,5 +182,4 @@ function ConversationArc({ topics, currentId, onSelect, reduced }) {
   );
 }
 
-
 export default React.memo(ConversationArc);

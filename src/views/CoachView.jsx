@@ -13,18 +13,25 @@ const EMPTY_RECORDS = [];
  * duplicate recorder. Independent subtrees render only for their inputs.
  */
 export default function CoachView({
-  records = EMPTY_RECORDS, connected, onPractice, onPracticeMedia, onReview,
+  records = EMPTY_RECORDS,
+  connected,
+  onPractice,
+  onPracticeMedia,
+  onReview,
 }) {
   const reduced = useReducedMotion();
   const [selected, setSelected] = useState(null);
   const returnRef = useRef(null);
   const analyzedRecords = useMemo(
-    () => records.filter((record) => Boolean(record.analysis)), [records]);
+    () => records.filter((record) => Boolean(record.analysis)),
+    [records],
+  );
   const focus = useMemo(() => getCoachFocus(analyzedRecords), [analyzedRecords]);
-  const recommended = focus.exercise ||
-    COACH_EXERCISES.find((exercise) => exercise.id === 'baseline');
+  const recommended =
+    focus.exercise || COACH_EXERCISES.find((exercise) => exercise.id === 'baseline');
   const measuredWords = Number.isFinite(analyzedRecords[0]?.metrics?.wordCount)
-    ? analyzedRecords[0].metrics.wordCount : null;
+    ? analyzedRecords[0].metrics.wordCount
+    : null;
 
   const openExercise = useCallback((exercise) => {
     const active = document.activeElement;
@@ -35,11 +42,14 @@ export default function CoachView({
     setSelected(null);
     requestAnimationFrame(() => returnRef.current?.focus());
   }, []);
-  const record = useCallback((exercise, mediaType) => {
-    if (onPracticeMedia) onPracticeMedia(exercise, mediaType);
-    else onPractice(exercise);
-    setSelected(null);
-  }, [onPractice, onPracticeMedia]);
+  const record = useCallback(
+    (exercise, mediaType) => {
+      if (onPracticeMedia) onPracticeMedia(exercise, mediaType);
+      else onPractice(exercise);
+      setSelected(null);
+    },
+    [onPractice, onPracticeMedia],
+  );
 
   return (
     <LayoutGroup id="munnicato-coaching-studio">
@@ -47,7 +57,9 @@ export default function CoachView({
         <header className="coaching-page-heading">
           <div>
             <span className="coaching-kicker">TRAINING / INTENTIONAL COMMUNICATION</span>
-            <h1>Coaching <em>Studio.</em></h1>
+            <h1>
+              Coaching <em>Studio.</em>
+            </h1>
             <p>Find a skill. Practise with purpose. Improve with evidence.</p>
           </div>
           <div className="coaching-heading-count">
@@ -57,17 +69,30 @@ export default function CoachView({
           </div>
         </header>
         <div className="coaching-feature-grid">
-          <TrainingHero baseline={analyzedRecords.length > 0}
-            focus={focus} analyzedCount={analyzedRecords.length}
-            measuredWords={measuredWords} recommended={recommended}
-            onOpen={openExercise} onReview={onReview} reduced={reduced}/>
-          <CoachingJourney/>
+          <TrainingHero
+            baseline={analyzedRecords.length > 0}
+            focus={focus}
+            analyzedCount={analyzedRecords.length}
+            measuredWords={measuredWords}
+            recommended={recommended}
+            onOpen={openExercise}
+            onReview={onReview}
+            reduced={reduced}
+          />
+          <CoachingJourney />
         </div>
-        <ExerciseCatalog reduced={reduced} onOpen={openExercise}/>
-        <CoachingResources connected={connected} onPractice={onPractice} reduced={reduced}/>
+        <ExerciseCatalog reduced={reduced} onOpen={openExercise} />
+        <CoachingResources connected={connected} onPractice={onPractice} reduced={reduced} />
         <AnimatePresence>
-          {selected && <ExerciseDetail key={selected.id} exercise={selected}
-            reduced={reduced} onClose={closeExercise} onRecord={record}/>}
+          {selected && (
+            <ExerciseDetail
+              key={selected.id}
+              exercise={selected}
+              reduced={reduced}
+              onClose={closeExercise}
+              onRecord={record}
+            />
+          )}
         </AnimatePresence>
       </section>
     </LayoutGroup>

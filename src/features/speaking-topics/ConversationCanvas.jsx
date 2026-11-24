@@ -89,5 +89,4 @@ function ConversationCanvas({
   );
 }
 
-
 export default React.memo(ConversationCanvas);
