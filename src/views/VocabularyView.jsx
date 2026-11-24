@@ -220,7 +220,7 @@ export default function VocabularyView({ connected, onPractice }) {
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold">{word.word}</h2>
-                  <button type="button" className="btn btn-ghost btn-xs" aria-pressed={focused?.word === word.word} onClick={() => setSelectedWord(word.word)}>Explore word <ArrowRight size={13}/></button>
+                  <button type="button" className="btn btn-ghost btn-xs muni-text-action" aria-pressed={focused?.word === word.word} onClick={() => setSelectedWord(word.word)}>Explore word <ArrowRight size={13}/></button>
                   <p className="text-sm text-base-content/75 mt-1">{word.meaning}</p>
                 </div>
                 <div className="vocabulary-example rounded-lg bg-base-200 p-3 text-sm italic">

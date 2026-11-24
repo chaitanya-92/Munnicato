@@ -11,6 +11,6 @@ for (const width of [390,1440]) {
     await expect(landing).toHaveCSS('background-color','rgb(243, 246, 240)');
     await expect(page.locator('#landing-main-title')).toHaveCSS('color','rgb(27, 47, 40)');
     await expect(page.locator('.ml-faq-item').first()).toHaveCSS('background-color','rgb(255, 255, 255)');
-    expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato');
+    expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato-light');
   });
 }

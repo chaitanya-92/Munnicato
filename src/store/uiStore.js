@@ -2,7 +2,7 @@ import { createStore } from 'redux';
 import { useCallback, useSyncExternalStore } from 'react';
 import { isView } from '../config/navigation.js';
 
-import { THEME_IDS, applyDocumentTheme } from '../lib/themePreference.js';
+import { THEME_IDS, LIGHT_THEME, applyDocumentTheme } from '../lib/themePreference.js';
 export const THEMES = THEME_IDS;
 
 function initialState() {
@@ -14,7 +14,6 @@ function initialState() {
       return null;
     }
   };
-  const savedTheme = safeRead('localStorage', 'munnicato-theme');
   const sidebar = safeRead('sessionStorage', 'munnicato-sidebar');
   const tooltips = safeRead('localStorage', 'munnicato-tooltips');
   const savedNavigation = safeRead('localStorage', 'munnicato-navigation-mode');
@@ -28,7 +27,7 @@ function initialState() {
       : 70;
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
   return {
-    theme: THEMES.includes(savedTheme) ? savedTheme : 'munnicato',
+    theme: LIGHT_THEME,
     view: isView(hash) ? hash : 'studio',
     sidebarCollapsed: sidebar === 'collapsed',
     mobileNavOpen: false,
@@ -43,9 +42,7 @@ export function uiReducer(state = initialState(), action) {
   // duplicate button/input events notify every subscribed part of the app.
   switch (action.type) {
     case 'ui/theme':
-      return THEMES.includes(action.value) && state.theme !== action.value
-        ? { ...state, theme: action.value }
-        : state;
+      return state.theme === LIGHT_THEME ? state : { ...state, theme: LIGHT_THEME };
     case 'ui/view':
       return isView(action.value) && state.view !== action.value
         ? { ...state, view: action.value }
@@ -153,5 +150,7 @@ if (typeof window !== 'undefined') {
     }
     previous = next;
   });
-  if (window.location.hash && window.location.hash !== '#welcome') applyDocumentTheme(previous.theme);
+  // Migrate existing browser preferences without changing unrelated settings.
+  try { window.localStorage.setItem('munnicato-theme', LIGHT_THEME); window.localStorage.removeItem('munnicato-landing-theme'); } catch {}
+  applyDocumentTheme();
 }

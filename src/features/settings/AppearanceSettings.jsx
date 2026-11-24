@@ -1,8 +1,6 @@
 import React from 'react';
-import { LayoutGroup } from 'motion/react';
 import {
   AnimatedSegmentedControl,
-  SlidingIndicator,
 } from '../../components/motion/PremiumMotion.jsx';
 import ElasticSlider from '../../components/reactbits/ElasticSlider.jsx';
 import { LayoutPanelTop, PanelBottom, Eye, EyeOff } from 'lucide-react';
@@ -11,8 +9,6 @@ import SettingToggle from '../../components/ui/ToggleField.jsx';
 
 export default function AppearanceSettings({
   category = 'appearance',
-  theme,
-  onThemeChange,
   navigationMode,
   onNavigationModeChange,
   sidebarCollapsed,
@@ -22,66 +18,18 @@ export default function AppearanceSettings({
   tooltipEnabled,
   onTooltipChange,
 }) {
-  const [themeHover, setThemeHover] = React.useState(null);
   return (
     <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-3 ui-reveal">
       <h2 className="font-semibold text-base">{category === "navigation" ? "Navigation and layout" : "Workspace appearance"}</h2>
       {category === "appearance" && <>
-      <fieldset className="space-y-2" aria-label="Color theme">
-        <legend className="text-xs font-semibold text-base-content/70">Color theme</legend>
-        <LayoutGroup id="munnicato-settings-theme">
-          <div
-            className="join w-full max-w-sm theme-chooser"
-            role="radiogroup"
-            aria-label="Color theme"
-            onPointerLeave={() => setThemeHover(null)}
-          >
-            {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
-              <label
-                key={value}
-                className={
-                  'join-item theme-choice motion-pill-item ' + (theme === value ? 'is-active' : '')
-                }
-                onPointerEnter={(event) => {
-                  if (event.pointerType !== 'touch') setThemeHover(value);
-                }}
-                // Text, icon, and the label surface all choose the same
-                // theme directly. Relying solely on a visually-hidden radio
-                // input's synthetic change event can delay pointer selection.
-                onClick={(event) => {
-                  if (event.target.tagName !== 'INPUT' && theme !== value) onThemeChange(value);
-                }}
-                onFocus={() => setThemeHover(value)}
-                onBlur={() => setThemeHover(null)}
-              >
-                <SlidingIndicator
-                  active={theme === value}
-                  hovered={themeHover === value}
-                  rounded={false}
-                />
-                <input
-                  type="radio"
-                  className="theme-controller sr-only"
-                  name="munnicato-color-theme"
-                  value={value}
-                  checked={theme === value}
-                  onChange={() => onThemeChange(value)}
-                  aria-label={label + ' theme'}
-                />
-                <span className="motion-pill-content" aria-hidden="true">
-                  <Icon size={16} />
-                </span>
-                {label}
-              </label>
-            ))}
-          </div>
-        </LayoutGroup>
-        <div className="theme-palette-previews">{THEME_OPTIONS.map(({value,name})=><div key={value} data-theme={value} className="theme-palette-preview" aria-label={name}><div className="theme-palette-swatches" aria-hidden="true"><i/><i/><i/></div><span>{name}</span></div>)}</div>
-        <p className="text-xs text-base-content/55">
-          Theme applies immediately and is remembered in this browser. It does not call the settings
-          API.
-        </p>
-      </fieldset>
+      <div className="space-y-2">
+        <h3 className="text-xs font-semibold text-base-content/70">Workspace palette</h3>
+        <div className="theme-palette-preview">
+          <div className="theme-palette-swatches" aria-hidden="true"><i/><i/><i/></div>
+          <div><strong>{THEME_OPTIONS[0].name}</strong><p className="muni-palette-description">Light appearance</p></div>
+        </div>
+        <p className="text-xs text-base-content/70">A consistent light appearance throughout Munnicato.</p>
+      </div>
       </>}
       {category === "navigation" && <>
       <fieldset className="space-y-2" aria-label="Desktop navigation layout">
