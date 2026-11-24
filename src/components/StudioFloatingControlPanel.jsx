@@ -31,6 +31,7 @@ export default function StudioFloatingControlPanel({
   aiConsent,
   setAiConsent,
   saving,
+  aiConfigured,
 }) {
   const reduced = useReducedMotion();
   const panelRef = useRef(null);
@@ -304,7 +305,7 @@ export default function StudioFloatingControlPanel({
                   <p className="studio-floating-description">
                     Entirely optional. Off unless you choose otherwise.
                   </p>
-                  <ConsentField className="studio-floating-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving} title="Allow AI transcription and feedback" description="If enabled, audio is shared with the configured AI provider when you save. No AI analysis occurs when this remains off."/>
+                  <ConsentField className="studio-floating-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||aiConfigured===false} title="Allow AI transcription and feedback" description={aiConfigured===false?'AI transcription is not configured. You can still record and save privately.':'If enabled, audio is shared with the configured AI provider when you save. No AI analysis occurs when this remains off.'}/>
                   <p className="studio-floating-privacy">
                     <ShieldCheck size={14} /> Your recording remains local until you choose to save
                     it.

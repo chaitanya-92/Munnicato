@@ -12,6 +12,7 @@ import {
   Eye,
   BookOpen,
   ShieldCheck,
+  MessageCircle,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { NAV_ITEMS } from '../config/navigation.js';
@@ -27,6 +28,7 @@ export default function Header({
   view,
   onOpenSettingsCategory,
   onOpenTour,
+  onOpenAssistant,
   tourDisabled = false,
 }) {
   const currentPage = NAV_ITEMS.find((item) => item.id === view);
@@ -97,6 +99,7 @@ export default function Header({
           </span>
         ) : status?.connected ? (
           <>
+            <button type="button" className="btn btn-ghost btn-sm btn-square workspace-guide-help" onClick={onOpenTour} disabled={tourDisabled} aria-label="Open user guide" title="User guide"><BookOpen size={18}/></button>
             <span
               className="tooltip tooltip-bottom header-connection-indicator"
               data-tip="Google Drive connected"
@@ -107,6 +110,7 @@ export default function Header({
             <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="profile-trigger" trigger={()=><ProfileAvatar person={person}/>} header={<><div className="profile-identity"><ProfileAvatar person={person} className="profile-identity-avatar"/><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
               ...(status.admin===true?[{icon:ShieldCheck,label:'Admin dashboard',onClick:()=>navigate('admin')}]:[]),
               {icon:BookOpen,label:'Product walkthrough',disabled:tourDisabled,onClick:onOpenTour},
+              {icon:MessageCircle,label:'Practice with AI',disabled:tourDisabled,onClick:onOpenAssistant},
               {icon:Settings2,label:'Settings',onClick:openSettings},
               {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},
               {icon:Eye,label:'Workspace appearance',onClick:()=>onOpenSettingsCategory?.('appearance')},

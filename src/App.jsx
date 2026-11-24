@@ -372,6 +372,7 @@ export default function App() {
         onOpenSettingsCategory={(category) => { if (navigate('settings') !== false) setSettingsShortcut({category}); }}
         status={status}
         onOpenTour={openTour}
+        onOpenAssistant={()=>setAssistantOpen(true)}
         tourDisabled={practiceBlocked}
         logout={logout}
         navigate={navigate}

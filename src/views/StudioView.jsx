@@ -92,8 +92,8 @@ export default function StudioView({
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
   const [deviceIssue, setDeviceIssue] = useState('');
-  const [previewReady,setPreviewReady]=useState(false);
-  useEffect(()=>{setPreviewReady(false);},[stream]);
+  const [readyStream,setReadyStream]=useState(null);
+  const previewReady=Boolean(stream && readyStream===stream);
 
   useEffect(() => {
     if (!guideOpen && restoreGuideFocusRef.current) {
@@ -126,6 +126,7 @@ export default function StudioView({
     : topic || practiceMode?.prompt || 'Choose any topic that matters to you.';
   const stageIndex = inReview || phase === 'processing' ? 2 : isLive ? 1 : 0;
   const showDevices = ['idle', 'ready'].includes(phase);
+  const guideVisible=guideOpen&&!inReview&&phase!=='processing';
   const showCameraAction = phase==='ready';
   const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || saving;
 
@@ -179,8 +180,8 @@ export default function StudioView({
       )}
 
       <div
-        className={'studio-workspace-grid' + (guideOpen ? '' : ' is-guide-closed')}
-        data-guide-open={guideOpen}
+        className={'studio-workspace-grid' + (guideVisible ? '' : ' is-guide-closed')}
+        data-guide-open={guideVisible}
       >
         <div className="studio-capture-column">
           <div className="studio-preview-shell">
@@ -245,8 +246,8 @@ export default function StudioView({
                   muted
                   playsInline
                   className="studio-camera-video h-full w-full scale-x-[-1] object-contain"
-                  onLoadedData={()=>setPreviewReady(true)}
-                  onCanPlay={()=>setPreviewReady(true)}
+                  onLoadedData={()=>setReadyStream(stream)}
+                  onCanPlay={()=>setReadyStream(stream)}
                   aria-label="Live camera preview"
                 />
               ) : (
@@ -391,6 +392,7 @@ export default function StudioView({
             aiConsent={aiConsent}
             setAiConsent={setAiConsent}
             saving={saving}
+            aiConfigured={status?.aiConfigured}
           />
 
           {fullscreenError && (
@@ -425,7 +427,7 @@ export default function StudioView({
         </div>
 
         <StudioSessionGuide
-          guideOpen={guideOpen && !inReview && phase!=='processing'}
+          guideOpen={guideVisible}
           reduced={reduced}
           changeGuide={changeGuide}
           speakingTopic={speakingTopic}

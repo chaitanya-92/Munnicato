@@ -1,0 +1,42 @@
+import {test,expect} from '@playwright/test';
+async function setup(page){
+ await page.setViewportSize({width:390,height:844});
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,aiConfigured:false,user:{id:'1',name:'Test speaker'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));
+ await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ let progress={questions:[],words:[],phrases:[],mouthMinutes:0};
+ await page.route('**/api/daily-practice/**',r=>{
+  if(r.request().method()==='PATCH'){const {id,done}=r.request().postDataJSON();progress={...progress,words:done?[...new Set([...progress.words,id])]:progress.words.filter(w=>w!==id)};return r.fulfill({json:{progress}});}
+  return r.fulfill({json:{goals:{videos:4,questions:10,words:10,phrases:5,mouthMinutes:10},progress}});
+ });
+}
+test('guide can be resumed after visiting a feature',async({page})=>{
+ await setup(page);await page.goto('/#studio');
+ await page.getByRole('button',{name:'Open user guide'}).click();
+ const dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'});
+ await dialog.getByRole('button',{name:'Open Daily Practice'}).click();
+ await expect(page).toHaveURL(/#daily-plan$/);
+ await page.getByRole('button',{name:'Resume guide'}).click();
+ await expect(dialog.getByRole('heading',{name:'Your daily practice plan'})).toBeVisible();
+ await dialog.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(dialog.getByRole('heading',{name:'Record yourself'})).toBeVisible();
+ await dialog.getByRole('button',{name:'Close walkthrough'}).click();
+ await expect(dialog).toHaveCount(0);
+});
+test('studio shows one camera entry action before recording',async({page})=>{
+ await setup(page);await page.goto('/#studio');
+ await expect(page.getByRole('heading',{name:'Video Studio'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Enable camera',exact:true})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'Start recording',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'Show session guide'})).toBeVisible();
+});
+test('vocabulary uses one daily goal and searchable library',async({page})=>{
+ await setup(page);await page.goto('/#vocabulary');
+ await expect(page.getByRole('progressbar',{name:'Saved practice progress'})).toHaveAttribute('max','10');
+ await page.getByRole('button',{name:'Mark practiced',exact:true}).click();
+ await expect(page.getByRole('progressbar',{name:'Saved practice progress'})).toHaveAttribute('value','1');
+ await page.getByRole('button',{name:/Full library/}).click();
+ await page.getByRole('textbox',{name:'Search vocabulary'}).fill('communication');
+ await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
+ await expect(page.locator('body').evaluate(el=>el.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
