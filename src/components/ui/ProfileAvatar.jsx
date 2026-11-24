@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 
-/** Circular avatar shared by the profile trigger and account menu. */
+/** Stable, circular initials avoid broken or empty remote Google avatars. */
 export default function ProfileAvatar({ person, className = '' }) {
-  const [failedPicture, setFailedPicture] = useState(null);
-  const picture = person?.picture;
-  const initial = (person?.name || person?.email || 'U').trim().charAt(0).toUpperCase() || 'U';
-  const showPicture = picture && picture !== failedPicture;
-  return showPicture
-    ? <img src={picture} referrerPolicy="no-referrer" alt="" className={'profile-avatar '+className} onError={()=>setFailedPicture(picture)}/>
-    : <span aria-hidden="true" className={'profile-avatar profile-initial '+className}>{initial}</span>;
+  const identity = (person?.name || person?.email || 'U').trim();
+  const parts = identity.split(/\s+/).filter(Boolean);
+  const initials = parts.length > 1
+    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    : (parts[0]?.[0] || 'U').toUpperCase();
+  return <span aria-hidden="true" className={['profile-avatar', 'profile-initial', className].filter(Boolean).join(' ')}>{initials}</span>;
 }

@@ -182,7 +182,7 @@ export default function StudioView({
               <span className="studio-preview-label">
                 <Video size={14} /> Camera preview
               </span>
-              <span className="studio-preview-local">
+              <span className={'studio-preview-local' + (isLive ? ' is-live' : '')}>
                 {inReview
                   ? 'LOCAL RECORDING · NOT YET SAVED'
                   : phase === 'ready'

@@ -1564,8 +1564,8 @@ body,
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--muni-surface-secondary);
-  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.12);
+  background: var(--color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-success) 17%, transparent);
 }
 
 .workspace-topbar .profile-avatar {
@@ -3984,3 +3984,32 @@ html
 
 /* Shared brand identity: the mark must never inherit muted copy colors. */
 .muni-logo{min-width:0;white-space:nowrap}.muni-logo .brand-mark>svg{color:inherit;stroke:currentColor;flex:none}.muni-logo .brand-wordmark{line-height:1.15}.muni-logo .brand-wordmark>span{color:var(--muni-accent)}
+
+/* Shared account affordance, including the portal-rendered profile menu. */
+.workspace-topbar .muni-action-menu .profile-trigger {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 50% !important;
+  background: var(--color-base-100);
+  box-shadow: none;
+}
+.workspace-topbar .muni-action-menu .profile-trigger:is(:hover,[aria-expanded='true']) {
+  border-color: var(--color-primary);
+}
+.profile-avatar.profile-initial {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  font-size: 13px;
+  font-weight: 600;
+  border: 0;
+}

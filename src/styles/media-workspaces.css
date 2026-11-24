@@ -438,8 +438,9 @@ body:has(.muni-modal-layer) #home {
   flex: 1 0 var(--canvas-height);
   min-height: var(--canvas-height);
   max-height: 460px;
-  background: var(--muni-media-surface);
-  border-radius: 10px;
+  background: var(--color-base-200);
+  border: 1px solid var(--color-base-300);
+  border-radius: 12px;
 }
 .editing-workspace .video-editor-stage {
   width: min(100%, calc(var(--canvas-height) * var(--video-ratio)));
@@ -469,8 +470,9 @@ body:has(.muni-modal-layer) #home {
   scrollbar-width: thin;
   scrollbar-color: var(--color-base-300) transparent;
 }
-.editor-tool-tabs {
+.editing-workspace .editor-tool-tabs {
   display: grid;
+  width: 100%;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   padding: 3px;
   gap: 3px;
@@ -632,7 +634,7 @@ body:has(.muni-modal-layer) #home {
     border-left: 0;
     border-top: 1px solid var(--color-base-300);
   }
-  .editor-tool-tabs {
+  .editing-workspace .editor-tool-tabs {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .editing-workspace .video-editor-footer {
@@ -747,3 +749,159 @@ body:has(.muni-modal-layer) #home {
 .recording-library-heading>.mb-4{margin-bottom:0}
 .recording-details-header.muni-panel-row{align-items:flex-start;flex-wrap:nowrap}
 @media(max-width:650px){.recording-library-heading{align-items:stretch;flex-direction:column}.voice-library-toolbar.muni-panel-row{padding:12px 14px}}
+
+/* The editor is rendered in a portal, outside .workspace-shell. Keep its light
+   theme control styles local rather than depending on obsolete dark selectors. */
+.muni-modal-layer .editing-workspace .video-editor-heading {
+  padding: 16px 20px;
+  color: var(--color-base-content);
+  background: var(--color-base-100);
+}
+.muni-modal-layer .editing-workspace .video-editor-content {
+  background: var(--color-base-100);
+}
+.muni-modal-layer .editing-workspace .video-editor-tools {
+  padding: 16px;
+  background: color-mix(in srgb, var(--color-base-200) 36%, var(--color-base-100));
+}
+.muni-modal-layer .editing-workspace .editor-tool-tabs {
+  background: var(--color-base-200);
+  padding: 4px;
+  gap: 4px;
+}
+.muni-modal-layer .editing-workspace .editor-tool-tabs .motion-pill-item {
+  min-height: 38px;
+  min-width: 0;
+  border-radius: 8px;
+  color: var(--color-base-content);
+}
+.muni-modal-layer .editing-workspace .editor-tool-tabs .motion-pill-item.is-current {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.muni-modal-layer .editing-workspace .editor-tool-tabs .motion-pill-active {
+  background: var(--color-base-100);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 42%, var(--color-base-100));
+  border-radius: 8px !important;
+}
+.muni-modal-layer .editing-workspace .editor-tool-tabs .motion-pill-hover {
+  background: color-mix(in srgb, var(--color-primary) 9%, var(--color-base-100));
+}
+.muni-modal-layer .editing-workspace .editor-tool-panel .muni-select-trigger {
+  background: var(--color-base-100);
+  border: 1px solid var(--muni-control-border);
+  color: var(--color-base-content);
+}
+.muni-modal-layer .editing-workspace .video-editor-playback {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 10px;
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  flex: 0 0 auto;
+}
+.muni-modal-layer .editing-workspace .video-editor-playback .range {
+  min-width: 32px;
+  color: var(--color-primary);
+  --range-bg: var(--color-base-300);
+}
+.muni-modal-layer .editing-workspace .video-editor-playback .btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border-radius: 8px;
+}
+.muni-modal-layer .editing-workspace .editor-timeline {
+  flex: 0 0 auto;
+  background: var(--color-base-100);
+}
+.muni-modal-layer .editing-workspace .editor-timeline-fields input {
+  border: 1px solid var(--muni-control-border);
+  background: var(--color-base-100);
+  color: var(--color-base-content);
+  border-radius: 8px;
+  min-height: 34px;
+}
+.muni-modal-layer .editing-workspace .editor-timeline-ruler {
+  color: color-mix(in srgb, var(--color-base-content) 76%, var(--color-base-100));
+}
+.muni-modal-layer .editing-workspace .editor-timeline-handle.is-playhead::after,
+.muni-modal-layer .editing-workspace .editor-timeline-handle.is-playhead::before {
+  background: #fff;
+  filter: drop-shadow(0 0 1px #14231d) drop-shadow(0 0 1px #14231d);
+}
+.muni-modal-layer .editing-workspace .video-editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-base-300);
+  background: var(--color-base-100);
+}
+.muni-modal-layer .editing-workspace .video-editor-footer-status {
+  flex: 1 1 230px;
+  min-width: 0;
+  color: var(--color-base-content);
+  font-size: 12px;
+}
+.muni-modal-layer .editing-workspace .video-editor-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.muni-modal-layer .editing-workspace .btn {
+  border-radius: 9px;
+}
+.muni-modal-layer .editing-workspace .video-editor-footer-actions .btn {
+  min-height: 38px;
+  padding-inline: 12px;
+}
+.muni-modal-layer .editing-workspace .btn.btn-primary:not(:disabled) {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+  border-color: var(--color-primary);
+}
+.muni-modal-layer .editing-workspace .btn.btn-outline:not(:disabled),
+.muni-modal-layer .editing-workspace .btn.btn-ghost:not(:disabled) {
+  color: var(--color-base-content);
+  border-color: var(--color-base-300);
+  background: var(--color-base-100);
+}
+.muni-modal-layer .editing-workspace .btn:not(:disabled):hover {
+  border-color: var(--color-primary);
+}
+.muni-modal-layer .editing-workspace .btn.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--color-primary) 88%, #000);
+}
+.muni-modal-layer .editing-workspace :is(.btn,.muni-select-trigger,.input,.range,.motion-pill-item):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.muni-modal-layer .editing-workspace .btn:disabled {
+  background: var(--color-base-200);
+  color: color-mix(in srgb, var(--color-base-content) 56%, var(--color-base-100));
+  border-color: var(--color-base-300);
+  cursor: not-allowed;
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .muni-modal-layer .editing-workspace .video-editor-footer {
+    padding: 10px 12px max(10px, env(safe-area-inset-bottom));
+  }
+  .muni-modal-layer .editing-workspace .video-editor-footer-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .muni-modal-layer .editing-workspace .video-editor-playback {
+    gap: 5px;
+    padding: 6px;
+  }
+}

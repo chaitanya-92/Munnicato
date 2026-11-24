@@ -353,8 +353,8 @@
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
-  background: color-mix(in srgb, var(--muni-surface) 87%, transparent);
-  border: 1px solid color-mix(in srgb, var(--muni-control-border) 27%, transparent);
+  background: var(--color-base-100);
+  border: 1px solid var(--color-base-300);
   border-radius: 10px;
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.20);
 }
@@ -362,7 +362,7 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--muni-accent);
+  color: var(--color-error);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.09em;
@@ -371,8 +371,8 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-error) 15%, var(--muni-surface));
-  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.15);
+  background: var(--color-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 16%, transparent);
   animation: studio-live-pulse 1.8s ease-in-out infinite;
 }
 @keyframes studio-live-pulse {
@@ -387,10 +387,11 @@
   font-variant-numeric: tabular-nums;
   font-family: var(--muni-font-mono);
   font-size: 13px;
-  color: var(--muni-media-ink);
+  color: var(--color-base-content);
+  font-weight: 600;
 }
 .workspace-shell #studio .studio-live-time span {
-  color: var(--muni-muted);
+  color: color-mix(in srgb, var(--color-base-content) 76%, var(--color-base-100));
   font-size: 11px;
 }
 .workspace-shell #studio .studio-local-overlay {
@@ -414,7 +415,7 @@
   bottom: 16px;
   right: 18px;
   background: color-mix(in srgb, var(--muni-surface) 88%, transparent);
-  color: white;
+  color: var(--color-base-content);
   border: 1px solid var(--muni-control-border);
 }
 .workspace-shell #studio .studio-record-progress {
@@ -441,7 +442,7 @@
   border: 1px solid var(--studio-line);
   border-radius: 16px;
   background: color-mix(in srgb, var(--color-base-100) 80%, transparent);
-  box-shadow: 0 18px 42px rgb(0 0 0 / 0.12);
+  box-shadow: 0 5px 18px rgb(23 46 36 / 0.08);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
@@ -508,10 +509,19 @@
   font-size: 12px;
   box-shadow: 0 8px 23px rgb(0 0 0 / 0.11);
 }
-.workspace-shell #studio .studio-stop-button.btn {
-  border-color: var(--muni-control-border);
-  background: var(--muni-selected);
-  color: white;
+.workspace-shell #studio .studio-stop-button.btn:not(:disabled) {
+  border-color: var(--color-error);
+  background: var(--color-error);
+  color: var(--color-error-content);
+  opacity: 1;
+}
+.workspace-shell #studio .studio-stop-button.btn:not(:disabled):is(:hover, :active) {
+  background: color-mix(in srgb, var(--color-error) 87%, #000);
+  border-color: color-mix(in srgb, var(--color-error) 87%, #000);
+}
+.workspace-shell #studio .studio-stop-button.btn:focus-visible {
+  outline: 2px solid var(--color-error);
+  outline-offset: 3px;
 }
 .workspace-shell #studio .studio-processing-label {
   display: inline-flex;
@@ -1091,4 +1101,13 @@
     aspect-ratio: auto;
     min-height: 245px !important;
   }
+}
+
+.workspace-shell #studio .studio-preview-local.is-live {
+  color: var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 7%, var(--color-base-100));
+  border-color: color-mix(in srgb, var(--color-error) 40%, var(--color-base-100));
+}
+.workspace-shell #studio .studio-mic-meter-label {
+  color: color-mix(in srgb, var(--color-base-content) 77%, var(--color-base-100));
 }
