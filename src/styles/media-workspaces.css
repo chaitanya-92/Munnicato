@@ -10,7 +10,7 @@
   overflow: hidden;
   overscroll-behavior: contain;
   isolation: isolate;
-  background: rgb(8 9 13 / 0.72);
+  background: color-mix(in srgb, var(--muni-surface) 72%, transparent);
 }
 .muni-modal-layer .modal-box {
   color: var(--color-base-content);
@@ -197,7 +197,7 @@ body:has(.muni-modal-layer) #home {
 }
 .voice-desk-title h2 {
   font-size: 20px;
-  font-weight: 650;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .voice-desk-title p {
@@ -438,13 +438,13 @@ body:has(.muni-modal-layer) #home {
   flex: 1 0 var(--canvas-height);
   min-height: var(--canvas-height);
   max-height: 460px;
-  background: #101116;
+  background: var(--muni-media-surface);
   border-radius: 10px;
 }
 .editing-workspace .video-editor-stage {
   width: min(100%, calc(var(--canvas-height) * var(--video-ratio)));
   max-height: none;
-  background: #101116;
+  background: var(--muni-media-surface);
 }
 .editing-workspace .video-editor-stage:fullscreen {
   width: 100%;
@@ -493,7 +493,7 @@ body:has(.muni-modal-layer) #home {
 }
 .editing-workspace .video-filter-image img {
   object-fit: contain;
-  background: #111217;
+  background: var(--muni-media-surface);
 }
 .editor-timeline {
   border: 1px solid var(--color-base-300);
@@ -540,7 +540,7 @@ body:has(.muni-modal-layer) #home {
   height: 100%;
   min-width: 0;
   object-fit: contain;
-  background-color: #131419;
+  background-color: var(--muni-media-surface);
 }
 .editor-clip-selection {
   position: absolute;
