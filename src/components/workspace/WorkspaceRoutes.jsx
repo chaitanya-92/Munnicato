@@ -242,7 +242,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
         />
       )}
       {view === 'insights' && (
-        <InsightsView records={records} todays={todays} avg={avg} onPractice={setPracticeChoice} />
+        <InsightsView records={records} todays={todays} avg={avg} loading={loadingRecords} onPractice={setPracticeChoice} />
       )}
       {['recordings', 'audio-recordings'].includes(view) && (
         <RecordingsView

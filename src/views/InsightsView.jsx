@@ -1,124 +1,28 @@
-import React from 'react';
-import { CheckCircle2, TrendingUp } from 'lucide-react';
+import React, { useMemo } from 'react';
+import { CheckCircle2, TrendingUp, Mic2, ArrowRight, Clock3, BarChart3 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
 import { PRACTICE_MODES } from '../config/practice.js';
 import { totalScore } from '../lib/format.js';
 import RecordingComparison from '../components/RecordingComparison.jsx';
-import CountUp from '../components/reactbits/CountUp.jsx';
 import { getCoachFocus } from '../config/coaching.js';
+import PerformanceChart from '../features/insights/PerformanceChart.jsx';
+import { formatPracticeTime } from '../features/insights/metrics.js';
+import ProductLoader from '../components/ui/ProductLoader.jsx';
 
-export default function InsightsView({ records, todays, avg, onPractice }) {
-  const focus = getCoachFocus(records);
-  return (
-    <section id="progress" className="insights-page scroll-mt-20 mt-4 mb-6 max-w-6xl mx-auto">
-      <Heading
-        small={null}
-        title="Progress overview"
-        detail="Practice consistency, focused coaching and measurable progress."
-      />
-      <div className="card bg-base-100 border border-base-300 p-4 mb-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex-1">
-            <p className="text-xs font-semibold text-primary">CURRENT IMPROVEMENT FOCUS</p>
-            <h3 className="font-semibold text-sm mt-1">{focus.skill}</h3>
-            <p className="text-xs text-base-content/65 mt-1">{focus.evidence}</p>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => onPractice(focus.exercise)}
-          >
-            Practice {focus.exercise.label}
-          </button>
-        </div>
-      </div>
-      <div className="insights-stat-grid grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 ui-cascade">
-        {[
-          ['Total recordings', records.length],
-          ['Recorded today', todays.length + ' / 5'],
-          ['AI score average', avg === null ? '—' : avg + '/100'],
-          [
-            'Practice time',
-            Math.floor(records.reduce((a, b) => a + (b.duration || 0), 0) / 60) + ' min',
-          ],
-        ].map(([k, v]) => (
-          <div key={k} className="card bg-base-100 border border-base-300 p-4">
-            <p className="text-xs text-base-content/60">{k}</p>
-            <b className="text-xl mt-1 tabular-nums">
-              {k === 'Total recordings' ? (
-                <CountUp to={records.length} duration={1.1} />
-              ) : k === 'Recorded today' ? (
-                <>
-                  <CountUp to={todays.length} duration={1.1} /> / 5
-                </>
-              ) : k === 'Practice time' ? (
-                <CountUp
-                  to={Math.floor(records.reduce((a, b) => a + (b.duration || 0), 0) / 60)}
-                  suffix=" min"
-                  duration={1.1}
-                />
-              ) : avg !== null ? (
-                <CountUp to={avg} suffix="/100" duration={1.1} />
-              ) : (
-                v
-              )}
-            </b>
-          </div>
-        ))}
-      </div>
-      <div className="insights-panels grid lg:grid-cols-2 gap-4 ui-cascade">
-        <div className="card bg-base-100 border border-base-300 p-4">
-          <h3 className="font-bold mb-4">Five daily sessions</h3>
-          {PRACTICE_MODES.slice(0, 5).map((m) => (
-            <div
-              key={m.id}
-              className={
-                'insights-session-row flex justify-between items-center rounded-xl px-4 py-3 mb-2 text-sm ' +
-                (todays.some((r) => r.mode === m.id) ? 'is-complete' : 'is-pending')
-              }
-            >
-              <span>{m.name}</span>
-              {todays.some((r) => r.mode === m.id) ? (
-                <span className="insights-session-status is-done flex gap-1 items-center">
-                  <CheckCircle2 size={15} /> Done
-                </span>
-              ) : (
-                <span className="insights-session-status is-todo">To do</span>
-              )}
-            </div>
-          ))}
-        </div>
-        <div className="card bg-base-100 border border-base-300 p-4">
-          <h3 className="font-bold mb-2">Recent feedback</h3>
-          <p className="text-xs text-base-content/55 mb-4">
-            AI ratings reflect text-based coaching only.
-          </p>
-          {records.filter((r) => totalScore(r.analysis) != null).length ? (
-            <div className="flex items-end h-36 gap-2 border-b border-base-300">
-              {records
-                .filter((r) => totalScore(r.analysis) != null)
-                .slice(0, 12)
-                .reverse()
-                .map((r) => (
-                  <div
-                    key={r.id}
-                    title={r.title + ': ' + totalScore(r.analysis)}
-                    className="bg-primary/70 rounded-t-lg flex-1"
-                    style={{ height: totalScore(r.analysis) + '%' }}
-                  />
-                ))}
-            </div>
-          ) : (
-            <div className="insights-empty-state bg-base-200 rounded-lg h-36 flex flex-col justify-center items-center text-center text-xs text-base-content/65">
-              <TrendingUp className="text-primary mb-3" />
-              Your first AI analysis will appear here.
-            </div>
-          )}
-        </div>
-      </div>
-      <div className="mt-4">
-        <RecordingComparison records={records} />
-      </div>
-    </section>
-  );
+export default function InsightsView({ records, todays, avg, onPractice, loading = false }) {
+  const focus = useMemo(()=>getCoachFocus(records),[records]);
+  const hasBaseline=records.some(r=>totalScore(r.analysis)!=null||Number.isFinite(r.metrics?.wordCount)&&r.metrics.wordCount>0);
+  const seconds=useMemo(()=>records.reduce((sum,r)=>sum+Math.max(0,Number(r.duration)||0),0),[records]);
+  const recent=useMemo(()=>records.filter(r=>totalScore(r.analysis)!=null||r.metrics).slice(0,5),[records]);
+  return <section id="progress" className="insights-page insight-observatory max-w-6xl mx-auto">
+    <Heading small={null} title="Progress overview" detail="Communication Performance Observatory · your real practice history."/>
+    {loading ? <ProductLoader label="Loading practice history"/> : <>
+    <div className="insight-kpi-strip">{[['Total recordings',records.length],['Recorded today',todays.length+' / 5'],['Practice time',formatPracticeTime(seconds)],['AI score average',avg==null?'Not available':avg+'/100']].map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
+    {!hasBaseline?<section className="insight-baseline"><div><span className="premium-kicker">START WITH A BASELINE</span><h2>Understand how you communicate today.</h2><p>Record a five-minute speaking session, then review your delivery. Optional analysis can reveal transcript-based coaching and estimated pace or filler frequency when data is available.</p><button className="btn btn-primary" type="button" onClick={()=>onPractice(getCoachFocus([]).exercise)}><Mic2 size={16}/> Record first baseline <ArrowRight size={15}/></button></div><aside><h3>What you can track</h3>{[['Practice consistency','Saved sessions and time'],['Speaking pace','Estimated from real transcript and duration'],['Filler expressions','Detected in available transcripts'],['Communication feedback','Optional AI text-based coaching']].map(([a,b])=><div key={a}><CheckCircle2 size={16}/><span><strong>{a}</strong><small>{b}</small></span></div>)}</aside></section>:<PerformanceChart records={records}/>}
+    <div className="insight-two-column"><section className="insight-observatory-panel"><header className="insight-panel-heading"><h2>Five daily sessions</h2><Clock3 size={17}/></header>{PRACTICE_MODES.slice(0,5).map(m=>{const done=todays.some(r=>r.mode===m.id);return <div key={m.id} className="insight-slot"><span>{m.name}</span>{done?<span className="text-success flex gap-1 items-center"><CheckCircle2 size={15}/> Done</span>:<button type="button" className="btn btn-ghost btn-xs" onClick={()=>onPractice({mode:m.id,label:m.name,prompt:m.prompt})}>Practice <ArrowRight size={13}/></button>}</div>})}</section>
+    <section className="insight-observatory-panel"><header className="insight-panel-heading"><h2>Current improvement focus</h2><TrendingUp size={17}/></header><h3>{focus.skill}</h3><p className="text-sm text-base-content/70">{focus.evidence}</p><button className="btn btn-primary btn-sm self-start" type="button" onClick={()=>onPractice(focus.exercise)}>Practice {focus.exercise.label}</button><div className="divider my-0"/><h3>Recent feedback</h3>{recent.length?recent.map(r=><div key={r.id} className="insight-slot"><span>{r.title}<small>{new Date(r.createdAt).toLocaleDateString()}</small></span><span>{totalScore(r.analysis)!=null?totalScore(r.analysis)+'/100 · text':'Metrics available'}</span></div>):<p className="text-xs text-base-content/60">Feedback will appear after an analysed session.</p>}</section></div>
+    {records.length>0&&<section className="insight-observatory-panel"><header className="insight-panel-heading"><h2>Recent practice history</h2><BarChart3 size={17}/></header>{records.slice(0,6).map(r=><div className="insight-slot" key={r.id}><span>{r.title}<small>{new Date(r.createdAt).toLocaleDateString()}</small></span><span>{formatPracticeTime(r.duration)}</span></div>)}</section>}
+    <RecordingComparison records={records}/>
+    </>}
+  </section>;
 }

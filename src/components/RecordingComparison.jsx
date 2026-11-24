@@ -25,6 +25,10 @@ export function comparisonRows(before, after) {
   });
 }
 
+function pauseOtherComparisonMedia(event) {
+  const current = event.currentTarget;
+  current.closest('section')?.querySelectorAll('audio,video').forEach(node => { if (node !== current) node.pause(); });
+}
 export default function RecordingComparison({ records = [] }) {
   const candidates = records.filter((record) => record.metrics);
   const [beforeId, setBeforeId] = useState('');
@@ -83,16 +87,17 @@ export default function RecordingComparison({ records = [] }) {
             {[before, after].map((record) => (
               <div key={record.id} className="rounded-lg border border-base-300 p-2">
                 <p className="text-xs font-medium mb-2">
-                  {record.title} · {clock(record.duration || 0)}
+                  {record.title} · {clock(Math.floor(Number(record.duration)||0))}
                 </p>
                 {record.kind === 'audio' || record.mime?.startsWith('audio/') ? (
-                  <audio controls className="w-full" src={media(record)} preload="none" />
+                  <audio controls className="w-full" src={media(record)} preload="none" onPlay={pauseOtherComparisonMedia} />
                 ) : (
                   <video
                     controls
                     className="aspect-video w-full bg-neutral rounded-md"
                     src={media(record)}
                     preload="none"
+                    onPlay={pauseOtherComparisonMedia}
                   />
                 )}
               </div>
