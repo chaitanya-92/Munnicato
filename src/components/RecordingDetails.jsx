@@ -50,6 +50,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
       label="Recording details"
       onClose={close}
       className="recording-details-modal review-theater p-0"
+      layoutId={'recording-review-' + record.id}
     >
       <header className="recording-details-header p-4 border-b border-base-300 flex items-start justify-between gap-3">
         <div className="recording-details-title">
@@ -85,7 +86,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
               {record.topic || record.prompt || 'Free speaking practice'}
             </p>
             <p className="mt-2">
-              Duration: {clock(record.duration || 0)} · Stored privately in Google Drive
+              Duration: {clock(Math.floor(Number(record.duration) || 0))} · Stored privately in Google Drive
             </p>
           </div>
           <div className="flex flex-wrap gap-2 items-center">

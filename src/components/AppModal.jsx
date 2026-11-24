@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { useUiSelector } from '../store/uiStore.js';
 
 /**
@@ -11,7 +12,8 @@ const modalStack = [];
 let originalBodyOverflow = '';
 let originalRootInert = false;
 
-export default function AppModal({ children, onClose, locked = false, label, className = '' }) {
+export default function AppModal({ children, onClose, locked = false, label, className = '', layoutId }) {
+  const reduced = useReducedMotion();
   const theme = useUiSelector((state) => state.theme);
   const innerRef = useRef(null);
   const portalRoot = useRef(null);
@@ -101,12 +103,13 @@ export default function AppModal({ children, onClose, locked = false, label, cla
       aria-modal="true"
       aria-label={label}
     >
-      <div ref={innerRef} tabIndex={-1} className={'modal-box ' + className}>
+      <motion.div ref={innerRef} tabIndex={-1} className={'modal-box ' + className} layoutId={reduced ? undefined : layoutId} transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0.75, 0.25, 1] }}>
         {children}
-      </div>
+      </motion.div>
       <button
         type="button"
         className="modal-backdrop"
+        tabIndex={-1}
         disabled={locked}
         onClick={() => {
           if (!locked) onClose?.();

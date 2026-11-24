@@ -118,3 +118,11 @@ body:has(.muni-modal-layer) .workspace-shell, body:has(.muni-modal-layer) #home 
   .voice-listening-desk:not(.is-expanded) .recording-audio-content { padding: 6px; }
   .workspace-shell.shell-dock .voice-listening-desk { bottom: 88px; }
 }
+
+/* Trim handles flank the selection instead of competing with the playhead. */
+.editor-timeline-handle.is-start { transform: translateX(-100%); }
+.editor-timeline-handle.is-end { transform: none; }
+.editor-filmstrip { margin-inline: 15px; }
+.editing-workspace .video-editor-preview:fullscreen { --canvas-height: 100dvh; height: 100dvh; max-height: none; width: 100vw; border-radius: 0; display: flex; justify-content: center; align-items: center; }
+.editing-workspace .video-editor-preview:fullscreen .video-editor-stage { width: min(100vw,calc(100dvh * var(--video-ratio))); height: auto; max-height: 100dvh; }
+.muni-modal-layer .review-theater .recording-details-header { position: relative; z-index: 2; }

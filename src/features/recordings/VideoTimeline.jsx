@@ -63,13 +63,14 @@ export default function VideoTimeline({ blob, duration, start, end, position, di
   const atPointer = (event) => { const box = track.current.getBoundingClientRect(); return Math.max(0, Math.min(duration, (event.clientX - box.left) / box.width * duration)); };
   const move = (event) => {
     if (!drag.current || disabled) return;
-    const value = Math.round(atPointer(event) * 1000) / 1000;
-    if (drag.current === 'playhead') onSeek(value); else onBoundary(drag.current, value);
+    const value = Math.round((atPointer(event) - drag.current.offset) * 1000) / 1000;
+    if (drag.current.kind === 'playhead') onSeek(value); else onBoundary(drag.current.kind, value);
   };
   const begin = (event, kind) => {
     if (disabled || event.button !== 0) return;
     event.stopPropagation();
-    drag.current = kind; track.current.setPointerCapture(event.pointerId); move(event);
+    const offset = kind === 'start' ? atPointer(event) - start : kind === 'end' ? atPointer(event) - end : 0;
+    drag.current = { kind, offset }; track.current.setPointerCapture(event.pointerId); move(event);
   };
   const handleKey = (event, kind) => {
     if (disabled || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;

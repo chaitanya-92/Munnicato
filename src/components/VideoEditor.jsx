@@ -443,7 +443,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               onChange={(event) => seekTo(event.target.value)}
             />
             <span className="text-xs tabular-nums">{clock(Math.floor(end))}</span>
-            <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label="Fullscreen preview" onClick={() => cropStageRef.current?.requestFullscreen?.().catch(() => setError('Fullscreen preview is unavailable.'))}><Maximize size={17} /></button>
+            <button type="button" className="btn btn-ghost btn-square btn-sm" aria-label="Fullscreen preview" onClick={() => cropStageRef.current?.parentElement?.requestFullscreen?.().catch(() => setError('Fullscreen preview is unavailable.'))}><Maximize size={17} /></button>
             <button
               type="button"
               className="btn btn-ghost btn-square btn-sm"

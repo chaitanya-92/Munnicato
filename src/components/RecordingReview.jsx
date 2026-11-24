@@ -91,7 +91,11 @@ export default function RecordingReview({ record }) {
   function seek(seconds) {
     if (!Number.isFinite(Number(seconds))) return;
     setSeekTo(Number(seconds));
-    if (audioOnly) { setMode('listen'); return; }
+    if (audioOnly) {
+      setMode('listen');
+      if (mediaRef.current?.readyState >= 1) { mediaRef.current.currentTime = Number(seconds); mediaRef.current.play().catch(() => {}); }
+      return;
+    }
     if (mediaRef.current) {
       if (mediaRef.current.readyState >= 1) {
         mediaRef.current.currentTime = Number(seconds);
@@ -146,7 +150,7 @@ export default function RecordingReview({ record }) {
                     key={index}
                     className="btn btn-outline btn-xs"
                     onClick={() => {
-                      if (mediaRef.current) mediaRef.current.currentTime = pause.start;
+                      seek(pause.start);
                     }}
                   >
                     {clock(Math.floor(pause.start))} · {pause.duration}s

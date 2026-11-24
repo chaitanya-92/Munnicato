@@ -53,6 +53,7 @@ export default function RecordingMedia({
   const [audioMuted, setAudioMuted] = useState(Boolean(muted));
   const [mediaError, setMediaError] = useState('');
   const [slowPreview, setSlowPreview] = useState(false);
+  useEffect(() => { setAudioMuted(Boolean(muted)); }, [muted]);
 
   useEffect(() => {
     setActivated(false);
@@ -153,7 +154,8 @@ export default function RecordingMedia({
   useEffect(() => {
     if (audioOnly && playRequest && playRequest !== lastPlayRequest.current) {
       lastPlayRequest.current = playRequest;
-      if (mediaRef.current?.paused) toggleAudio();
+      const frame = requestAnimationFrame(() => { if (mediaRef.current?.paused) toggleAudio(); });
+      return () => { cancelAnimationFrame(frame); lastPlayRequest.current = 0; };
     }
   }, [playRequest, url, audioOnly]);
 
@@ -377,7 +379,7 @@ export default function RecordingMedia({
         src={visible ? url : undefined}
         controls={presentation !== 'listen'}
         playsInline
-        muted={muted}
+        muted={audioMuted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
         controlsList={compact ? 'nodownload noplaybackrate noremoteplayback' : 'nodownload noremoteplayback'}
         disablePictureInPicture

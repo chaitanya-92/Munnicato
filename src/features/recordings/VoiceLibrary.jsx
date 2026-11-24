@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AudioLines, ExternalLink, Mic2, MoreHorizontal, Pencil, Play, Plus, RefreshCw, Search, Trash2, Video } from 'lucide-react';
 import Heading from '../../components/Heading.jsx';
 import RecordingMedia from '../../components/RecordingMedia.jsx';
@@ -9,8 +9,8 @@ import { getPlaybackPosition } from '../../lib/mediaWorkspace.js';
 
 function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
   const reduced = useReducedMotion();
-  return <article className="voice-library-row">
-    {active && <motion.div className="voice-library-selection" layoutId="voice-selection" transition={reduced ? { duration: 0 } : { duration: 0.22 }} />}
+  return <motion.article className="voice-library-row" layoutId={reduced ? undefined : 'recording-review-' + record.id} transition={{ duration: reduced ? 0 : 0.22 }}>
+    {active && <motion.div className="voice-library-selection" layoutId={reduced ? undefined : 'voice-library-selection'} transition={reduced ? { duration: 0 } : { duration: 0.22 }} />}
     <button className="btn btn-ghost btn-square btn-sm voice-row-play" type="button" aria-label={'Play ' + record.title} onClick={play}><Play size={16} /></button>
     <button type="button" className="voice-row-title" aria-pressed={active} onClick={select}>
       <strong>{record.title || 'Voice recording'}</strong>
@@ -26,7 +26,7 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
         <li><button type="button" className="text-error" onClick={(event) => { event.currentTarget.closest('details').open = false; onDelete(record); }}><Trash2 size={14} /> Delete</button></li>
       </ul>
     </details>
-  </article>;
+  </motion.article>;
 }
 
 export default function VoiceLibrary({ records, filteredRecords, search, setSearch, visibleCount, setVisibleCount, status, load, loadingRecords, setSelected, navigate, onCreate, onEdit, onDelete, activeReviewId }) {
@@ -60,7 +60,7 @@ export default function VoiceLibrary({ records, filteredRecords, search, setSear
           <select className="select select-sm" aria-label="Sort recordings" value={sort} onChange={(event) => { setSort(event.target.value); setVisibleCount(12); }}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="longest">Longest</option><option value="title">Title</option></select>
           <button type="button" className="btn btn-outline btn-square btn-sm" onClick={load} disabled={loadingRecords || !status?.connected} aria-label="Refresh recordings"><RefreshCw size={15} /></button>
         </div>
-        {loadingRecords ? <div className="voice-library-loading" role="status" aria-label="Loading recordings">{Array.from({ length: 5 }, (_, index) => <div key={index} className="skeleton h-16 rounded-lg" />)}</div> : sorted.length ? <LayoutGroup id="voice-library-rows"><div className="voice-library-list">{sorted.slice(0, visibleCount).map((record) => <RecordingRow key={record.id} record={record} active={record.id === selected?.id} select={() => select(record)} play={() => select(record, true)} onEdit={onEdit} onDelete={onDelete} />)}</div></LayoutGroup> : <div className="voice-library-empty"><AudioLines size={28} /><strong>{search ? 'No matching recordings' : 'No voice sessions yet'}</strong><p>{search ? 'Try a different search.' : status?.connected ? 'Create a voice recording to begin.' : 'Sign in to access your private recordings.'}</p></div>}
+        {loadingRecords ? <div className="voice-library-loading" role="status" aria-label="Loading recordings">{Array.from({ length: 5 }, (_, index) => <div key={index} className="skeleton h-16 rounded-lg" />)}</div> : sorted.length ? <div className="voice-library-list">{sorted.slice(0, visibleCount).map((record) => <RecordingRow key={record.id} record={record} active={record.id === selected?.id} select={() => select(record)} play={() => select(record, true)} onEdit={onEdit} onDelete={onDelete} />)}</div> : <div className="voice-library-empty"><AudioLines size={28} /><strong>{search ? 'No matching recordings' : 'No voice sessions yet'}</strong><p>{search ? 'Try a different search.' : status?.connected ? 'Create a voice recording to begin.' : 'Sign in to access your private recordings.'}</p></div>}
         {sorted.length > visibleCount && <button className="btn btn-outline btn-sm self-center m-3" type="button" onClick={() => setVisibleCount((value) => value + 12)}>Load more recordings</button>}
       </section>
       <aside className={'voice-listening-desk' + (expanded ? ' is-expanded' : '')} aria-label="Listening desk">
