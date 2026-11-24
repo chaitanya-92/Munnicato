@@ -1,25 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 
-import App from './App.jsx';
+import Bootstrap from './Bootstrap.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
-import './styles/library-polish.css';
-import './styles/ui-system.css';
-import './styles/playback-fixes.css';
-import './styles/interaction-polish.css';
-import './styles/settings-tooltip-fixes.css';
-import './styles/release-polish.css';
-import './styles/reactbits-enhancements.css';
-import './styles/final-ui-fixes.css';
-import './styles/studio-premium.css';
-import './styles/premium-interactions.css';
-import './styles/voice-capsule.css';
-import './styles/studio-one-screen.css';
-import './styles/header-dock-polish.css';
-import './styles/nav-studio-refinement.css';
-import './styles/learning-studio-floating.css';
-import './styles/media-workspaces.css';
+import './styles/shared-motion.css';
 import './styles/performance.css';
 
 const container = document.getElementById('root');
@@ -31,7 +16,7 @@ if (!container) {
 createRoot(container).render(
   <React.StrictMode>
     <AppErrorBoundary>
-      <App />
+      <Bootstrap />
     </AppErrorBoundary>
   </React.StrictMode>,
 );

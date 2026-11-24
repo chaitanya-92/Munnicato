@@ -1,27 +1,23 @@
 import '../styles/landing-route.css';
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
 import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+import LandingHeader from '../components/landing/LandingHeader.jsx';
+import HeroVoiceOrb from '../components/landing/HeroVoiceOrb.jsx';
 import {
   ArrowRight,
-  ArrowUpRight,
   AudioLines,
   ChevronDown,
   Clock3,
   Headphones,
   LockKeyhole,
   Mic2,
-  Menu,
-  X,
   PanelTop,
   ShieldCheck,
   TrendingUp,
   Video,
 } from 'lucide-react';
-import GradientText from '../components/reactbits/GradientText.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
-const Strands = React.lazy(() => import('../components/reactbits/Strands.jsx'));
-import { AnimatedContent, SplitText } from '../components/landing/LandingMotionBits.jsx';
 import MagicBentoGrid from '../components/landing/MagicBentoGrid.jsx';
 import CommunicationFlow from '../components/landing/CommunicationFlow.jsx';
 import Logo from '../components/Logo.jsx';
@@ -36,9 +32,8 @@ import SpeakingParallaxPills from '../components/landing/SpeakingParallaxPills.j
 import SpeakingPipeline from '../components/landing/SpeakingPipeline.jsx';
 import CommunicationLogoLoop from '../components/landing/CommunicationLogoLoop.jsx';
 import VoicePill from '../components/landing/VoicePill.jsx';
-import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 
-import { highlights, landingLinks, questions } from '../config/landingContent.js';
+import { highlights, questions } from '../config/landingContent.js';
 
 import {
   useReveal,
@@ -56,21 +51,6 @@ export default function LandingPage({
   useLandingAnimationBudget(root);
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
-  const { scrollY } = useScroll();
-  const [navCompact, setNavCompact] = useState(false);
-  const [activeSection, setActiveSection] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  useEffect(() => {
-    if (!mobileMenuOpen) return undefined;
-    const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMobileMenuOpen(false);
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [mobileMenuOpen]);
-  useMotionValueEvent(scrollY, 'change', (y) =>
-    setNavCompact((old) => (y > 32 ? true : y < 14 ? false : old)),
-  );
   const openDestination = (destination) => {
     if (onOpenDestination) onOpenDestination(destination);
     else if (destination === 'voice') onOpenVoice();
@@ -88,34 +68,12 @@ export default function LandingPage({
       window.history.scrollRestoration = oldRestoration;
     };
   }, []);
-  const scrollTo = (target) =>
+  const scrollTo = useCallback((target) =>
     document.getElementById(target)?.scrollIntoView({
       behavior: reduced ? 'instant' : 'smooth',
       block: 'start',
-    });
-  useEffect(() => {
-    // Scroll spy is derived from current document geometry, not button click state.
-    // It also responds to browser scroll restoration and keyboard navigation.
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const y = window.scrollY + 185;
-      let current = null;
-      for (const item of landingLinks) {
-        const section = document.getElementById(item.value);
-        if (section && section.getBoundingClientRect().top + window.scrollY <= y) {
-          current = item.value;
-        }
-      }
-      setActiveSection((prev) => (prev === current ? prev : current));
-    };
-    const schedule = () => {
-      if (!raf) raf = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
+    }), [reduced]);
+  return () => {
       if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
@@ -127,83 +85,22 @@ export default function LandingPage({
   };
   return (
     <div ref={root} className="ml-page" data-testid="landing-page">
-      <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
-        <motion.div
-          layout
-          transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="ml-header-inner"
-        >
-          <button
-            type="button"
-            className="ml-brand"
-            aria-label="Munnicato, back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })}
-          >
-            <Logo />
-          </button>
-          <AnimatedNavGroup
-            className="ml-nav ml-pill-navigation"
-            ariaLabel="Website navigation"
-            items={landingLinks}
-            value={activeSection}
-            onChange={scrollTo}
-            itemClassName="btn btn-ghost btn-sm"
-          />
-          <button
-            type="button"
-            className="ml-mobile-menu-toggle"
-            aria-controls="landing-mobile-nav"
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMobileMenuOpen((open) => !open)}
-          >
-            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
-          {mobileMenuOpen ? (
-            <nav
-              id="landing-mobile-nav"
-              className="ml-mobile-menu"
-              aria-label="Mobile website navigation"
-            >
-              {[
-                ['Platform', 'landing-features'],
-                ['Experience', 'landing-experience'],
-                ['How it works', 'landing-pipeline'],
-                ['FAQ', 'landing-faq'],
-              ].map(([label, id]) => (
-                <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
-                  {label}
-                </button>
-              ))}
-            </nav>
-          ) : null}
-          <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
-            {connected ? 'Open workspace' : 'Get started'}{' '}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
-        </motion.div>
-      </header>
-
+      <LandingHeader connected={connected} onOpenWorkspace={onOpenWorkspace} scrollTo={scrollTo} />
       <main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
           <div className="ml-hero-orb ml-orb-one" aria-hidden="true" />
           <div className="ml-hero-orb ml-orb-two" aria-hidden="true" />
           <div className="ml-hero-inner">
-            <AnimatedContent className="ml-hero-text" delay={0.08}>
+            <div className="ml-hero-text">
               <div className="ml-eyebrow">
                 <span className="ml-editorial-line" aria-hidden="true" /> THE ART OF SPEAKING
               </div>
               <h1 id="landing-main-title">
                 <span className="ml-hero-headline-line">
-                  <SplitText text="Speak with clarity." delay={0.12} />
+                  Speak with clarity.
                 </span>
                 <span className="ml-hero-headline-line">
-                  <GradientText
-                    colors={['#ef9dca', '#c3b7ff', '#f3a0c8', '#f6c1de']}
-                    animationSpeed={7}
-                  >
-                    <SplitText text="Make it count." delay={0.35} />
-                  </GradientText>
+                  <span className="ml-critical-gradient">Make it count.</span>
                 </span>
               </h1>
               <p>
@@ -238,10 +135,9 @@ export default function LandingPage({
                 <ShieldCheck size={16} aria-hidden="true" /> Private by design <i />{' '}
                 <LockKeyhole size={16} aria-hidden="true" /> Invite-only workspace
               </div>
-            </AnimatedContent>
+            </div>
             <div className="ml-hero-visual">
-              <motion.div
-                {...reveal}
+              <div
                 className="ml-hero-preview ml-voice-canvas"
                 role="img"
                 aria-label="Munnicato voice studio illustration, ready to practice, with an animated voice orb and a record reflect improve sequence"
@@ -255,25 +151,7 @@ export default function LandingPage({
                   </span>
                 </div>
                 <div className="ml-voice-canvas-core">
-                  <div className="ml-window-strands ml-voice-orb" aria-hidden="true">
-                    {!reduced ? (
-                      <React.Suspense fallback={<Mic2 size={46} strokeWidth={1.4} />}>
-                        <Strands
-                          colors={['#e9a4ca', '#b9a2e4', '#edbfd7']}
-                          count={3}
-                          speed={0.42}
-                          glow={0.25}
-                          energy={0.36}
-                          glassSize={0.92}
-                          interactive={false}
-                          clickPulse={false}
-                          maxDevicePixelRatio={1.25}
-                        />
-                      </React.Suspense>
-                    ) : (
-                      <Mic2 size={46} strokeWidth={1.4} />
-                    )}
-                  </div>
+                  <HeroVoiceOrb />
                   <strong>Make every word matter.</strong>
                   <p>Practice with intention. Speak with presence.</p>
                   <div className="ml-voice-wave" aria-hidden="true">
@@ -310,7 +188,7 @@ export default function LandingPage({
                     <small>Grow with practice</small>
                   </span>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </div>
           <div className="ml-hero-bottom">

@@ -1,0 +1,60 @@
+import React, { lazy, Suspense, useEffect, useState } from 'react';
+import { request } from './lib/api.js';
+import { uiStore, uiActions } from './store/uiStore.js';
+import { isView } from './config/navigation.js';
+
+const loadLanding = () => import('./views/LandingPage.jsx');
+const Landing = lazy(loadLanding);
+const Workspace = lazy(() => import('./App.jsx'));
+const initialHash = () => window.location.hash.slice(1);
+const initialMode = () => initialHash() === 'welcome' ? 'public' : import.meta.env.PROD && !initialHash() ? 'checking' : 'workspace';
+
+function StartupFallback() {
+  return <div className="landing-load-skeleton" role="status">Loading Munnicato…</div>;
+}
+
+export default function Bootstrap() {
+  const [mode, setMode] = useState(initialMode);
+  const [status, setStatus] = useState(null);
+  const [theme] = useState(() => uiStore.getState().theme);
+  useEffect(() => {
+    if (mode === 'workspace') return;
+    let active = true;
+    const enter = (route) => {
+      uiStore.dispatch(uiActions.setView(isView(route) && route !== 'welcome' ? route : 'studio'));
+      setMode('workspace');
+    };
+    const onHash = () => {
+      if (initialHash() && initialHash() !== 'welcome') enter(initialHash());
+    };
+    window.addEventListener('hashchange', onHash);
+    window.addEventListener('popstate', onHash);
+    // Begin the public route bundle and session probe in parallel.
+    if (mode === 'checking') void loadLanding().catch(() => {});
+    request('/api/status').then(data => {
+      if (!active) return;
+      setStatus(data);
+      if (mode === 'checking') {
+        if (data?.connected) enter('studio');
+        else setMode('public');
+      }
+    }).catch(() => { if (active && mode === 'checking') setMode('public'); });
+    return () => {
+      active = false;
+      window.removeEventListener('hashchange', onHash);
+      window.removeEventListener('popstate', onHash);
+    };
+  }, [mode === 'workspace']);
+  const open = (route) => {
+    if (!isView(route) || route === 'welcome') return;
+    uiStore.dispatch(uiActions.setView(route));
+    window.history.pushState(null, '', '#' + route);
+    setMode('workspace');
+  };
+  return <Suspense fallback={<StartupFallback />}>
+    {mode === 'workspace' ? <Workspace /> : mode === 'checking' ? <StartupFallback /> :
+      <div className="landing-shell" data-theme={theme}>
+        <Landing connected={Boolean(status?.connected)} onOpenWorkspace={() => open('studio')} onOpenVoice={() => open('voice')} onOpenDestination={open}/>
+      </div>}
+  </Suspense>;
+}
