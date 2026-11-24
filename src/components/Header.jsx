@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
+import ActionMenu from './ui/ActionMenu.jsx';
 import {
   ArrowRight,
   LogOut,
@@ -24,37 +25,11 @@ export default function Header({
   navigationMode = 'sidebar',
   view,
 }) {
-  const [profileOpen, setProfileOpen] = useState(false);
-  const profileRef = useRef(null);
-
-  useEffect(() => {
-    if (!profileOpen) return undefined;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const close = (event) => {
-      if (event.type === 'keydown' && event.key === 'Escape') setProfileOpen(false);
-      if (event.type === 'pointerdown' && !profileRef.current?.contains(event.target)) {
-        setProfileOpen(false);
-      }
-    };
-    document.addEventListener('keydown', close);
-    document.addEventListener('pointerdown', close);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', close);
-      document.removeEventListener('pointerdown', close);
-    };
-  }, [profileOpen]);
-
-  useEffect(() => setProfileOpen(false), [view]);
-
   const currentPage = NAV_ITEMS.find((item) => item.id === view);
   const person = status?.user;
   const initial = (person?.name || person?.email || 'U').trim().charAt(0).toUpperCase();
 
-  const openSettings = () => {
-    if (navigate('settings') !== false) setProfileOpen(false);
-  };
+  const openSettings = () => navigate('settings');
 
   return (
     <header
@@ -126,113 +101,12 @@ export default function Header({
             >
               <span className="header-connection-dot" aria-hidden="true" />
             </span>
-            <div
-              ref={profileRef}
-              className={
-                'dropdown dropdown-end profile-menu ' + (profileOpen ? 'dropdown-open' : '')
-              }
-            >
-              <button
-                type="button"
-                className="btn btn-ghost btn-sm profile-trigger"
-                aria-label="Open profile"
-                aria-haspopup="menu"
-                aria-expanded={profileOpen}
-                onClick={() => setProfileOpen((value) => !value)}
-              >
-                {person?.picture ? (
-                  <img
-                    src={person.picture}
-                    referrerPolicy="no-referrer"
-                    alt=""
-                    className="profile-avatar"
-                  />
-                ) : (
-                  <span className="profile-avatar profile-initial" aria-hidden="true">
-                    {initial}
-                  </span>
-                )}
-                <ChevronDown
-                  className={'profile-chevron ' + (profileOpen ? 'is-open' : '')}
-                  size={14}
-                />
-              </button>
-              {profileOpen && (
-                <div
-                  className="dropdown-content profile-popover"
-                  role="menu"
-                  aria-label="Profile"
-                  onKeyDown={(event) => {
-                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                      const entries = [
-                        ...event.currentTarget.querySelectorAll('[role="menuitem"]:not(:disabled)'),
-                      ];
-                      const index = entries.indexOf(document.activeElement);
-                      const delta = event.key === 'ArrowDown' ? 1 : -1;
-                      if (entries.length) {
-                        event.preventDefault();
-                        entries[(index + delta + entries.length) % entries.length].focus();
-                      }
-                    }
-                  }}
-                >
-                  <div
-                    className="profile-identity dropdown-reveal-item"
-                    style={{ '--menu-index': 0 }}
-                  >
-                    <span className="profile-identity-icon">
-                      <UserRound size={18} />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold text-sm">
-                        {person?.name || 'Signed in'}
-                      </p>
-                      <p className="truncate text-xs text-base-content/60">
-                        {person?.email || 'Google account'}
-                      </p>
-                    </div>
-                  </div>
-                  <div
-                    className="profile-account-status dropdown-reveal-item"
-                    style={{ '--menu-index': 1 }}
-                  >
-                    <span className="h-2 w-2 rounded-full bg-success" />
-                    Google Drive connected
-                  </div>
-                  <ul className="menu menu-sm w-full p-0 gap-1" aria-label="Account actions">
-                    {[
-                      { icon: Settings2, label: 'Settings', action: openSettings },
-                      { icon: Bell, label: 'Learning pop-ups', action: openSettings },
-                      { icon: SunMoon, label: 'Theme and appearance', action: openSettings },
-                      {
-                        icon: LogOut,
-                        label: 'Sign out',
-                        action: () => {
-                          setProfileOpen(false);
-                          logout();
-                        },
-                        danger: true,
-                      },
-                    ].map(({ icon: Icon, label, action, danger }, index) => (
-                      <li
-                        className="dropdown-reveal-item"
-                        style={{ '--menu-index': index + 2 }}
-                        key={label}
-                      >
-                        <button
-                          type="button"
-                          role="menuitem"
-                          className={'profile-menu-action ' + (danger ? 'text-error' : '')}
-                          onClick={action}
-                        >
-                          <Icon size={15} aria-hidden="true" /> {label}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+            <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="btn btn-ghost btn-sm profile-trigger" trigger={open=><>{person?.picture?<img src={person.picture} referrerPolicy="no-referrer" alt="" className="profile-avatar"/>:<span className="profile-avatar profile-initial" aria-hidden="true">{initial}</span>}<ChevronDown className={'profile-chevron '+(open?'is-open':'')} size={14}/></>} header={<><div className="profile-identity"><span className="profile-identity-icon"><UserRound size={18}/></span><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
+              {icon:Settings2,label:'Settings',onClick:openSettings},
+              {icon:Bell,label:'Learning pop-ups',onClick:openSettings},
+              {icon:SunMoon,label:'Theme and appearance',onClick:openSettings},
+              {icon:LogOut,label:'Sign out',onClick:logout,danger:true}
+            ]}/>
           </>
         ) : status && !status.oauthConfigured ? (
           <button type="button" className="btn btn-primary btn-sm" disabled>

@@ -12,11 +12,11 @@ import {
   Volume2,
   VolumeX,
   RotateCcw,
-  ChevronDown,
   Maximize,
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, cropRect, exportEditedMedia } from '../lib/videoEditing.js';
+import SelectControl from './ui/SelectControl.jsx';
 import AppModal from './AppModal.jsx';
 import { AnimatedSegmentedControl } from './motion/PremiumMotion.jsx';
 import VideoTimeline from '../features/recordings/VideoTimeline.jsx';
@@ -24,111 +24,9 @@ import VideoTimeline from '../features/recordings/VideoTimeline.jsx';
 const FULL_FRAME = { x: 0, y: 0, width: 1, height: 1 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-function CropPicker({ value, onChange, disabled }) {
-  const rootRef = useRef(null);
-  const triggerRef = useRef(null);
-  const [open, setOpen] = useState(false);
-  const selectedIndex = Math.max(
-    0,
-    CROP_RATIOS.findIndex((item) => item.id === value),
-  );
-  const [focusedIndex, setFocusedIndex] = useState(selectedIndex);
-  useEffect(() => {
-    if (!open) return undefined;
-    const outside = (event) => {
-      if (!rootRef.current?.contains(event.target)) setOpen(false);
-    };
-    const escape = (event) => {
-      if (event.key === 'Escape' && rootRef.current?.contains(event.target)) {
-        event.preventDefault();
-        event.stopPropagation();
-        setOpen(false);
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener('pointerdown', outside);
-    document.addEventListener('keydown', escape, true);
-    return () => {
-      document.removeEventListener('pointerdown', outside);
-      document.removeEventListener('keydown', escape, true);
-    };
-  }, [open]);
-  const pick = (index) => {
-    onChange(CROP_RATIOS[index].id);
-    setOpen(false);
-    triggerRef.current?.focus();
-  };
-  return (
-    <div ref={rootRef} className="crop-picker">
-      <button
-        type="button"
-        ref={triggerRef}
-        disabled={disabled}
-        className={'crop-picker-trigger' + (open ? ' is-open' : '')}
-        aria-label="Crop"
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        onClick={() => {
-          setFocusedIndex(selectedIndex);
-          setOpen((wasOpen) => !wasOpen);
-        }}
-        onKeyDown={(event) => {
-          if (!open && ['ArrowDown', 'Enter', ' '].includes(event.key)) {
-            event.preventDefault();
-            setFocusedIndex(selectedIndex);
-            setOpen(true);
-          }
-        }}
-      >
-        <span>{CROP_RATIOS[selectedIndex]?.label}</span>
-        <ChevronDown size={16} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className="crop-picker-popover">
-          <div
-            role="listbox"
-            aria-label="Crop options"
-            className="crop-picker-options"
-            onKeyDown={(event) => {
-              let next = focusedIndex;
-              if (event.key === 'ArrowDown') next = (next + 1) % CROP_RATIOS.length;
-              else if (event.key === 'ArrowUp')
-                next = (next - 1 + CROP_RATIOS.length) % CROP_RATIOS.length;
-              else if (event.key === 'Home') next = 0;
-              else if (event.key === 'End') next = CROP_RATIOS.length - 1;
-              else if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                pick(focusedIndex);
-                return;
-              } else return;
-              event.preventDefault();
-              setFocusedIndex(next);
-              event.currentTarget.querySelectorAll('[role="option"]')[next]?.focus();
-            }}
-          >
-            {CROP_RATIOS.map((item, index) => (
-              <button
-                type="button"
-                role="option"
-                key={item.id}
-                tabIndex={index === focusedIndex ? 0 : -1}
-                aria-selected={value === item.id}
-                onMouseEnter={() => setFocusedIndex(index)}
-                onClick={() => pick(index)}
-                className={
-                  'crop-picker-option stack-enter' + (value === item.id ? ' is-selected' : '')
-                }
-                style={{ '--stack-index': index }}
-              >
-                <span>{item.label}</span>
-                {value === item.id && <Check size={15} aria-hidden="true" />}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
+const CROP_OPTIONS = CROP_RATIOS.map(({id,label})=>({value:id,label}));
+function CropPicker({value,onChange,disabled}) {
+  return <SelectControl label="Crop" value={value} onChange={onChange} disabled={disabled} options={CROP_OPTIONS}/>;
 }
 
 export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApply }) {

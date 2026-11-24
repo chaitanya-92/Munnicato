@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'motion/react';
+import { lockOverlayScroll } from '../lib/overlayScrollLock.js';
 import { useUiSelector } from '../store/uiStore.js';
 
 /**
@@ -9,7 +10,6 @@ import { useUiSelector } from '../store/uiStore.js';
  * Supports nested confirmation dialogs, Escape, backdrop close and focus trapping.
  */
 const modalStack = [];
-let originalBodyOverflow = '';
 let originalRootInert = false;
 
 export default function AppModal({
@@ -43,12 +43,11 @@ export default function AppModal({
     const token = tokenRef.current;
     const previousFocus = document.activeElement;
     if (modalStack.length === 0) {
-      originalBodyOverflow = document.body.style.overflow;
       const root = document.getElementById('root');
       originalRootInert = root?.inert || false;
       if (root) root.inert = true;
-      document.body.style.overflow = 'hidden';
     }
+    const unlockScroll = lockOverlayScroll();
     modalStack.push(token);
 
     const focusable = () =>
@@ -90,11 +89,11 @@ export default function AppModal({
     document.addEventListener('keydown', onKeyDown);
 
     return () => {
+      unlockScroll();
       document.removeEventListener('keydown', onKeyDown);
       const index = modalStack.lastIndexOf(token);
       if (index >= 0) modalStack.splice(index, 1);
       if (modalStack.length === 0) {
-        document.body.style.overflow = originalBodyOverflow;
         const root = document.getElementById('root');
         if (root) root.inert = originalRootInert;
       }

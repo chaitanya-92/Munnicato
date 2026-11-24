@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Camera, Mic2, RefreshCw, Settings2, ShieldCheck, X } from 'lucide-react';
+import { isOwnedPopoverTarget } from '../hooks/useAnchoredPopover.js';
 import DaisyDropdown from './DaisyDropdown.jsx';
 
 const spring = { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 };
@@ -85,6 +86,7 @@ export default function StudioFloatingControlPanel({
       const element = event.target;
       if (
         panelRef.current?.contains(element) ||
+        isOwnedPopoverTarget(panelRef.current, element) ||
         deviceTriggerRef.current?.contains(element) ||
         aiTriggerRef.current?.contains(element)
       )
@@ -94,7 +96,7 @@ export default function StudioFloatingControlPanel({
     const onKey = (event) => {
       if (event.key !== 'Escape') return;
       // Device dropdown may consume Escape to dismiss its own list first.
-      if (panelRef.current?.querySelector('.device-picker.dropdown-open')) return;
+      if (event.defaultPrevented) return;
       event.preventDefault();
       onCloseRef.current();
       window.requestAnimationFrame(() => target.current?.focus());
