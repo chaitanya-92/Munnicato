@@ -1,3 +1,4 @@
+import AsyncButton from '../../components/ui/AsyncButton.jsx';
 import React from 'react';
 import {
   VideoOff,
@@ -124,23 +125,7 @@ export default function StudioCaptureDock({
             >
               <Pencil size={15} /> Edit video
             </button>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={saveDisabled}
-              onClick={save}
-            >
-              {saving ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <CloudUpload size={16} />
-              )}
-              {saving
-                ? 'Uploading…'
-                : exportKind === 'audio'
-                  ? 'Save audio to Drive'
-                  : 'Save to Google Drive'}
-            </button>
+            <AsyncButton className="btn btn-primary" disabled={saveDisabled} onClick={save} pending={saving} pendingLabel="Uploading…" icon={CloudUpload} iconSize={16}>{exportKind==='audio'?'Save audio to Drive':'Save to Google Drive'}</AsyncButton>
           </div>
         )}
       </div>

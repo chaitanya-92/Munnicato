@@ -160,7 +160,7 @@ export default function RecordingsView({
       ) : (
         <div className="card border border-dashed border-base-300 bg-base-100">
           <div className="card-body items-center text-center py-14">
-            <EmptyState icon={EmptyIcon} iconSize={33} title={search || feedback!=='all'?'No matching recordings':'Your video library is ready'} description={search || feedback!=='all'?'Try a different search term or feedback filter.':status?.connected?'Record your first video session to see it here.':'Sign in with an approved Google account to view recordings.'}>
+            <EmptyState heading icon={EmptyIcon} iconSize={33} title={search || feedback!=='all'?'No matching recordings':'Your video library is ready'} description={search || feedback!=='all'?'Try a different search term or feedback filter.':status?.connected?'Record your first video session to see it here.':'Sign in with an approved Google account to view recordings.'}>
               <button type="button" className="btn btn-primary" onClick={status?.connected?onCreate:()=>navigate('studio')}>{status?.connected?'Record video':'Open studio'}</button>
             </EmptyState>
           </div>

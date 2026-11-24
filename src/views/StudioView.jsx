@@ -1,3 +1,4 @@
+import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -282,23 +283,7 @@ export default function StudioView({
                       : deviceIssue ||
                         'Enable your camera and microphone to start a private five-minute practice.'}
                   </p>
-                  <button
-                    type="button"
-                    className="btn btn-primary studio-enable-camera"
-                    onClick={openCamera}
-                    disabled={cameraBusy || saving}
-                  >
-                    {cameraBusy ? (
-                      <span className="loading loading-spinner loading-sm" />
-                    ) : (
-                      <Camera size={17} />
-                    )}
-                    {cameraBusy
-                      ? 'Connecting…'
-                      : deviceIssue
-                        ? 'Try camera again'
-                        : 'Enable camera'}
-                  </button>
+                  <AsyncButton className="btn btn-primary studio-enable-camera" onClick={openCamera} pending={cameraBusy} pendingLabel="Connecting…" disabled={saving} icon={Camera} iconSize={17}>{deviceIssue?'Try camera again':'Enable camera'}</AsyncButton>
                   {!cameraBusy && (
                     <span className="studio-preview-privacy">
                       <ShieldCheck size={13} /> Nothing is uploaded until you choose to save.

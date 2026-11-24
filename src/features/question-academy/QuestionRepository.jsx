@@ -1,3 +1,4 @@
+import ProductLoader from '../../components/ui/ProductLoader.jsx';
 import SearchField from '../../components/ui/SearchField.jsx';
 import { AnimatedNavGroup, AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import SelectControl from '../../components/ui/SelectControl.jsx';
@@ -261,9 +262,7 @@ function QuestionRepository({
         <AnimatedNavGroup className="academy-collections" ariaLabel="Question collections" heading={<span className="academy-rail-label">COLLECTIONS</span>} items={CATEGORIES.map(value=>({value,label:value}))} value={collection} onChange={setCollection} rounded={false} scroll/>
         <div className="academy-results">
           {loading ? (
-            <div className="academy-loading">
-              <span className="loading loading-spinner loading-md" /> Loading your questions…
-            </div>
+            <div className="academy-loading"><ProductLoader variant="inline" label="Loading your questions"/></div>
           ) : paged.length ? (
             <div className="academy-results-list academy-scroll">
               <AnimatePresence initial={false}>

@@ -1,3 +1,4 @@
+import ConsentField from './ui/ConsentField.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -303,22 +304,7 @@ export default function StudioFloatingControlPanel({
                   <p className="studio-floating-description">
                     Entirely optional. Off unless you choose otherwise.
                   </p>
-                  <label className="studio-floating-consent">
-                    <input
-                      type="checkbox"
-                      className="checkbox checkbox-primary checkbox-sm"
-                      checked={aiConsent}
-                      onChange={(event) => setAiConsent(event.target.checked)}
-                      disabled={saving}
-                    />
-                    <span>
-                      <strong>Allow AI transcription and feedback</strong>
-                      <small>
-                        If enabled, audio is shared with the configured AI provider when you save.
-                        No AI analysis occurs when this remains off.
-                      </small>
-                    </span>
-                  </label>
+                  <ConsentField className="studio-floating-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving} title="Allow AI transcription and feedback" description="If enabled, audio is shared with the configured AI provider when you save. No AI analysis occurs when this remains off."/>
                   <p className="studio-floating-privacy">
                     <ShieldCheck size={14} /> Your recording remains local until you choose to save
                     it.
