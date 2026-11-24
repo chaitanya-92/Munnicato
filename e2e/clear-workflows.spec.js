@@ -50,6 +50,8 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await page.getByRole('button',{name:/Full library/}).click();
  await page.getByRole('textbox',{name:'Search vocabulary'}).fill('communication');
  await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
+ const more=page.getByRole('button',{name:'Find recorded pronunciation & additional meanings'});
+ if(await more.isVisible())await more.click();
  await expect(page.getByText('/kəˌmjuːnɪˈkeɪʃən/',{exact:true})).toBeVisible();
  await expect(page.getByText('The exchange of information.',{exact:true})).toBeVisible();
  await expect(page.getByText('“Clear communication helps a team.”',{exact:true})).toBeVisible();

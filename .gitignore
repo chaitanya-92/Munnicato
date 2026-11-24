@@ -7,3 +7,8 @@ dist/
 .DS_Store
 
 .sessions/
+
+.vocabulary-source-cache/
+src/data/vocabulary-enriched.json
+public/vocabulary-coverage.json
+public/vocabulary-licenses.txt

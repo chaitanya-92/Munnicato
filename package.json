@@ -13,7 +13,10 @@
     "format:check": "prettier --check \"src/**/*.{js,jsx,css}\" \"server/**/*.js\" \"tests/**/*.js\" \"e2e/**/*.js\" \"vite.config.js\" \"playwright.config.js\"",
     "test:e2e": "playwright test",
     "build:report": "node scripts/report-bundle.mjs",
-    "benchmark:mobile": "node scripts/benchmark-mobile.mjs"
+    "benchmark:mobile": "node scripts/benchmark-mobile.mjs",
+    "vocabulary:compile": "node scripts/compile-vocabulary.mjs",
+    "prebuild": "npm run vocabulary:compile",
+    "predev": "npm run vocabulary:compile"
   },
   "engines": {
     "node": ">=20"

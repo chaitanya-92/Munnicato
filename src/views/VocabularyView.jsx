@@ -4,7 +4,7 @@ import useDailyPractice from '../hooks/useDailyPractice.js';
 import useVocabularySpeech from '../features/vocabulary/useVocabularySpeech.js';
 import WordDetails from '../features/vocabulary/WordDetails.jsx';
 import PageHint from '../components/ui/PageHint.jsx';
-import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
+import { VOCABULARY_LIBRARY,DAILY_VOCABULARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
 import SelectControl from '../components/ui/SelectControl.jsx';
 import { DELIVERY_OPTIONS } from '../config/speechDelivery.js';
 import { storePreference } from '../lib/browserStorage.js';
@@ -31,6 +31,7 @@ export default function VocabularyView({connected,onPractice,onOpenPlan}){
  return <section className="vocab-clear" aria-label="Daily vocabulary">
   <header className="vocab-clear-heading"><div><h1>Vocabulary</h1><p>Understand a word, hear it, then use it in a sentence.</p></div><button className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals<ArrowRight size={15}/></button></header>
   <PageHint id="vocabulary" title="How to learn a word" steps={['Read its meaning and examples','Listen to the pronunciation, then repeat','Use it in a sentence and mark practiced']}/>
+  <p className="vocab-clear-source">{DAILY_VOCABULARY.length.toLocaleString()} complete daily lessons · <a href="/vocabulary-coverage.json" target="_blank" rel="noopener noreferrer">Dictionary coverage</a></p>
   <section className="vocab-clear-progress"><div><strong>{loading?'Loading progress…':learned.size+' / '+goals.words+' words practiced today'}</strong><small>{date} · Your daily goal</small></div><progress className="progress progress-primary" value={loading?0:Math.min(learned.size,goals.words)} max={goals.words} aria-label="Saved practice progress"/></section>
   {error&&<div className="alert alert-warning" role="alert"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
   <div className="vocab-clear-toolbar"><div role="group" aria-label="Vocabulary view" className="vocab-clear-tabs">{[['today',"Today's words"],['library','Full library ('+VOCABULARY_LIBRARY.length.toLocaleString()+')']].map(([value,label])=><button key={value} className={'btn btn-sm '+(tab===value?'btn-primary':'btn-outline')} aria-pressed={tab===value} onClick={()=>chooseTab(value)}>{label}</button>)}</div><button type="button" className="btn btn-ghost btn-sm" aria-expanded={settings} onClick={()=>setSettings(v=>!v)}><Settings2 size={16}/> Voice settings</button></div>
