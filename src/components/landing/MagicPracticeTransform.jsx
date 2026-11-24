@@ -1,3 +1,5 @@
+import { Panel, PanelRow } from '../ui/Panel.jsx';
+import { SectionIntro } from './LandingSections.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import usePageVisibility from '../../hooks/usePageVisibility.js';
 import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from 'motion/react';
@@ -100,17 +102,13 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: reducedMotion ? 0 : 0.6 }}
       >
-        <span className="ml-kicker">
-          <Mic2 size={15} aria-hidden="true" /> PRACTICE BECOMES PROGRESS
-        </span>
-        <h2 id="ml-transform-title">
-          A little practice. <em>A meaningful difference.</em>
-        </h2>
-        <p>Small, intentional actions turn an ordinary conversation into a skill you can build.</p>
+        <SectionIntro className="" id="ml-transform-title" overline="PRACTICE BECOMES PROGRESS" icon={Mic2}
+          title={<>A little practice. <em>A meaningful difference.</em></>}
+          text="Small, intentional actions turn an ordinary conversation into a skill you can build."/>
       </motion.div>
 
-      <div className="ml-transform-frame">
-        <div className="ml-transform-toolbar">
+      <Panel className="ml-transform-frame">
+        <PanelRow part="header" className="ml-transform-toolbar">
           <span className="ml-transform-breadcrumb">
             <span className="ml-transform-activity-dot" />
             YOUR GROWTH ENGINE <span className="ml-transform-toolbar-divider">/</span> HOW IT WORKS
@@ -134,7 +132,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
               {paused ? 'Play' : 'Pause'}
             </button>
           </div>
-        </div>
+        </PanelRow>
 
         <div className="ml-transform-sequence" aria-label="Practice transformation visualization">
           <div className="ml-transform-source">
@@ -243,15 +241,15 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
             })}
           </div>
         </LayoutGroup>
-        <div className="ml-transform-bottom">
+        <PanelRow part="footer" className="ml-transform-bottom">
           <span>
             Illustrative flow · your actual progress comes from practice and saved recordings
           </span>
           <button type="button" className="btn btn-primary btn-sm" onClick={onOpenWorkspace}>
             Start practicing <ChevronRight size={15} aria-hidden="true" />
           </button>
-        </div>
-      </div>
+        </PanelRow>
+      </Panel>
     </section>
   );
 }

@@ -246,21 +246,7 @@
 }
 /* Practice-flow section is open and integrated into the page.
    Preserve the actual stage visuals and functional controls. */
-.ml-page .ml-transform-frame {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  overflow: visible;
-}
-.ml-page .ml-transform-toolbar,
-.ml-page .ml-transform-bottom {
-  background: transparent;
-}
-.ml-page .ml-transform-toolbar {
-  border-top: 1px solid color-mix(in srgb, var(--muni-control-border) 16%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--muni-control-border) 16%, transparent);
-}
+
 .ml-page .ml-transform-sequence {
   background: transparent;
 }
@@ -279,9 +265,7 @@
 .ml-page .ml-transform-stage:is(:hover, .is-active) {
   background: color-mix(in srgb, var(--muni-selected) 6%, transparent);
 }
-.ml-page .ml-transform-bottom {
-  border-top: 0;
-}
+
 @media (max-width: 1100px) {
   .ml-page .ml-voice-canvas-core {
     min-height: 275px;

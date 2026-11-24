@@ -1,3 +1,4 @@
+import { Panel, PanelRow, PanelLabel } from '../ui/Panel.jsx';
 import React, { useState } from 'react';
 import {
   AnimatePresence,
@@ -111,13 +112,11 @@ export default function SpeakingParallaxPills({ onOpenWorkspace }) {
     motionY.set(0);
   };
   return (
-    <div className="ml-parallax-widget">
-      <div className="ml-parallax-heading">
-        <span>
-          <Target size={15} aria-hidden="true" /> SKILLS IN MOTION
-        </span>
+    <Panel className="ml-parallax-widget">
+      <PanelRow part="header" className="ml-parallax-heading">
+        <PanelLabel icon={Target} iconSize={15}>SKILLS IN MOTION</PanelLabel>
         <small>SELECT ANY SKILL</small>
-      </div>
+      </PanelRow>
       <div
         className="ml-parallax-stage"
         role="group"
@@ -143,7 +142,7 @@ export default function SpeakingParallaxPills({ onOpenWorkspace }) {
           <span>06 / SPEAKING SKILLS</span>
         </div>
       </div>
-      <div className="ml-parallax-info">
+      <PanelRow part="detail" className="ml-parallax-info">
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={current.id}
@@ -173,7 +172,7 @@ export default function SpeakingParallaxPills({ onOpenWorkspace }) {
         >
           Practice this <ArrowUpRight size={15} aria-hidden="true" />
         </button>
-      </div>
-    </div>
+      </PanelRow>
+    </Panel>
   );
 }

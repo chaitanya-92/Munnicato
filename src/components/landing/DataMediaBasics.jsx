@@ -1,3 +1,4 @@
+import DemoPanelHeader from './DemoPanelHeader.jsx';
 import React, { useMemo, useState } from 'react';
 import { CheckCircle2, CircleDot, Mic2, Play, SlidersHorizontal, Target } from 'lucide-react';
 import { AnimatedSegmentedControl } from '../motion/PremiumMotion.jsx';
@@ -17,12 +18,7 @@ export function InstrumentDial() {
   const angle = -102 + (skill.value / 100) * 204;
   return (
     <div className="muni-media-panel muni-dial-panel">
-      <div className="muni-panel-topline">
-        <span>
-          <SlidersHorizontal size={14} /> DELIVERY INSTRUMENT
-        </span>
-        <span className="muni-demo-label">DEMO</span>
-      </div>
+      <DemoPanelHeader icon={SlidersHorizontal} label="DELIVERY INSTRUMENT" tag="DEMO"/>
       <div className="muni-dial-canvas">
         <svg
           viewBox="0 0 330 226"
@@ -89,12 +85,7 @@ export function InstrumentDial() {
 export function Globe() {
   return (
     <div className="muni-media-panel muni-globe-panel">
-      <div className="muni-panel-topline">
-        <span>
-          <CircleDot size={14} /> CONNECT THROUGH CONVERSATION
-        </span>
-        <span className="muni-demo-label">CONCEPT</span>
-      </div>
+      <DemoPanelHeader icon={CircleDot} label="CONNECT THROUGH CONVERSATION" tag="CONCEPT"/>
       <div className="muni-globe-stage">
         <div className="muni-globe-aura" aria-hidden="true" />
         <svg
@@ -221,12 +212,7 @@ export function ParticleChart() {
   const [active, setActive] = useState(0);
   return (
     <div className="muni-media-panel muni-particles-panel">
-      <div className="muni-panel-topline">
-        <span>
-          <Target size={14} /> PRACTICE DIMENSIONS
-        </span>
-        <span className="muni-demo-label">INTERACTIVE</span>
-      </div>
+      <DemoPanelHeader icon={Target} label="PRACTICE DIMENSIONS" tag="INTERACTIVE"/>
       <div
         className="muni-particle-visual muni-dimensions-visual"
         role="group"
@@ -293,12 +279,7 @@ export function SimpleGraph() {
   const focus = points[highlight ?? points.length - 1];
   return (
     <div className="muni-media-panel muni-graph-panel">
-      <div className="muni-panel-topline">
-        <span>
-          <CheckCircle2 size={14} /> CONSISTENCY PREVIEW
-        </span>
-        <span className="muni-demo-label">EXAMPLE</span>
-      </div>
+      <DemoPanelHeader icon={CheckCircle2} label="CONSISTENCY PREVIEW" tag="EXAMPLE"/>
       <div className="muni-graph-head">
         <div>
           <h3>Little improvements add up.</h3>

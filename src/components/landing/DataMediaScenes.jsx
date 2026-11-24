@@ -1,3 +1,4 @@
+import DemoPanelHeader from './DemoPanelHeader.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -62,12 +63,7 @@ export function SignalMap() {
   const [selected, setSelected] = useState(2);
   return (
     <div className="muni-media-panel muni-signal-map-panel">
-      <div className="muni-panel-topline">
-        <span>
-          <Globe2 size={14} /> EVERYWHERE COMMUNICATION MATTERS
-        </span>
-        <span className="muni-demo-label">ILLUSTRATIVE</span>
-      </div>
+      <DemoPanelHeader icon={Globe2} label="EVERYWHERE COMMUNICATION MATTERS" tag="ILLUSTRATIVE"/>
       <div
         className="muni-map-surface"
         aria-label="Illustrated world map with sample speaking scenarios"
@@ -190,12 +186,7 @@ export function StoryPlayer() {
     setSlide((current) => (current + delta + stories.length) % stories.length);
   return (
     <div className="muni-media-panel muni-story-player">
-      <div className="muni-panel-topline">
-        <span>
-          <Sparkles size={14} /> STORY PLAYER
-        </span>
-        <span className="muni-demo-label">TRY IT</span>
-      </div>
+      <DemoPanelHeader icon={Sparkles} label="STORY PLAYER" tag="TRY IT"/>
       <div className="muni-story-stage">
         <div className="muni-story-dots" role="group" aria-label="Choose storytelling step">
           {stories.map((s, i) => (
@@ -310,12 +301,7 @@ export function WaveformPlayer() {
   };
   return (
     <div className="muni-media-panel muni-waveform-player">
-      <div className="muni-panel-topline">
-        <span>
-          <AudioLines size={14} /> WAVEFORM PLAYER
-        </span>
-        <span className="muni-demo-label">AUDIO DEMO</span>
-      </div>
+      <DemoPanelHeader icon={AudioLines} label="WAVEFORM PLAYER" tag="AUDIO DEMO"/>
       <div className="muni-wave-head">
         <span className="muni-wave-icon">
           <Mic2 size={23} />
