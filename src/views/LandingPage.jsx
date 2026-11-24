@@ -1,4 +1,6 @@
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import '../styles/landing-route.css';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import {
   ArrowRight,
@@ -18,7 +20,7 @@ import {
 } from 'lucide-react';
 import GradientText from '../components/reactbits/GradientText.jsx';
 import Magnet from '../components/reactbits/Magnet.jsx';
-import Strands from '../components/reactbits/Strands.jsx';
+const Strands = React.lazy(() => import('../components/reactbits/Strands.jsx'));
 import { AnimatedContent, SplitText } from '../components/landing/LandingMotionBits.jsx';
 import MagicBentoGrid from '../components/landing/MagicBentoGrid.jsx';
 import CommunicationFlow from '../components/landing/CommunicationFlow.jsx';
@@ -50,6 +52,8 @@ export default function LandingPage({
   onOpenDestination,
   connected = false,
 }) {
+  const root = useRef(null);
+  useLandingAnimationBudget(root);
   const reduced = useReducedMotion();
   const reveal = useReveal(reduced);
   const { scrollY } = useScroll();
@@ -122,7 +126,7 @@ export default function LandingPage({
     scrollTo(target);
   };
   return (
-    <div className="ml-page" data-testid="landing-page">
+    <div ref={root} className="ml-page" data-testid="landing-page">
       <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
         <motion.div
           layout
@@ -253,7 +257,7 @@ export default function LandingPage({
                 <div className="ml-voice-canvas-core">
                   <div className="ml-window-strands ml-voice-orb" aria-hidden="true">
                     {!reduced ? (
-                      <Strands
+                      <React.Suspense fallback={<Mic2 size={46} strokeWidth={1.4} />}><Strands
                         colors={['#e9a4ca', '#b9a2e4', '#edbfd7']}
                         count={3}
                         speed={0.42}
@@ -263,7 +267,7 @@ export default function LandingPage({
                         interactive={false}
                         clickPulse={false}
                         maxDevicePixelRatio={1.25}
-                      />
+                      /></React.Suspense>
                     ) : (
                       <Mic2 size={46} strokeWidth={1.4} />
                     )}

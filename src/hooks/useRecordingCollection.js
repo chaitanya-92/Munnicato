@@ -1,39 +1,31 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { totalScore } from '../lib/format.js';
+const EMPTY = Object.freeze([]);
+const isAudio = (r) => r.kind === 'audio' || r.mime?.startsWith('audio/');
+export function indexRecordings(records) {
+  return records.map(record => ({ record, text: [record.title, record.notes, record.prompt, record.topic, record.mode, record.kind].filter(Boolean).join(' ').toLowerCase() }));
+}
 export default function useRecordingCollection(records, view, search) {
   const [visibleCount, setVisibleCount] = useState(12);
-  // Filter the one already-loaded library in memory. Switching Audio/Video tabs
-  // never performs an additional Firestore or Google Drive request.
-  // Recordings and insight summaries do not change on each recording-timer tick.
-  // These arrays can contain hundreds of Drive records, so compute them only
-  // when the underlying library/filter actually changes.
-  const pageRecords = useMemo(
-    () =>
-      records.filter((r) =>
-        view === 'audio-recordings'
-          ? r.kind === 'audio' || r.mime?.startsWith('audio/')
-          : r.kind !== 'audio' && !r.mime?.startsWith('audio/'),
-      ),
-    [records, view],
-  );
+  const deferredSearch = useDeferredValue(search);
+  const isLibrary = view === 'recordings' || view === 'audio-recordings';
+  const pageRecords = useMemo(() => isLibrary ? records.filter(r => Boolean(isAudio(r)) === (view === 'audio-recordings')) : EMPTY, [records, view, isLibrary]);
+  const indexed = useMemo(() => indexRecordings(pageRecords), [pageRecords]);
   const filteredRecords = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return pageRecords.filter((r) =>
-      [r.title, r.notes, r.prompt, r.topic, r.mode, r.kind]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase()
-        .includes(query),
-    );
-  }, [pageRecords, search]);
+    const query = deferredSearch.trim().toLowerCase();
+    return query ? indexed.filter(entry => entry.text.includes(query)).map(entry => entry.record) : pageRecords;
+  }, [indexed, deferredSearch, pageRecords]);
   const { todays, avg } = useMemo(() => {
+    if (view !== 'insights') return { todays: EMPTY, avg: null };
     const today = new Date().toDateString();
-    const todays = records.filter((r) => new Date(r.createdAt).toDateString() === today);
-    const rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null);
-    return {
-      todays,
-      avg: rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null,
-    };
-  }, [records]);
+    const todays = [];
+    let sum = 0, count = 0;
+    for (const record of records) {
+      if (new Date(record.createdAt).toDateString() === today) todays.push(record);
+      const score = totalScore(record.analysis);
+      if (score != null) { sum += score; count++; }
+    }
+    return { todays, avg: count ? Math.round(sum / count) : null };
+  }, [records, view]);
   return { visibleCount, setVisibleCount, pageRecords, filteredRecords, todays, avg };
 }

@@ -4,7 +4,6 @@ import session from 'express-session';
 import sessionFileStore from 'session-file-store';
 import multer from 'multer';
 import { google } from 'googleapis';
-import OpenAI, { toFile } from 'openai';
 import { Readable } from 'node:stream';
 import crypto from 'node:crypto';
 import { existsSync, mkdirSync } from 'node:fs';
@@ -18,7 +17,8 @@ import { classifyFirestoreError } from './firestore-errors.js';
 import { FirestoreSessionStore } from './session-store.js';
 import { registerDirectUploadRoutes } from './direct-upload.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
-import { validateRecordingMetadata } from './recording-metadata.js';
+import { serializeRecording as out } from './recording-response.js';
+import { registerRecordingLibraryRoutes } from './routes/recording-library.js';
 import { registerSettingsRoutes } from './routes/settings.js';
 import { registerDailyLearningRoutes } from './routes/daily-learning.js';
 import { registerQuestionAcademyRoutes } from './routes/question-academy.js';
@@ -101,28 +101,6 @@ const guard = (req, res, next) =>
             .status(503)
             .json({ error: 'Set up Firebase Firestore credentials in the backend .env first' })
         : next();
-const out = (r) => ({
-  id: r.id,
-  title: r.title,
-  kind: r.kind || (r.mime?.startsWith('audio/') ? 'audio' : 'video'),
-  mode: r.mode,
-  prompt: r.prompt,
-  topic: r.topic || '',
-  notes: r.notes || '',
-  updatedAt: r.updatedAt || null,
-  duration: r.duration,
-  createdAt: r.created_at || r.createdAt,
-  mime: r.mime,
-  driveUrl: 'https://drive.google.com/file/d/' + (r.drive_file_id || r.driveFileId) + '/view',
-  analysis: r.analysis,
-  transcript: r.transcript,
-  metrics: r.metrics,
-  analysisError: r.analysis_error || r.analysisError,
-  transcriptSegments: r.transcriptSegments || [],
-  findings: r.findings || [],
-  analysisVersion: r.analysisVersion || 1,
-  audioAnalysis: r.audioAnalysis || null,
-});
 app.get('/api/drive/readiness', guard, async (req, res) => {
   try {
     // This read-only probe checks the *user's OAuth Drive grant and the
@@ -212,39 +190,7 @@ registerDailyLearningRoutes(app, guard);
 registerQuestionAcademyRoutes(app, guard);
 registerStoryRoutes(app, guard);
 
-app.get('/api/recordings/:id', guard, async (req, res, next) => {
-  try {
-    const recording = await firestoreLibrary.recording(req.session.user.id, req.params.id);
-    if (!recording) return res.status(404).json({ error: 'Recording not found.' });
-    res.set('Cache-Control', 'no-store').json(out(recording));
-  } catch (error) {
-    next(error);
-  }
-});
-
-app.patch('/api/recordings/:id', guard, async (req, res, next) => {
-  let changes;
-  try {
-    changes = validateRecordingMetadata(req.body);
-  } catch (error) {
-    return res.status(400).json({ error: error.message, code: 'INVALID_RECORDING_METADATA' });
-  }
-  try {
-    const updated = await firestoreLibrary.update(req.session.user.id, req.params.id, changes);
-    if (!updated) return res.status(404).json({ error: 'Recording not found.' });
-    res.set('Cache-Control', 'no-store').json(out(updated));
-  } catch (error) {
-    next(error);
-  }
-});
-
-app.get('/api/recordings', guard, async (req, res, next) => {
-  try {
-    res.json((await firestoreLibrary.recordings(req.session.user.id)).map(out));
-  } catch (e) {
-    next(e);
-  }
-});
+registerRecordingLibraryRoutes(app, guard, client);
 if (onVercel) registerDirectUploadRoutes(app, guard, client, frontend);
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -328,7 +274,8 @@ app.post(
       };
       if (process.env.OPENAI_API_KEY && audio && req.body.aiConsent === 'true') {
         try {
-          const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
+          const { default: OpenAI, toFile } = await import('openai');
+           const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
           const ext = audio.mimetype.includes('mp4') ? 'm4a' : 'webm';
           const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
           const transcription = await ai.audio.transcriptions.create({
@@ -403,78 +350,14 @@ app.post(
     }
   },
 );
-app.get(
-  ['/api/recordings/:id/video', '/api/recordings/:id/media'],
-  guard,
-  async (req, res, next) => {
-    try {
-      const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
-      if (!r) return res.sendStatus(404);
-      const drive = google.drive({ version: 'v3', auth: client(req) });
-      // Media clients seek with Range. Proxy the exact upstream range bytes
-      // and headers; do not transform a 206 response into a JSON download.
-      const range = req.headers.range;
-      if (range && (typeof range !== 'string' || !/^bytes=\d*-\d*$/.test(range))) {
-        return res.status(416).set('Cache-Control', 'no-store').end();
-      }
-      const response = await drive.files.get(
-        { fileId: r.driveFileId, alt: 'media' },
-        {
-          responseType: 'stream',
-          headers: range ? { Range: range } : {},
-        },
-      );
-      const upstream = response.data;
-      if (!upstream || typeof upstream.pipe !== 'function') {
-        return res.status(502).json({ error: 'Media stream is unavailable.' });
-      }
-      res.status(response.status === 206 ? 206 : 200);
-      res.set('Content-Type', r.mime || 'video/webm');
-      res.set('Content-Disposition', 'inline');
-      res.set('X-Content-Type-Options', 'nosniff');
-      res.set('Cache-Control', 'private,no-store');
-      for (const key of ['content-length', 'content-range', 'accept-ranges']) {
-        const value = response.headers?.[key] || response.headers?.get?.(key);
-        if (value) res.set(key, String(value));
-      }
-      // A closed media player must not keep downloading from private Drive.
-      // A stream failure after headers have been sent cannot become JSON.
-      const cleanup = () => upstream.destroy?.();
-      req.once('aborted', cleanup);
-      res.once('close', cleanup);
-      upstream.once('error', (error) => {
-        console.error('Private media stream failed:', error?.code || 'STREAM_ERROR');
-        if (res.headersSent) res.destroy(error);
-        else next(error);
-      });
-      upstream.pipe(res);
-    } catch (e) {
-      next(e);
-    }
-  },
-);
-app.delete('/api/recordings/:id', guard, async (req, res, next) => {
-  try {
-    const r = await firestoreLibrary.recording(req.session.user.id, req.params.id);
-    if (!r) return res.sendStatus(404);
-    const drive = google.drive({ version: 'v3', auth: client(req) });
-    try {
-      await drive.files.delete({ fileId: r.driveFileId });
-    } catch (e) {
-      if (e.code !== 404) throw e;
-    }
-    await firestoreLibrary.remove(req.session.user.id, r.id);
-    res.json({ ok: true });
-  } catch (e) {
-    next(e);
-  }
-});
 app.get('/api/health', (req, res) =>
   res.json({ ok: true, persistent: firebaseConfigured(), storage: 'firestore' }),
 );
 const dist = resolve('dist');
 if (existsSync(dist)) {
-  app.use(express.static(dist));
+  app.use(express.static(dist, { setHeaders(res, path) {
+    if (/[/\\]assets[/\\][^/\\]+-[\w-]{8,}\.(js|css|woff2?|png|svg|webp|jpg|avif)$/.test(path)) res.setHeader('Cache-Control', 'public,max-age=31536000,immutable');
+  } }));
   app.get('*', (req, res, next) =>
     req.path.startsWith('/api/') || req.path.startsWith('/auth/')
       ? next()

@@ -14,6 +14,7 @@ import {
   Settings2,
   X,
 } from 'lucide-react';
+import usePageVisibility from '../hooks/usePageVisibility.js';
 import { activeLearningCards, LEARNING_CARDS } from '../config/learningNudges.js';
 
 const ICONS = { words: BookOpen, phrases: Quote, questions: MessageCircleQuestion };
@@ -36,6 +37,7 @@ export default function LearningNudgeOverlay({
   onOpenLearning,
 }) {
   const reduced = useReducedMotion();
+  const pageVisible = usePageVisibility();
   const [history, setHistory] = useState([]);
   const [selected, setSelected] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -118,7 +120,7 @@ export default function LearningNudgeOverlay({
   // Keep one scheduler for the entire workspace. While paused or temporarily
   // muted, no reminder is consumed from the shuffled deck or duplicated.
   useEffect(() => {
-    if (!settings.enabled || paused) return undefined;
+    if (!settings.enabled || paused || !pageVisible) return undefined;
     const offer = () => {
       if (document.hidden || inputPaused.current || Date.now() < muteUntil) return;
       selectNext();
@@ -129,7 +131,7 @@ export default function LearningNudgeOverlay({
       window.clearTimeout(first);
       window.clearInterval(ticker);
     };
-  }, [settings.enabled, settings.intervalSeconds, paused, muteUntil, selectNext]);
+  }, [settings.enabled, settings.intervalSeconds, paused, muteUntil, selectNext, pageVisible]);
 
   // Settings preview is intentional and expands immediately, even with reminders off.
   useEffect(() => {
@@ -156,7 +158,7 @@ export default function LearningNudgeOverlay({
   // A display-duration countdown is meaningful only while expanded, never
   // destroys history, and pauses during hover, keyboard focus or background tabs.
   useEffect(() => {
-    if (!expanded || held || paused) return undefined;
+    if (!expanded || held || paused || !pageVisible) return undefined;
     let previous = performance.now();
     const tick = () => {
       const now = performance.now();
@@ -169,7 +171,7 @@ export default function LearningNudgeOverlay({
     // redrawing the global companion ten times per second during practice.
     const timer = window.setInterval(tick, 250);
     return () => window.clearInterval(timer);
-  }, [expanded, held, paused]);
+  }, [expanded, held, paused, pageVisible]);
 
   useEffect(() => {
     if (remaining > 0 || !expanded || held) return;

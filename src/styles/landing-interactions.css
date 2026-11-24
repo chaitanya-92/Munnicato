@@ -1,0 +1,514 @@
+/* The top navbar intentionally starts invisible as a container, becoming
+   a floating glass capsule only after the page actually scrolls. */
+.ml-page .ml-floating-header .ml-header-inner {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.ml-page .ml-floating-header.is-compact .ml-header-inner {
+  background: rgba(20, 17, 27, 0.87);
+  border-color: rgba(235, 177, 220, 0.2);
+  box-shadow:
+    0 17px 46px rgba(0, 0, 0, 0.29),
+    inset 0 1px rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+}
+.ml-page .ml-pill-navigation {
+  justify-content: center;
+  gap: 5px;
+}
+.ml-page .ml-pill-navigation .motion-pill-item.btn {
+  position: relative;
+  padding-inline: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent !important;
+  color: #c5bacb;
+  box-shadow: none;
+  font-weight: 520;
+  transition: color 0.17s ease;
+}
+.ml-page .ml-pill-navigation .motion-pill-item.is-current {
+  color: #fff1fb;
+}
+.ml-page .ml-pill-navigation .motion-pill-active {
+  background: rgba(237, 162, 205, 0.12);
+  border-color: rgba(240, 175, 217, 0.14);
+}
+.ml-page .ml-pill-navigation .motion-pill-hover {
+  background: rgba(239, 197, 222, 0.07);
+  border: 0;
+}
+/* Editorial headline, not a generic marketing pill. */
+.ml-page .ml-hero .ml-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: 100%;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 10px;
+  line-height: 1.5;
+  letter-spacing: 0.19em;
+  color: #dbbad0;
+  font-weight: 670;
+}
+.ml-page .ml-editorial-line {
+  width: 26px;
+  height: 1px;
+  display: inline-block;
+  flex: 0 0 26px;
+  background: #e69cc4;
+}
+.ml-page .ml-hero .ml-hero-orb {
+  opacity: 0.14;
+}
+/* Original animated orb, framed by a restrained studio surface instead
+   of a pretend browser window with traffic lights and floating badges. */
+.ml-page .ml-hero .ml-voice-canvas {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 475px;
+  border: 0;
+  border-radius: 17px;
+  padding: 25px 28px 23px;
+  background:
+    radial-gradient(ellipse at 52% 46%, rgba(130, 67, 110, 0.18), transparent 65%),
+    linear-gradient(155deg, #251d29 0%, #19171f 78%);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.22);
+  transform: none;
+  overflow: hidden;
+}
+.ml-page .ml-voice-canvas-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: #c4a9bc;
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+.ml-page .ml-voice-canvas-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ml-page .ml-voice-canvas-brand svg {
+  color: #e8a4c8;
+}
+.ml-page .ml-voice-canvas-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #dbbdd1;
+}
+.ml-page .ml-voice-canvas-ready i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b1cfbd;
+}
+.ml-page .ml-voice-canvas-core {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  margin: 6px 0 0;
+  text-align: center;
+}
+.ml-page .ml-voice-orb.ml-window-strands {
+  width: 190px;
+  height: 176px;
+  margin: 0 auto 8px;
+  background: none;
+}
+.ml-page .ml-voice-canvas-core strong {
+  color: #f4edf3;
+  font-size: 19px;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+.ml-page .ml-voice-canvas-core p {
+  font-size: 12px;
+  color: #bfaebd;
+  margin: 5px 0 0;
+}
+.ml-page .ml-voice-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  gap: 3px;
+  margin-top: 17px;
+}
+.ml-page .ml-voice-wave i {
+  display: block;
+  width: 2px;
+  max-height: 32px;
+  border-radius: 6px;
+  background: #d495bc;
+  opacity: 0.8;
+}
+.ml-page .ml-voice-wave i:nth-child(4n) {
+  background: #a99acb;
+}
+.ml-page .ml-voice-canvas-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid rgba(225, 170, 210, 0.12);
+  padding: 0 0 17px;
+  color: #b9aabd;
+  font-size: 10px;
+}
+.ml-page .ml-voice-canvas-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ml-page .ml-voice-canvas-footer svg {
+  color: #dba1c2;
+}
+.ml-page .ml-voice-journey {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 19px;
+}
+.ml-page .ml-voice-journey > span {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  column-gap: 7px;
+  row-gap: 3px;
+  min-width: 0;
+}
+.ml-page .ml-voice-journey svg {
+  grid-row: 1/3;
+  color: #dea1c6;
+}
+.ml-page .ml-voice-journey strong {
+  color: #ead7e6;
+  font-weight: 650;
+  font-size: 11px;
+}
+.ml-page .ml-voice-journey small {
+  color: #9f8e9e;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.ml-page .ml-hero .ml-hero-text {
+  align-self: center;
+}
+.ml-page .ml-hero .ml-hero-preview:hover {
+  transform: none;
+}
+/* Remove distracting Magic Bento spotlight, ring glow and strong lift. */
+.ml-page .ml-bento-card,
+.ml-page .ml-bento-card:is(:hover, :focus-visible) {
+  box-shadow: none;
+}
+.ml-page .ml-bento-card::before,
+.ml-page .ml-bento-card::after {
+  display: none !important;
+}
+.ml-page .ml-bento-card:hover {
+  border-color: rgba(226, 160, 202, 0.37);
+}
+.ml-page .ml-bento-card {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.ml-page .ml-bento-grid {
+  gap: 13px;
+}
+/* Graph timeframe actions get comfortable separation and a stable title column. */
+.ml-page .muni-graph-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+.ml-page .muni-graph-head > div:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.ml-page .muni-graph-head > .join {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.ml-page .muni-graph-head .join .btn {
+  border-radius: 8px !important;
+  margin: 0;
+  min-width: 67px;
+  padding: 0 10px;
+}
+/* Practice-flow section is open and integrated into the page.
+   Preserve the actual stage visuals and functional controls. */
+.ml-page .ml-transform-frame {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.ml-page .ml-transform-toolbar,
+.ml-page .ml-transform-bottom {
+  background: transparent;
+}
+.ml-page .ml-transform-toolbar {
+  border-top: 1px solid rgba(217, 160, 203, 0.16);
+  border-bottom: 1px solid rgba(217, 160, 203, 0.16);
+}
+.ml-page .ml-transform-sequence {
+  background: transparent;
+}
+.ml-page .ml-transform-sequence::before {
+  opacity: 0.36;
+}
+.ml-page .ml-transform-stage-picker {
+  border-top: 1px solid rgba(217, 160, 203, 0.16);
+  border-bottom: 1px solid rgba(217, 160, 203, 0.16);
+  background: transparent;
+}
+.ml-page .ml-transform-stage {
+  border-right-color: rgba(219, 158, 198, 0.14);
+  background: transparent;
+}
+.ml-page .ml-transform-stage:is(:hover, .is-active) {
+  background: rgba(216, 144, 194, 0.06);
+}
+.ml-page .ml-transform-bottom {
+  border-top: 0;
+}
+@media (max-width: 1100px) {
+  .ml-page .ml-voice-canvas-core {
+    min-height: 275px;
+  }
+  .ml-page .ml-hero .ml-voice-canvas {
+    min-height: 430px;
+    padding: 22px;
+  }}
+@media (max-width: 690px) {
+  .ml-page .ml-hero .ml-voice-canvas {
+    min-height: 395px;
+    padding: 20px 16px;
+    border-radius: 14px;
+  }
+  .ml-page .ml-voice-orb.ml-window-strands {
+    width: 155px;
+    height: 148px;
+  }
+  .ml-page .ml-voice-canvas-core {
+    min-height: 250px;
+  }
+  .ml-page .ml-voice-journey {
+    gap: 7px;
+  }
+  .ml-page .ml-voice-journey small {
+    white-space: normal;
+    font-size: 9px;
+  }
+  .ml-page .ml-voice-canvas-footer {
+    flex-wrap: wrap;
+    font-size: 9px;
+  }
+  .ml-page .muni-graph-head {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ml-page .muni-graph-head > .join {
+    margin-left: 0;
+  }}
+
+/* Integrate shared surfaces into existing controls without losing semantics. */
+.ml-page .ml-transform-stage.motion-pill-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent !important;
+}
+.ml-page .ml-transform-stage.motion-pill-item .motion-pill-indicator {
+  inset: 4px;
+  border-radius: 6px !important;
+}
+.ml-page .ml-transform-stage.motion-pill-item .motion-pill-active {
+  background: rgba(220, 155, 198, 0.08);
+  border-color: rgba(226, 170, 213, 0.12);
+}
+.ml-page .ml-transform-stage.motion-pill-item > span:not(.motion-pill-indicator) {
+  position: relative;
+  z-index: 2;
+}
+.ml-page .muni-media-segments.ml-media-motion-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 6px;
+}
+.ml-page .ml-media-motion-tabs .muni-media-choice.motion-pill-item {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: transparent !important;
+  border-color: transparent !important;
+  white-space: nowrap;
+}
+.ml-page .ml-media-motion-tabs .muni-media-choice .motion-pill-indicator {
+  inset: 0;
+  border-radius: 7px !important;
+}
+.ml-page .ml-media-motion-tabs .muni-media-choice .motion-pill-active {
+  background: rgba(213, 132, 186, 0.16);
+  border-color: rgba(225, 169, 211, 0.33);
+}
+.ml-page .ml-graph-timeframe {
+  display: flex !important;
+  gap: 8px !important;
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.ml-page .ml-graph-timeframe .motion-pill-item.btn {
+  position: relative;
+  z-index: 0;
+  background: transparent !important;
+  color: #d8c4d7;
+  border: 0 !important;
+  overflow: visible;
+}
+.ml-page .ml-graph-timeframe .motion-pill-item.is-current {
+  color: #f6c8e1;
+}
+.ml-page .ml-graph-timeframe .motion-pill-active {
+  background: rgba(207, 93, 159, 0.45);
+  border: 1px solid rgba(242, 162, 206, 0.3);
+  border-radius: 7px !important;
+}
+/* Reduce generic shine while keeping current UI state unmistakable. */
+.ml-page .ml-bento-card:is(:focus-visible, :hover) {
+  filter: none;
+}
+.ml-page .ml-transform-engine,
+.ml-page .ml-transform-engine::after {
+  box-shadow: none;
+}
+.ml-page .ml-transform-activity-dot {
+  box-shadow: none;
+}
+.ml-page .ml-pipeline-glow {
+  opacity: 0.18;
+}
+@media (max-width: 650px) {
+  .ml-page .ml-pill-navigation {
+    display: none;
+  }
+  .ml-page .ml-floating-header .ml-header-inner {
+    background: transparent;
+    border-color: transparent;
+    backdrop-filter: none;
+  }
+  .ml-page .ml-floating-header.is-compact .ml-header-inner {
+    background: rgba(20, 17, 27, 0.92);
+    border-color: rgba(235, 177, 220, 0.24);
+    backdrop-filter: blur(18px);
+  }}
+
+/* A concrete speaking-skill explanation replaces decorative particle fields. */
+.ml-page .muni-dimensions-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 220px;
+  padding-top: 16px;
+}
+.ml-page .muni-dimension-list {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  align-content: start;
+}
+.ml-page .muni-dimension-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid rgba(221, 164, 203, 0.12);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.014);
+  color: #b3a6b9;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.ml-page .muni-dimension-row.is-current {
+  border-color: rgba(228, 155, 205, 0.36);
+  background: rgba(229, 153, 204, 0.065);
+  color: #f0cfdf;
+}
+.ml-page .muni-dimension-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  border-radius: 9px;
+  background: rgba(224, 148, 197, 0.065);
+  color: #dca1c5;
+}
+.ml-page .muni-dimension-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.ml-page .muni-dimension-copy strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: inherit;
+}
+.ml-page .muni-dimension-copy small {
+  font-size: 10px;
+  color: #a99bae;
+  line-height: 1.4;
+}
+.ml-page .muni-dimension-marker {
+  width: 5px;
+  height: 5px;
+  flex: 0 0 5px;
+  border-radius: 50%;
+  background: transparent;
+}
+.ml-page .muni-dimension-row.is-current .muni-dimension-marker {
+  background: #dca1c5;
+}
+.ml-page .muni-dimensions-visual .muni-particle-description {
+  position: static;
+  inset: auto;
+  padding: 0 2px 8px;
+  border: 0;
+  background: transparent;
+}
+.ml-page .ml-hero-orb {
+  display: none !important;
+}

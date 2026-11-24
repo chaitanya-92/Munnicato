@@ -1,9 +1,9 @@
 import React from 'react';
 import RecordingModeDialog from '../RecordingModeDialog.jsx';
 const VideoEditor = React.lazy(() => import('../VideoEditor.jsx'));
-import RecordingDetails from '../RecordingDetails.jsx';
-import RecordingEditDialog from '../RecordingEditDialog.jsx';
-import DeleteConfirm from '../DeleteConfirm.jsx';
+const RecordingDetails = React.lazy(() => import('../RecordingDetails.jsx'));
+const RecordingEditDialog = React.lazy(() => import('../RecordingEditDialog.jsx'));
+const DeleteConfirm = React.lazy(() => import('../DeleteConfirm.jsx'));
 
 export default function WorkspaceDialogs({
   practiceChoice,
@@ -29,7 +29,7 @@ export default function WorkspaceDialogs({
   deleteError,
 }) {
   return (
-    <>
+    <React.Suspense fallback={<div className="workspace-dialog-loading" role="status" aria-live="polite">Loading recording workspace…</div>}>
       {practiceChoice && (
         <RecordingModeDialog
           exercise={practiceChoice}
@@ -77,6 +77,6 @@ export default function WorkspaceDialogs({
           error={deleteError}
         />
       )}
-    </>
+    </React.Suspense>
   );
 }

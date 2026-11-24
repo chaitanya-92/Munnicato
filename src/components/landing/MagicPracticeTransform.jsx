@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import usePageVisibility from '../../hooks/usePageVisibility.js';
 import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import {
@@ -69,7 +70,8 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
   const [rotationKey, setRotationKey] = useState(0);
   const current = stages[step];
   const Icon = current.icon;
-  const autoplay = inView && !paused && !reducedMotion;
+  const pageVisible = usePageVisibility();
+  const autoplay = inView && pageVisible && !paused && !reducedMotion;
 
   useEffect(() => {
     if (!autoplay) return undefined;
