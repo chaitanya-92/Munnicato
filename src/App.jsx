@@ -503,7 +503,7 @@ export default function App() {
         {tourOpen && !practiceBlocked && <ProductWalkthrough onClose={()=>{setTourOpen(false);dismissOverview();}} onFinish={()=>{setTourOpen(false);dismissOverview();}} onNavigate={target=>{if(navigate(target)!==false){setTourOpen(false);dismissOverview();}}} onPractice={()=>{setTourOpen(false);dismissOverview();setAssistantOpen(true);}}/>}
       </React.Suspense>
       <TooltipHelpNudge
-        enabled={tooltipEnabled && !assistantOpen && !tourOpen && practiceBlocked}
+        enabled={tooltipEnabled && !assistantOpen && !tourOpen && !practiceBlocked}
         onOpenSettings={() => {
           const result = navigate('settings');
           if (result !== false) setFocusTooltipSettings(true);

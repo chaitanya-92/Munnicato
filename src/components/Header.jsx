@@ -104,7 +104,7 @@ export default function Header({
               <span className="header-connection-dot" aria-hidden="true" />
             </span>
             <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="profile-trigger" trigger={()=><ProfileAvatar person={person}/>} header={<><div className="profile-identity"><ProfileAvatar person={person} className="profile-identity-avatar"/><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
-              {icon:BookOpen,label:'Product walkthrough',onClick:()=>{if(!tourDisabled)onOpenTour?.();}},
+              {icon:BookOpen,label:'Product walkthrough',disabled:tourDisabled,onClick:onOpenTour},
               {icon:Settings2,label:'Settings',onClick:openSettings},
               {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},
               {icon:Eye,label:'Workspace appearance',onClick:()=>onOpenSettingsCategory?.('appearance')},

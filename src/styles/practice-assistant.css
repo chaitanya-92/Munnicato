@@ -39,3 +39,6 @@
 .practice-ai-progress{padding:10px 14px}.practice-ai-progress span{font-size:10px}
 }
 @media(max-width:350px){.practice-ai-scenarios{grid-template-columns:1fr}.practice-ai-footer .btn{padding-inline:9px}.practice-ai-progress span{gap:3px}}
+
+/* Keep the floating entry away from the existing contextual help and dock. */
+.workspace-shell:has(.tooltip-help-nudge) .practice-ai-trigger { visibility:hidden; }
