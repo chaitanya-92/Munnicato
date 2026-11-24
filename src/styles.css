@@ -10,37 +10,8 @@
   themes: false;
 }
 @plugin "daisyui/theme" {
-  name: 'munnicato';
-  default: true;
-  prefersdark: true;
-  color-scheme: dark;
-  --color-base-100: #1D2B25;
-  --color-base-200: #26382F;
-  --color-base-300: #34483C;
-  --color-base-content: #F0F5EF;
-  --color-primary: #91C6A9;
-  --color-primary-content: #102019;
-  --color-secondary: #304A3D;
-  --color-secondary-content: #F0F5EF;
-  --color-accent: #78AE91;
-  --color-accent-content: #102019;
-  --color-neutral: #2B3A31;
-  --color-neutral-content: #F0F5EF;
-  --color-info: #91BBD9;
-  --color-success: #91C6A9;
-  --color-warning: #F2BD70;
-  --color-error: #F18FA0;
-  --color-info-content: #102019;
-  --color-success-content: #102019;
-  --color-warning-content: #102019;
-  --color-error-content: #30141B;
-  --radius-selector: 0.55rem;
-  --radius-field: 0.55rem;
-  --radius-box: 0.75rem;
-}
-@plugin "daisyui/theme" {
   name: 'munnicato-light';
-  default: false;
+  default: true;
   prefersdark: false;
   color-scheme: light;
   --color-base-100: #FFFFFF;
@@ -66,6 +37,7 @@
   --radius-selector: 0.55rem;
   --radius-field: 0.55rem;
   --radius-box: 0.75rem;
+  --border: 1px;
 }
 :root {
   font-family: var(--muni-font-sans);
@@ -94,6 +66,8 @@ button {
   background: var(--muni-accent);
   color: var(--muni-on-accent);
   border-radius: 9px;
+  flex: 0 0 auto;
+  line-height: 1;
 }
 .nav-link {
   display: inline-flex;
@@ -4004,3 +3978,6 @@ html
   outline: 2px solid var(--muni-hover);
   outline-offset: 3px;
 }
+
+/* Shared brand identity: the mark must never inherit muted copy colors. */
+.muni-logo{min-width:0;white-space:nowrap}.muni-logo .brand-mark>svg{color:inherit;stroke:currentColor;flex:none}.muni-logo .brand-wordmark{line-height:1.15}.muni-logo .brand-wordmark>span{color:var(--muni-accent)}

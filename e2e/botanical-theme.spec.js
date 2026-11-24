@@ -1,32 +1,29 @@
 import {test,expect} from '@playwright/test';
-test('public landing stays light despite old dark preference and preserves workspace preference',async({page})=>{
- await page.setViewportSize({width:1440,height:900});
+test('legacy dark preferences migrate to light on landing, settings and studio',async({page})=>{
  await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'});
  await page.addInitScript(()=>{localStorage.setItem('munnicato-theme','munnicato');localStorage.setItem('munnicato-landing-theme','munnicato');});
+ await page.route('**/api/status',route=>route.fulfill({json:{connected:false,oauthConfigured:true,user:null}}));
  await page.goto('/#welcome');
- const shell=page.locator('.landing-shell'), landing=page.getByTestId('landing-page');
- await expect(shell).toHaveAttribute('data-theme','munnicato-light');
  await expect(page.locator('html')).toHaveAttribute('data-theme','munnicato-light');
- await expect(landing).toHaveCSS('background-color','rgb(243, 246, 240)');
- await expect(page.locator('#landing-main-title')).toHaveCSS('font-family',/Manrope/);
- await expect(page.getByRole('button',{name:/Switch landing to/})).toHaveCount(0);
- await page.reload();
- await expect(shell).toHaveAttribute('data-theme','munnicato-light');
- expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato');
-});
-test('both palette previews preserve workspace settings and native dropdown contrast',async({page})=>{
- await page.route('**/api/status',route=>route.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'theme-test',name:'Theme tester'}}}));
- await page.route('**/api/settings',route=>route.fulfill({json:{enabled:false}}));
- await page.route('**/api/recordings',route=>route.fulfill({json:[]}));
- await page.addInitScript(()=>localStorage.setItem('munnicato-theme','munnicato-light'));
+ await expect(page.locator('.ml-footer .brand-mark svg')).toHaveCSS('color','rgb(255, 255, 255)');
  await page.goto('/#settings');
  await page.getByRole('button',{name:'Workspace appearance',exact:true}).click();
- await expect(page.locator('.theme-palette-preview')).toHaveCount(2);
- await page.getByRole('radio',{name:'Dark theme'}).check({force:true});
- await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme','munnicato');
- await page.getByRole('radio',{name:'Light theme'}).check({force:true});
+ await expect(page.locator('.theme-palette-preview')).toHaveCount(1);
+ await expect(page.getByRole('radio',{name:'Dark theme'})).toHaveCount(0);
  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme','munnicato-light');
- await page.goto('/#recordings');
- await page.getByRole('combobox',{name:'Sort recordings'}).click();
- await expect(page.getByRole('listbox',{name:'Sort recordings'})).toHaveCSS('background-color','rgb(255, 255, 255)');
+ expect(await page.evaluate(()=>localStorage.getItem('munnicato-theme'))).toBe('munnicato-light');
+ await page.goto('/#studio');
+ await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme','munnicato-light');
+});
+test('vocabulary controls use thin borders with shared selected state',async({page})=>{
+ await page.route('**/api/status',route=>route.fulfill({json:{connected:false,oauthConfigured:true,user:null}}));
+ await page.goto('/#vocabulary');
+ const group=page.getByRole('group',{name:'Pronunciation delivery'});
+ await expect(group).toBeVisible();
+ const clear=group.getByRole('button',{name:'Clear',exact:true});
+ await clear.click();
+ await expect(clear).toHaveAttribute('aria-pressed','true');
+ await expect(clear).toHaveCSS('border-top-width','1px');
+ await expect(group.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'Explore word',exact:true}).first()).toHaveCSS('border-top-width','1px');
 });

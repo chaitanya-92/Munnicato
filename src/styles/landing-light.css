@@ -34,7 +34,7 @@
 .landing-shell .ml-page .ml-hero { background: var(--muni-page); }
 .landing-shell .ml-page .ml-hero::after { background: radial-gradient(ellipse,color-mix(in srgb, var(--muni-selected) 11%, transparent),transparent 68%); }
 .landing-shell .ml-page .ml-hero::before { opacity: .12; }
-.landing-shell .ml-page :is(.ml-hero-text > p,.ml-hero-trust,.ml-hero-bottom,.ml-hero-scroll,.ml-section-intro p,.ml-feature-copy > p,.ml-feature-list li,.ml-faq > div > p,.ml-final-call p,.ml-footer span,.ml-footer small,.ml-pipeline-intro p,.ml-transform-heading p) { color: var(--ml-muted); }
+.landing-shell .ml-page :is(.ml-hero-text > p,.ml-hero-trust,.ml-hero-bottom,.ml-hero-scroll,.ml-section-intro p,.ml-feature-copy > p,.ml-feature-list li,.ml-faq > div > p,.ml-final-call p,.ml-footer > span,.ml-footer > div > span,.ml-footer small,.ml-pipeline-intro p,.ml-transform-heading p) { color: var(--ml-muted); }
 .landing-shell .ml-page :is(.ml-hero-trust svg,.ml-feature-list li svg) { color: var(--ml-accent-ink); }
 .landing-shell .ml-page :is(.ml-brand .brand-wordmark,.ml-footer .brand-wordmark) { color: var(--ml-ink) !important; }
 
@@ -175,3 +175,6 @@
 .landing-shell .ml-page :is(.ml-bento-copy > span,.ml-parallax-description p,.muni-panel-footnote,.ml-voice-journey small) { color: var(--muni-muted-on-tint); }
 .landing-shell .ml-page .ml-hero-magnet button { box-shadow: 0 4px 12px rgb(27 47 40 / 9%); }
 .landing-shell .ml-page :is(.ml-bento-top,.ml-voice-canvas-header,.ml-kicker,.ml-eyebrow) { letter-spacing: .07em; }
+
+.landing-shell .ml-page .ml-footer .muni-logo .brand-mark{background:var(--muni-accent);color:var(--muni-on-accent)}
+.landing-shell .ml-page .ml-footer .muni-logo .brand-mark svg{color:inherit;stroke:currentColor}

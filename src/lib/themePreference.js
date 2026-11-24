@@ -1,7 +1,8 @@
-export const DARK_THEME = 'munnicato';
 export const LIGHT_THEME = 'munnicato-light';
-export const THEME_IDS = [DARK_THEME, LIGHT_THEME];
-export function applyDocumentTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content',theme===DARK_THEME?'#111D19':'#F3F6F0');
+// Keep the exported legacy identifier for compatibility; it is not selectable.
+export const DARK_THEME = 'munnicato';
+export const THEME_IDS = [LIGHT_THEME];
+export function applyDocumentTheme() {
+  document.documentElement.setAttribute('data-theme', LIGHT_THEME);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#F3F6F0');
 }

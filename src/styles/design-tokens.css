@@ -1,15 +1,5 @@
 /* Semantic design system. DaisyUI owns core colors and existing theme IDs. */
-:root, [data-theme="munnicato"] {
-  --muni-page: #111D19;
-  --muni-elevated: #2B3A31;
-  --muni-muted: #A0B6AA;
-  --muni-muted-on-tint: #B2C6BA;
-  --muni-hover: #A8D8BA;
-  --muni-input: #182720;
-  --muni-chart-secondary: #B2B899;
-  --muni-shadow: 0 4px 16px rgb(0 0 0 / 12%);
-}
-[data-theme="munnicato-light"] {
+:root, [data-theme="munnicato-light"] {
   --muni-page: #F3F6F0;
   --muni-elevated: #FFFFFF;
   --muni-muted: #61736B;
@@ -73,3 +63,5 @@ button, input, textarea, select { font-family: inherit; }
 :where(.workspace-shell,.muni-modal-layer) :where(input,textarea)::placeholder{color:var(--muni-muted-on-tint);opacity:1}
 :where(.muni-modal-layer,.workspace-shell,.landing-shell) :where(.btn){font-family:var(--muni-font-sans);font-weight:500}
 :where(.studio-live-time,.studio-timer,.voice-capsule-timer,.voice-capsule-timeline-times,.recording-audio-time,.video-editor-timecode,.video-editor-time,.editor-timeline-time,.insight-chart-context>strong,.muni-timecode){font-family:var(--muni-font-mono);font-variant-numeric:tabular-nums}
+
+.muni-palette-description{font-size:12px;color:var(--muni-muted);margin-top:2px}.theme-palette-preview{width:fit-content;max-width:100%;padding:12px 16px;gap:12px}.theme-palette-preview strong{font-weight:600}

@@ -116,7 +116,7 @@ export function AnimatedTabs(props) {
 }
 
 export function AnimatedSegmentedControl(props) {
-  return <AnimatedNavGroup {...props} role="group" selectionMode="pressed" />;
+  return <AnimatedNavGroup {...props} className={["muni-segmented", props.className].filter(Boolean).join(" ")} role="group" selectionMode="pressed" />;
 }
 
 /** A compact content transition. Avoid layout animation on entire long lists. */
