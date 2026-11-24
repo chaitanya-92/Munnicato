@@ -1,7 +1,6 @@
 import React, { forwardRef, memo } from 'react';
-import { motion } from 'motion/react';
+import { SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import { Bookmark } from 'lucide-react';
-import { NO_MOTION, SPRING } from './atlasUtils.js';
 
 /**
  * 66 index items no longer each own a Motion layout subscription.
@@ -15,14 +14,7 @@ const TopicIndexRow = memo(
   ) {
     return (
       <li ref={ref} className={'atlas-index-row' + (active ? ' is-active' : '')}>
-        {active && (
-          <motion.span
-            className="atlas-index-selected"
-            aria-hidden="true"
-            layoutId="atlas-index-highlight"
-            transition={reduced ? NO_MOTION : SPRING}
-          />
-        )}
+        {active && <SlidingIndicator active layoutKey="atlas-index-" className="atlas-index-selected" rounded={false} radius={8}/>}
         <button
           type="button"
           className="atlas-index-select"

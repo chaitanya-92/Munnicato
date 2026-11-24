@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { LayoutGroup, motion } from 'motion/react';
+import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import { Check, ChevronDown } from 'lucide-react';
 import useAnchoredPopover from '../../hooks/useAnchoredPopover.js';
 import '../../styles/shared-controls.css';
@@ -47,8 +49,8 @@ export default function SelectControl({ label, value, options = [], onChange, di
     <button id={id} ref={triggerRef} type="button" role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? listId : undefined} aria-activedescendant={open && active >= 0 ? listId+'-'+active : undefined} disabled={disabled || !options.length} className="muni-select-trigger" onClick={() => open ? close() : start()} onKeyDown={keyDown} onBlur={e => { if (e.relatedTarget && !popupRef.current?.contains(e.relatedTarget)) close(); }}>
       <span>{options[selected]?.label ?? placeholder}</span><ChevronDown size={15} aria-hidden="true" className={open?'is-open':''}/>
     </button>
-    {open && placement && createPortal(<div ref={popupRef} id={listId} role="listbox" aria-label={label} data-theme={theme} data-muni-popover-owner={id} className="muni-popover muni-select-list" style={placement}>
-      {options.map((option,i)=><div key={String(option.value)} id={listId+'-'+i} role="option" aria-selected={i===selected} aria-disabled={option.disabled || undefined} data-active={i===active} className="muni-popover-option" onPointerDown={e=>{if(e.pointerType!=='touch')e.preventDefault();}} onPointerMove={e=>{if(e.pointerType!=='touch'&&!option.disabled)setActive(i);}} onClick={()=>choose(i)}><span>{option.label}</span>{i===selected&&<Check size={15} aria-hidden="true"/>}</div>)}
-    </div>,portalHost)}
+    {open && placement && createPortal(<LayoutGroup id={id+'-option-motion'}><motion.div layoutRoot layoutScroll ref={popupRef} id={listId} role="listbox" aria-label={label} data-theme={theme} data-muni-popover-owner={id} className="muni-popover muni-select-list" style={placement}>
+      {options.map((option,i)=><div key={String(option.value)} id={listId+'-'+i} role="option" aria-selected={i===selected} aria-disabled={option.disabled || undefined} data-active={i===active} className="muni-popover-option" onPointerDown={e=>{if(e.pointerType!=='touch')e.preventDefault();}} onPointerEnter={e=>{if(e.pointerType!=='touch'&&!option.disabled)setActive(i);}} onClick={()=>choose(i)}><SlidingIndicator active={i===active && !option.disabled} rounded={false} radius={7}/><span className="muni-option-content"><span>{option.label}</span>{i===selected&&<Check size={15} aria-hidden="true"/>}</span></div>)}
+    </motion.div></LayoutGroup>,portalHost)}
   </div>;
 }

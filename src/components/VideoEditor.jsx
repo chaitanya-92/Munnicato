@@ -1,3 +1,4 @@
+import { LayoutGroup } from 'motion/react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Crop,
@@ -18,7 +19,7 @@ import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, cropRect, exportEditedMedia } from '../lib/videoEditing.js';
 import SelectControl from './ui/SelectControl.jsx';
 import AppModal from './AppModal.jsx';
-import { AnimatedSegmentedControl } from './motion/PremiumMotion.jsx';
+import { AnimatedSegmentedControl, SlidingIndicator } from './motion/PremiumMotion.jsx';
 import VideoTimeline from '../features/recordings/VideoTimeline.jsx';
 
 const FULL_FRAME = { x: 0, y: 0, width: 1, height: 1 };
@@ -31,6 +32,7 @@ function CropPicker({value,onChange,disabled}) {
 
 export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApply }) {
   const videoRef = useRef(null);
+  const filterGroupId = React.useId();
   const cropStageRef = useRef(null);
   const dragRef = useRef(null);
   const [duration, setDuration] = useState(recordedSeconds || 0);
@@ -454,16 +456,17 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
             <h3 className="flex items-center gap-2 text-sm font-semibold mb-2">
               <SlidersHorizontal size={16} /> Filters
             </h3>
-            <div className="video-filter-grid" role="group" aria-label="Video filters">
+            <LayoutGroup id={filterGroupId}><div className="video-filter-grid" role="group" aria-label="Video filters">
               {FILTERS.map((option) => (
                 <button
                   key={option.id}
                   type="button"
                   disabled={processing}
-                  className={'video-filter-card' + (filter === option.id ? ' is-selected' : '')}
+                  className={'video-filter-card motion-pill-item' + (filter === option.id ? ' is-selected' : '')}
                   aria-pressed={filter === option.id}
                   onClick={() => setFilter(option.id)}
                 >
+                  <SlidingIndicator active={filter===option.id} className="video-filter-moving" rounded={false} radius={10}/>
                   <span className="video-filter-image" style={{ filter: option.css }}>
                     {thumbnail ? (
                       <img src={thumbnail} alt="" />
@@ -474,7 +477,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
                   <span className="video-filter-label">{option.label}</span>
                 </button>
               ))}
-            </div>
+            </div></LayoutGroup>
           </section>
           <section hidden={tool !== 'audio'} className="editor-tool-panel space-y-3">
             <h3 className="font-semibold text-sm">Audio</h3>

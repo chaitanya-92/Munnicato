@@ -1,8 +1,8 @@
+import { AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import React, { memo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { MASTERY_STAGES } from '../../config/coaching.js';
 import StoryBank from '../../components/StoryBank.jsx';
-import { COACH_SPRING } from './coachingUi.js';
 
 /** Resource navigation owns its state. Story Bank mounts only when selected,
  * preserving the existing API and dedicated recording handoff.
@@ -11,25 +11,7 @@ function CoachingResources({ connected, onPractice, reduced }) {
   const [secondary, setSecondary] = useState('Story Bank');
   return (
     <section className="coaching-resource-section" aria-label="Coaching resources">
-      <div className="coaching-resource-tabs" role="group" aria-label="Coaching resources">
-        {['Story Bank', 'Mastery Roadmap'].map((name) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={secondary === name}
-            className={secondary === name ? 'is-active' : ''}
-            onClick={() => setSecondary(name)}
-          >
-            {secondary === name && (
-              <motion.span
-                layoutId="coaching-resources-pill"
-                transition={reduced ? { duration: 0 } : COACH_SPRING}
-              />
-            )}
-            <span>{name}</span>
-          </button>
-        ))}
-      </div>
+      <AnimatedSegmentedControl className="coaching-resource-tabs" ariaLabel="Coaching resources" items={['Story Bank','Mastery Roadmap'].map(value=>({value,label:value}))} value={secondary} onChange={setSecondary} activeClassName="is-active" rounded={false}/>
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={secondary}

@@ -14,11 +14,11 @@ import {
 } from 'lucide-react';
 import Heading from '../../components/Heading.jsx';
 import RecordingMedia from '../../components/RecordingMedia.jsx';
-import { AnimatedTabs } from '../../components/motion/PremiumMotion.jsx';
+import { AnimatedTabs, SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import { clock } from '../../lib/format.js';
 import { getPlaybackPosition } from '../../lib/mediaWorkspace.js';
 
-function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
+function RecordingRow({ record, active, select, play, onEdit, onDelete, indicatorKey }) {
   const reduced = useReducedMotion();
   return (
     <motion.article
@@ -26,13 +26,7 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
       layoutId={reduced ? undefined : 'recording-review-' + record.id}
       transition={{ duration: reduced ? 0 : 0.22 }}
     >
-      {active && (
-        <motion.div
-          className="voice-library-selection"
-          layoutId={reduced ? undefined : 'voice-library-selection'}
-          transition={reduced ? { duration: 0 } : { duration: 0.22 }}
-        />
-      )}
+      {active && <SlidingIndicator active layoutKey={indicatorKey} rounded={false} radius={9} className="voice-library-moving voice-library-selection"/>}
       <button
         className="btn btn-ghost btn-square btn-sm voice-row-play"
         type="button"
@@ -77,6 +71,7 @@ export default function VoiceLibrary({
   activeReviewId,
 }) {
   const [selectedId, setSelectedId] = useState(null);
+  const listGroupId=React.useId();
   const [sort, setSort] = useState('newest');
   const [playRequest, setPlayRequest] = useState({ id: null, nonce: 0 });
   const [expanded, setExpanded] = useState(false);
@@ -173,19 +168,20 @@ export default function VoiceLibrary({
               ))}
             </div>
           ) : sorted.length ? (
-            <div className="voice-library-list">
+            <motion.div layoutScroll className="voice-library-list">
               {sorted.slice(0, visibleCount).map((record) => (
                 <RecordingRow
                   key={record.id}
                   record={record}
                   active={record.id === selected?.id}
+                  indicatorKey={listGroupId}
                   select={() => select(record)}
                   play={() => select(record, true)}
                   onEdit={onEdit}
                   onDelete={onDelete}
                 />
               ))}
-            </div>
+            </motion.div>
           ) : (
             <div className="voice-library-empty">
               <AudioLines size={28} />

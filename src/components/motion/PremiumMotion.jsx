@@ -15,6 +15,8 @@ export function SlidingIndicator({
   hovered = false,
   className = '',
   rounded = true,
+  radius,
+  layoutKey = '',
 }) {
   const reduce = useReducedMotion();
   return (
@@ -23,20 +25,20 @@ export function SlidingIndicator({
         <motion.span
           aria-hidden="true"
           className={'motion-pill-indicator motion-pill-hover ' + className}
-          layoutId="hover"
+          layoutId={layoutKey + "hover"}
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
-          style={{ borderRadius: rounded ? 999 : 10 }}
+          style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
         />
       )}
       {active && (
         <motion.span
           aria-hidden="true"
           className={'motion-pill-indicator motion-pill-active ' + className}
-          layoutId="selection"
+          layoutId={layoutKey + "selection"}
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
-          style={{ borderRadius: rounded ? 999 : 10 }}
+          style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
         />
       )}
     </>
@@ -58,25 +60,30 @@ export function AnimatedNavGroup({
   selectionMode = 'current',
   rounded = true,
   namespace,
+  activeClassName = '',
+  scroll = false,
+  heading,
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
-  const Tag = role === 'navigation' ? 'nav' : 'div';
+  const Tag = role === 'navigation' ? motion.nav : motion.div;
   return (
     <LayoutGroup id={namespace || 'navgroup-' + instance}>
       <Tag
+        layoutScroll={scroll}
         className={'motion-pill-group ' + className}
         aria-label={ariaLabel}
         role={role === 'navigation' ? undefined : role}
         onPointerLeave={() => setHovered(null)}
       >
+        {heading}
         {items.map(({ value: key, label, icon: Icon, disabled = false }) => {
           const selected = value === key;
           return (
             <button
               key={key}
               type="button"
-              className={'motion-pill-item ' + itemClassName + (selected ? ' is-current' : '')}
+              className={'motion-pill-item ' + itemClassName + (selected ? ' is-current ' + activeClassName : '')}
               disabled={disabled}
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
@@ -85,7 +92,7 @@ export function AnimatedNavGroup({
                 role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined
               }
               onPointerEnter={(event) => {
-                if (event.pointerType !== 'touch') setHovered(key);
+                if (!disabled && event.pointerType !== 'touch') setHovered(key);
               }}
               onFocus={() => setHovered(key)}
               onBlur={() => setHovered(null)}
