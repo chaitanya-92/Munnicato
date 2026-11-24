@@ -37,8 +37,8 @@
 .landing-shell .ml-page :is(.ml-hero-text > p,.ml-hero-trust,.ml-hero-bottom,.ml-hero-scroll,.ml-section-intro p,.ml-feature-copy > p,.ml-feature-list li,.ml-faq > div > p,.ml-final-call p,.ml-footer span,.ml-footer small,.ml-pipeline-intro p,.ml-transform-heading p) { color: var(--ml-muted); }
 .landing-shell .ml-page :is(.ml-hero-trust svg,.ml-feature-list li svg) { color: var(--ml-accent-ink); }
 .landing-shell .ml-page :is(.ml-brand .brand-wordmark,.ml-footer .brand-wordmark) { color: var(--ml-ink) !important; }
-.landing-shell .ml-page .ml-floating-header .ml-header-inner { background: transparent; }
-.landing-shell .ml-page .ml-floating-header.is-compact .ml-header-inner { background: color-mix(in srgb, var(--muni-surface) 93%, transparent); border-color: var(--ml-line); box-shadow: 0 8px 26px rgb(0 0 0 / 0.05); }
+
+
 .landing-shell .ml-page :is(.ml-pill-navigation .motion-pill-item.btn,.ml-nav .btn,.ml-mobile-menu-toggle) { color: var(--ml-muted); }
 .landing-shell .ml-page :is(.ml-pill-navigation .motion-pill-item.is-current,.ml-pill-navigation .motion-pill-item:hover) { color: var(--ml-accent-ink); }
 .landing-shell .ml-page .ml-pill-navigation .motion-pill-active { background: var(--muni-accent) !important; }
@@ -53,11 +53,11 @@
 .landing-shell .ml-page .btn-ghost { color: var(--ml-muted); }
 .landing-shell .ml-page .btn-ghost:hover { background: var(--ml-accent-soft); color: var(--ml-accent-ink); }
 /* A dark voice orb remains an intentional graphic, on a light studio card. */
-.landing-shell .ml-page .ml-hero .ml-voice-canvas { background: linear-gradient(145deg,var(--muni-surface),var(--muni-surface)); border: 1px solid var(--ml-line); box-shadow: var(--ml-shadow); }
+.landing-shell .ml-page .ml-hero .ml-voice-canvas { background: var(--muni-surface); border: 1px solid var(--ml-line); box-shadow: var(--ml-shadow); }
 .landing-shell .ml-page :is(.ml-voice-canvas-header,.ml-voice-canvas-ready,.ml-voice-canvas-core p,.ml-voice-canvas-footer,.ml-voice-journey small) { color: var(--ml-muted); }
 .landing-shell .ml-page :is(.ml-voice-canvas-core strong,.ml-voice-journey strong) { color: var(--ml-ink); }
 .landing-shell .ml-page :is(.ml-voice-canvas-brand svg,.ml-voice-canvas-footer svg,.ml-voice-journey svg) { color: var(--ml-accent-ink); }
-.landing-shell .ml-page .ml-voice-canvas-ready i { background: var(--muni-surface-secondary); }
+.landing-shell .ml-page .ml-voice-canvas-ready i { background: var(--color-success); }
 .landing-shell .ml-page .ml-voice-canvas-footer { border-color: var(--ml-line); }
 .landing-shell .ml-page .ml-voice-wave i { background: var(--muni-accent); }
 .landing-shell .ml-page .ml-voice-wave i:nth-child(4n) { background: var(--muni-chart-secondary); }
@@ -100,7 +100,7 @@
 .landing-shell .ml-page .ml-faq-item .collapse-title { color: var(--ml-ink); }
 .landing-shell .ml-page .ml-faq-item .collapse-content { color: var(--ml-muted); }
 .landing-shell .ml-page .ml-faq-item[open] { background: var(--muni-surface); border-color: var(--muni-control-border); }
-.landing-shell .ml-page .ml-final-call { background: linear-gradient(145deg,var(--muni-surface),var(--muni-surface)); border-color: var(--ml-line); }
+.landing-shell .ml-page .ml-final-call { background: var(--muni-surface); border-color: var(--ml-line); }
 .landing-shell .ml-page .ml-scroll-cue-line { background: var(--muni-hover-surface); }
 .landing-shell .ml-page .ml-scroll-cue-line::after { background: var(--muni-selected); }
 
@@ -154,14 +154,24 @@
 .landing-shell .ml-page .muni-loader-copy strong span { color: var(--ml-accent-ink); }
 .landing-shell .muni-loader-signal i { background: var(--muni-accent); }
 
-/* Brand buttons and interactive surfaces retain contrast in both palettes. */
+/* Brand buttons and interactive surfaces retain light-palette contrast. */
 .landing-shell .ml-page .btn-primary:not(:disabled){background:var(--muni-accent);border-color:var(--muni-accent);color:var(--muni-on-accent)}
 .landing-shell .ml-page .btn-primary:hover:not(:disabled){background:var(--muni-hover);border-color:var(--muni-hover);color:var(--muni-on-accent)}
 .landing-shell .ml-page .ml-parallax-pill.btn{background:var(--muni-surface);color:var(--muni-text)}
 .landing-shell .ml-page .ml-parallax-pill.btn:is(.ml-parallax-pill-2,.ml-parallax-pill-4,.ml-parallax-pill-6){background:var(--muni-surface-secondary)}
 .landing-shell .ml-page .ml-parallax-pill.btn:is(:hover,:focus-visible,[aria-pressed="true"]){background:var(--muni-selected);color:var(--muni-accent);border-color:var(--muni-accent)}
-.landing-shell .ml-page .ml-floating-header.is-compact .ml-header-inner{background:color-mix(in srgb,var(--muni-surface) 94%,transparent);border-color:var(--muni-border);box-shadow:var(--muni-shadow)}
+
 .landing-shell .ml-page .ml-bento-card,.landing-shell .ml-page .muni-media-panel{box-shadow:var(--muni-shadow)}
 
 .landing-shell .ml-page .ml-voice-wave i{background:var(--muni-accent)}.landing-shell .ml-page .ml-voice-wave i:nth-child(4n){background:var(--muni-chart-secondary)}
 .landing-shell .ml-page :is(.ml-bento-video-center,.ml-parallax-heading span,.muni-demo-label,.muni-wave-icon){color:var(--muni-accent)}
+
+/* Quiet light-only editorial surfaces, with stronger secondary text on tinted cards. */
+.landing-shell .ml-page .ml-hero { background: linear-gradient(160deg, var(--muni-surface) 0%, var(--muni-page) 80%); }
+.landing-shell .ml-page .ml-hero .ml-voice-canvas { background: var(--muni-surface); box-shadow: 0 12px 34px rgb(27 47 40 / 6%); }
+.landing-shell .ml-page .ml-voice-canvas-ready i { background: var(--color-success); }
+.landing-shell .ml-page :is(.ml-bento-card,.muni-media-panel,.ml-parallax-widget,.ml-pipeline-surface,.ml-transform-frame) { box-shadow: 0 5px 20px rgb(27 47 40 / 4%); }
+.landing-shell .ml-page .ml-bento-card:hover { border-color: var(--muni-control-border); box-shadow: 0 8px 24px rgb(27 47 40 / 6%); }
+.landing-shell .ml-page :is(.ml-bento-copy > span,.ml-parallax-description p,.muni-panel-footnote,.ml-voice-journey small) { color: var(--muni-muted-on-tint); }
+.landing-shell .ml-page .ml-hero-magnet button { box-shadow: 0 4px 12px rgb(27 47 40 / 9%); }
+.landing-shell .ml-page :is(.ml-bento-top,.ml-voice-canvas-header,.ml-kicker,.ml-eyebrow) { letter-spacing: .07em; }

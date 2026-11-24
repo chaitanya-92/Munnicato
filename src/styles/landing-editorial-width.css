@@ -8,14 +8,8 @@
   --ml-editorial-gutter: 28px;
 }
 @media (min-width: 981px) {
-  .ml-page .ml-floating-header .ml-header-inner {
-    max-width: var(--ml-editorial-width);
-    width: min(var(--ml-editorial-width), calc(100% - 56px));
-  }
-  .ml-page .ml-floating-header.is-compact .ml-header-inner {
-    max-width: var(--ml-editorial-width);
-    width: min(1080px, calc(100% - 56px));
-  }
+
+
   .ml-page .ml-hero-inner,
   .ml-page .ml-hero-bottom,
   .ml-page .ml-journey-inner,
