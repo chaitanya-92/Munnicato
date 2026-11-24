@@ -165,7 +165,9 @@ export default function LearningNudgeOverlay({
       if (document.hidden) return;
       setRemaining((old) => Math.max(0, old - elapsed));
     };
-    const timer = window.setInterval(tick, 100);
+    // Four updates/sec is enough for a smooth progress indicator and avoids
+    // redrawing the global companion ten times per second during practice.
+    const timer = window.setInterval(tick, 250);
     return () => window.clearInterval(timer);
   }, [expanded, held, paused]);
 

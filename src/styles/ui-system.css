@@ -343,6 +343,9 @@ body {
   gap: 0;
 }
 .settings-page .theme-choice {
+  /* Keep the clickable theme surface clear of the sticky 64px navbar
+     when browsers/automation scroll its radio into view. */
+  scroll-margin-top: 110px;
   display: inline-flex;
   justify-content: center;
   align-items: center;

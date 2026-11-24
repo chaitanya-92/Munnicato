@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { X } from 'lucide-react';
+import AppToast from './components/AppToast.jsx';
 import { PRACTICE_MODES } from './config/practice.js';
 import {
   DEFAULT_LEARNING_SETTINGS,
@@ -24,10 +24,10 @@ import VideoEditor from './components/VideoEditor.jsx';
 import RecordingModeDialog from './components/RecordingModeDialog.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
-import CoachView from './views/CoachView.jsx';
+
 import VocabularyView from './views/VocabularyView.jsx';
-import QuestionsView from './views/QuestionsView.jsx';
-import SpeakingTopicsView from './views/SpeakingTopicsView.jsx';
+
+
 import SettingsView from './views/SettingsView.jsx';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
@@ -37,6 +37,11 @@ import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
 // React Bits visuals are code-split: users do not download them in regular sidebar mode.
 const LandingPage = React.lazy(() => import('./views/LandingPage.jsx'));
+// Learning routes are loaded only on first visit; the recording studio remains
+// in the startup bundle to keep camera and microphone launch instantaneous.
+const CoachView = React.lazy(() => import('./views/CoachView.jsx'));
+const QuestionsView = React.lazy(() => import('./views/QuestionsView.jsx'));
+const SpeakingTopicsView = React.lazy(() => import('./views/SpeakingTopicsView.jsx'));
 const DockNavigation = React.lazy(() => import('./components/reactbits/DockNavigation.jsx'));
 
 export default function App() {
@@ -127,6 +132,10 @@ export default function App() {
     tooltipDraft !== tooltipEnabled ||
     (view === 'settings' && browserPrefsDirty);
   pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
+  const dismissToast = useCallback(() => {
+    setError('');
+    setMessage('');
+  }, []);
   const prefersReduced = useReducedMotion();
 
   useEffect(() => {
@@ -781,22 +790,30 @@ export default function App() {
   const [visibleCount, setVisibleCount] = useState(12);
   // Filter the one already-loaded library in memory. Switching Audio/Video tabs
   // never performs an additional Firestore or Google Drive request.
-  const pageRecords = records.filter((r) =>
+  // Recordings and insight summaries do not change on each recording-timer tick.
+  // These arrays can contain hundreds of Drive records, so compute them only
+  // when the underlying library/filter actually changes.
+  const pageRecords = useMemo(() => records.filter((r) =>
     view === 'audio-recordings'
       ? r.kind === 'audio' || r.mime?.startsWith('audio/')
       : r.kind !== 'audio' && !r.mime?.startsWith('audio/'),
-  );
-  const filteredRecords = pageRecords.filter((r) =>
-    [r.title, r.notes, r.prompt, r.topic, r.mode, r.kind]
-      .filter(Boolean)
-      .join(' ')
-      .toLowerCase()
-      .includes(search.trim().toLowerCase()),
-  );
-  const today = new Date().toDateString(),
-    todays = records.filter((r) => new Date(r.createdAt).toDateString() === today),
-    rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null),
-    avg = rated.length ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null;
+  ), [records, view]);
+  const filteredRecords = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return pageRecords.filter((r) =>
+      [r.title, r.notes, r.prompt, r.topic, r.mode, r.kind]
+        .filter(Boolean).join(' ').toLowerCase().includes(query));
+  }, [pageRecords, search]);
+  const { todays, avg } = useMemo(() => {
+    const today = new Date().toDateString();
+    const todays = records.filter((r) => new Date(r.createdAt).toDateString() === today);
+    const rated = records.map((r) => totalScore(r.analysis)).filter((x) => x != null);
+    return {
+      todays,
+      avg: rated.length
+        ? Math.round(rated.reduce((a, b) => a + b, 0) / rated.length) : null,
+    };
+  }, [records]);
   // The public landing view is static marketing content, not the private workspace.
   // Anonymous visitors get only a marketing page at the root URL; protected
   // workspace routes still require the existing invite-only access gate.
@@ -882,6 +899,13 @@ export default function App() {
             </button>
           </div>
         )}
+        <React.Suspense fallback={
+          <div className="workspace-page-loading flex min-h-[45dvh] items-center justify-center gap-3 text-sm text-base-content/60"
+            role="status" aria-live="polite">
+            <span className="loading loading-spinner loading-sm" aria-hidden="true"/>
+            Loading workspace…
+          </div>
+        }>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
             key={view}
@@ -1050,6 +1074,7 @@ export default function App() {
             )}
           </motion.div>
         </AnimatePresence>
+        </React.Suspense>
       </main>
       <TooltipHelpNudge
         enabled={tooltipEnabled}
@@ -1087,34 +1112,7 @@ export default function App() {
         onOpenSettings={() => navigate('settings')}
         onOpenLearning={(target) => navigate(target)}
       />
-      {(error || message) && (
-        <div
-          className="app-toast-container"
-          aria-live={error ? 'assertive' : 'polite'}
-          data-testid="app-toast-container"
-        >
-          <div
-            role={error ? 'alert' : 'status'}
-            className={
-              'alert app-toast ' +
-              (error ? 'alert-error app-toast-error' : 'alert-success app-toast-success')
-            }
-          >
-            <span className="text-sm">{error || message}</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm btn-square"
-              onClick={() => {
-                setError('');
-                setMessage('');
-              }}
-              aria-label="Dismiss notification"
-            >
-              <X size={15} />
-            </button>
-          </div>
-        </div>
-      )}
+      <AppToast error={error} message={message} onDismiss={dismissToast}/>
       {tooltipEnabled && <TooltipLayer />}
       {practiceChoice && (
         <RecordingModeDialog
