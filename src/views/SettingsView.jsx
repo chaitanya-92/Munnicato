@@ -1,3 +1,4 @@
+import StatusMark from '../components/ui/StatusMark.jsx';
 import InlineError from '../components/ui/InlineError.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React from 'react';
@@ -312,7 +313,7 @@ export default function SettingsView({
       />}
       {category === 'account' && <AccountSettings status={status} onSignOut={onSignOut} />}
       </div></div>
-      {saved && !dirty && !saving && !error && <p className="premium-save-status" role="status"><Check size={15}/> Preferences saved</p>}
+      {saved && !dirty && !saving && !error && <StatusMark status="success" label="Preferences saved" className="premium-save-status"/>}
       {(dirty || saving) && (
         <footer className="settings-save-dock" aria-label="Unsaved settings actions">
           <span className="sr-only" role="status" aria-live="polite">

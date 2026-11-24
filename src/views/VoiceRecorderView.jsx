@@ -1,3 +1,4 @@
+import StatusMark from '../components/ui/StatusMark.jsx';
 import { handleExclusivePlay } from '../lib/exclusivePlayback.js';
 import InlineError from '../components/ui/InlineError.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
@@ -26,7 +27,6 @@ import VoiceStudioHeader from '../features/voice/VoiceStudioHeader.jsx';
 import {
   FadeContent,
   LiveVoiceWave,
-  StatusMark,
   useRecordedPeaks,
   VoiceCapsulePill,
 } from '../components/voice/VoiceCapsuleVisual.jsx';

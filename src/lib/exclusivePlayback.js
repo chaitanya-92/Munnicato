@@ -1,9 +1,10 @@
 // Only explicitly registered review players participate, never live capture.
-let active = null;
+let activeRef = null;
+const getActive = () => activeRef?.deref() || null;
 export function claimPlayback(element) {
-  if (!element || active === element) return;
-  const previous = active;
-  active = element;
+  const previous = getActive();
+  if (!element || previous === element) return;
+  activeRef = typeof WeakRef === 'function' ? new WeakRef(element) : {deref:()=>element};
   if (previous) {
     previous.removeEventListener('pause', release);
     previous.removeEventListener('ended', release);
@@ -17,6 +18,6 @@ export function releasePlayback(element) {
   if (!element) return;
   element.removeEventListener('pause', release);
   element.removeEventListener('ended', release);
-  if (active === element) active = null;
+  if (getActive() === element) activeRef = null;
 }
 export function handleExclusivePlay(event) { claimPlayback(event.currentTarget); }

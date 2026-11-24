@@ -13,7 +13,7 @@ Import individual modules to preserve route-level code splitting.
 | Async action | components/ui/AsyncButton.jsx |
 | Error and optional retry | components/ui/InlineError.jsx |
 | Loading, empty and pagination | components/ui/ProductLoader.jsx, EmptyState.jsx, LoadMore.jsx |
-| Actual progress | components/ui/ProgressIndicator.jsx |
+| Actual progress and confirmed status | components/ui/ProgressIndicator.jsx, StatusMark.jsx |
 | Modal and header | components/AppModal.jsx, components/ui/DialogHeader.jsx |
 | Active selection animation | components/motion/PremiumMotion.jsx |
 | Review media | components/RecordingMedia.jsx |

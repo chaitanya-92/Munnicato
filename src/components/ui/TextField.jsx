@@ -1,4 +1,5 @@
 import React, { useId } from 'react';
+import '../../styles/shared-controls.css';
 
 /** Controlled text field. Validation, persistence and draft ownership remain with the caller. */
 export default function TextField({

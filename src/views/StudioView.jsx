@@ -1,3 +1,5 @@
+import { handleExclusivePlay } from '../lib/exclusivePlayback.js';
+import ProductLoader from '../components/ui/ProductLoader.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -222,7 +224,7 @@ export default function StudioView({
                   <Headphones size={29} aria-hidden="true" />
                   <h2>Your audio is ready to review</h2>
                   <p>Listen before saving to your private Google Drive.</p>
-                  <audio src={audioUrl} controls preload="metadata" className="w-full" />
+                  <audio src={audioUrl} controls preload="metadata" className="w-full" onPlay={handleExclusivePlay}/>
                 </div>
               ) : inReview && videoBlob && videoUrl ? (
                 <video
@@ -232,6 +234,7 @@ export default function StudioView({
                   preload="metadata"
                   className="studio-playback-video h-full w-full"
                   aria-label="Review your recorded video"
+                  onPlay={handleExclusivePlay}
                 />
               ) : phase === 'processing' ? (
                 <motion.div
@@ -241,8 +244,7 @@ export default function StudioView({
                   animate={{ opacity: 1 }}
                   transition={{ duration: reduced ? 0 : 0.22 }}
                 >
-                  <span className="loading loading-spinner loading-lg text-primary" />
-                  <h2>Finalizing your recording</h2>
+                  <ProductLoader variant="inline" label="Finalizing your recording"/>
                   <p>Preparing your local video for review. Do not close this page.</p>
                 </motion.div>
               ) : hasCamera ? (
