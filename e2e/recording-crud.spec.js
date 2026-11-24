@@ -184,3 +184,18 @@ test('failed update and deletion keep the recording and display retryable errors
   await expect(page.getByText('First practice').first()).toBeVisible();
   await confirmation.getByRole('button', { name: 'Cancel' }).click();
 });
+
+
+test('recording review opens in transcript mode and retains playback tabs', async ({ page }) => {
+  await setupLibrary(page);
+  await page.goto('/#recordings');
+  await page.getByRole('button', { name: 'View recording First practice' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Recording details' });
+  await expect(dialog.getByRole('tab', { name: 'Transcript' })).toHaveAttribute('aria-selected', 'true');
+  await expect(dialog.getByText('No transcript available')).toBeVisible();
+  await dialog.getByRole('tab', { name: 'Watch muted' }).click();
+  await expect(dialog.getByRole('tab', { name: 'Watch muted' })).toHaveAttribute('aria-selected', 'true');
+  expect(await dialog.locator('video').evaluate(video => video.muted)).toBe(true);
+  await dialog.getByRole('tab', { name: 'Original' }).click();
+  expect(await dialog.locator('video').evaluate(video => video.muted)).toBe(false);
+});

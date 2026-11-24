@@ -1,5 +1,6 @@
 import { stopTracks, preferredRecorderMime } from '../lib/mediaTracks.js';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import useBlobUrl from './useBlobUrl.js';
 
 import { DEFAULT_PRACTICE_SECONDS as MAX_SECONDS, VOICE_CAPTURE_MIMES as AUDIO_TYPES } from '../config/mediaCapture.js';
 
@@ -19,11 +20,15 @@ export default function useVoiceRecorder() {
   const elapsedRef = useRef(0);
   const mountedRef = useRef(true);
   const requestRef = useRef(0);
+  const startingRef = useRef(false);
 
   const stop = useCallback(() => {
     clearInterval(intervalRef.current);
     setPhase((current) => (current === 'recording' ? 'processing' : current));
     if (recorderRef.current?.state === 'recording') {
+      const finalSeconds = Math.min(MAX_SECONDS, Math.max(1, Math.round((Date.now() - startRef.current) / 1000)));
+      elapsedRef.current = finalSeconds;
+      setElapsed(finalSeconds);
       recorderRef.current.stop();
     }
     stopTracks(streamRef.current);
@@ -32,7 +37,8 @@ export default function useVoiceRecorder() {
   }, []);
 
   const start = async () => {
-    if (recorderRef.current?.state === 'recording') return;
+    if (startingRef.current || recorderRef.current?.state === 'recording' || phase === 'processing' || phase === 'review') return;
+    startingRef.current = true;
     const request = ++requestRef.current;
     setPhase('starting');
     setError('');
@@ -42,6 +48,7 @@ export default function useVoiceRecorder() {
     if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
       setError('Microphone recording requires a supported browser and HTTPS or localhost.');
       setPhase('idle');
+      startingRef.current = false;
       return;
     }
 
@@ -63,9 +70,16 @@ export default function useVoiceRecorder() {
       recorderRef.current = recorder;
 
       recorder.ondataavailable = (event) => {
+        if (request !== requestRef.current || !mountedRef.current) return;
         if (event.data.size) chunksRef.current.push(event.data);
       };
       recorder.onstop = () => {
+        stream.getTracks().forEach(track => track.stop());
+        if (request !== requestRef.current || !mountedRef.current) return;
+        clearInterval(intervalRef.current);
+        recorderRef.current = null;
+        streamRef.current = null;
+        setStream(null);
         const blob = new Blob(chunksRef.current, {
           type: recorder.mimeType || 'audio/webm',
         });
@@ -79,6 +93,7 @@ export default function useVoiceRecorder() {
         stream.getTracks().forEach((track) => track.stop());
       };
       recorder.onerror = () => {
+        if (request !== requestRef.current || !mountedRef.current) return;
         setError('The audio recording failed. Please try again.');
         stop();
       };
@@ -99,11 +114,14 @@ export default function useVoiceRecorder() {
       setStream(null);
       setError(cause?.message || 'Could not open the microphone.');
       setPhase('idle');
+    } finally {
+      if (request === requestRef.current) startingRef.current = false;
     }
   };
 
   const reset = () => {
     requestRef.current += 1;
+    startingRef.current = false;
     stop();
     setAudioBlob(null);
     setElapsed(0);
@@ -111,22 +129,13 @@ export default function useVoiceRecorder() {
     setPhase('idle');
   };
 
-  const previewUrl = useMemo(
-    () => (audioBlob ? URL.createObjectURL(audioBlob) : null),
-    [audioBlob],
-  );
-
-  useEffect(
-    () => () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    },
-    [previewUrl],
-  );
+  const previewUrl = useBlobUrl(audioBlob);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      startingRef.current = false;
       requestRef.current += 1;
       clearInterval(intervalRef.current);
       if (recorderRef.current?.state === 'recording') {

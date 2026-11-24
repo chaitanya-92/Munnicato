@@ -16,6 +16,21 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
   const statusRequestId = useRef(0);
   const loadedAccount = useRef(null);
   const account = useRef(null);
+  const mutationVersion = useRef(0);
+  const deletionInFlight = useRef(false);
+
+  function clearDialogs() {
+    setSelected(null);
+    setPendingDelete(null);
+    setEditingRecord(null);
+    setDeleteError('');
+    setDeleting(false);
+    deletionInFlight.current = false;
+  }
+  function upsertRecording(record) {
+    mutationVersion.current += 1;
+    setRecords(items => [record, ...items.filter(item => item.id !== record.id)]);
+  }
 
   const load = async () => {
     const requestId = ++statusRequestId.current;
@@ -28,7 +43,7 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
         loadedAccount.current = null;
         account.current = nextAccount;
         setRecords([]);
-        setSelected(null);
+        clearDialogs();
         setLibraryError('');
         setLoadingRecords(Boolean(nextAccount));
       }
@@ -40,7 +55,7 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
       account.current = null;
       loadedAccount.current = null;
       setRecords([]);
-      setSelected(null);
+      clearDialogs();
       setStatus({ connected: false, oauthConfigured: false });
       setLoadingRecords(false);
       setLibraryError('');
@@ -55,11 +70,14 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
   const refreshRecords = async () => {
     if (!status?.connected) return load();
     const owner = account.current;
+    const version = mutationVersion.current;
     const requestId = ++libraryRequestId.current;
     setLoadingRecords(true);
     try {
       const recordings = await request('/api/recordings');
       if (requestId !== libraryRequestId.current || account.current !== owner) return;
+      if (!Array.isArray(recordings)) throw new Error('Invalid recording library response');
+      if (version !== mutationVersion.current) return;
       setRecords(recordings);
       loadedAccount.current = owner;
       setLibraryError('');
@@ -92,11 +110,14 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     setEditingRecord(record);
   };
   const saveRecordingDetails = async (record, changes) => {
+    const owner = account.current;
     const updated = await request('/api/recordings/' + encodeURIComponent(record.id), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(changes),
     });
+    if (owner !== account.current) return;
+    mutationVersion.current += 1;
     setRecords((items) => items.map((item) => (item.id === record.id ? updated : item)));
     setSelected((current) => (current?.id === record.id ? updated : current));
     setEditingRecord(null);
@@ -104,19 +125,26 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
   };
 
   const remove = async (r) => {
-    if (deleting) return;
+    if (deletionInFlight.current) return;
+    const owner = account.current;
+    deletionInFlight.current = true;
     setDeleting(true);
     setDeleteError('');
     try {
-      await request('/api/recordings/' + r.id, { method: 'DELETE' });
+      await request('/api/recordings/' + encodeURIComponent(r.id), { method: 'DELETE' });
+      if (owner !== account.current) return;
+      mutationVersion.current += 1;
       setRecords((a) => a.filter((x) => x.id !== r.id));
       setSelected(null);
       setPendingDelete(null);
       setMessage('Recording deleted from Drive and library.');
     } catch (e) {
-      setDeleteError('Could not delete recording: ' + e.message);
+      if (owner === account.current) setDeleteError('Could not delete recording: ' + e.message);
     } finally {
-      setDeleting(false);
+      if (owner === account.current) {
+        deletionInFlight.current = false;
+        setDeleting(false);
+      }
     }
   };
   const confirmDelete = (record) => {
@@ -134,16 +162,14 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     setLoadingRecords(false);
     setRecords([]);
     setLibraryError('');
-    setSelected(null);
-    setPendingDelete(null);
-    setEditingRecord(null);
-    setDeleteError('');
+    clearDialogs();
   }
   return {
     status,
     setStatus,
     records,
     setRecords,
+    upsertRecording,
     loadingRecords,
     libraryError,
     selected,

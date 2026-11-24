@@ -80,7 +80,7 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
             value={title}
             onChange={(event) => setTitle(event.target.value)}
             required
-            autoFocus
+            data-modal-initial-focus
             disabled={saving}
             placeholder="e.g. Monday speaking practice"
           />
@@ -145,6 +145,7 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
               type="button"
               className="btn btn-outline btn-sm"
               onClick={() => setConfirmDiscard(false)}
+              data-modal-initial-focus
             >
               Keep editing
             </button>

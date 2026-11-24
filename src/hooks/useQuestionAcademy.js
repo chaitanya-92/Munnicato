@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { request } from '../lib/api.js';
 import { BUILTIN_QUESTIONS } from '../config/questionAcademy.js';
 
@@ -11,6 +11,7 @@ export default function useQuestionAcademy(connected) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [lastImport, setLastImport] = useState(null);
+  const busyRef = useRef(false);
   const questions = useMemo(() => [...BUILTIN_QUESTIONS, ...custom], [custom]);
 
   useEffect(() => {
@@ -76,6 +77,8 @@ export default function useQuestionAcademy(connected) {
         setError('Enter a response before completing this question.');
         return null;
       }
+      if (busyRef.current) return null;
+      busyRef.current = true;
       setBusy(true);
       setError('');
       try {
@@ -93,6 +96,7 @@ export default function useQuestionAcademy(connected) {
         setError(cause.message || 'Your answer was not saved. Please retry.');
         return null;
       } finally {
+        busyRef.current = false;
         setBusy(false);
       }
     },
@@ -119,6 +123,8 @@ export default function useQuestionAcademy(connected) {
         setError('Sign in to import questions.');
         return null;
       }
+      if (busyRef.current) return null;
+      busyRef.current = true;
       setBusy(true);
       setError('');
       try {
@@ -139,6 +145,7 @@ export default function useQuestionAcademy(connected) {
         setError(cause.message || 'Questions could not be imported.');
         return null;
       } finally {
+        busyRef.current = false;
         setBusy(false);
       }
     },

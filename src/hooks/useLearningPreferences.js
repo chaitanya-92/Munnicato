@@ -26,6 +26,7 @@ export default function useLearningPreferences({
     [previewNudgeVersion, setPreviewNudgeVersion] = useState(0),
     [learningPreviewSettings, setLearningPreviewSettings] = useState(null);
   const settingsLoadId = useRef(0);
+  const saveLock = useRef(false);
   const settingsAccountRef = useRef(null);
   settingsAccountRef.current = status?.connected ? status?.user?.id : null;
 
@@ -68,7 +69,7 @@ export default function useLearningPreferences({
 
   // Draft changes are local. Only the Save settings button sends a PUT.
   const saveLearningSettings = async (draft) => {
-    if (learningSettingsLoading || learningSettingsSaving) return false;
+    if (learningSettingsLoading || learningSettingsSaving || saveLock.current) return false;
     let validated;
     try {
       validated = validateLearningSettings(draft);
@@ -90,6 +91,7 @@ export default function useLearningPreferences({
     }
     if (!status?.connected) return false;
     const userId = status.user.id;
+    saveLock.current = true;
     setLearningSettingsSaving(true);
     setLearningSettingsError('');
     try {
@@ -114,6 +116,7 @@ export default function useLearningPreferences({
       }
       return false;
     } finally {
+      saveLock.current = false;
       if (settingsAccountRef.current === userId) setLearningSettingsSaving(false);
     }
   };

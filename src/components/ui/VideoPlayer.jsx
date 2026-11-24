@@ -122,7 +122,7 @@ export function VideoControls({
 export default function VideoPlayer({
   mediaRef: suppliedRef, className = '', playerClassName = '', compact = false,
   durationHint = 0, controlsHidden = false, forceMuted = false, listenOnly = false,
-  onPlay, onError, src, muted = false, ...videoProps
+  onPlay, onError, onMutedChange, src, muted = false, ...videoProps
 }) {
   const ownRef = useRef(null);
   const mediaRef = suppliedRef || ownRef;
@@ -139,7 +139,7 @@ export default function VideoPlayer({
         document.querySelectorAll('video[data-muni-playback]').forEach(other => { if (other !== event.currentTarget) other.pause(); });
         onPlay?.(event);
       }} onError={event => { setFailed(true); onError?.(event); }} />
-      <VideoControls mediaRef={mediaRef} fullscreenRef={fullscreenRef} sourceKey={src} durationHint={durationHint} hidden={controlsHidden || listenOnly} disabled={failed} forceMuted={forceMuted} className="is-overlay" />
+      <VideoControls mediaRef={mediaRef} fullscreenRef={fullscreenRef} sourceKey={src} durationHint={durationHint} hidden={controlsHidden || listenOnly} disabled={failed} forceMuted={forceMuted} onMutedChange={onMutedChange} className="is-overlay" />
       {failed && !onError && <div role="alert" className="muni-video-failure">Video playback is unavailable. Please reopen the recording.</div>}
     </div>
   );

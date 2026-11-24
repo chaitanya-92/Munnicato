@@ -29,12 +29,13 @@ import {
   VoiceCapsulePill,
 } from '../components/voice/VoiceCapsuleVisual.jsx';
 
-export default function VoiceRecorderView({ connected, onSaved, onPendingChange, practice }) {
+export default function VoiceRecorderView({ connected, aiConfigured, onSaved, onPendingChange, practice }) {
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset, stream, maxSeconds } =
     useVoiceRecorder();
   const reduced = useReducedMotion();
   const audioRef = useRef(null);
   const mounted = useRef(false);
+  const saveLock = useRef(false);
   const [saving, setSaving] = useState(false);
   const [uploadSucceeded, setUploadSucceeded] = useState(false);
   const [aiConsent, setAiConsent] = useState(false);
@@ -121,7 +122,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
       await player.play();
       setIsPlaying(true);
     } catch {
-      setPlaybackError('Playback could not start. Try the browser audio controls instead.');
+      setPlaybackError('Playback could not start. Try playing again or retake the recording.');
     }
   };
 
@@ -133,7 +134,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   };
 
   const save = async () => {
-    if (!audioBlob || saving) return;
+    if (!audioBlob || saving || saveLock.current) return;
     if (!connected) {
       setUploadIssue({
         message: 'Sign in with an approved Google account to save voice recordings.',
@@ -142,6 +143,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
       return;
     }
 
+    saveLock.current = true;
     setSaving(true);
     setUploadSucceeded(false);
     setUploadIssue(null);
@@ -173,9 +175,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         : await request('/api/recordings', { method: 'POST', body: form });
       // The success mark appears only after the actual Drive request resolves.
       // Keep it on screen briefly before the existing app navigation/toast.
-      setSaving(false);
       setUploadSucceeded(true);
-      await new Promise((resolve) => window.setTimeout(resolve, 450));
       if (mounted.current) {
         reset();
         onSaved(savedRecording);
@@ -188,6 +188,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         helpUrl: cause.helpUrl || null,
       });
     } finally {
+      saveLock.current = false;
       if (mounted.current) setSaving(false);
     }
   };
@@ -400,7 +401,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         </div>
 
         <footer className="voice-capsule-footer">
-          <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded} title="Optional AI transcription & feedback" description="Allow audio analysis when you save this recording."/>
+          <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="Optional AI transcription & feedback" description={aiConfigured===false?'AI feedback is not configured. Private recording and saving still work.':'Allow audio analysis when you save this recording.'}/>
           <span className="voice-capsule-privacy">
             <ShieldCheck size={15} aria-hidden="true" /> Private until you save
           </span>

@@ -44,6 +44,8 @@ export default function useVideoStudio({
   const [timer] = useState(createElapsedStore);
   const cameraGeneration = useRef(0);
   const recordingActive = useRef(false);
+  const saveLock = useRef(false);
+  const captureGeneration = useRef(0);
   const mirroredCapture = useRef(null);
   const player = useRef(),
     media = useRef(),
@@ -59,6 +61,7 @@ export default function useVideoStudio({
   useEffect(
     () => () => {
       cameraGeneration.current += 1;
+      captureGeneration.current += 1;
       clearInterval(interval.current);
       mirroredCapture.current?.dispose();
       media.current?.getTracks().forEach((track) => track.stop());
@@ -69,6 +72,7 @@ export default function useVideoStudio({
     chosen = modes.find((m) => m.id === mode) || modes[0];
   const release = () => {
     cameraGeneration.current += 1;
+    captureGeneration.current += 1;
     mirroredCapture.current?.dispose();
     mirroredCapture.current = null;
     media.current?.getTracks().forEach((t) => t.stop());
@@ -140,7 +144,7 @@ export default function useVideoStudio({
     if (!recordingActive.current) return;
     recordingActive.current = false;
     clearInterval(interval.current);
-    const finalElapsed = Math.min(duration, Math.floor((Date.now() - startAt.current) / 1000));
+    const finalElapsed = Math.min(duration, Math.max(1, Math.round((Date.now() - startAt.current) / 1000)));
     timer.set(finalElapsed);
     setSeconds(finalElapsed);
     setPhase('processing');
@@ -151,6 +155,7 @@ export default function useVideoStudio({
   const start = () => {
     if (!media.current?.active || phase !== 'ready' || recordingActive.current || cameraBusy)
       return;
+    const generation = ++captureGeneration.current;
     try {
       if (!window.MediaRecorder) throw new Error('This browser does not support recording.');
       videoParts.current = [];
@@ -174,6 +179,7 @@ export default function useVideoStudio({
       let videoResult = null;
       let audioResult = null;
       const conclude = () => {
+        if (generation !== captureGeneration.current) return;
         completed += 1;
         if (completed !== 2) return;
         mirroredCapture.current?.dispose();
@@ -193,10 +199,10 @@ export default function useVideoStudio({
         setPhase('review');
       };
       vr.ondataavailable = (event) => {
-        if (event.data.size) videoParts.current.push(event.data);
+        if (generation === captureGeneration.current && event.data.size) videoParts.current.push(event.data);
       };
       ar.ondataavailable = (event) => {
-        if (event.data.size) audioParts.current.push(event.data);
+        if (generation === captureGeneration.current && event.data.size) audioParts.current.push(event.data);
       };
       vr.onstop = () => {
         videoResult = new Blob(videoParts.current, { type: vr.mimeType || 'video/webm' });
@@ -207,6 +213,7 @@ export default function useVideoStudio({
         conclude();
       };
       const failed = () => {
+        if (generation !== captureGeneration.current) return;
         setError('Recording failed. Please try again.');
         finish();
       };
@@ -227,6 +234,7 @@ export default function useVideoStudio({
         if (elapsed >= duration) finish();
       }, TIMER_TICK_MS);
     } catch (cause) {
+      captureGeneration.current += 1;
       recordingActive.current = false;
       clearInterval(interval.current);
       try {
@@ -250,9 +258,11 @@ export default function useVideoStudio({
     setPhase('idle');
   };
   const save = async () => {
+    if (saveLock.current) return;
     if (!status?.connected) return setError('Connect your Google account first');
     const isAudioOnly = exportKind === 'audio';
     if (isAudioOnly ? !audioBlob : !videoBlob) return;
+    saveLock.current = true;
     setSaving(true);
     setUploadFailure(null);
     setError('');
@@ -281,7 +291,7 @@ export default function useVideoStudio({
     fd.append('prompt', sessionPrompt);
     if (topicTitle) fd.append('topic', topicTitle);
 
-    fd.append('duration', String(seconds || duration));
+    fd.append('duration', String(Math.max(1, seconds)));
     fd.append('aiConsent', aiConsent ? 'true' : 'false');
     try {
       const { measureAudioBlob } = await import('../lib/audioAnalysis.js');
@@ -303,7 +313,7 @@ export default function useVideoStudio({
             prompt: sessionPrompt,
             topic: topicTitle,
             mode,
-            duration: seconds || duration,
+            duration: Math.max(1, seconds),
             aiConsent,
             transcriptionAudio: !isAudioOnly && aiConsent ? audioBlob : null,
             audioAnalysis: measurement,
@@ -323,6 +333,7 @@ export default function useVideoStudio({
       });
       setMessage('');
     } finally {
+      saveLock.current = false;
       setSaving(false);
     }
   };

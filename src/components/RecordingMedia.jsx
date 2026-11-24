@@ -31,6 +31,7 @@ export default function RecordingMedia({
   compact = false,
   autoLoad = false,
   seekSeconds = null,
+  seekRequest = 0,
   onMediaElement,
   playRequest = 0,
   presentation = 'original',
@@ -187,22 +188,28 @@ export default function RecordingMedia({
 
   useEffect(() => {
     const media = mediaRef.current;
-    if (!audioOnly || !media || seekSeconds == null || !Number.isFinite(Number(seekSeconds)))
-      return;
-    setActivated(true);
+    if (!media || seekSeconds == null || !Number.isFinite(Number(seekSeconds))) return;
+    const seconds = Math.max(0, Number(seekSeconds));
+    pendingSeek.current = seconds;
     playWhenReady.current = true;
-    if (!media.getAttribute('src')) {
-      media.preload = 'auto';
-      media.src = url;
-      media.load();
+    if (audioOnly) {
+      setActivated(true);
+      if (!media.getAttribute('src')) {
+        setState('loading');
+        media.preload = 'auto';
+        media.src = url;
+        media.load();
+      }
     }
     if (media.readyState >= 1) {
-      media.currentTime = Number(seekSeconds);
-      setCurrentTime(Number(seekSeconds));
+      const target = Number.isFinite(media.duration) ? Math.min(seconds, media.duration) : seconds;
+      media.currentTime = target;
+      setCurrentTime(target);
+      pendingSeek.current = null;
       playWhenReady.current = false;
       startPlayback();
     }
-  }, [seekSeconds, audioOnly, url]);
+  }, [seekSeconds, seekRequest, audioOnly, url]);
 
   const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
   const pending = audioOnly ? state === 'loading' : !visible || state === 'loading';
@@ -406,6 +413,7 @@ export default function RecordingMedia({
         src={visible ? url : undefined}
         playsInline
         muted={audioMuted}
+        onMutedChange={setAudioMuted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
         className="recording-video"
         aria-label={'Video recording: ' + record.title}
@@ -413,8 +421,9 @@ export default function RecordingMedia({
         onLoadedMetadata={(event) => {
           const element = event.currentTarget;
           if (Number.isFinite(element.duration)) setDuration(element.duration);
-          if (initialTime > 0)
-            element.currentTime = Math.min(initialTime, element.duration || initialTime);
+          const target = pendingSeek.current ?? initialTime;
+          if (target > 0) element.currentTime = Math.min(target, Number.isFinite(element.duration) ? element.duration : target);
+          pendingSeek.current = null;
           onMediaElement?.(element);
         }}
         onTimeUpdate={(event) => {
@@ -427,7 +436,7 @@ export default function RecordingMedia({
           setPlaying(true);
         }}
         onPause={() => setPlaying(false)}
-        onEnded={() => setPlaying(false)}
+        onEnded={() => { setPlaying(false); playWhenReady.current = false; }}
         onLoadedData={(event) => {
           setState('ready');
           setMediaError('');
@@ -436,6 +445,7 @@ export default function RecordingMedia({
         }}
         onCanPlay={(event) => {
           if (event.currentTarget.readyState >= 2) setState('ready');
+          if (playWhenReady.current) { playWhenReady.current = false; startPlayback(); }
         }}
         onError={(event) => {
           const code = event.currentTarget.error?.code;

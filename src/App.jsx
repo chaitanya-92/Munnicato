@@ -75,6 +75,7 @@ export default function App() {
     setStatus,
     records,
     setRecords,
+    upsertRecording,
     loadingRecords,
     libraryError,
     selected,
@@ -161,7 +162,7 @@ export default function App() {
     setError,
     setMessage,
     onSaved: (saved) => {
-      setRecords((items) => [saved, ...items]);
+      upsertRecording(saved);
       setSelected(saved);
       setSpeakingTopic(null);
     },
@@ -172,7 +173,7 @@ export default function App() {
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
     tooltipDraft !== tooltipEnabled ||
     (view === 'settings' && browserPrefsDirty);
-  pendingRef.current = { phase, voiceBusy, saving, editing, unsavedLearningSettings };
+  pendingRef.current = { view, phase, voiceBusy, saving, editing, unsavedLearningSettings: view === 'settings' && unsavedLearningSettings, settingsSaving: learningSettingsSaving };
   const dismissToast = useCallback(() => {
     setError('');
     setMessage('');
@@ -191,8 +192,9 @@ export default function App() {
     return () => window.removeEventListener('beforeunload', preventAccidentalClose);
   }, [phase, voiceBusy, saving, editing]);
   const navigate = (next, force = false) => {
+    if (!isView(next)) return false;
     if (next === view) return true;
-    if (!force && view === 'settings' && unsavedLearningSettings) {
+    if (!force && view === 'settings' && (unsavedLearningSettings || learningSettingsSaving)) {
       setError('Save or discard your settings changes before leaving Settings.');
       return false;
     }
@@ -210,6 +212,7 @@ export default function App() {
     if (next !== 'studio') {
       release();
     }
+    setMobileNavOpen(false);
     setView(next);
     window.history.pushState(null, '', '#' + next);
     window.scrollTo(0, 0);
@@ -220,17 +223,20 @@ export default function App() {
       const value = window.location.hash.slice(1);
       const next = isView(value) ? value : 'studio';
       const {
+        view: currentView,
+        settingsSaving,
         phase: currentPhase,
         voiceBusy: currentVoiceBusy,
         saving: currentSaving,
         editing: currentEditing,
         unsavedLearningSettings: currentUnsavedSettings,
       } = pendingRef.current;
+      if (next === currentView) return;
       const hasUnsavedVideo =
         next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
       if (
-        (currentUnsavedSettings && next !== 'settings') ||
+        ((currentUnsavedSettings || settingsSaving) && next !== 'settings') ||
         hasUnsavedVideo ||
         hasUnsavedVoice ||
         currentSaving ||
@@ -239,10 +245,10 @@ export default function App() {
         window.history.replaceState(
           null,
           '',
-          '#' + (currentUnsavedSettings ? 'settings' : currentVoiceBusy ? 'voice' : 'studio'),
+          '#' + currentView,
         );
         setError(
-          currentUnsavedSettings
+          currentUnsavedSettings || settingsSaving
             ? 'Save or discard settings changes before navigating.'
             : 'Save or discard your current recording before switching views.',
         );
@@ -251,6 +257,7 @@ export default function App() {
       if (next !== 'studio') {
         release();
       }
+      setMobileNavOpen(false);
       setView(next);
       window.scrollTo(0, 0);
     };
@@ -278,6 +285,10 @@ export default function App() {
   const logout = async () => {
     if (['recording', 'processing', 'review'].includes(phase) || voiceBusy || saving || editing) {
       setError('Save or discard your recording before signing out.');
+      return;
+    }
+    if (view === 'settings' && (unsavedLearningSettings || learningSettingsSaving)) {
+      setError('Save or discard your settings before signing out.');
       return;
     }
     try {
@@ -453,7 +464,7 @@ export default function App() {
               }}
               library={{
                 records,
-                setRecords,
+                setRecords: upsertRecording,
                 setMessage,
                 setSelected,
                 selected,

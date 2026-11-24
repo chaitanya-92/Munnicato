@@ -100,25 +100,14 @@ function Transcript({ record, onSeek }) {
 export default function RecordingReview({ record }) {
   const [mode, setMode] = useState('transcript');
   const [seekTo, setSeekTo] = useState(null);
+  const [seekRequest, setSeekRequest] = useState(0);
   const mediaRef = useRef(null);
   const audioOnly = isAudio(record);
 
   function seek(seconds) {
     if (!Number.isFinite(Number(seconds))) return;
-    setSeekTo(Number(seconds));
-    if (audioOnly) {
-      if (mediaRef.current?.readyState >= 1) {
-        mediaRef.current.currentTime = Number(seconds);
-        mediaRef.current.play().catch(() => {});
-      }
-      return;
-    }
-    if (mediaRef.current) {
-      if (mediaRef.current.readyState >= 1) {
-        mediaRef.current.currentTime = Number(seconds);
-        mediaRef.current.play().catch(() => {});
-      }
-    }
+    setSeekTo(Math.max(0, Number(seconds)));
+    setSeekRequest(value => value + 1);
   }
 
   return (
@@ -140,7 +129,8 @@ export default function RecordingReview({ record }) {
         muted={mode === 'muted'}
         presentation={mode === 'listen' ? 'listen' : 'original'}
         autoLoad
-        seekSeconds={audioOnly ? seekTo : null}
+        seekSeconds={seekTo}
+        seekRequest={seekRequest}
         initialTime={record.reviewInitialTime ?? (audioOnly ? getPlaybackPosition(record.id) : 0)}
         onMediaElement={(element) => {
           mediaRef.current = element;

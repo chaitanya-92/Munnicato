@@ -1,8 +1,8 @@
 import SelectControl from './ui/SelectControl.jsx';
-import VideoPlayer from './ui/VideoPlayer.jsx';
+import RecordingMedia from './RecordingMedia.jsx';
 import FormField from './ui/FormField.jsx';
 import React, { useMemo, useState } from 'react';
-import { ArrowLeftRight, Play } from 'lucide-react';
+import { ArrowLeftRight } from 'lucide-react';
 import { clock } from '../lib/format.js';
 
 const FIELDS = [
@@ -28,10 +28,7 @@ export function comparisonRows(before, after) {
   });
 }
 
-function pauseOtherComparisonMedia(event) {
-  const current = event.currentTarget;
-  current.closest('section')?.querySelectorAll('audio,video').forEach(node => { if (node !== current) node.pause(); });
-}
+
 export default function RecordingComparison({ records = [] }) {
   const candidates = records.filter((record) => record.metrics);
   const [beforeId, setBeforeId] = useState('');
@@ -41,7 +38,6 @@ export default function RecordingComparison({ records = [] }) {
   const rows = useMemo(() => comparisonRows(before, after), [before, after]);
   const comparable = Boolean(before && after && before.id !== after.id);
   const sameMode = comparable && before.mode === after.mode;
-  const media = (record) => '/api/recordings/' + record.id + '/media';
 
   return (
     <section
@@ -78,17 +74,7 @@ export default function RecordingComparison({ records = [] }) {
                 <p className="text-xs font-medium mb-2">
                   {record.title} · {clock(Math.floor(Number(record.duration)||0))}
                 </p>
-                {record.kind === 'audio' || record.mime?.startsWith('audio/') ? (
-                  <audio controls className="w-full" src={media(record)} preload="none" onPlay={pauseOtherComparisonMedia} />
-                ) : (
-                  <VideoPlayer
-                    durationHint={Number(record.duration) || 0}
-                    className="aspect-video w-full rounded-md"
-                    src={media(record)}
-                    preload="none"
-                    onPlay={pauseOtherComparisonMedia}
-                  />
-                )}
+                <RecordingMedia record={record} audioOnly={record.kind === 'audio' || record.mime?.startsWith('audio/')} />
               </div>
             ))}
           </div>

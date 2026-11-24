@@ -160,10 +160,11 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
       {view === 'voice' && (
         <VoiceRecorderView
           connected={status?.connected}
+          aiConfigured={status?.aiConfigured}
           practice={voicePractice}
           onPendingChange={setVoiceBusy}
           onSaved={(recording) => {
-            setRecords((old) => [recording, ...old]);
+            setRecords(recording);
             setMessage('Voice recording saved to Google Drive.');
             setSelected(recording);
             setSpeakingTopic(null);

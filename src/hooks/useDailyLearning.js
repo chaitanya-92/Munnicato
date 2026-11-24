@@ -19,6 +19,7 @@ export default function useDailyLearning(connected) {
       return;
     }
     setLoading(true);
+    setError('');
     request('/api/daily-learning/' + date)
       .then((value) => {
         if (active) setState(value);
@@ -40,7 +41,7 @@ export default function useDailyLearning(connected) {
       return false;
     }
     // Ignore overlapping requests: a fast second card click must not overwrite a pending update.
-    if (inFlight.current) return false;
+    if (inFlight.current || loading || state.date !== date) return false;
     inFlight.current = true;
     setSaving(true);
     setError('');
