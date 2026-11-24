@@ -56,3 +56,16 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await expect(page.getByText('The exchange of information.',{exact:true})).toBeVisible();
  await expect(page.getByText('“Clear communication helps a team.”',{exact:true})).toBeVisible();
 });
+
+ test('studio and recording routes never render global repeated hints',async({page})=>{
+ await setup(page);await page.setViewportSize({width:1440,height:900});await page.goto('/#studio');
+ await expect(page.getByRole('heading',{name:'Video Studio'})).toBeVisible();
+ await expect(page.locator('.muni-page-hint')).toHaveCount(0);
+ for(const route of ['recordings','audio-recordings','studio']){
+  await page.evaluate(route=>{window.location.hash=route},route);
+  await expect(page).toHaveURL(new RegExp('#'+route+'$'));
+  await expect(page.locator('.muni-page-hint')).toHaveCount(0);
+ }
+ await page.evaluate(()=>{window.location.hash='vocabulary'});
+ await expect(page.getByRole('region',{name:'How to learn a word'})).toHaveCount(1);
+ });
