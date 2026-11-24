@@ -25,9 +25,10 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
     const update = () => {
       raf = 0;
       const scroll = window.scrollY;
-      setNavCompact(old => scroll > 32 ? true : scroll < 14 ? false : old);
+      setNavCompact((old) => (scroll > 32 ? true : scroll < 14 ? false : old));
       if (!window.matchMedia('(min-width: 981px)').matches) return;
-      let current = null, nearest = -Infinity;
+      let current = null,
+        nearest = -Infinity;
       for (const item of landingLinks) {
         const top = document.getElementById(item.value)?.getBoundingClientRect().top;
         if (typeof top === 'number' && top <= 185 && top > nearest) {
@@ -54,63 +55,62 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
     scrollTo(target);
   };
   return (
-      <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
-        <motion.div
-          layout={!reduced && window.matchMedia('(min-width: 800px) and (pointer: fine)').matches}
-          transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="ml-header-inner"
+    <header className={'ml-header ml-floating-header' + (navCompact ? ' is-compact' : '')}>
+      <motion.div
+        layout={!reduced && window.matchMedia('(min-width: 800px) and (pointer: fine)').matches}
+        transition={{ duration: reduced ? 0 : 0.38, ease: [0.16, 1, 0.3, 1] }}
+        className="ml-header-inner"
+      >
+        <button
+          type="button"
+          className="ml-brand"
+          aria-label="Munnicato, back to top"
+          onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })}
         >
-          <button
-            type="button"
-            className="ml-brand"
-            aria-label="Munnicato, back to top"
-            onClick={() => window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })}
+          <Logo />
+        </button>
+        <AnimatedNavGroup
+          className="ml-nav ml-pill-navigation"
+          ariaLabel="Website navigation"
+          items={landingLinks}
+          value={activeSection}
+          onChange={scrollTo}
+          itemClassName="btn btn-ghost btn-sm"
+        />
+        <button
+          type="button"
+          className="ml-mobile-menu-toggle"
+          aria-controls="landing-mobile-nav"
+          aria-expanded={mobileMenuOpen}
+          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setMobileMenuOpen((open) => !open)}
+        >
+          {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+        </button>
+        {mobileMenuOpen ? (
+          <nav
+            id="landing-mobile-nav"
+            className="ml-mobile-menu"
+            aria-label="Mobile website navigation"
           >
-            <Logo />
-          </button>
-          <AnimatedNavGroup
-            className="ml-nav ml-pill-navigation"
-            ariaLabel="Website navigation"
-            items={landingLinks}
-            value={activeSection}
-            onChange={scrollTo}
-            itemClassName="btn btn-ghost btn-sm"
-          />
-          <button
-            type="button"
-            className="ml-mobile-menu-toggle"
-            aria-controls="landing-mobile-nav"
-            aria-expanded={mobileMenuOpen}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            onClick={() => setMobileMenuOpen((open) => !open)}
-          >
-            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
-          {mobileMenuOpen ? (
-            <nav
-              id="landing-mobile-nav"
-              className="ml-mobile-menu"
-              aria-label="Mobile website navigation"
-            >
-              {[
-                ['Platform', 'landing-features'],
-                ['Experience', 'landing-experience'],
-                ['How it works', 'landing-pipeline'],
-                ['FAQ', 'landing-faq'],
-              ].map(([label, id]) => (
-                <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
-                  {label}
-                </button>
-              ))}
-            </nav>
-          ) : null}
-          <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
-            {connected ? 'Open workspace' : 'Get started'}{' '}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
-        </motion.div>
-      </header>
-
+            {[
+              ['Platform', 'landing-features'],
+              ['Experience', 'landing-experience'],
+              ['How it works', 'landing-pipeline'],
+              ['FAQ', 'landing-faq'],
+            ].map(([label, id]) => (
+              <button key={id} type="button" onClick={() => scrollFromMobile(id)}>
+                {label}
+              </button>
+            ))}
+          </nav>
+        ) : null}
+        <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
+          {connected ? 'Open workspace' : 'Get started'}{' '}
+          <ArrowUpRight size={16} aria-hidden="true" />
+        </button>
+      </motion.div>
+    </header>
   );
 }
 export default memo(LandingHeader);

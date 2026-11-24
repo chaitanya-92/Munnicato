@@ -30,11 +30,14 @@ export default function LandingPage({
   useLandingAnimationBudget(root, bodyReady);
   const pendingScroll = useRef(null);
   const reduced = useReducedMotion();
-  const openDestination = useCallback((destination) => {
-    if (onOpenDestination) onOpenDestination(destination);
-    else if (destination === 'voice') onOpenVoice();
-    else onOpenWorkspace();
-  }, [onOpenDestination, onOpenVoice, onOpenWorkspace]);
+  const openDestination = useCallback(
+    (destination) => {
+      if (onOpenDestination) onOpenDestination(destination);
+      else if (destination === 'voice') onOpenVoice();
+      else onOpenWorkspace();
+    },
+    [onOpenDestination, onOpenVoice, onOpenWorkspace],
+  );
   useLayoutEffect(() => {
     // Direct navigation and reload of #welcome should start at the hero,
     // not halfway through with the sticky nav clipping the headline.
@@ -47,12 +50,18 @@ export default function LandingPage({
       window.history.scrollRestoration = oldRestoration;
     };
   }, []);
-  const scrollTo = useCallback((target) => {
-    const element = document.getElementById(target);
-    if (!element) { pendingScroll.current = target; return; }
-    pendingScroll.current = null;
-    element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
-  }, [reduced]);
+  const scrollTo = useCallback(
+    (target) => {
+      const element = document.getElementById(target);
+      if (!element) {
+        pendingScroll.current = target;
+        return;
+      }
+      pendingScroll.current = null;
+      element.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth', block: 'start' });
+    },
+    [reduced],
+  );
   const onBodyReady = useCallback(() => {
     setBodyReady(true);
     if (pendingScroll.current) scrollTo(pendingScroll.current);
@@ -70,9 +79,7 @@ export default function LandingPage({
                 <span className="ml-editorial-line" aria-hidden="true" /> THE ART OF SPEAKING
               </div>
               <h1 id="landing-main-title">
-                <span className="ml-hero-headline-line">
-                  Speak with clarity.
-                </span>
+                <span className="ml-hero-headline-line">Speak with clarity.</span>
                 <span className="ml-hero-headline-line">
                   <span className="ml-critical-gradient">Make it count.</span>
                 </span>
@@ -180,7 +187,13 @@ export default function LandingPage({
         </section>
 
         <React.Suspense fallback={<div className="ml-body-loading" aria-hidden="true" />}>
-          <LandingBody connected={connected} onOpenWorkspace={onOpenWorkspace} onOpenVoice={onOpenVoice} openDestination={openDestination} onReady={onBodyReady} />
+          <LandingBody
+            connected={connected}
+            onOpenWorkspace={onOpenWorkspace}
+            onOpenVoice={onOpenVoice}
+            openDestination={openDestination}
+            onReady={onBodyReady}
+          />
         </React.Suspense>
       </main>
       <footer className="ml-footer">
