@@ -1,3 +1,4 @@
+import { RECORDINGS_ENDPOINT, recordingEndpoint } from '../lib/recordingEndpoints.js';
 import { useEffect, useRef, useState } from 'react';
 import { needsRecordingLibrary } from '../config/recordingRoutes.js';
 import { request } from '../lib/api.js';
@@ -58,7 +59,7 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     const requestId = ++libraryRequestId.current;
     setLoadingRecords(true);
     try {
-      const recordings = await request('/api/recordings');
+      const recordings = await request(RECORDINGS_ENDPOINT);
       if (requestId !== libraryRequestId.current || account.current !== owner) return;
       setRecords(recordings);
       loadedAccount.current = owner;
@@ -92,7 +93,7 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     setEditingRecord(record);
   };
   const saveRecordingDetails = async (record, changes) => {
-    const updated = await request('/api/recordings/' + encodeURIComponent(record.id), {
+    const updated = await request(recordingEndpoint(record.id), {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(changes),
@@ -108,7 +109,7 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     setDeleting(true);
     setDeleteError('');
     try {
-      await request('/api/recordings/' + r.id, { method: 'DELETE' });
+      await request(recordingEndpoint(r.id), { method: 'DELETE' });
       setRecords((a) => a.filter((x) => x.id !== r.id));
       setSelected(null);
       setPendingDelete(null);

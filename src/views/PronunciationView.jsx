@@ -1,3 +1,4 @@
+import ProgressIndicator from '../components/ui/ProgressIndicator.jsx';
 import '../styles/pronunciation-studio.css';
 import React, { useState } from 'react';
 import { AudioLines } from 'lucide-react';
@@ -31,11 +32,7 @@ function PronunciationWorkspace({ userId, onPracticeMedia }) {
             <strong>
               {completed.length}/{SOUND_LESSONS.length} practiced
             </strong>
-            <progress
-              className="progress progress-primary"
-              value={completed.length}
-              max={SOUND_LESSONS.length}
-            />
+            <ProgressIndicator value={completed.length} max={SOUND_LESSONS.length} label="Pronunciation sounds completed"/>
           </div>
         </div>
       </header>

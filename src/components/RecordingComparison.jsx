@@ -1,3 +1,5 @@
+import { recordingMediaEndpoint } from '../lib/recordingEndpoints.js';
+import { handleExclusivePlay } from '../lib/exclusivePlayback.js';
 import SelectControl from './ui/SelectControl.jsx';
 import FormField from './ui/FormField.jsx';
 import React, { useMemo, useState } from 'react';
@@ -27,10 +29,6 @@ export function comparisonRows(before, after) {
   });
 }
 
-function pauseOtherComparisonMedia(event) {
-  const current = event.currentTarget;
-  current.closest('section')?.querySelectorAll('audio,video').forEach(node => { if (node !== current) node.pause(); });
-}
 export default function RecordingComparison({ records = [] }) {
   const candidates = records.filter((record) => record.metrics);
   const [beforeId, setBeforeId] = useState('');
@@ -40,7 +38,7 @@ export default function RecordingComparison({ records = [] }) {
   const rows = useMemo(() => comparisonRows(before, after), [before, after]);
   const comparable = Boolean(before && after && before.id !== after.id);
   const sameMode = comparable && before.mode === after.mode;
-  const media = (record) => '/api/recordings/' + record.id + '/media';
+  const media = (record) => recordingMediaEndpoint(record.id);
 
   return (
     <section
@@ -78,14 +76,14 @@ export default function RecordingComparison({ records = [] }) {
                   {record.title} · {clock(Math.floor(Number(record.duration)||0))}
                 </p>
                 {record.kind === 'audio' || record.mime?.startsWith('audio/') ? (
-                  <audio controls className="w-full" src={media(record)} preload="none" onPlay={pauseOtherComparisonMedia} />
+                  <audio controls className="w-full" src={media(record)} preload="none" onPlay={handleExclusivePlay} />
                 ) : (
                   <video
                     controls
                     className="aspect-video w-full bg-neutral rounded-md"
                     src={media(record)}
                     preload="none"
-                    onPlay={pauseOtherComparisonMedia}
+                    onPlay={handleExclusivePlay}
                   />
                 )}
               </div>

@@ -1,3 +1,4 @@
+import { handleExclusivePlay } from '../lib/exclusivePlayback.js';
 import ProgressIndicator from './ui/ProgressIndicator.jsx';
 import InlineError from './ui/InlineError.jsx';
 import AsyncButton from './ui/AsyncButton.jsx';
@@ -10,7 +11,6 @@ import {
   FlipVertical2,
   SlidersHorizontal,
   Music2,
-  X,
   Check,
   Play,
   Pause,
@@ -285,7 +285,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
                 preload="auto"
                 onLoadedMetadata={onMetadata}
                 onLoadedData={makeThumbnail}
-                onPlay={() => setPlaying(true)}
+                onPlay={event=>{handleExclusivePlay(event);setPlaying(true);}}
                 onPause={() => setPlaying(false)}
                 onTimeUpdate={(event) => {
                   const next = event.currentTarget.currentTime;

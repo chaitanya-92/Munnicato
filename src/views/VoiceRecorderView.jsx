@@ -1,3 +1,4 @@
+import { handleExclusivePlay } from '../lib/exclusivePlayback.js';
 import InlineError from '../components/ui/InlineError.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
@@ -366,7 +367,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                     onTimeUpdate={(event) => setPlayhead(event.currentTarget.currentTime)}
                     onEnded={() => setIsPlaying(false)}
                     onPause={() => setIsPlaying(false)}
-                    onPlay={() => setIsPlaying(true)}
+                    onPlay={event=>{handleExclusivePlay(event);setIsPlaying(true);}}
                   />
                 </div>
                 {(decodeFailed || playbackError) && (
@@ -377,6 +378,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                       controls
                       preload="metadata"
                       aria-label="Browser audio player fallback"
+                      onPlay={handleExclusivePlay}
                     />
                   </div>
                 )}
