@@ -1,6 +1,13 @@
 import React from 'react';
 
-export default function SettingToggle({ label, description, checked, onChange, disabled = false, icon: Icon }) {
+export default function SettingToggle({
+  label,
+  description,
+  checked,
+  onChange,
+  disabled = false,
+  icon: Icon,
+}) {
   return (
     <label className={'settings-toggle-row ' + (disabled ? 'is-disabled' : '')}>
       <span className="settings-toggle-icon">
@@ -22,4 +29,3 @@ export default function SettingToggle({ label, description, checked, onChange, d
     </label>
   );
 }
-

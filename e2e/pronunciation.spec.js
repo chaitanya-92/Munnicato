@@ -1,14 +1,31 @@
 import { test, expect } from '@playwright/test';
 
-test('pronunciation drills navigate, filter, show mouth guides and start without device permissions', async ({ page }) => {
+test('pronunciation drills navigate, filter, show mouth guides and start without device permissions', async ({
+  page,
+}) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.route('**/api/status', route => route.fulfill({ json: { connected: true, oauthConfigured: true, user: { id: 'pron-test', name: 'Pronunciation test' } } }));
-  await page.route('**/api/recordings', route => route.fulfill({ json: [] }));
-  await page.route('**/api/settings', route => route.fulfill({ json: { enabled: false } }));
+  await page.route('**/api/status', (route) =>
+    route.fulfill({
+      json: {
+        connected: true,
+        oauthConfigured: true,
+        user: { id: 'pron-test', name: 'Pronunciation test' },
+      },
+    }),
+  );
+  await page.route('**/api/recordings', (route) => route.fulfill({ json: [] }));
+  await page.route('**/api/settings', (route) => route.fulfill({ json: { enabled: false } }));
   await page.addInitScript(() => {
     window.deviceRequests = 0;
-    if (navigator.mediaDevices) Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => { window.deviceRequests++; throw new DOMException('Denied', 'NotAllowedError'); } });
+    if (navigator.mediaDevices)
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        configurable: true,
+        value: async () => {
+          window.deviceRequests++;
+          throw new DOMException('Denied', 'NotAllowedError');
+        },
+      });
   });
   await page.goto('/#pronunciation');
   await expect(page.getByRole('heading', { name: 'Pronunciation Studio' })).toBeVisible();

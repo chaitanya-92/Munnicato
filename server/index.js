@@ -11,10 +11,7 @@ import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
 import { findOrCreateFolder } from './drive-library.js';
-import {
-  firestoreLibrary,
-  firebaseConfigured,
-} from './firestore.js';
+import { firestoreLibrary, firebaseConfigured } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
 import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { classifyFirestoreError } from './firestore-errors.js';

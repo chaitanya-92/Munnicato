@@ -8,7 +8,8 @@ export function registerDailyLearningRoutes(app, guard) {
     new Date(date + 'T12:00:00Z').toISOString().startsWith(date);
 
   app.get('/api/daily-learning/:date', guard, async (req, res, next) => {
-    if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date' });
+    if (!validDate(req.params.date))
+      return res.status(400).json({ error: 'Invalid practice date' });
     try {
       res.json(await firestoreLearning.get(req.session.user.id, req.params.date));
     } catch (error) {
@@ -16,7 +17,8 @@ export function registerDailyLearningRoutes(app, guard) {
     }
   });
   app.put('/api/daily-learning/:date', guard, async (req, res, next) => {
-    if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date' });
+    if (!validDate(req.params.date))
+      return res.status(400).json({ error: 'Invalid practice date' });
     const words = req.body?.practicedWords;
     if (
       !Array.isArray(words) ||
@@ -43,7 +45,8 @@ export function registerDailyLearningRoutes(app, guard) {
   // Reuse the existing dailyLearning document for account-wide stable selection.
   // A transaction preserves the first selection for an entire calendar day.
   app.post('/api/daily-learning/:date/academy-queue', guard, async (req, res, next) => {
-    if (!validDate(req.params.date)) return res.status(400).json({ error: 'Invalid practice date.' });
+    if (!validDate(req.params.date))
+      return res.status(400).json({ error: 'Invalid practice date.' });
     const ids = req.body?.questionIds;
     if (
       !Array.isArray(ids) ||

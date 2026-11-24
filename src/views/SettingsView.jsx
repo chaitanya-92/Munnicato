@@ -268,7 +268,20 @@ export default function SettingsView({
         </p>
       </div>
 
-      <AppearanceSettings {...{ theme, onThemeChange, navigationMode, onNavigationModeChange, sidebarCollapsed, onSidebarCollapsed, motionIntensity, onMotionIntensityChange, tooltipEnabled, onTooltipChange }} />
+      <AppearanceSettings
+        {...{
+          theme,
+          onThemeChange,
+          navigationMode,
+          onNavigationModeChange,
+          sidebarCollapsed,
+          onSidebarCollapsed,
+          motionIntensity,
+          onMotionIntensityChange,
+          tooltipEnabled,
+          onTooltipChange,
+        }}
+      />
 
       <AccountSettings status={status} onSignOut={onSignOut} />
       {(dirty || saving) && (

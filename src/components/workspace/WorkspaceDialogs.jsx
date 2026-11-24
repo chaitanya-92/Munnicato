@@ -5,8 +5,31 @@ import RecordingDetails from '../RecordingDetails.jsx';
 import RecordingEditDialog from '../RecordingEditDialog.jsx';
 import DeleteConfirm from '../DeleteConfirm.jsx';
 
-export default function WorkspaceDialogs({ practiceChoice, setPracticeChoice, choosePracticeMedia, editing, videoBlob, seconds, setEditing, applyVideoEdit, selected, setSelected, confirmDelete, editSavedRecording, editingRecord, setEditingRecord, saveRecordingDetails, pendingDelete, setPendingDelete, setDeleteError, remove, deleting, deleteError }) {
-  return <>
+export default function WorkspaceDialogs({
+  practiceChoice,
+  setPracticeChoice,
+  choosePracticeMedia,
+  editing,
+  videoBlob,
+  seconds,
+  setEditing,
+  applyVideoEdit,
+  selected,
+  setSelected,
+  confirmDelete,
+  editSavedRecording,
+  editingRecord,
+  setEditingRecord,
+  saveRecordingDetails,
+  pendingDelete,
+  setPendingDelete,
+  setDeleteError,
+  remove,
+  deleting,
+  deleteError,
+}) {
+  return (
+    <>
       {practiceChoice && (
         <RecordingModeDialog
           exercise={practiceChoice}
@@ -15,12 +38,14 @@ export default function WorkspaceDialogs({ practiceChoice, setPracticeChoice, ch
         />
       )}
       {editing && videoBlob && (
-        <React.Suspense fallback={null}><VideoEditor
-          videoBlob={videoBlob}
-          recordedSeconds={seconds}
-          onClose={() => setEditing(false)}
-          onApply={applyVideoEdit}
-        /></React.Suspense>
+        <React.Suspense fallback={null}>
+          <VideoEditor
+            videoBlob={videoBlob}
+            recordedSeconds={seconds}
+            onClose={() => setEditing(false)}
+            onApply={applyVideoEdit}
+          />
+        </React.Suspense>
       )}
       {selected && (
         <RecordingDetails
@@ -52,5 +77,6 @@ export default function WorkspaceDialogs({ practiceChoice, setPracticeChoice, ch
           error={deleteError}
         />
       )}
-  </>;
+    </>
+  );
 }

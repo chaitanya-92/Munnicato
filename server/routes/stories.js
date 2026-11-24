@@ -45,5 +45,4 @@ export function registerStoryRoutes(app, guard) {
       next(error);
     }
   });
-
 }

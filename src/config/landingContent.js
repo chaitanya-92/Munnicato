@@ -58,4 +58,3 @@ export const questions = [
     a: 'The studio requires a Google account authorized for the Munnicato workspace. The public landing page does not expose your recordings.',
   },
 ];
-

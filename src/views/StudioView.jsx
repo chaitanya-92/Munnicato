@@ -351,7 +351,40 @@ export default function StudioView({
             </div>
           </div>
 
-          <StudioCaptureDock {...{ showCameraAction, phase, release, openCamera, busy, cameraBusy, meterRef, hasLevel, hasMic, start, saving, isLive, finish, inReview, retake, edit, videoBlob, exportKind, saveDisabled, save, showDevices, devicesButtonRef, panelKind, setPanelKind, consentButtonRef, aiConsent, fullscreenSupported, toggleFullscreen, hasCamera, fullscreen }} />
+          <StudioCaptureDock
+            {...{
+              showCameraAction,
+              phase,
+              release,
+              openCamera,
+              busy,
+              cameraBusy,
+              meterRef,
+              hasLevel,
+              hasMic,
+              start,
+              saving,
+              isLive,
+              finish,
+              inReview,
+              retake,
+              edit,
+              videoBlob,
+              exportKind,
+              saveDisabled,
+              save,
+              showDevices,
+              devicesButtonRef,
+              panelKind,
+              setPanelKind,
+              consentButtonRef,
+              aiConsent,
+              fullscreenSupported,
+              toggleFullscreen,
+              hasCamera,
+              fullscreen,
+            }}
+          />
 
           <StudioFloatingControlPanel
             kind={panelKind}

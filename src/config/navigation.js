@@ -16,7 +16,12 @@ export const NAV_ITEMS = [
   { id: 'studio', label: 'Studio', icon: Video, description: 'Video practice' },
   { id: 'voice', label: 'Voice Recorder', icon: Mic, description: 'Audio-only practice' },
   { id: 'coach', label: 'Coach', icon: GraduationCap, description: 'Exercises and guidance' },
-  { id: 'pronunciation', label: 'Pronunciation Studio', icon: AudioLines, description: 'Mouth movements and vocal projection' },
+  {
+    id: 'pronunciation',
+    label: 'Pronunciation Studio',
+    icon: AudioLines,
+    description: 'Mouth movements and vocal projection',
+  },
   { id: 'topics', label: 'Speaking Topics', icon: Lightbulb, description: 'Random 5-minute talks' },
   {
     id: 'vocabulary',

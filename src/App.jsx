@@ -16,7 +16,6 @@ import Header from './components/Header.jsx';
 import Sidebar from './components/Sidebar.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 
-
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
 import TooltipLayer from './components/TooltipLayer.jsx';
@@ -43,7 +42,23 @@ export default function App() {
   const setMotionIntensity = useUiSetter('setMotionIntensity');
   const tooltipEnabled = useUiSelector((state) => state.tooltipEnabled);
   const setTooltipEnabled = useUiSetter('setTooltipEnabled');
-  const { tooltipDraft, setTooltipDraft, browserPrefsDirty, commitBrowserPrefs, discardBrowserPrefs } = useBrowserPreferences({ theme, sidebarCollapsed, navigationMode, motionIntensity, tooltipEnabled, setTheme, setSidebarCollapsed, setNavigationMode, setMotionIntensity });
+  const {
+    tooltipDraft,
+    setTooltipDraft,
+    browserPrefsDirty,
+    commitBrowserPrefs,
+    discardBrowserPrefs,
+  } = useBrowserPreferences({
+    theme,
+    sidebarCollapsed,
+    navigationMode,
+    motionIntensity,
+    tooltipEnabled,
+    setTheme,
+    setSidebarCollapsed,
+    setNavigationMode,
+    setMotionIntensity,
+  });
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
   const [practiceChoice, setPracticeChoice] = useState(null),
     [speakingTopic, setSpeakingTopic] = useState(null),
@@ -52,9 +67,102 @@ export default function App() {
     [search, setSearch] = useState(''),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
-  const { status, setStatus, records, setRecords, loadingRecords, libraryError, selected, setSelected, pendingDelete, setPendingDelete, editingRecord, setEditingRecord, deleting, deleteError, setDeleteError, load, refreshRecords, editSavedRecording, saveRecordingDetails, remove, confirmDelete, invalidateLibrary } = useRecordingLibrary({ setError, setMessage });
-  const { learningSettings, learningDraft, setLearningDraft, nudgeSuppressed, setNudgeSuppressed, learningSettingsLoading, learningSettingsSaving, learningSettingsError, setLearningSettingsError, previewNudgeVersion, setPreviewNudgeVersion, learningPreviewSettings, setLearningPreviewSettings, saveLearningSettings } = useLearningPreferences({ status, tooltipDraft, tooltipEnabled, setTooltipEnabled, browserPrefsDirty, commitBrowserPrefs, setMessage });
-  const { aiConsent, setAiConsent, mode, setMode, topic, setTopic, duration, phase, stream, seconds, videoBlob, exportKind, editing, setEditing, saving, uploadFailure, cameras, mics, cameraId, setCameraId, micId, setMicId, cameraBusy, player, videoUrl, audioUrl, chosen, release, openCamera, finish, start, retake, save, applyVideoEdit } = useVideoStudio({ status, view, speakingTopic, setError, setMessage, onSaved: (saved) => { setRecords((items) => [saved, ...items]); setSelected(saved); setSpeakingTopic(null); }, onNavigate: (target) => navigate(target, true) });
+  const {
+    status,
+    setStatus,
+    records,
+    setRecords,
+    loadingRecords,
+    libraryError,
+    selected,
+    setSelected,
+    pendingDelete,
+    setPendingDelete,
+    editingRecord,
+    setEditingRecord,
+    deleting,
+    deleteError,
+    setDeleteError,
+    load,
+    refreshRecords,
+    editSavedRecording,
+    saveRecordingDetails,
+    remove,
+    confirmDelete,
+    invalidateLibrary,
+  } = useRecordingLibrary({ setError, setMessage });
+  const {
+    learningSettings,
+    learningDraft,
+    setLearningDraft,
+    nudgeSuppressed,
+    setNudgeSuppressed,
+    learningSettingsLoading,
+    learningSettingsSaving,
+    learningSettingsError,
+    setLearningSettingsError,
+    previewNudgeVersion,
+    setPreviewNudgeVersion,
+    learningPreviewSettings,
+    setLearningPreviewSettings,
+    saveLearningSettings,
+  } = useLearningPreferences({
+    status,
+    tooltipDraft,
+    tooltipEnabled,
+    setTooltipEnabled,
+    browserPrefsDirty,
+    commitBrowserPrefs,
+    setMessage,
+  });
+  const {
+    aiConsent,
+    setAiConsent,
+    mode,
+    setMode,
+    topic,
+    setTopic,
+    duration,
+    phase,
+    stream,
+    seconds,
+    videoBlob,
+    exportKind,
+    editing,
+    setEditing,
+    saving,
+    uploadFailure,
+    cameras,
+    mics,
+    cameraId,
+    setCameraId,
+    micId,
+    setMicId,
+    cameraBusy,
+    player,
+    videoUrl,
+    audioUrl,
+    chosen,
+    release,
+    openCamera,
+    finish,
+    start,
+    retake,
+    save,
+    applyVideoEdit,
+  } = useVideoStudio({
+    status,
+    view,
+    speakingTopic,
+    setError,
+    setMessage,
+    onSaved: (saved) => {
+      setRecords((items) => [saved, ...items]);
+      setSelected(saved);
+      setSpeakingTopic(null);
+    },
+    onNavigate: (target) => navigate(target, true),
+  });
   const pendingRef = useRef({ phase: 'idle', voiceBusy: false, saving: false, editing: false });
   const unsavedLearningSettings =
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
@@ -188,7 +296,8 @@ export default function App() {
   const choosePracticeMedia = (mediaType) => {
     if (practiceChoice) launchPracticeMedia(practiceChoice, mediaType);
   };
-  const { visibleCount, setVisibleCount, pageRecords, filteredRecords, todays, avg } = useRecordingCollection(records, view, search);
+  const { visibleCount, setVisibleCount, pageRecords, filteredRecords, todays, avg } =
+    useRecordingCollection(records, view, search);
   // The public landing view is static marketing content, not the private workspace.
   // Anonymous visitors get only a marketing page at the root URL; protected
   // workspace routes still require the existing invite-only access gate.
@@ -268,10 +377,94 @@ export default function App() {
             >
               <WorkspaceRoutes
                 navigation={{ view, navigate, logout }}
-                session={{ status, voicePractice, setVoiceBusy, setSpeakingTopic, setVoicePractice, setPracticeChoice, launchPracticeMedia }}
-                studio={{ cameraBusy, error, chosen, topic, speakingTopic, phase, videoBlob, videoUrl, audioUrl, exportKind, stream, player, seconds, duration, openCamera, start, release, finish, retake, saving, save, uploadFailure, setEditing, aiConsent, setAiConsent, cameraId, setCameraId, cameras, micId, setMicId, mics }}
-                preferences={{ learningDraft, learningSettings, learningSettingsLoading, learningSettingsSaving, learningSettingsError, sidebarCollapsed, setSidebarCollapsed, navigationMode, setNavigationMode, motionIntensity, setMotionIntensity, theme, setTheme, tooltipDraft, tooltipEnabled, browserPrefsDirty, setTooltipDraft, focusTooltipSettings, setFocusTooltipSettings, setLearningDraft, saveLearningSettings, discardBrowserPrefs, setLearningSettingsError, setLearningPreviewSettings, setPreviewNudgeVersion }}
-                library={{ records, setRecords, setMessage, setSelected, selected, todays, avg, pageRecords, filteredRecords, search, setSearch, visibleCount, setVisibleCount, refreshRecords, loadingRecords, editSavedRecording, confirmDelete }}
+                session={{
+                  status,
+                  voicePractice,
+                  setVoiceBusy,
+                  setSpeakingTopic,
+                  setVoicePractice,
+                  setPracticeChoice,
+                  launchPracticeMedia,
+                }}
+                studio={{
+                  cameraBusy,
+                  error,
+                  chosen,
+                  topic,
+                  speakingTopic,
+                  phase,
+                  videoBlob,
+                  videoUrl,
+                  audioUrl,
+                  exportKind,
+                  stream,
+                  player,
+                  seconds,
+                  duration,
+                  openCamera,
+                  start,
+                  release,
+                  finish,
+                  retake,
+                  saving,
+                  save,
+                  uploadFailure,
+                  setEditing,
+                  aiConsent,
+                  setAiConsent,
+                  cameraId,
+                  setCameraId,
+                  cameras,
+                  micId,
+                  setMicId,
+                  mics,
+                }}
+                preferences={{
+                  learningDraft,
+                  learningSettings,
+                  learningSettingsLoading,
+                  learningSettingsSaving,
+                  learningSettingsError,
+                  sidebarCollapsed,
+                  setSidebarCollapsed,
+                  navigationMode,
+                  setNavigationMode,
+                  motionIntensity,
+                  setMotionIntensity,
+                  theme,
+                  setTheme,
+                  tooltipDraft,
+                  tooltipEnabled,
+                  browserPrefsDirty,
+                  setTooltipDraft,
+                  focusTooltipSettings,
+                  setFocusTooltipSettings,
+                  setLearningDraft,
+                  saveLearningSettings,
+                  discardBrowserPrefs,
+                  setLearningSettingsError,
+                  setLearningPreviewSettings,
+                  setPreviewNudgeVersion,
+                }}
+                library={{
+                  records,
+                  setRecords,
+                  setMessage,
+                  setSelected,
+                  selected,
+                  todays,
+                  avg,
+                  pageRecords,
+                  filteredRecords,
+                  search,
+                  setSearch,
+                  visibleCount,
+                  setVisibleCount,
+                  refreshRecords,
+                  loadingRecords,
+                  editSavedRecording,
+                  confirmDelete,
+                }}
               />
             </motion.div>
           </AnimatePresence>
@@ -316,7 +509,31 @@ export default function App() {
       />
       <AppToast error={error} message={message} onDismiss={dismissToast} />
       {tooltipEnabled && <TooltipLayer />}
-      <WorkspaceDialogs {...{ practiceChoice, setPracticeChoice, choosePracticeMedia, editing, videoBlob, seconds, setEditing, applyVideoEdit, selected, setSelected, confirmDelete, editSavedRecording, editingRecord, setEditingRecord, saveRecordingDetails, pendingDelete, setPendingDelete, setDeleteError, remove, deleting, deleteError }} />
+      <WorkspaceDialogs
+        {...{
+          practiceChoice,
+          setPracticeChoice,
+          choosePracticeMedia,
+          editing,
+          videoBlob,
+          seconds,
+          setEditing,
+          applyVideoEdit,
+          selected,
+          setSelected,
+          confirmDelete,
+          editSavedRecording,
+          editingRecord,
+          setEditingRecord,
+          saveRecordingDetails,
+          pendingDelete,
+          setPendingDelete,
+          setDeleteError,
+          remove,
+          deleting,
+          deleteError,
+        }}
+      />
     </div>
   );
 }

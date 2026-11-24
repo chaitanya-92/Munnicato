@@ -4,7 +4,8 @@ import { gradeVerifiedQuestion } from '../question-grading.js';
 import { BUILTIN_QUESTIONS } from '../../src/config/questionAcademy.js';
 
 export function registerQuestionAcademyRoutes(app, guard) {
-  const academyId = (value) => typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,79}$/i.test(value);
+  const academyId = (value) =>
+    typeof value === 'string' && /^[a-z0-9][a-z0-9_-]{2,79}$/i.test(value);
   const academyString = (value, max = 400) =>
     String(value ?? '')
       .trim()
@@ -38,7 +39,8 @@ export function registerQuestionAcademyRoutes(app, guard) {
     // source label changes. User-supplied answer metadata is retained but never
     // treated as an official answer key without explicit verification metadata.
     const normalized = [type, text.toLowerCase().replace(/\s+/g, ' ')].join('|');
-    const id = 'import-' + crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 32);
+    const id =
+      'import-' + crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 32);
     const sourceType =
       input.sourceType === 'ai'
         ? 'ai'
@@ -97,7 +99,11 @@ export function registerQuestionAcademyRoutes(app, guard) {
       res
         .set('Cache-Control', 'no-store')
         .json(
-          await firestoreQuestionAcademy.savePreference(req.session.user.id, req.params.id, changes),
+          await firestoreQuestionAcademy.savePreference(
+            req.session.user.id,
+            req.params.id,
+            changes,
+          ),
         );
     } catch (error) {
       next(error);
@@ -165,5 +171,4 @@ export function registerQuestionAcademyRoutes(app, guard) {
       next(error);
     }
   });
-
 }

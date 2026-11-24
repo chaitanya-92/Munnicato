@@ -1,13 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import { PRACTICE_MODES } from '../config/practice.js';
-import { VIDEO_CAPTURE_MIMES, AUDIO_CAPTURE_MIMES, VIDEO_BITS_PER_SECOND, DEFAULT_PRACTICE_SECONDS, RECORDER_CHUNK_MS, TIMER_TICK_MS } from '../config/mediaCapture.js';
+import {
+  VIDEO_CAPTURE_MIMES,
+  AUDIO_CAPTURE_MIMES,
+  VIDEO_BITS_PER_SECOND,
+  DEFAULT_PRACTICE_SECONDS,
+  RECORDER_CHUNK_MS,
+  TIMER_TICK_MS,
+} from '../config/mediaCapture.js';
 import { request } from '../lib/api.js';
 import { uploadRecordingDirect } from '../lib/directUpload.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import { verifyPlayableVideoBlob } from '../lib/mediaValidation.js';
 import useBlobUrl from './useBlobUrl.js';
 
-export default function useVideoStudio({ status, view, speakingTopic, setError, setMessage, onSaved, onNavigate }) {
+export default function useVideoStudio({
+  status,
+  view,
+  speakingTopic,
+  setError,
+  setMessage,
+  onSaved,
+  onNavigate,
+}) {
   const [aiConsent, setAiConsent] = useState(false);
   const [mode, setMode] = useState('free'),
     [topic, setTopic] = useState(''),
@@ -39,11 +54,14 @@ export default function useVideoStudio({ status, view, speakingTopic, setError, 
 
   const videoUrl = useBlobUrl(videoBlob);
   const audioUrl = useBlobUrl(exportKind === 'audio' ? audioBlob : null);
-  useEffect(() => () => {
-    cameraGeneration.current += 1;
-    clearInterval(interval.current);
-    media.current?.getTracks().forEach((track) => track.stop());
-  }, []);
+  useEffect(
+    () => () => {
+      cameraGeneration.current += 1;
+      clearInterval(interval.current);
+      media.current?.getTracks().forEach((track) => track.stop());
+    },
+    [],
+  );
   const modes = status?.modes || PRACTICE_MODES,
     chosen = modes.find((m) => m.id === mode) || modes[0];
   const release = () => {
@@ -132,12 +150,8 @@ export default function useVideoStudio({ status, view, speakingTopic, setError, 
       setVideoBlob(null);
       setAudioBlob(null);
       setExportKind('video');
-      const vm = VIDEO_CAPTURE_MIMES.find((type) =>
-        MediaRecorder.isTypeSupported(type),
-      );
-      const am = AUDIO_CAPTURE_MIMES.find((type) =>
-        MediaRecorder.isTypeSupported(type),
-      );
+      const vm = VIDEO_CAPTURE_MIMES.find((type) => MediaRecorder.isTypeSupported(type));
+      const am = AUDIO_CAPTURE_MIMES.find((type) => MediaRecorder.isTypeSupported(type));
       const vr = new MediaRecorder(
         media.current,
         vm ? { mimeType: vm, videoBitsPerSecond: VIDEO_BITS_PER_SECOND } : {},
@@ -309,6 +323,46 @@ export default function useVideoStudio({ status, view, speakingTopic, setError, 
     );
   };
 
-
-  return { aiConsent, setAiConsent, mode, setMode, topic, setTopic, duration, setDuration, phase, setPhase, stream, setStream, seconds, videoBlob, exportKind, editing, setEditing, audioBlob, saving, uploadFailure, cameras, mics, cameraId, setCameraId, micId, setMicId, cameraBusy, cameraGeneration, player, media, videoUrl, audioUrl, chosen, release, openCamera, finish, start, retake, save, applyVideoEdit };
+  return {
+    aiConsent,
+    setAiConsent,
+    mode,
+    setMode,
+    topic,
+    setTopic,
+    duration,
+    setDuration,
+    phase,
+    setPhase,
+    stream,
+    setStream,
+    seconds,
+    videoBlob,
+    exportKind,
+    editing,
+    setEditing,
+    audioBlob,
+    saving,
+    uploadFailure,
+    cameras,
+    mics,
+    cameraId,
+    setCameraId,
+    micId,
+    setMicId,
+    cameraBusy,
+    cameraGeneration,
+    player,
+    media,
+    videoUrl,
+    audioUrl,
+    chosen,
+    release,
+    openCamera,
+    finish,
+    start,
+    retake,
+    save,
+    applyVideoEdit,
+  };
 }

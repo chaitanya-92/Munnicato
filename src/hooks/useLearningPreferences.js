@@ -1,9 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_LEARNING_SETTINGS, normalizeLearningSettings, validateLearningSettings } from '../config/learningNudges.js';
+import {
+  DEFAULT_LEARNING_SETTINGS,
+  normalizeLearningSettings,
+  validateLearningSettings,
+} from '../config/learningNudges.js';
 import { request } from '../lib/api.js';
 
-export default function useLearningPreferences({ status, tooltipDraft, tooltipEnabled, setTooltipEnabled, browserPrefsDirty, commitBrowserPrefs, setMessage }) {
-  const [learningSettings, setLearningSettings] = useState(() => ({ ...DEFAULT_LEARNING_SETTINGS })),
+export default function useLearningPreferences({
+  status,
+  tooltipDraft,
+  tooltipEnabled,
+  setTooltipEnabled,
+  browserPrefsDirty,
+  commitBrowserPrefs,
+  setMessage,
+}) {
+  const [learningSettings, setLearningSettings] = useState(() => ({
+      ...DEFAULT_LEARNING_SETTINGS,
+    })),
     [learningDraft, setLearningDraft] = useState(() => ({ ...DEFAULT_LEARNING_SETTINGS })),
     [nudgeSuppressed, setNudgeSuppressed] = useState(false),
     [learningSettingsLoading, setLearningSettingsLoading] = useState(true),
@@ -106,6 +120,20 @@ export default function useLearningPreferences({ status, tooltipDraft, tooltipEn
     }
   };
 
-
-  return { learningSettings, learningDraft, setLearningDraft, nudgeSuppressed, setNudgeSuppressed, learningSettingsLoading, learningSettingsSaving, learningSettingsError, setLearningSettingsError, previewNudgeVersion, setPreviewNudgeVersion, learningPreviewSettings, setLearningPreviewSettings, saveLearningSettings };
+  return {
+    learningSettings,
+    learningDraft,
+    setLearningDraft,
+    nudgeSuppressed,
+    setNudgeSuppressed,
+    learningSettingsLoading,
+    learningSettingsSaving,
+    learningSettingsError,
+    setLearningSettingsError,
+    previewNudgeVersion,
+    setPreviewNudgeVersion,
+    learningPreviewSettings,
+    setLearningPreviewSettings,
+    saveLearningSettings,
+  };
 }

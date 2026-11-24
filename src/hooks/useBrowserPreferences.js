@@ -1,6 +1,16 @@
 import { useState } from 'react';
 
-export default function useBrowserPreferences({ theme, sidebarCollapsed, navigationMode, motionIntensity, tooltipEnabled, setTheme, setSidebarCollapsed, setNavigationMode, setMotionIntensity }) {
+export default function useBrowserPreferences({
+  theme,
+  sidebarCollapsed,
+  navigationMode,
+  motionIntensity,
+  tooltipEnabled,
+  setTheme,
+  setSidebarCollapsed,
+  setNavigationMode,
+  setMotionIntensity,
+}) {
   const [tooltipDraft, setTooltipDraft] = useState(() => tooltipEnabled);
   // UI preferences preview immediately; Save accepts them, Discard restores them.
   const [savedBrowserPrefs, setSavedBrowserPrefs] = useState(() => ({
@@ -19,5 +29,11 @@ export default function useBrowserPreferences({ theme, sidebarCollapsed, navigat
     setNavigationMode(savedBrowserPrefs.navigationMode);
     setMotionIntensity(savedBrowserPrefs.motionIntensity);
   };
-  return { tooltipDraft, setTooltipDraft, browserPrefsDirty, commitBrowserPrefs, discardBrowserPrefs };
+  return {
+    tooltipDraft,
+    setTooltipDraft,
+    browserPrefsDirty,
+    commitBrowserPrefs,
+    discardBrowserPrefs,
+  };
 }

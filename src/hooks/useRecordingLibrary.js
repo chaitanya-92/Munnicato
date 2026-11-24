@@ -82,7 +82,6 @@ export default function useRecordingLibrary({ setError, setMessage }) {
     }
   };
 
-
   const editSavedRecording = (record) => {
     setSelected(null);
     setEditingRecord(record);
@@ -129,5 +128,28 @@ export default function useRecordingLibrary({ setError, setMessage }) {
     setLibraryError('');
     setSelected(null);
   }
-  return { status, setStatus, records, setRecords, loadingRecords, libraryError, selected, setSelected, pendingDelete, setPendingDelete, editingRecord, setEditingRecord, deleting, deleteError, setDeleteError, load, refreshRecords, editSavedRecording, saveRecordingDetails, remove, confirmDelete, invalidateLibrary };
+  return {
+    status,
+    setStatus,
+    records,
+    setRecords,
+    loadingRecords,
+    libraryError,
+    selected,
+    setSelected,
+    pendingDelete,
+    setPendingDelete,
+    editingRecord,
+    setEditingRecord,
+    deleting,
+    deleteError,
+    setDeleteError,
+    load,
+    refreshRecords,
+    editSavedRecording,
+    saveRecordingDetails,
+    remove,
+    confirmDelete,
+    invalidateLibrary,
+  };
 }

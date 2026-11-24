@@ -38,7 +38,11 @@ import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 
 import { highlights, landingLinks, questions } from '../config/landingContent.js';
 
-import { useReveal, SectionIntro, ShowcaseFeature } from '../components/landing/LandingSections.jsx';
+import {
+  useReveal,
+  SectionIntro,
+  ShowcaseFeature,
+} from '../components/landing/LandingSections.jsx';
 
 export default function LandingPage({
   onOpenWorkspace,

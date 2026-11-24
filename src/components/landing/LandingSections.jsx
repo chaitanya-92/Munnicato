@@ -62,4 +62,3 @@ export function ShowcaseFeature({
     </section>
   );
 }
-

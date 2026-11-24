@@ -14,5 +14,4 @@ export default function useToastTimeout(error, message, setError, setMessage) {
     );
     return () => window.clearTimeout(timeout);
   }, [error, message]);
-
 }

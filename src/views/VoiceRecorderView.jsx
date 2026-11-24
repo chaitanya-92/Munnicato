@@ -193,7 +193,9 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
   return (
     <section className="voice-capsule-page w-full" aria-label="Voice Recorder">
       <FadeContent className="voice-capsule-shell">
-        <VoiceStudioHeader {...{ recording, busy, uploadIssue, uploadSucceeded, workflowStatus, statusText }} />
+        <VoiceStudioHeader
+          {...{ recording, busy, uploadIssue, uploadSucceeded, workflowStatus, statusText }}
+        />
 
         {topicTitle || practice?.prompt ? (
           <div className="voice-capsule-prompt" role="note">
