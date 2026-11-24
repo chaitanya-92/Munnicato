@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-export default function useLandingAnimationBudget(root) {
+export default function useLandingAnimationBudget(root, bodyReady) {
   useEffect(() => {
     const element = root.current;
     if (!element || typeof IntersectionObserver === 'undefined') return;
@@ -32,5 +32,5 @@ export default function useLandingAnimationBudget(root) {
       document.removeEventListener('visibilitychange', onVisibility);
       nodes.forEach((node) => node.removeAttribute('data-animation-paused'));
     };
-  }, [root]);
+  }, [root, bodyReady]);
 }

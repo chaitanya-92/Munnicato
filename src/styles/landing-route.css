@@ -41,3 +41,5 @@
 }
 
 .ml-page .ml-performance-orb:has(.strands-container canvas) .ml-static-voice-orb { visibility: hidden; }
+
+.ml-page .ml-body-loading { min-height: 100dvh; }

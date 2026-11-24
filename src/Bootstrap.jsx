@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { request } from './lib/api.js';
 import { uiStore, uiActions } from './store/uiStore.js';
 import { isView } from './config/navigation.js';
@@ -45,16 +45,18 @@ export default function Bootstrap() {
       window.removeEventListener('popstate', onHash);
     };
   }, [mode === 'workspace']);
-  const open = (route) => {
+  const open = useCallback((route) => {
     if (!isView(route) || route === 'welcome') return;
     uiStore.dispatch(uiActions.setView(route));
     window.history.pushState(null, '', '#' + route);
     setMode('workspace');
-  };
+  }, []);
+  const openWorkspace = useCallback(() => open('studio'), [open]);
+  const openVoice = useCallback(() => open('voice'), [open]);
   return <Suspense fallback={<StartupFallback />}>
     {mode === 'workspace' ? <Workspace /> : mode === 'checking' ? <StartupFallback /> :
       <div className="landing-shell" data-theme={theme}>
-        <Landing connected={Boolean(status?.connected)} onOpenWorkspace={() => open('studio')} onOpenVoice={() => open('voice')} onOpenDestination={open}/>
+        <Landing connected={Boolean(status?.connected)} onOpenWorkspace={openWorkspace} onOpenVoice={openVoice} onOpenDestination={open}/>
       </div>}
   </Suspense>;
 }

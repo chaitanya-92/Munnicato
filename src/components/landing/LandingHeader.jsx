@@ -1,5 +1,5 @@
 import React, { memo, useEffect, useState } from 'react';
-import { motion, useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 import Logo from '../Logo.jsx';
 import { AnimatedNavGroup } from '../motion/PremiumMotion.jsx';
@@ -7,7 +7,6 @@ import { landingLinks } from '../../config/landingContent.js';
 
 function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
   const reduced = useReducedMotion();
-  const { scrollY } = useScroll();
   const [navCompact, setNavCompact] = useState(false);
   const [activeSection, setActiveSection] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -19,20 +18,20 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
   }, [mobileMenuOpen]);
-  useMotionValueEvent(scrollY, 'change', (y) =>
-    setNavCompact((old) => (y > 32 ? true : y < 14 ? false : old)),
-  );
   useEffect(() => {
     // Scroll spy is derived from current document geometry, not button click state.
     // It also responds to browser scroll restoration and keyboard navigation.
     let raf = 0;
     const update = () => {
       raf = 0;
-      const y = window.scrollY + 185;
-      let current = null;
+      const scroll = window.scrollY;
+      setNavCompact(old => scroll > 32 ? true : scroll < 14 ? false : old);
+      if (!window.matchMedia('(min-width: 981px)').matches) return;
+      let current = null, nearest = -Infinity;
       for (const item of landingLinks) {
-        const section = document.getElementById(item.value);
-        if (section && section.getBoundingClientRect().top + window.scrollY <= y) {
+        const top = document.getElementById(item.value)?.getBoundingClientRect().top;
+        if (typeof top === 'number' && top <= 185 && top > nearest) {
+          nearest = top;
           current = item.value;
         }
       }
