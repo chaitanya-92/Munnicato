@@ -302,6 +302,7 @@ app.post(
           const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
           const transcription = await ai.audio.transcriptions.create({
             model,
+            prompt: 'Transcribe verbatim, retaining audible hesitation sounds, repetitions and filler expressions. Do not invent speech or correct grammar.',
             file: await toFile(audio.buffer, 'audio.' + ext, { type: audio.mimetype }),
             ...(model === 'whisper-1'
               ? {

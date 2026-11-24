@@ -1111,3 +1111,9 @@
 .workspace-shell #studio .studio-mic-meter-label {
   color: color-mix(in srgb, var(--color-base-content) 77%, var(--color-base-100));
 }
+
+.workspace-shell #studio .studio-transcript-option { padding: 10px 13px; border: 1px solid var(--color-base-300); border-radius: 10px; background: var(--color-base-100); }
+.workspace-shell #studio .studio-transcript-consent { display: flex; align-items: flex-start; gap: 10px; color: var(--color-base-content); cursor: pointer; }
+.workspace-shell #studio .studio-transcript-consent span { display: grid; gap: 3px; }
+.workspace-shell #studio .studio-transcript-consent strong { font-size: 12px; }
+.workspace-shell #studio .studio-transcript-consent small { font-size: 11px; color: color-mix(in srgb, var(--color-base-content) 76%, var(--color-base-100)); }

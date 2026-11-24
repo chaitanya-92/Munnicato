@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Video, Headphones, EyeOff, FileText } from 'lucide-react';
+import { Video, Headphones, EyeOff, FileText, MessageSquareWarning, Sparkles } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { getPlaybackPosition } from '../lib/mediaWorkspace.js';
 import EvidenceList from './EvidenceList.jsx';
@@ -7,10 +7,10 @@ import RecordingMedia from './RecordingMedia.jsx';
 import { AnimatedTabs } from './motion/PremiumMotion.jsx';
 
 const MODES = [
+  { id: 'transcript', label: 'Transcript', icon: FileText },
   { id: 'original', label: 'Original', icon: Video },
   { id: 'listen', label: 'Listen only', icon: Headphones },
   { id: 'muted', label: 'Watch muted', icon: EyeOff },
-  { id: 'transcript', label: 'Transcript', icon: FileText },
 ];
 
 const isAudio = (record) => record.kind === 'audio' || record.mime?.startsWith('audio/');
@@ -19,7 +19,7 @@ function HighlightFillers({ text }) {
   const pieces = String(text || '').split(/(\b(?:um+|uh+|erm|you know|i mean)\b)/gi);
   return pieces.map((piece, index) =>
     /^(?:um+|uh+|erm|you know|i mean)$/i.test(piece) ? (
-      <mark key={index} className="rounded-sm bg-primary/15 text-primary px-0.5">
+      <mark key={index} className="transcript-filler-mark">
         {piece}
       </mark>
     ) : (
@@ -30,14 +30,29 @@ function HighlightFillers({ text }) {
 
 function Transcript({ record, onSeek }) {
   const segments = Array.isArray(record.transcriptSegments) ? record.transcriptSegments : [];
+  const text = record.transcript || segments.map(segment => segment.text).join(' ');
+  const fillers = (text.match(/\b(?:um+|uh+|erm|you know|i mean)\b/gi) || []).reduce((counts, value) => {
+    const key = value.toLowerCase().replace(/^um+$/, 'um').replace(/^uh+$/, 'uh');
+    counts[key] = (counts[key] || 0) + 1;
+    return counts;
+  }, {});
+  const rankedFillers = Object.entries(fillers).sort((a,b) => b[1] - a[1]);
   return (
     <div className="rounded-lg border border-base-300 p-3 space-y-3">
       <div className="flex items-center justify-between gap-3">
         <h4 className="font-semibold text-sm">Transcript review</h4>
         <span className="badge badge-ghost badge-sm">
-          {segments.length ? 'Timestamped segments' : 'Text only'}
+          {segments.length ? 'Timestamped segments' : text ? 'Text only' : 'Not generated'}
         </span>
       </div>
+      {text && <section className="transcript-feedback-summary" aria-label="Speaking feedback summary">
+        <div className="transcript-feedback-metrics">
+          <div><span>Detected fillers</span><strong>{record.metrics?.fillerCount ?? Object.values(fillers).reduce((sum,n) => sum+n,0)}</strong></div>
+          <div><span>Words per minute</span><strong>{record.metrics?.wordsPerMinute ?? '—'}</strong></div>
+          <div><span>Fillers per 100 words</span><strong>{record.metrics?.fillerPer100Words ?? '—'}</strong></div>
+        </div>
+        <div className="transcript-filler-list"><MessageSquareWarning size={16}/><div><h5>Filler words &amp; phrases</h5>{rankedFillers.length ? <div className="transcript-filler-chips">{rankedFillers.map(([word,count]) => <span key={word}>{word} <strong>×{count}</strong></span>)}</div> : <p>No matching filler expressions detected in this transcript.</p>}<p>Replace hesitation sounds with a short, intentional pause. Highlighted phrases are candidates, not necessarily mistakes. Transcription can miss fillers.</p></div></div>
+      </section>}
       {segments.length ? (
         <div className="space-y-1.5 max-h-72 overflow-y-auto ui-cascade">
           {segments.map((segment, index) => (
@@ -65,14 +80,14 @@ function Transcript({ record, onSeek }) {
           <FileText size={24} className="text-primary" />
           <strong>No transcript available</strong>
           <p>
-            Transcription was not saved for this session. For future voice recordings, enable AI
-            analysis consent before saving, when the service is configured.
+            {record.analysisError || 'Transcription was not saved for this session. Enable transcript and speaking feedback before saving a future video or voice recording.'}
           </p>
         </div>
       )}
       {Array.isArray(record.findings) && record.findings.length > 0 && (
         <EvidenceList findings={record.findings} onSeek={onSeek} />
       )}
+      {record.analysis && <section className="transcript-coaching" aria-label="Transcript coaching suggestions"><h4><Sparkles size={16}/> Improve your delivery</h4><p>{record.analysis.summary}</p>{record.analysis.improvements?.length > 0 && <ul>{record.analysis.improvements.map((tip,index)=><li key={index}>{tip}</li>)}</ul>}{record.analysis.corrections?.length > 0 && <div className="transcript-corrections">{record.analysis.corrections.map((item,index)=><article key={index}><p><strong>Original:</strong> {item.original}</p><p><strong>Try:</strong> {item.better}</p><p>{item.why}</p></article>)}</div>}{record.analysis.nextExercise && <p><strong>Next exercise:</strong> {record.analysis.nextExercise}</p>}</section>}
       {segments.length === 0 && record.transcript && (
         <p className="text-xs text-base-content/50">
           This recording has no stored timestamps, so seeking by sentence is unavailable.
@@ -83,7 +98,7 @@ function Transcript({ record, onSeek }) {
 }
 
 export default function RecordingReview({ record }) {
-  const [mode, setMode] = useState('original');
+  const [mode, setMode] = useState('transcript');
   const [seekTo, setSeekTo] = useState(null);
   const mediaRef = useRef(null);
   const audioOnly = isAudio(record);
@@ -92,7 +107,6 @@ export default function RecordingReview({ record }) {
     if (!Number.isFinite(Number(seconds))) return;
     setSeekTo(Number(seconds));
     if (audioOnly) {
-      setMode('listen');
       if (mediaRef.current?.readyState >= 1) {
         mediaRef.current.currentTime = Number(seconds);
         mediaRef.current.play().catch(() => {});

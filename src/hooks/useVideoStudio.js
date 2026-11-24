@@ -12,6 +12,7 @@ import {
 import { request } from '../lib/api.js';
 import useBlobUrl from './useBlobUrl.js';
 import { createElapsedStore } from '../lib/elapsedStore.js';
+import { createMirroredCapture } from '../lib/mirroredCapture.js';
 
 export default function useVideoStudio({
   status,
@@ -43,6 +44,7 @@ export default function useVideoStudio({
   const [timer] = useState(createElapsedStore);
   const cameraGeneration = useRef(0);
   const recordingActive = useRef(false);
+  const mirroredCapture = useRef(null);
   const player = useRef(),
     media = useRef(),
     videoRec = useRef(),
@@ -58,6 +60,7 @@ export default function useVideoStudio({
     () => () => {
       cameraGeneration.current += 1;
       clearInterval(interval.current);
+      mirroredCapture.current?.dispose();
       media.current?.getTracks().forEach((track) => track.stop());
     },
     [],
@@ -66,6 +69,8 @@ export default function useVideoStudio({
     chosen = modes.find((m) => m.id === mode) || modes[0];
   const release = () => {
     cameraGeneration.current += 1;
+    mirroredCapture.current?.dispose();
+    mirroredCapture.current = null;
     media.current?.getTracks().forEach((t) => t.stop());
     media.current = null;
     setStream(null);
@@ -155,13 +160,15 @@ export default function useVideoStudio({
       setExportKind('video');
       const vm = preferredRecorderMime(VIDEO_CAPTURE_MIMES);
       const am = preferredRecorderMime(AUDIO_CAPTURE_MIMES);
+      mirroredCapture.current?.dispose();
+      mirroredCapture.current = createMirroredCapture(player.current, media.current);
       const vr = new MediaRecorder(
-        media.current,
+        mirroredCapture.current.stream,
         vm ? { mimeType: vm, videoBitsPerSecond: VIDEO_BITS_PER_SECOND } : {},
       );
       const ar = new MediaRecorder(
         new MediaStream(media.current.getAudioTracks()),
-        am ? { mimeType: am } : {},
+        { ...(am ? { mimeType: am } : {}), audioBitsPerSecond: 48000 },
       );
       let completed = 0;
       let videoResult = null;
@@ -169,6 +176,8 @@ export default function useVideoStudio({
       const conclude = () => {
         completed += 1;
         if (completed !== 2) return;
+        mirroredCapture.current?.dispose();
+        mirroredCapture.current = null;
         media.current?.getTracks().forEach((track) => track.stop());
         media.current = null;
         setStream(null);
@@ -226,6 +235,8 @@ export default function useVideoStudio({
       } catch {
         /* Recorder may not have started. */
       }
+      mirroredCapture.current?.dispose();
+      mirroredCapture.current = null;
       setError('Unable to start recording: ' + cause.message);
       setPhase(media.current?.active ? 'ready' : 'idle');
     }
@@ -294,6 +305,7 @@ export default function useVideoStudio({
             mode,
             duration: seconds || duration,
             aiConsent,
+            transcriptionAudio: !isAudioOnly && aiConsent ? audioBlob : null,
             audioAnalysis: measurement,
           })
         : await request('/api/recordings', { method: 'POST', body: fd });

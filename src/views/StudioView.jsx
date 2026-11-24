@@ -1,5 +1,6 @@
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import VideoPlayer from '../components/ui/VideoPlayer.jsx';
+import ConsentField from '../components/ui/ConsentField.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -373,6 +374,11 @@ export default function StudioView({
             }}
           />
 
+          {inReview && status?.connected && (
+            <div className="studio-transcript-option">
+              <ConsentField className="studio-transcript-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="Generate transcript and speaking feedback" description={status.aiConfigured === false ? 'AI transcription is not configured. You can still save your recording privately.' : 'Optional: send only the audio to the AI provider for transcription and filler-word feedback when saving.'} />
+            </div>
+          )}
           <StudioFloatingControlPanel
             kind={panelKind}
             deviceTriggerRef={devicesButtonRef}

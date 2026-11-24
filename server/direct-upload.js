@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
+import multer from 'multer';
 import { google } from 'googleapis';
 import { database, firestoreLibrary } from './firestore.js';
 import { findOrCreateFolder } from './drive-library.js';
-import { recordingExtension } from './media-validation.js';
+import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
 import { normalizeAudioAnalysis } from './audio.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
@@ -85,7 +86,7 @@ function responseRecord(record) {
   };
 }
 
-async function analyzeAudio(record, drive, file) {
+async function analyzeAudio(record, drive, file, transcriptionAudio) {
   if (!file.aiConsent) {
     record.analysisError = 'Recording saved without AI analysis, as requested.';
     return;
@@ -94,27 +95,30 @@ async function analyzeAudio(record, drive, file) {
     record.analysisError = 'Recording saved; AI feedback is not configured.';
     return;
   }
-  if (file.kind !== 'audio') {
-    record.analysisError =
-      'Recording saved. For AI transcript feedback, use the voice-only recorder.';
+  const sidecarMime = file.kind === 'video' ? detectRecordingMime(transcriptionAudio, 'audio') : null;
+  if (file.kind === 'video' && !sidecarMime) {
+    record.analysisError = 'Recording saved. Audio for transcription was unavailable or exceeded the upload limit.';
     return;
   }
-  if (file.size > 24 * 1024 * 1024) {
+  if (file.kind === 'audio' && file.size > 24 * 1024 * 1024) {
     record.analysisError = 'Recording saved. Audio is too large for the transcription provider.';
     return;
   }
   try {
-    const download = await drive.files.get(
-      { fileId: record.driveFileId, alt: 'media' },
-      { responseType: 'arraybuffer', timeout: 60000, maxContentLength: 26 * 1024 * 1024 },
-    );
-    const buffer = Buffer.from(download.data);
+    const mime = sidecarMime || file.mime;
+    const buffer = sidecarMime
+      ? transcriptionAudio.buffer
+      : Buffer.from((await drive.files.get(
+          { fileId: record.driveFileId, alt: 'media' },
+          { responseType: 'arraybuffer', timeout: 60000, maxContentLength: 26 * 1024 * 1024 },
+        )).data);
     const { default: OpenAI, toFile } = await import('openai');
     const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
     const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
     const transcription = await ai.audio.transcriptions.create({
       model,
-      file: await toFile(buffer, 'audio.' + recordingExtension(file.mime), { type: file.mime }),
+      prompt: 'Transcribe verbatim, retaining spoken hesitation sounds, repetitions, and filler expressions when audible. Do not invent speech or correct grammar.',
+      file: await toFile(buffer, 'audio.' + recordingExtension(mime), { type: mime }),
       ...(model === 'whisper-1'
         ? { response_format: 'verbose_json', timestamp_granularities: ['segment'] }
         : {}),
@@ -236,7 +240,8 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
     }
   });
 
-  app.post('/api/uploads/complete', guard, async (req, res, next) => {
+  const audioSidecar = multer({ storage: multer.memoryStorage(), limits: { fileSize: 3 * 1024 * 1024, files: 1, fields: 2, fieldSize: 256, parts: 3 } }).single('transcriptionAudio');
+  app.post('/api/uploads/complete', guard, audioSidecar, async (req, res, next) => {
     const uploadId = String(req.body?.uploadId || '');
     const fileId = String(req.body?.fileId || '');
     if (!IDENTIFIER.test(uploadId) || !/^[a-zA-Z0-9_-]{8,200}$/.test(fileId)) {
@@ -294,11 +299,17 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         metrics: null,
         analysisError: null,
       };
-      await analyzeAudio(record, drive, pending);
+      await analyzeAudio(record, drive, pending, req.file);
       try {
         await firestoreLibrary.add(uid, record);
       } catch (error) {
         if (error.code !== 6 && error.code !== 'already-exists') throw error;
+        const existing = await firestoreLibrary.recording(uid, uploadId);
+        if (existing && existing.driveFileId === fileId) {
+          await pendingUploads(uid).doc(uploadId).delete();
+          return res.json(responseRecord(existing));
+        }
+        throw error;
       }
       await pendingUploads(uid).doc(uploadId).delete();
       res.status(201).json(responseRecord(record));

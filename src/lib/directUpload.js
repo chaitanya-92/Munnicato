@@ -4,12 +4,24 @@ import { request } from './api.js';
 // Retrying a failed library write must not upload another copy of the recording.
 const uploadedReceipts = new WeakMap();
 
-async function finalizeUpload(blob, receipt) {
-  const result = await request('/api/uploads/complete', {
+const MAX_TRANSCRIPTION_AUDIO = 3 * 1024 * 1024;
+
+async function finalizeUpload(blob, receipt, transcriptionAudio) {
+  let options = {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(receipt),
-  });
+  };
+  // Vercel's request cap applies only to this small audio sidecar, never video.
+  // Oversized/unavailable audio must not prevent the original Drive file saving.
+  if (transcriptionAudio instanceof Blob && transcriptionAudio.size > 0 && transcriptionAudio.size <= MAX_TRANSCRIPTION_AUDIO) {
+    const form = new FormData();
+    form.append('uploadId', receipt.uploadId);
+    form.append('fileId', receipt.fileId);
+    form.append('transcriptionAudio', transcriptionAudio, transcriptionAudio.type.includes('mp4') ? 'speech.m4a' : 'speech.webm');
+    options = { method: 'POST', body: form };
+  }
+  const result = await request('/api/uploads/complete', options);
   uploadedReceipts.delete(blob);
   return result;
 }
@@ -28,6 +40,7 @@ export async function uploadRecordingDirect({
   topic = '',
   duration,
   aiConsent = false,
+  transcriptionAudio = null,
   audioAnalysis = null,
   onProgress = () => {},
 }) {
@@ -37,7 +50,7 @@ export async function uploadRecordingDirect({
   const existing = uploadedReceipts.get(blob);
   if (existing) {
     onProgress(100);
-    return finalizeUpload(blob, existing);
+    return finalizeUpload(blob, existing, aiConsent ? transcriptionAudio : null);
   }
   const mime = (blob.type || (kind === 'audio' ? 'audio/webm' : 'video/webm'))
     .split(';')[0]
@@ -100,5 +113,5 @@ export async function uploadRecordingDirect({
   onProgress(100);
   const receipt = { uploadId: started.uploadId, fileId: uploaded.id };
   uploadedReceipts.set(blob, receipt);
-  return finalizeUpload(blob, receipt);
+  return finalizeUpload(blob, receipt, aiConsent ? transcriptionAudio : null);
 }

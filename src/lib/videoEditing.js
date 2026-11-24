@@ -212,7 +212,7 @@ export async function exportEditedMedia(input, options, onProgress = () => {}) {
     const exported = recordChunks(recorder);
 
     if (!audioOnly) {
-      audioRecorder = new MediaRecorder(destination.stream, { mimeType: audioMime });
+      audioRecorder = new MediaRecorder(destination.stream, { mimeType: audioMime, audioBitsPerSecond: 48000 });
     }
     const exportedAudio = audioRecorder ? recordChunks(audioRecorder) : null;
 
