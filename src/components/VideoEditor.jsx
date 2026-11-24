@@ -1,3 +1,7 @@
+import ProgressIndicator from './ui/ProgressIndicator.jsx';
+import InlineError from './ui/InlineError.jsx';
+import AsyncButton from './ui/AsyncButton.jsx';
+import DialogHeader from './ui/DialogHeader.jsx';
 import { LayoutGroup } from 'motion/react';
 import React, { useEffect, useRef, useState } from 'react';
 import {
@@ -248,23 +252,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
       locked={processing}
       className="video-editor-modal editing-workspace p-0"
     >
-      <header className="video-editor-heading flex items-center justify-between gap-3 border-b border-base-300 bg-base-100 px-5 py-3">
-        <div>
-          <h2 className="text-base font-semibold">Video editing workspace</h2>
-          <p className="text-xs text-base-content/60">
-            Preview your changes, then save an edited copy locally.
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn btn-ghost btn-square btn-sm"
-          disabled={processing}
-          aria-label="Close video editor"
-          onClick={canClose}
-        >
-          <X size={18} />
-        </button>
-      </header>
+      <DialogHeader className="video-editor-heading flex items-center justify-between gap-3 border-b border-base-300 bg-base-100 px-5 py-3" title="Video editing workspace" description="Preview your changes, then save an edited copy locally." onClose={canClose} locked={processing} closeLabel="Close video editor"/>
       <div className="video-editor-content grid gap-4 p-4 md:grid-cols-[minmax(0,1fr)_280px] md:p-5">
         <div className="video-editor-main min-w-0 space-y-3">
           <div className="video-editor-preview">
@@ -510,12 +498,10 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
             <div className="video-editor-saving" role="status">
               <span className="loading loading-spinner loading-sm" />
               <span>Rendering edits · {progress}%</span>
-              <progress className="progress progress-primary" value={progress} max={100} />
+              <ProgressIndicator value={progress} label="Video rendering progress"/>
             </div>
           ) : error ? (
-            <span className="video-editor-error" role="alert">
-              {error}
-            </span>
+            <InlineError message={error} className="video-editor-error"/>
           ) : (
             <span className="text-xs text-base-content/60">
               Edits are rendered locally. Original remains unchanged.
@@ -547,19 +533,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
           >
             <Music2 size={15} /> Extract audio
           </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            disabled={!ready || processing}
-            onClick={() => runExport(false)}
-          >
-            {processing ? (
-              <span className="loading loading-spinner loading-xs" />
-            ) : (
-              <Check size={16} />
-            )}
-            {processing ? 'Saving changes…' : 'Save changes'}
-          </button>
+          <AsyncButton className="btn btn-primary btn-sm" disabled={!ready} pending={processing} pendingLabel="Saving changes…" icon={Check} iconSize={16} onClick={()=>runExport(false)}>Save changes</AsyncButton>
         </div>
       </footer>
     </AppModal>

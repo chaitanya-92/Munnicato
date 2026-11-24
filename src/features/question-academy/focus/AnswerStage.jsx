@@ -1,3 +1,6 @@
+import InlineError from '../../../components/ui/InlineError.jsx';
+import AsyncButton from '../../../components/ui/AsyncButton.jsx';
+import TextField, { CharacterCount } from '../../../components/ui/TextField.jsx';
 import React, { memo } from 'react';
 import { Headphones, Info, Send, Video } from 'lucide-react';
 
@@ -40,34 +43,12 @@ function AnswerStage({
           ))}
         </fieldset>
       ) : question.type === 'fill-blank' ? (
-        <label className="academy-answer-label">
-          Your answer
-          <input
-            className="input input-bordered academy-response-input"
-            type="text"
-            maxLength={2500}
-            value={answer}
-            placeholder="Enter your answer…"
-            onChange={(event) => setAnswer(event.target.value)}
-            onBlur={() => onDraftBlur(question.id, answer)}
-          />
-        </label>
+        <TextField className="academy-answer-label" label="Your answer" inputClassName="academy-response-input" type="text" maxLength={2500} value={answer} placeholder="Enter your answer…" onChange={setAnswer} onBlur={()=>onDraftBlur(question.id,answer)}/>
       ) : (
-        <label className="academy-answer-label">
-          Your response
-          <textarea
-            className="textarea textarea-bordered academy-response-textarea"
-            maxLength={2500}
-            rows={6}
-            value={answer}
-            placeholder="A clear, thoughtful response in your own words…"
-            onChange={(event) => setAnswer(event.target.value)}
-            onBlur={() => onDraftBlur(question.id, answer)}
-          />
-        </label>
+        <TextField className="academy-answer-label" label="Your response" inputClassName="academy-response-textarea" multiline maxLength={2500} rows={6} value={answer} placeholder="A clear, thoughtful response in your own words…" onChange={setAnswer} onBlur={()=>onDraftBlur(question.id,answer)}/>
       )}
       <div className="academy-answer-tools">
-        <span>{answer.length}/2500 characters</span>
+        <CharacterCount value={answer} max={2500}/>
         {supportsVoice && (
           <div>
             <button type="button" className="academy-text-button" onClick={() => record('video')}>
@@ -84,20 +65,8 @@ function AnswerStage({
           <Info size={16} /> Sign in with an approved account to save and complete this answer.
         </div>
       )}
-      {localError && (
-        <p role="alert" className="academy-form-error">
-          {localError}
-        </p>
-      )}
-      <button
-        type="button"
-        className="btn btn-primary academy-focus-next"
-        disabled={!connected || saving || !answer.trim()}
-        onClick={complete}
-      >
-        {saving ? <span className="loading loading-spinner loading-xs" /> : <Send size={15} />}
-        Submit practice
-      </button>
+      <InlineError message={localError} className="academy-form-error"/>
+      <AsyncButton className="btn btn-primary academy-focus-next" disabled={!connected||!answer.trim()} pending={saving} pendingLabel="Submit practice" icon={Send} onClick={complete}>Submit practice</AsyncButton>
     </div>
   );
 }

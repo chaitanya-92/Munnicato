@@ -1,3 +1,4 @@
+import InlineError from '../components/ui/InlineError.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React from 'react';
 import { LayoutGroup } from 'motion/react';
@@ -96,11 +97,7 @@ export default function SettingsView({
           </p>
         </div>
       </header>
-      {error && (
-        <div className="settings-sync-error" role="alert">
-          {error} Your changes are still local until you successfully save them.
-        </div>
-      )}
+      <InlineError message={error ? error+' Your changes are still local until you successfully save them.' : ''} className="settings-sync-error"/>
 
       <div className="settings-control-grid">
         <AnimatedNavGroup className="settings-category-rail" itemClassName="settings-category-button" ariaLabel="Settings categories" rounded={false} items={[

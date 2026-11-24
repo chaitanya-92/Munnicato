@@ -1,3 +1,5 @@
+import AsyncButton from '../../components/ui/AsyncButton.jsx';
+import TextField from '../../components/ui/TextField.jsx';
 import ProductLoader from '../../components/ui/ProductLoader.jsx';
 import SearchField from '../../components/ui/SearchField.jsx';
 import { AnimatedNavGroup, AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
@@ -202,55 +204,18 @@ function QuestionRepository({
             </button>
           </div>
           <div className="academy-manual-fields">
-            <label>
-              Question title
-              <input
-                className="input input-bordered"
-                required
-                maxLength={110}
-                value={manual.title}
-                onChange={(e) => setManual((p) => ({ ...p, title: e.target.value }))}
-              />
-            </label>
-            <label>
-              Topic
-              <input
-                className="input input-bordered"
-                maxLength={95}
-                value={manual.topic}
-                onChange={(e) => setManual((p) => ({ ...p, topic: e.target.value }))}
-              />
-            </label>
+            <TextField label="Question title" required maxLength={110} value={manual.title} onChange={value=>setManual(p=>({...p,title:value}))}/>
+            <TextField label="Topic" maxLength={95} value={manual.topic} onChange={value=>setManual(p=>({...p,topic:value}))}/>
             <FormField label="Type"><SelectControl label="Type" value={manual.type} options={QUESTION_TYPES.map(value=>({value,label:value.replace('-',' ')}))} onChange={value=>setManual(p=>({...p,type:value}))}/></FormField>
             <FormField label="Difficulty"><SelectControl label="Difficulty" value={manual.difficulty} options={QUESTION_DIFFICULTIES.filter(value=>value!=='All').map(value=>({value,label:value}))} onChange={value=>setManual(p=>({...p,difficulty:value}))}/></FormField>
           </div>
-          <label>
-            Question text
-            <textarea
-              className="textarea textarea-bordered"
-              required
-              maxLength={650}
-              rows={2}
-              value={manual.text}
-              onChange={(e) => setManual((p) => ({ ...p, text: e.target.value }))}
-            />
-          </label>
+          <TextField label="Question text" multiline required maxLength={650} rows={2} value={manual.text} onChange={value=>setManual(p=>({...p,text:value}))}/>
           {manual.type === 'multiple-choice' && (
-            <label>
-              Options (one per line)
-              <textarea
-                className="textarea textarea-bordered"
-                value={manual.options}
-                onChange={(e) => setManual((p) => ({ ...p, options: e.target.value }))}
-                rows={3}
-              />
-            </label>
+            <TextField label="Options (one per line)" multiline rows={3} value={manual.options} onChange={value=>setManual(p=>({...p,options:value}))}/>
           )}
           <div className="academy-form-actions">
             <small>No answer keys are fabricated or automatically graded.</small>
-            <button className="btn btn-primary btn-sm" disabled={busy || !manual.text.trim()}>
-              Save question
-            </button>
+            <AsyncButton type="submit" className="btn btn-primary btn-sm" disabled={!manual.text.trim()} pending={busy} pendingLabel="Saving question…">Save question</AsyncButton>
           </div>
         </form>
       )}

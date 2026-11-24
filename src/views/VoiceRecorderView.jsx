@@ -1,3 +1,4 @@
+import InlineError from '../components/ui/InlineError.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React, { useEffect, useRef, useState } from 'react';
@@ -406,15 +407,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
           </span>
         </footer>
 
-        {error && (
-          <div role="alert" className="alert alert-error voice-capsule-alert">
-            <AlertCircle size={18} aria-hidden="true" />
-            <span>{error}</span>
-            {phase === 'idle' && (
-              <button className="btn btn-sm btn-outline" type="button" onClick={start}>
-                Retry microphone
-              </button>
-            )}
+        <InlineError message={error} className="alert alert-error voice-capsule-alert" icon={AlertCircle} retryLabel="Retry microphone" onRetry={phase==='idle'?start:undefined}/>
           </div>
         )}
         {uploadIssue && review && (

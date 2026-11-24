@@ -1,3 +1,6 @@
+import AsyncButton from './ui/AsyncButton.jsx';
+import InlineError from './ui/InlineError.jsx';
+import TextField from './ui/TextField.jsx';
 import React, { useEffect, useState } from 'react';
 import { BookOpen, Pencil, Plus, Save, Trash2, ArrowRight } from 'lucide-react';
 import { request } from '../lib/api.js';
@@ -102,24 +105,10 @@ export default function StoryBank({ connected, onPractice }) {
           Sign in to create private stories stored in your Firestore account.
         </p>
       )}
-      {error && (
-        <p role="alert" className="alert alert-error text-xs">
-          {error}
-        </p>
-      )}
+      <InlineError message={error} className="alert alert-error text-xs"/>
       {draft && (
         <form onSubmit={save} className="border border-base-300 rounded-lg p-3 grid gap-3">
-          <label className="text-xs font-semibold">
-            Story title
-            <input
-              className="input input-bordered w-full mt-1"
-              required
-              maxLength={100}
-              value={draft.title}
-              onChange={(event) => change('title', event.target.value)}
-              placeholder="A challenging deadline"
-            />
-          </label>
+          <TextField label="Story title" required maxLength={100} value={draft.title} onChange={value=>change('title',value)} placeholder="A challenging deadline"/>
           <div className="grid sm:grid-cols-2 gap-3">
             {[
               ['who', 'Who was involved?'],
@@ -128,35 +117,14 @@ export default function StoryBank({ connected, onPractice }) {
               ['what', 'What happened?'],
               ['meaning', 'Why does it matter? What did you learn?'],
             ].map(([field, label]) => (
-              <label
-                key={field}
-                className={
-                  'text-xs font-semibold ' +
-                  (field === 'meaning' || field === 'what' ? 'sm:col-span-2' : '')
-                }
-              >
-                {label}
-                <textarea
-                  className="textarea textarea-bordered w-full mt-1 text-sm"
-                  rows={field === 'meaning' || field === 'what' ? 2 : 1}
-                  value={draft[field] || ''}
-                  maxLength={field === 'meaning' || field === 'what' ? 2000 : 500}
-                  onChange={(event) => change(field, event.target.value)}
-                />
-              </label>
+              <TextField key={field} label={label} className={field==='meaning'||field==='what'?'sm:col-span-2':''} multiline rows={field==='meaning'||field==='what'?2:1} value={draft[field]||''} maxLength={field==='meaning'||field==='what'?2000:500} onChange={value=>change(field,value)}/>
             ))}
           </div>
           <div className="flex gap-2 justify-end">
             <button type="button" className="btn btn-outline btn-sm" onClick={() => setDraft(null)}>
               Cancel
             </button>
-            <button
-              type="submit"
-              className="btn btn-primary btn-sm"
-              disabled={busy || !draft.title.trim()}
-            >
-              <Save size={14} /> Save story
-            </button>
+            <AsyncButton type="submit" className="btn btn-primary btn-sm" disabled={!draft.title.trim()} pending={busy} pendingLabel="Saving story…" icon={Save}>Save story</AsyncButton>
           </div>
         </form>
       )}
