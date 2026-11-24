@@ -1,3 +1,4 @@
+import { PanelRow } from '../components/ui/Panel.jsx';
 import RecordingLibraryTabs from '../features/recordings/RecordingLibraryTabs.jsx';
 import RecordingLibraryStats from '../features/recordings/RecordingLibraryStats.jsx';
 import { RecordingSearch, RecordingSort, RecordingRefresh } from '../features/recordings/RecordingLibraryControls.jsx';
@@ -76,7 +77,7 @@ export default function RecordingsView({
       }
       aria-busy={loadingRecords}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <PanelRow as="header" inset={false} className="recording-library-heading mb-4">
         <Heading
           small={null}
           title={title}
@@ -95,7 +96,7 @@ export default function RecordingsView({
           <RecordingSearch className="w-full sm:w-60" {...{search,setSearch,setVisibleCount}}/>
           {(status?.connected || loadingRecords) && <RecordingRefresh load={load} loading={loadingRecords}/>}
         </div>
-      </div>
+      </PanelRow>
       <RecordingLibraryTabs value={audioPage?'audio-recordings':'recordings'} onChange={navigate}/>
       <RecordingLibraryStats records={records} loading={loadingRecords}/>
       <div className="video-library-filters">

@@ -1,3 +1,4 @@
+import { PanelRow } from './ui/Panel.jsx';
 import React from 'react';
 import {
   AlertCircle,
@@ -52,7 +53,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
       className="recording-details-modal review-theater p-0"
       layoutId={'recording-review-' + record.id}
     >
-      <header className="recording-details-header p-4 border-b border-base-300 flex items-start justify-between gap-3">
+      <PanelRow as="header" part="header" className="recording-details-header">
         <div className="recording-details-title">
           <span className="settings-section-icon" aria-hidden="true">
             {audio ? <Mic2 size={18} /> : <Video size={18} />}
@@ -73,7 +74,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
         >
           <X size={19} />
         </button>
-      </header>
+      </PanelRow>
 
       <div className="recording-details-body review-theater-body">
         <div className="review-theater-player">

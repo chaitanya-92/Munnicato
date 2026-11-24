@@ -1,0 +1,9 @@
+/* Common spacing primitives, scoped to explicit consumers. */
+.muni-panel{box-sizing:border-box;min-width:0;border:1px solid var(--muni-border);border-radius:var(--muni-radius-panel);background:var(--muni-surface);color:var(--muni-text)}
+.muni-panel-row{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-width:0;gap:var(--muni-panel-gap);padding:var(--muni-panel-padding-y) var(--muni-panel-padding-x)}
+.muni-panel-row--header{border-bottom:1px solid var(--muni-border)}
+.muni-panel-row--footer,.muni-panel-row--detail{border-top:1px solid var(--muni-border)}
+.muni-panel-row--flush{padding:0}
+.muni-panel-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.muni-panel-label>svg{flex:none}
+@media(max-width:650px){.muni-panel-row{gap:10px}}

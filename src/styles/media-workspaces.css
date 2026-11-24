@@ -740,3 +740,10 @@ body:has(.muni-modal-layer) #home {
   position: relative;
   z-index: 2;
 }
+
+/* Shared structural rows preserve the media workspace's existing control sizing. */
+.voice-library-toolbar.muni-panel-row{padding:var(--muni-panel-padding-y) var(--muni-panel-padding-x)}
+.voice-desk-header.muni-panel-row{padding:0}
+.recording-library-heading>.mb-4{margin-bottom:0}
+.recording-details-header.muni-panel-row{align-items:flex-start;flex-wrap:nowrap}
+@media(max-width:650px){.recording-library-heading{align-items:stretch;flex-direction:column}.voice-library-toolbar.muni-panel-row{padding:12px 14px}}

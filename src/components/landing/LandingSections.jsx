@@ -1,3 +1,4 @@
+import SectionHeading from '../ui/SectionHeading.jsx';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { CheckCircle2 } from 'lucide-react';
@@ -10,17 +11,9 @@ export function useReveal(reduced) {
     transition: { duration: reduced ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] },
   };
 }
-export function SectionIntro({ overline, title, text, icon: Icon }) {
-  return (
-    <div className="ml-section-intro">
-      <span className="ml-kicker">
-        {Icon && <Icon size={15} aria-hidden="true" />}
-        {overline}
-      </span>
-      <h2>{title}</h2>
-      <p>{text}</p>
-    </div>
-  );
+export function SectionIntro({ overline, title, text, icon: Icon, className = 'ml-section-intro', id, ...props }) {
+  return <SectionHeading {...props} id={id} className={className} eyebrowClassName="ml-kicker"
+    eyebrow={<>{Icon && <Icon size={15} aria-hidden="true"/>}{overline}</>} title={title} description={text}/>;
 }
 export function ShowcaseFeature({
   overline,

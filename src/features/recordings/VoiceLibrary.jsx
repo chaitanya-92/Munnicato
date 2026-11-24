@@ -1,3 +1,4 @@
+import { Panel, PanelRow, PanelLabel } from '../../components/ui/Panel.jsx';
 import RecordingLibraryTabs from './RecordingLibraryTabs.jsx';
 import RecordingLibraryStats from './RecordingLibraryStats.jsx';
 import { RecordingSearch, RecordingSort, RecordingRefresh } from './RecordingLibraryControls.jsx';
@@ -113,12 +114,12 @@ export default function VoiceLibrary({
       <RecordingLibraryTabs value="audio-recordings" onChange={navigate}/>
       <RecordingLibraryStats records={records} audio loading={loadingRecords}/>
       <div className="voice-library-grid">
-        <section className="voice-library-collection">
-          <div className="voice-library-toolbar">
+        <Panel as="section" className="voice-library-collection">
+          <PanelRow part="header" className="voice-library-toolbar">
             <RecordingSearch {...{search,setSearch,setVisibleCount}}/>
             <RecordingSort className="voice-sort-control" {...{sort,setSort,setVisibleCount}}/>
             <RecordingRefresh compact load={load} loading={loadingRecords} disabled={!status?.connected}/>
-          </div>
+          </PanelRow>
           {loadingRecords ? (
             <div className="voice-library-loading" role="status" aria-label="Loading recordings">
               {Array.from({ length: 5 }, (_, index) => (
@@ -144,15 +145,13 @@ export default function VoiceLibrary({
             <EmptyState className="voice-library-empty" icon={AudioLines} title={search?'No matching recordings':'No voice sessions yet'} description={search?'Try a different search.':status?.connected?'Create a voice recording to begin.':'Sign in to access your private recordings.'}/>
           )}
           <LoadMore total={sorted.length} visible={visibleCount} onMore={()=>setVisibleCount(value=>value+RECORDING_PAGE_SIZE)} className="btn btn-outline btn-sm self-center m-3" label="Load more recordings"/>
-        </section>
+        </Panel>
         <aside
           className={'voice-listening-desk' + (expanded ? ' is-expanded' : '')}
           aria-label="Listening desk"
         >
-          <div className="voice-desk-header">
-            <span>
-              <AudioLines size={17} /> Listening desk
-            </span>
+          <PanelRow inset={false} className="voice-desk-header">
+            <PanelLabel icon={AudioLines} iconSize={17}>Listening desk</PanelLabel>
             {selected && (
               <button
                 type="button"
@@ -163,7 +162,7 @@ export default function VoiceLibrary({
                 {expanded ? 'Collapse' : 'Expand'}
               </button>
             )}
-          </div>
+          </PanelRow>
           {selected ? (
             <>
               <div className="voice-desk-title">

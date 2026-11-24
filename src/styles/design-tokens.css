@@ -54,6 +54,9 @@
   --muni-radius-control: 8px;
   --muni-radius-panel: 12px;
   --muni-space-unit: 4px;
+  --muni-panel-padding-x: clamp(16px, 2vw, 24px);
+  --muni-panel-padding-y: 16px;
+  --muni-panel-gap: 16px;
   --muni-motion-duration: 180ms;
 }
 html, body { font-family: var(--muni-font-sans); }

@@ -8,6 +8,7 @@
 @import './landing-navigation.css';
 @import './landing-editorial-width.css';
 @import './landing-light.css';
+@import './landing-panel-layout.css';
 
 .ml-page [data-animation-paused],
 .ml-page [data-animation-paused] * {

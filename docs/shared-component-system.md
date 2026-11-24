@@ -22,3 +22,7 @@ Keep UI primitives controlled; callers own API operations, error handling, permi
 Media capture preserves separate stream owners and format preferences. mediaTracks.js provides only shared operations, not a second recorder or stream. Use RECORDING_PAGE_SIZE for recording library pagination.
 
 Validation: npm test, npm run build, npm run test:e2e. Browser tests should cover keyboard, reduced motion, narrow viewports, recording permission, review/edit/delete, and real persistence where configured.
+
+## Shared panel layout and headings
+
+Use `Panel`, `PanelRow` and `PanelLabel` in components/ui/Panel.jsx for contained surfaces, headers, detail/action rows and footers. They inherit responsive spacing tokens from design-tokens.css. Use `SectionHeading` for heading structure and Heading for workspace titles. Landing SectionIntro delegates to the same primitive. DemoPanelHeader composes the shared row and label to identify illustrative visuals. The speaking workflow, transformation, skills panel, demo headers, recording libraries and dialog chrome consume these components; feature-specific canvas geometry and playback remain local. Use inset={false} only when the parent already supplies padding. Avoid blanket overrides that remove inset or border from all panels.

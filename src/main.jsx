@@ -5,6 +5,7 @@ import Bootstrap from './Bootstrap.jsx';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 import './styles/design-tokens.css';
+import './styles/shared-layout.css';
 import './styles/shared-motion.css';
 import './styles/performance.css';
 import './styles/product-loader.css';
