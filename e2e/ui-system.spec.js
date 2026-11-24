@@ -119,6 +119,6 @@ test('vocabulary uses keyboard-reachable stacked cards', async ({ page }) => {
   await mockSession(page);
   await page.goto('/#vocabulary');
   await expect(page.locator('.vocabulary-stack')).toHaveCount(3);
-  await expect(page.locator('.vocabulary-stack .vocabulary-stack-back')).toHaveCount(6);
+  await expect(page.locator('.vocabulary-stack .vocabulary-stack-back')).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Hear / }).first()).toBeVisible();
 });

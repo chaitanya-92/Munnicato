@@ -131,9 +131,10 @@ test('Question Academy browse, select, answer, submit, review and revisit remain
 }) => {
   const api = await mockAccount(page);
   await page.goto('/#questions');
-  await expect(page.getByRole('heading', { name: /Question Academy/ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Question repository' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Better Questions/ })).toBeVisible();
+  await expect(page.getByText('What do you think about this?',{exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'Question Library', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Question repository' })).toBeVisible();
   await page.getByRole('searchbox', { name: 'Search question repository' }).fill('open-ended');
   await expect(
     page.getByRole('button', { name: /Practice Ask an open-ended question/ }),

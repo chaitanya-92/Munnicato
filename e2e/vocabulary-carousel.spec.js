@@ -100,11 +100,9 @@ test('pronunciation uses selectable installed browser voice and delivery profile
   const api = await mockSession(page);
   await page.goto('/#vocabulary');
   const voice = page.getByRole('combobox', { name: 'Pronunciation voice' });
-  const delivery = page.getByRole('combobox', { name: 'Pronunciation delivery' });
+  const delivery = page.getByRole('button', { name: 'Clear', exact:true });
   await expect(voice).toContainText(/Google voice|No Google voices available/);
   await delivery.click();
-  await page.getByRole('option', { name: 'Clear · slower' }).click();
-  await expect(delivery).toContainText('Clear · slower');
   expect(await page.evaluate(() => localStorage.getItem('munnicato-pronunciation-delivery'))).toBe(
     'clear',
   );

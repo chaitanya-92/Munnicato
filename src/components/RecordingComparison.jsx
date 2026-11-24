@@ -1,3 +1,5 @@
+import SelectControl from './ui/SelectControl.jsx';
+import FormField from './ui/FormField.jsx';
 import React, { useMemo, useState } from 'react';
 import { ArrowLeftRight, Play } from 'lucide-react';
 import { clock } from '../lib/format.js';
@@ -58,21 +60,7 @@ export default function RecordingComparison({ records = [] }) {
           ['Earlier recording', beforeId, setBeforeId],
           ['Later recording', afterId, setAfterId],
         ].map(([label, value, setter]) => (
-          <label key={label} className="text-xs font-semibold">
-            {label}
-            <select
-              className="select select-bordered w-full mt-1 text-sm"
-              value={value}
-              onChange={(event) => setter(event.target.value)}
-            >
-              <option value="">Select a recording</option>
-              {candidates.map((record) => (
-                <option key={record.id} value={record.id}>
-                  {new Date(record.createdAt).toLocaleDateString()} — {record.title}
-                </option>
-              ))}
-            </select>
-          </label>
+          <FormField key={label} label={label}><SelectControl label={label} value={value} onChange={setter} options={[{value:'',label:'Select a recording'},...candidates.map(record=>({value:record.id,label:new Date(record.createdAt).toLocaleDateString()+' — '+record.title}))]}/></FormField>
         ))}
       </div>
       {comparable ? (

@@ -62,6 +62,7 @@ export default function App() {
     setMotionIntensity,
   });
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
+  const [settingsShortcut, setSettingsShortcut] = useState(null);
   const [practiceChoice, setPracticeChoice] = useState(null),
     [speakingTopic, setSpeakingTopic] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
@@ -322,6 +323,7 @@ export default function App() {
       data-tooltips={tooltipEnabled ? 'on' : 'off'}
     >
       <Header
+        onOpenSettingsCategory={(category) => { if (navigate('settings') !== false) setSettingsShortcut({category}); }}
         status={status}
         logout={logout}
         navigate={navigate}
@@ -433,6 +435,8 @@ export default function App() {
                 tooltipEnabled,
                 browserPrefsDirty,
                 setTooltipDraft,
+                settingsShortcut,
+                setSettingsShortcut,
                 focusTooltipSettings,
                 setFocusTooltipSettings,
                 setLearningDraft,

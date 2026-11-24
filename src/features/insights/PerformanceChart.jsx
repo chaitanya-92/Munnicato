@@ -1,3 +1,5 @@
+import SelectControl from '../../components/ui/SelectControl.jsx';
+import FormField from '../../components/ui/FormField.jsx';
 import React, { useMemo, useState } from 'react';
 import { AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import { INSIGHT_METRICS, TIME_RANGES, metricPoints } from './metrics.js';
@@ -23,7 +25,7 @@ export default function PerformanceChart({ records }) {
         {points.length>1&&<polyline points={points.map((p,i)=>x(p,i)+','+y(p)).join(' ')} fill="none" stroke="var(--color-primary)" strokeWidth="2.5" strokeLinejoin="round"/>}
         {points.map((p,i)=><circle key={p.id} cx={x(p,i)} cy={y(p)} r={active?.id===p.id?5:2.8} fill="var(--color-primary)" stroke="var(--color-base-100)" strokeWidth="1"><title>{p.title}: {p.value} {metric.unit}</title></circle>)}
         <text x="40" y="181" fontSize="10" fill="currentColor" opacity=".65">{new Date(points[0].date).toLocaleDateString()}</text><text x="540" y="181" textAnchor="end" fontSize="10" fill="currentColor" opacity=".65">{new Date(latest.date).toLocaleDateString()}</text>
-      </svg><label className="insight-session-select">Inspect session <select className="select select-sm" value={active?.id||''} onChange={e=>setSelected(e.target.value)}>{points.map(p=><option key={p.id} value={p.id}>{new Date(p.date).toLocaleDateString()} · {p.title}</option>)}</select></label></>:<div className="insight-chart-empty">No comparable values for this metric in the selected period.</div>}
+      </svg><FormField label="Inspect session"><SelectControl size="small" label="Inspect session" value={active?.id||''} onChange={setSelected} options={points.map(p=>({value:p.id,label:new Date(p.date).toLocaleDateString()+' · '+p.title}))}/></FormField></>:<div className="insight-chart-empty">No comparable values for this metric in the selected period.</div>}
     </div><aside className="insight-chart-context"><span className="premium-kicker">{metric.label}</span><strong>{active?active.value+' '+metric.unit:'Unavailable'}</strong><p>{active?.title}</p><p>{metric.detail}</p><small>{points.length} sessions with available data</small></aside></div>
   </section>;
 }

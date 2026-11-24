@@ -1,3 +1,6 @@
+import SelectControl from '../components/ui/SelectControl.jsx';
+import FormField from '../components/ui/FormField.jsx';
+import { RECORDING_SORT_OPTIONS, RECORDING_FEEDBACK_OPTIONS, sortRecordings } from '../config/recordingFilters.js';
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
@@ -38,7 +41,7 @@ export default function RecordingsView({
   const reduced = useReducedMotion();
   const [sort, setSort] = React.useState('newest');
   const [feedback, setFeedback] = React.useState('all');
-  const displayed = React.useMemo(() => filteredRecords.filter(r => feedback === 'all' || (feedback === 'available' ? totalScore(r.analysis) != null : totalScore(r.analysis) == null)).slice().sort((a,b) => sort === 'title' ? String(a.title).localeCompare(String(b.title)) : sort === 'duration' ? (Number(b.duration)||0)-(Number(a.duration)||0) : sort === 'oldest' ? new Date(a.createdAt)-new Date(b.createdAt) : new Date(b.createdAt)-new Date(a.createdAt)), [filteredRecords,sort,feedback]);
+  const displayed = React.useMemo(() => sortRecordings(filteredRecords.filter(r => feedback === 'all' || (feedback === 'available' ? totalScore(r.analysis) != null : totalScore(r.analysis) == null)),sort),[filteredRecords,sort,feedback]);
   const stats = React.useMemo(() => ({seconds:records.reduce((sum,r) => sum + Math.max(0,Number(r.duration)||0),0),analysed:records.filter(r => totalScore(r.analysis)!=null).length}),[records]);
   const audioPage = mediaType === 'audio';
   if (audioPage)
@@ -148,7 +151,11 @@ export default function RecordingsView({
         rounded={false}
       />
       {!loadingRecords && <div className="video-library-summary"><span><strong>{records.length}</strong> sessions</span><span><strong>{clock(Math.floor(stats.seconds))}</strong> total practice</span><span><strong>{stats.analysed}</strong> with scores</span></div>}
-      <div className="video-library-filters"><label>Sort <select className="select select-sm" value={sort} onChange={e=>{setSort(e.target.value);setVisibleCount(12);}}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="title">Title</option><option value="duration">Longest</option></select></label><label>Feedback <select className="select select-sm" value={feedback} onChange={e=>{setFeedback(e.target.value);setVisibleCount(12);}}><option value="all">All sessions</option><option value="available">With scores</option><option value="unavailable">No scores</option></select></label></div>
+      <div className="video-library-filters">
+        <FormField label="Sort"><SelectControl size="small" label="Sort recordings" value={sort} options={RECORDING_SORT_OPTIONS} onChange={value=>{setSort(value);setVisibleCount(12);}}/></FormField>
+        <FormField label="Feedback"><SelectControl size="small" label="Filter by feedback" value={feedback} options={RECORDING_FEEDBACK_OPTIONS} onChange={value=>{setFeedback(value);setVisibleCount(12);}}/></FormField>
+        {(search || feedback!=='all' || sort!=='newest') && <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{setSearch('');setFeedback('all');setSort('newest');setVisibleCount(12);}}>Reset filters</button>}
+      </div>
       {loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
       ) : displayed.length ? (
@@ -193,7 +200,7 @@ export default function RecordingsView({
                       onClick={() => setSelected(r)}
                       aria-label={'View recording ' + r.title}
                     >
-                      View feedback <ArrowRight size={14} />
+                      {r.analysis ? 'View feedback' : 'Review recording'} <ArrowRight size={14} />
                     </button>
                     <VideoSessionMenu record={r} onEdit={onEdit} onDelete={onDelete} />
                   </div>

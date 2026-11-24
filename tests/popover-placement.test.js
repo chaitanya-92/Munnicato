@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {placePopover} from '../src/lib/popoverPlacement.js';
+test('dropdown opens below when space permits',()=>{const p=placePopover({left:20,right:200,top:60,bottom:100,width:180},{width:360,height:800});assert.equal(p.top,106);assert.equal(p.width,180);assert.equal(p.maxHeight,280);});
+test('dropdown flips above near viewport bottom',()=>{const p=placePopover({left:20,right:200,top:720,bottom:760,width:180},{width:360,height:800});assert.equal(p.bottom,86);assert.equal(p.maxHeight,280);assert.equal(p.top,undefined);});
+test('menu stays inside narrow viewport',()=>{const p=placePopover({left:320,right:354,top:100,bottom:140,width:34},{width:360,height:800},{minWidth:500,align:'end'});assert.equal(p.left,8);assert.equal(p.width,344);});

@@ -49,6 +49,8 @@ export default function SettingsView({
   savedTooltipEnabled,
   browserPrefsDirty = false,
   onTooltipChange,
+  settingsShortcut,
+  onSettingsShortcutHandled,
   focusTooltips = false,
   onTooltipSectionFocused,
   onChange,
@@ -60,6 +62,7 @@ export default function SettingsView({
   const [previewExpanded, setPreviewExpanded] = React.useState(false);
   const sample = React.useMemo(() => activeLearningCards(settings)[0], [settings.words, settings.phrases, settings.questions]);
   const [saved, setSaved] = React.useState(false);
+  React.useEffect(() => { if (settingsShortcut) { setCategory(settingsShortcut.category); onSettingsShortcutHandled?.(); } }, [settingsShortcut, onSettingsShortcutHandled]);
   React.useEffect(() => { if (focusTooltips) setCategory('appearance'); }, [focusTooltips]);
   React.useEffect(() => {
     if (!focusTooltips) return undefined;
