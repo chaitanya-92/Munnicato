@@ -1,3 +1,5 @@
+import EverydayQuestionLibrary from '../features/question-academy/EverydayQuestionLibrary.jsx';
+import { EVERYDAY_QUESTIONS } from '../config/everydayQuestions.js';
 import '../styles/question-coaching-premium.css';
 import QuestionWall from '../features/question-academy/QuestionWall.jsx';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
@@ -12,7 +14,7 @@ import QuestionRepository from '../features/question-academy/QuestionRepository.
 import useDailyQuestionQueue from '../features/question-academy/useDailyQuestionQueue.js';
 import { cachedDraft, safeDraftKey } from '../features/question-academy/questionUtils.js';
 
-const TABS = ['Today', 'Question Library', 'Grammar Book', 'Revision'];
+const TABS = ['Everyday Questions', 'Question Tenses', 'Today', 'Question Library', 'Grammar Book', 'Revision'];
 const SPRING = { type: 'spring', stiffness: 420, damping: 36 };
 
 /**
@@ -47,7 +49,7 @@ export default function QuestionsView({
     attemptsFor,
     importQuestions,
   } = useQuestionAcademy(connected);
-  const [tab, setTab] = useState('Today');
+  const [tab, setTab] = useState('Everyday Questions');
   const [focus, setFocus] = useState(null);
   const returnRef = useRef(null);
   const todayQuestion = useMemo(() => getDailyAcademyQuestion(date), [date]);
@@ -139,14 +141,14 @@ export default function QuestionsView({
 
   return (
     <LayoutGroup id="munnicato-question-academy">
-      <section className="question-academy" aria-label="Question Academy">
+      <section className={"question-academy" + (["Everyday Questions","Question Tenses"].includes(tab) ? " everyday-question-page" : "")} aria-label="Question Academy">
         <header className="academy-page-heading">
           <div>
             <span className="academy-kicker">LEARN / PRACTICE / REFINE</span>
             <h1>
-              Question <em>Academy.</em>
+              Better <em>Questions.</em>
             </h1>
-            <p>Ask with intention. Practice language, listening and clearer conversations.</p>
+            <p>Learn the questions people actually use in everyday English.</p>
           </div>
           <div className="academy-heading-progress">
             <span className="academy-stat-label">YOUR LEARNING LIBRARY</span>
@@ -202,6 +204,7 @@ export default function QuestionsView({
           </div>
         )}
 
+        {['Everyday Questions','Question Tenses'].includes(tab) && <EverydayQuestionLibrary onPractice={onPractice} tenseOnly={tab === 'Question Tenses'}/>}
         {tab === 'Today' && (
           <AcademyDailyMission
             date={date}
@@ -237,8 +240,8 @@ export default function QuestionsView({
             </div>
           </div>
         )}
-        {tab === 'Today' && <QuestionWall questions={questions} onSelect={openQuestion} paused={Boolean(focus)} />}
-        <QuestionRepository
+        {tab === 'Today' && <QuestionWall questions={EVERYDAY_QUESTIONS} onSelect={q=>onPractice({mode:'impromptu',label:q.title,prompt:q.text})} paused={Boolean(focus)} />}
+        {!['Everyday Questions','Question Tenses'].includes(tab) && <QuestionRepository
           questions={questions}
           progress={progress}
           connected={connected}
@@ -252,7 +255,7 @@ export default function QuestionsView({
           onOpen={openQuestion}
           onSaved={toggleSaved}
           reduced={reduced}
-        />
+        />}
         <AnimatePresence>
           {focus && (
             <QuestionFocusWorkspace

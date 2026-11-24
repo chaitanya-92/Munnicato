@@ -1,8 +1,8 @@
 import React, { memo, useEffect, useRef, useState } from 'react';
 import { Pause, Play, ArrowUpRight } from 'lucide-react';
-import { CORE_QUESTIONS } from '../../config/questionAcademy.js';
+import { EVERYDAY_QUESTIONS } from '../../config/everydayQuestions.js';
 import '../../styles/question-wall.css';
-function QuestionWall({ questions = CORE_QUESTIONS, onSelect, compact = false, paused = false }) {
+function QuestionWall({ questions = EVERYDAY_QUESTIONS, onSelect, compact = false, paused = false }) {
   const root = useRef(null);
   const [visible, setVisible] = useState(false);
   const [stopped, setStopped] = useState(false);
