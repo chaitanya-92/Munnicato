@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DELIVERY } from '../../config/speechDelivery.js';
 import { readPreference } from '../../lib/browserStorage.js';
-import { isGoogleEnglishVoice, recommendedGoogleVoice } from '../../lib/googleVoices.js';
+import { recommendedGoogleVoice } from '../../lib/googleVoices.js';
 export default function useVocabularySpeech() {
   const [voices, setVoices] = useState([]);
   const [voiceUri, setVoiceUri] = useState(() =>
@@ -17,7 +17,7 @@ export default function useVocabularySpeech() {
     const refresh = () => {
       const english = synth
         .getVoices()
-        .filter(isGoogleEnglishVoice)
+        .filter(voice=>/^en(?:[-_]|$)/i.test(voice.lang||''))
         .sort((a, b) => a.name.localeCompare(b.name));
       setVoices(english);
     };
@@ -30,12 +30,6 @@ export default function useVocabularySpeech() {
   }, []);
 
   const speak = (text) => {
-    if (!voices.length) {
-      setPronunciationError(
-        'No Google English voice is available. Try Chrome with Google speech voices enabled.',
-      );
-      return;
-    }
     if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
       setPronunciationError('Speech playback is not supported by this browser.');
       return;
@@ -46,12 +40,9 @@ export default function useVocabularySpeech() {
     const utterance = new window.SpeechSynthesisUtterance(text);
     const selected =
       voices.find((voice) => voice.voiceURI === voiceUri) || recommendedGoogleVoice(voices);
-    if (!selected) {
-      setPronunciationError('No Google English voice is available in this browser.');
-      return;
-    }
-    utterance.voice = selected;
-    utterance.lang = selected.lang;
+    const fallback = selected || voices[0];
+    if(fallback)utterance.voice=fallback;
+    utterance.lang=fallback?.lang || 'en-US';
     const profile = DELIVERY[delivery] || DELIVERY.natural;
     utterance.rate = profile.rate;
     utterance.pitch = profile.pitch;
@@ -64,5 +55,5 @@ export default function useVocabularySpeech() {
     synth.speak(utterance);
   };
 
-  return { voices, voiceUri, setVoiceUri, delivery, setDelivery, pronunciationError, speak };
+  return { voices, voiceUri, setVoiceUri, delivery, setDelivery, pronunciationError, speak, supported:typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window };
 }

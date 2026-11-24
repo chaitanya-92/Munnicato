@@ -239,7 +239,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
         />
       )}
       {view === 'vocabulary' && (
-        <VocabularyView connected={status?.connected} onPractice={setPracticeChoice} onOpenLibrary={()=>openLearningLibrary('words')} />
+        <VocabularyView key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')} />
       )}
       {view === 'questions' && (
         <QuestionsView

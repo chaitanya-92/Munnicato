@@ -107,7 +107,7 @@ function StudioSessionGuide({
               </li>
             ))}
           </ol>
-          {stageIndex === 0 && onChooseQuestion && <><button type="button" className="btn btn-outline btn-sm" onClick={() => setShowQuestions(v => !v)} aria-expanded={showQuestions}>{showQuestions ? "Hide question inspiration" : "Explore moving questions"}</button>{showQuestions && <QuestionWall compact onSelect={q => { setShowQuestions(false); onChooseQuestion(q); }} />}</>}
+          {stageIndex === 0 && onChooseQuestion && <><button type="button" className="btn btn-outline btn-sm" onClick={() => setShowQuestions(v => !v)} aria-expanded={showQuestions}>{showQuestions ? "Hide practice questions" : "Choose a practice question"}</button>{showQuestions && <QuestionWall compact onSelect={q => { setShowQuestions(false); onChooseQuestion(q); }} />}</>}
           <div className="studio-guide-tip">
             <AudioLines size={15} />
             <p>

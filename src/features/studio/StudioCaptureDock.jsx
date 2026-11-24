@@ -17,6 +17,7 @@ import {
 export default function StudioCaptureDock({
   showCameraAction,
   phase,
+  previewReady,
   release,
   openCamera,
   busy,
@@ -47,7 +48,7 @@ export default function StudioCaptureDock({
   fullscreen,
 }) {
   return (
-    <div className="studio-capture-dock" aria-label="Recording controls">
+    <div className="studio-capture-dock studio-clear-dock" data-phase={phase} aria-label="Recording controls">
       <div className="studio-dock-left">
         {showCameraAction && (
           <button
@@ -67,7 +68,7 @@ export default function StudioCaptureDock({
               <Video size={17} />
             )}
             <span>
-              {cameraBusy ? 'Connecting' : phase === 'ready' ? 'Camera on' : 'Camera off'}
+              {cameraBusy ? 'Connecting' : 'Turn camera off'}
             </span>
           </button>
         )}
@@ -85,16 +86,16 @@ export default function StudioCaptureDock({
       </div>
 
       <div className="studio-dock-main">
-        {['idle', 'ready'].includes(phase) && (
+        {phase === 'ready' && (
           <button
             type="button"
             className="btn btn-primary studio-record-main"
             aria-label="Start recording"
             onClick={start}
-            disabled={phase !== 'ready' || cameraBusy || saving}
+            disabled={!previewReady || cameraBusy || saving}
           >
             <span className="studio-record-dot" aria-hidden="true" />
-            Start recording
+            {previewReady?'Start recording':'Preparing camera…'}
           </button>
         )}
         {isLive && (
@@ -146,7 +147,7 @@ export default function StudioCaptureDock({
             <Settings2 size={17} /> <span>Devices</span>
           </button>
         )}
-        <button
+        {!inReview && !isLive && phase!=='processing' && <button
           type="button"
           ref={consentButtonRef}
           className={
@@ -169,11 +170,11 @@ export default function StudioCaptureDock({
               On
             </span>
           )}
-        </button>
+        </button>}
         <span id="studio-ai-feedback-state" className="sr-only">
           AI feedback {aiConsent ? 'enabled' : 'disabled'}
         </span>
-        {fullscreenSupported && (
+        {fullscreenSupported && phase==='ready' && (
           <button
             type="button"
             className="btn btn-ghost studio-dock-fullscreen"

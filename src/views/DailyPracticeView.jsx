@@ -4,11 +4,11 @@ import AppModal from '../components/AppModal.jsx';
 import SelectControl from '../components/ui/SelectControl.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
 import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection,videoProgress } from '../config/dailyPractice.js';
-import headwords from '../data/ngsl-headwords.json';
+import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
 import questions from '../data/conversation-questions.json';
 import phrases from '../data/sentence-starters.json';
 import '../styles/daily-practice.css';
-const vocabulary=headwords.map(word=>({id:word,text:word,category:'Core vocabulary'}));
+const vocabulary=VOCABULARY_LIBRARY;
 const LIBRARY={questions,words:vocabulary,phrases};
 const LABELS={questions:'Questions',words:'Vocabulary',phrases:'Sentence starters'};
 const GOAL_LABELS={videos:'Five-minute videos',questions:'Questions to read aloud',words:'Words to learn',phrases:'Sentence starters',mouthMinutes:'Mouth gym minutes'};
@@ -23,7 +23,7 @@ function ProgressCard({icon:Icon,label,value,target,detail,onClick,action}){
 }
 function speak(text){if(typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replaceAll('…',''));u.lang='en';window.speechSynthesis.speak(u);}}
 function LearningList({kind,items,progress,mark,saving,onPractice}){
- return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{item.example&&<p>{item.example}</p>}{kind==='words'&&<a href={'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(item.text)} target="_blank" rel="noopener noreferrer">Meaning &amp; examples <ExternalLink size={12}/></a>}</div><div className="daily-item-actions"><button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this sentence starter in a natural response: '+item.text+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
+ return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{item.meaning&&<p>{item.meaning}</p>}{item.example&&<p>{item.example}</p>}{kind==='words'&&<a href={'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(item.text)} target="_blank" rel="noopener noreferrer">Meaning &amp; examples <ExternalLink size={12}/></a>}</div><div className="daily-item-actions"><button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this sentence starter in a natural response: '+item.text+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
 }
 export default function DailyPracticeView({connected,records=[],loadingRecords,libraryError,refreshRecords,initialKind,navigate,onPractice}){
  const plan=useDailyPractice(connected);
@@ -34,7 +34,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const categories=useMemo(()=>[...new Set(LIBRARY[kind].map(item=>item.category))],[kind]);
  const matches=useMemo(()=>LIBRARY[kind].filter(item=>(category==='all'||item.category===category)&&(item.text+' '+item.category+' '+(item.example||'')).toLowerCase().includes(deferred)),[kind,category,deferred]);
  const index=Math.min(page,Math.max(0,Math.ceil(matches.length/20)-1));
- const selection=dailySelection(LIBRARY[kind],date,goals[kind],kind==='phrases'?5:10);
+ const selection=kind==='words'?vocabularyForDay(date,goals.words):dailySelection(LIBRARY[kind],date,goals[kind],kind==='phrases'?5:10);
  const items=tab==='today'?selection:matches.slice(index*20,index*20+20);
  const chooseKind=value=>{setKind(value);setQuery('');setCategory('all');setPage(0);};
  const chooseLearning=value=>{chooseKind(value);setTab('today');document.getElementById('daily-learning-content')?.scrollIntoView({block:'start'});};

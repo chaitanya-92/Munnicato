@@ -1,307 +1,46 @@
-import { DELIVERY, DELIVERY_OPTIONS } from '../config/speechDelivery.js';
+import React,{useDeferredValue,useEffect,useMemo,useState} from 'react';
+import {ArrowLeft,ArrowRight,BookOpen,Check,ExternalLink,Mic,Volume2,Settings2} from 'lucide-react';
+import useDailyPractice from '../hooks/useDailyPractice.js';
 import useVocabularySpeech from '../features/vocabulary/useVocabularySpeech.js';
-import React, { useEffect, useMemo, useState } from 'react';
-import {
-  BookOpen,
-  Mic,
-  Check,
-  Volume2,
-  Shuffle,
-  ArrowRight,
-  Headphones,
-  Layers3,
-} from 'lucide-react';
-
-// Text-only infinite menu loads only when someone explicitly explores the collection.
-const VocabularyInfiniteMenu = React.lazy(
-  () => import('../components/reactbits/VocabularyInfiniteMenu.jsx'),
-);
-import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
-import { AnimatedSegmentedControl, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
-import DaisySelect from '../components/ui/SelectControl.jsx';
-import useDailyLearning from '../hooks/useDailyLearning.js';
-import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
+import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
+import SelectControl from '../components/ui/SelectControl.jsx';
+import { DELIVERY_OPTIONS } from '../config/speechDelivery.js';
 import { storePreference } from '../lib/browserStorage.js';
-import { WORDS } from '../config/dailyLearning.js';
-import {
-  readVocabularyDeck,
-  writeVocabularyDeck,
-  nextVocabularyCard,
-  replaceVocabularyCards,
-} from '../lib/vocabularyDeck.js';
+import '../styles/clear-learning.css';
 
-export default function VocabularyView({ connected, onPractice, onOpenLibrary }) {
-  const { date, state, saving, loading, error, save } = useDailyLearning(connected);
-  const [deck, setDeck] = useState(() => readVocabularyDeck(date));
-  const [practiceSentence, setPracticeSentence] = useState('');
-  const [wheelOpen, setWheelOpen] = useState(false);
-  const [selectedWord, setSelectedWord] = useState(null);
-  const reduced = useReducedMotion();
-  const {voices,voiceUri,setVoiceUri,delivery,setDelivery,pronunciationError,speak}=useVocabularySpeech();
-  const [changingWord, setChangingWord] = useState(null);
-
-  useEffect(() => setDeck(readVocabularyDeck(date)), [date]);
-  const words = useMemo(
-    () => deck.cards.map((name) => WORDS.find(({ word }) => word === name)).filter(Boolean),
-    [deck],
-  );
-  const focused = words.find(w => w.word === selectedWord) || words[0];
-  const completed = words.filter(({ word }) => isWordPracticed(state.practicedWords, word)).length;
-
-  const changePractice = async (word, alreadyPracticed) => {
-    if (loading || saving || changingWord || !connected) return;
-    setChangingWord(word);
-    try {
-      await save({
-        practicedWords: updateWordPractice(state.practicedWords, word, !alreadyPracticed),
-      });
-    } finally {
-      setChangingWord(null);
-    }
-  };
-
-  const updateDeck = (next) => {
-    if (next === deck) return;
-    setDeck(next);
-    writeVocabularyDeck(date, next);
-  };
-  const chooseWheelWord = (word) => {
-    const nextCards = [...deck.cards];
-    const oldIndex = nextCards.indexOf(word);
-    if (oldIndex > 0) {
-      [nextCards[0], nextCards[oldIndex]] = [nextCards[oldIndex], nextCards[0]];
-    } else if (oldIndex < 0) {
-      nextCards[0] = word;
-    }
-    updateDeck({ ...deck, cards: nextCards });
-    setWheelOpen(false);
-  };
-
-  const voiceOptions = [
-    {
-      value: 'auto',
-      label: voices.length ? 'Recommended Google voice' : 'No Google voices available',
-    },
-    ...voices.map((voice) => ({
-      value: voice.voiceURI,
-      label: voice.name + ' · ' + voice.lang,
-    })),
-  ];
-
-  return (
-    <section
-      className="vocabulary-page max-w-5xl mx-auto pt-5 pb-8 space-y-4"
-      aria-label="Daily vocabulary"
-    >
-      <header className="flex justify-between items-center gap-3 flex-wrap">
-        <div>
-          <h1 className="text-lg font-semibold">Daily Vocabulary</h1>
-          <p className="text-xs text-base-content/65 mt-1">
-            Explore useful words, hear pronunciation and practice speaking naturally.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button type="button" className="btn btn-outline btn-sm" onClick={onOpenLibrary}><BookOpen size={15}/> Full vocabulary library & daily goals</button>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            onClick={() => setWheelOpen((value) => !value)}
-            aria-expanded={wheelOpen}
-            aria-controls="vocabulary-word-wheel"
-          >
-            <Layers3 size={15} aria-hidden="true" />{' '}
-            {wheelOpen ? 'Close word wheel' : 'Explore word wheel'}
-          </button>
-          <span className="badge badge-primary badge-outline">
-            {date} · {completed}/3 visible words practiced
-          </span>
-          <button
-            type="button"
-            className="btn btn-outline btn-sm"
-            onClick={() => updateDeck(replaceVocabularyCards(deck, state.practicedWords))}
-            aria-label="Replace all three vocabulary cards"
-          >
-            <Shuffle size={15} aria-hidden="true" /> Replace all
-          </button>
-        </div>
-      </header>
-      <div className="vocabulary-learning-journey"><div><span className="premium-kicker">01 · DISCOVER</span><strong>Choose a word</strong></div><div><span className="premium-kicker">02 · UNDERSTAND</span><strong>Listen and explore</strong></div><div><span className="premium-kicker">03 · APPLY</span><strong>Speak in context</strong></div><div className="vocabulary-confirmed-progress"><strong>{loading ? 'Loading progress…' : completed + ' / 3 practiced'}</strong><progress className="progress progress-primary" max={3} value={loading ? 0 : completed} aria-label="Saved practice progress"/></div></div>
-      {wheelOpen && (
-        <div id="vocabulary-word-wheel">
-          <React.Suspense
-            fallback={
-              <div
-                className="skeleton h-44 rounded-lg"
-                role="status"
-                aria-label="Loading word wheel"
-              />
-            }
-          >
-            <VocabularyInfiniteMenu
-              words={WORDS}
-              onHear={speak}
-              onChoose={chooseWheelWord}
-              onClose={() => setWheelOpen(false)}
-            />
-          </React.Suspense>
-        </div>
-      )}
-      <div className="vocabulary-pronunciation-toolbar card bg-base-100 border border-base-300 p-3">
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <Headphones size={16} className="text-primary" aria-hidden="true" />
-          Pronunciation
-          <span className="text-base-content/60 font-normal">
-            Google English voices only · availability varies by browser
-          </span>
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2 mt-3">
-          <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
-            Voice
-            <DaisySelect
-              label="Pronunciation voice"
-              value={
-                voiceUri === 'auto' || voices.some((voice) => voice.voiceURI === voiceUri)
-                  ? voiceUri
-                  : 'auto'
-              }
-              onChange={(value) => {
-                setVoiceUri(value);
-                storePreference('munnicato-pronunciation-voice', value);
-              }}
-              options={voiceOptions}
-              disabled={!voices.length}
-            />
-          </label>
-          <div className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
-            Delivery
-            <AnimatedSegmentedControl ariaLabel="Pronunciation delivery" items={DELIVERY_OPTIONS.map(option => ({...option,label:option.label.split(' · ')[0]}))} value={DELIVERY[delivery] ? delivery : 'natural'} onChange={value => { setDelivery(value); storePreference('munnicato-pronunciation-delivery', value); }} itemClassName="btn btn-sm" rounded={false}/>
-          </div>
-        </div>
-        {!voices.length && (
-          <p role="status" className="text-xs text-base-content/60 mt-2">
-            Google English voices are not available from this browser yet; pronunciation will be
-            enabled when one is found.
-          </p>
-        )}
-        {pronunciationError && (
-          <p role="alert" className="text-xs text-error mt-2">
-            {pronunciationError}
-          </p>
-        )}
-      </div>
-      {!connected && (
-        <p className="alert text-xs bg-base-200 border border-base-300">
-          Sign in to save your daily vocabulary progress. You can still browse and replace cards.
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="learning-inline-error text-xs">
-          {error}
-        </p>
-      )}
-      <LayoutGroup id="vocabulary-word-selection"><div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
-        {words.map((word, index) => {
-          const done = isWordPracticed(state.practicedWords, word.word);
-          return (
-            <div key={index} className="vocabulary-stack" style={{ '--card-index': index }}>
-              <article
-                key={word.word}
-                className={"card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3" + (focused?.word === word.word ? " is-focused-word" : "")}
-              >
-                {focused?.word === word.word && <SlidingIndicator active className="vocabulary-moving-outline" rounded={false} radius={12}/>}
-                <div className="flex items-center justify-between gap-2">
-                  <BookOpen size={17} className="text-primary" aria-hidden="true" />
-                  <span
-                    className={
-                      'badge badge-sm ' + (done ? 'badge-success badge-outline' : 'badge-ghost')
-                    }
-                  >
-                    {done ? 'Practiced' : 'New word'}
-                  </span>
-                </div>
-                <div>
-                  <h2 className="text-lg font-semibold">{word.word}</h2>
-                  <button type="button" className="btn btn-ghost btn-xs muni-text-action" aria-pressed={focused?.word === word.word} onClick={() => setSelectedWord(word.word)}>Explore word <ArrowRight size={13}/></button>
-                  <p className="text-sm text-base-content/75 mt-1">{word.meaning}</p>
-                </div>
-                <div className="vocabulary-example rounded-lg bg-base-200 p-3 text-sm italic">
-                  “{word.example}”
-                </div>
-                <p className="text-xs text-base-content/70">{word.prompt}</p>
-                <div className="flex gap-2 flex-wrap mt-auto">
-                  <button
-                    type="button"
-                    className="btn btn-outline btn-sm"
-                    disabled={!voices.length}
-                    onClick={() => speak(word.word)}
-                    aria-label={'Hear ' + word.word}
-                  >
-                    <Volume2 size={15} aria-hidden="true" /> Hear
-                  </button>
-                  {connected && <button
-                    type="button"
-                    disabled={saving || loading || Boolean(changingWord)}
-                    onClick={() => changePractice(word.word, done)}
-                    aria-label={(done ? 'Undo practice for ' : 'Mark practiced ') + word.word}
-                    className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
-                  >
-                    <Check size={14} aria-hidden="true" />
-                    {changingWord === word.word ? 'Saving…' : done ? 'Undo' : 'Mark practiced'}
-                  </button>}
-                  {done && (
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-sm"
-                      onClick={() =>
-                        updateDeck(nextVocabularyCard(deck, index, state.practicedWords))
-                      }
-                      aria-label={'Next word after ' + word.word}
-                    >
-                      Next word <ArrowRight size={14} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </article>
-            </div>
-          );
-        })}
-      </div></LayoutGroup>
-      {focused && <motion.section key={focused.word} initial={reduced ? false : {opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced ? 0 : .2}} className="vocabulary-focus-panel"><div><span className="premium-kicker">UNDERSTAND · FOCUSED WORD</span><h2>{focused.word}</h2><p>{focused.meaning}</p></div><div><p>“{focused.example}”</p><p>{focused.prompt}</p><div className="flex flex-wrap gap-2"><button className="btn btn-outline btn-sm" disabled={!voices.length} onClick={() => speak(focused.example)}><Volume2 size={15}/> Hear example</button><button className="btn btn-primary btn-sm" onClick={() => onPractice({mode:'free',prompt:focused.prompt || focused.example,label:'Vocabulary · '+focused.word})}><Mic size={15}/> Speak this word</button></div></div></motion.section>}
-      <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
-        <h2 className="font-semibold text-sm">Apply Your Learning</h2>
-        <p className="text-xs text-base-content/65">
-          Use at least one visible word in a clear sentence, then speak it aloud.
-        </p>
-        <textarea
-          className="textarea textarea-bordered w-full text-sm"
-          rows={2}
-          value={practiceSentence}
-          maxLength={400}
-          onChange={(event) => setPracticeSentence(event.target.value)}
-          placeholder="One useful sentence using today's vocabulary..."
-        />
-        <div className="flex justify-end">
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            disabled={!practiceSentence.trim()}
-            onClick={() =>
-              onPractice({
-                mode: 'free',
-                prompt:
-                  'Say this sentence naturally, then explain it in your own words: ' +
-                  practiceSentence.trim(),
-              })
-            }
-          >
-            <Mic size={15} aria-hidden="true" /> Practice in Studio
-          </button>
-        </div>
-      </section>
-      <p className="text-[11px] text-base-content/60">
-        Replacing cards changes only this browser's daily deck. Previously practiced words remain in
-        your learning history; a replacement does not trigger an API request.
-      </p>
-    </section>
-  );
+export default function VocabularyView({connected,onPractice,onOpenPlan}){
+ const plan=useDailyPractice(connected);
+ const {date,goals,progress,loading,saving,error,mark}=plan;
+ const voice=useVocabularySpeech();
+ const [tab,setTab]=useState('today'),[selected,setSelected]=useState(null),[search,setSearch]=useState(''),[page,setPage]=useState(0),[settings,setSettings]=useState(false);
+ const query=useDeferredValue(search.trim().toLowerCase());
+ const daily=useMemo(()=>vocabularyForDay(date,goals.words),[date,goals.words]);
+ const learned=new Set(progress.words.map(w=>w.toLowerCase()));
+ const matches=useMemo(()=>VOCABULARY_LIBRARY.filter(item=>item.text.includes(query)||item.meaning?.toLowerCase().includes(query)),[query]);
+ const count=Math.max(1,Math.ceil(matches.length/20)),safePage=Math.min(page,count-1);
+ const list=tab==='today'?daily:matches.slice(safePage*20,safePage*20+20);
+ const current=list.find(item=>item.id===selected)||list.find(item=>!learned.has(item.id))||list[0];
+ const position=list.findIndex(item=>item.id===current?.id);
+ useEffect(()=>{setSelected(null);setPage(0);},[date]);
+ const move=offset=>{const target=list[position+offset];if(target)setSelected(target.id);};
+ const chooseTab=value=>{setTab(value);setSelected(null);setSearch('');setPage(0);};
+ const done=current&&learned.has(current.id);
+ async function complete(){if(!current)return;const ok=await mark('words',current.id,!done);if(ok&&!done&&position<list.length-1)setSelected(list[position+1].id);}
+ return <section className="vocab-clear" aria-label="Daily vocabulary">
+  <header className="vocab-clear-heading"><div><h1>Vocabulary</h1><p>Understand a word, hear it, then use it in a sentence.</p></div><button className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals<ArrowRight size={15}/></button></header>
+  <section className="vocab-clear-progress"><div><strong>{loading?'Loading progress…':learned.size+' / '+goals.words+' words practiced today'}</strong><small>{date} · Your daily goal</small></div><progress className="progress progress-primary" value={loading?0:Math.min(learned.size,goals.words)} max={goals.words} aria-label="Saved practice progress"/></section>
+  {error&&<div className="alert alert-warning" role="alert"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
+  <div className="vocab-clear-toolbar"><div role="group" aria-label="Vocabulary view" className="vocab-clear-tabs">{[['today',"Today's words"],['library','Full library ('+VOCABULARY_LIBRARY.length.toLocaleString()+')']].map(([value,label])=><button key={value} className={'btn btn-sm '+(tab===value?'btn-primary':'btn-outline')} aria-pressed={tab===value} onClick={()=>chooseTab(value)}>{label}</button>)}</div><button type="button" className="btn btn-ghost btn-sm" aria-expanded={settings} onClick={()=>setSettings(v=>!v)}><Settings2 size={16}/> Voice settings</button></div>
+  {settings&&<section className="vocab-voice-options"><label>Pronunciation voice<SelectControl label="Pronunciation voice" value={voice.voices.some(v=>v.voiceURI===voice.voiceUri)?voice.voiceUri:'auto'} onChange={v=>{voice.setVoiceUri(v);storePreference('munnicato-pronunciation-voice',v);}} options={[{value:'auto',label:'Recommended English voice'},...voice.voices.map(v=>({value:v.voiceURI,label:v.name+' · '+v.lang}))]}/></label><label>Speaking speed<SelectControl label="Pronunciation delivery" value={voice.delivery} options={DELIVERY_OPTIONS} onChange={v=>{voice.setDelivery(v);storePreference('munnicato-pronunciation-delivery',v);}}/></label></section>}
+  {tab==='library'&&<input className="input input-bordered w-full" aria-label="Search vocabulary" placeholder="Search a word…" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);setSelected(null);}}/>}
+  <div className="vocab-clear-grid">
+   <aside className="vocab-word-list" aria-label={tab==='today'?"Today's word list":'Vocabulary results'}><h2>{tab==='today'?'Your word list':matches.length+' matches'}</h2>{list.map((word,i)=><button type="button" key={word.id} aria-current={current?.id===word.id?'true':undefined} className={current?.id===word.id?'is-current':''} onClick={()=>setSelected(word.id)}><span className="vocab-word-number">{(tab==='library'?safePage*20:0)+i+1}</span><strong>{word.text}</strong>{learned.has(word.id)&&<Check size={15}/>}</button>)}{tab==='library'&&<div className="vocab-pagination"><button className="btn btn-ghost btn-sm" disabled={safePage===0} onClick={()=>{setPage(safePage-1);setSelected(null);}} aria-label="Previous page"><ArrowLeft size={16}/></button><span>{safePage+1}/{count}</span><button className="btn btn-ghost btn-sm" disabled={safePage===count-1} onClick={()=>{setPage(safePage+1);setSelected(null);}} aria-label="Next page"><ArrowRight size={16}/></button></div>}</aside>
+   {current?<article className="vocab-word-detail"><div className="vocab-detail-top"><span>WORD {position+1} OF {list.length}</span><span>{done?'Practiced':'To practice'}</span></div><div className="vocab-word-title"><h2>{current.text}</h2><button className="btn btn-outline btn-sm" disabled={!voice.supported} onClick={()=>voice.speak(current.text)} aria-label={'Hear '+current.text}><Volume2 size={17}/> Hear word</button></div>
+   <div className="vocab-detail-block"><h3>1. Understand</h3>{current.meaning?<p>{current.meaning}</p>:<p>Look up the meaning and read a natural example before practicing.</p>}<a href={'https://dictionary.cambridge.org/dictionary/english/'+encodeURIComponent(current.text)} target="_blank" rel="noopener noreferrer">Dictionary meaning &amp; examples <ExternalLink size={13}/></a></div>
+   <div className="vocab-detail-block"><h3>2. Say it aloud</h3>{current.example?<><p>“{current.example}”</p><button className="btn btn-ghost btn-sm" disabled={!voice.supported} onClick={()=>voice.speak(current.example)}><Volume2 size={15}/> Hear example</button></>:<p>Repeat the word slowly, then at your natural speaking pace.</p>}{voice.pronunciationError&&<p role="alert">{voice.pronunciationError}</p>}{!voice.supported&&<p>Audio pronunciation is unavailable in this browser.</p>}</div>
+   <div className="vocab-detail-block"><h3>3. Use it in conversation</h3><p>{current.prompt||'Create a sentence with this word about your own life, then say it naturally.'}</p><button className="btn btn-outline btn-sm" onClick={()=>onPractice({mode:'free',label:'Vocabulary · '+current.text,prompt:current.prompt||'Use the word '+current.text+' in a natural sentence and explain what it means.'})}><Mic size={15}/> Record practice</button></div>
+   <footer className="vocab-detail-footer"><button className="btn btn-outline btn-sm" disabled={position<=0} onClick={()=>move(-1)}><ArrowLeft size={15}/> Previous</button><button className={'btn '+(done?'btn-outline':'btn-primary')} disabled={!connected||loading||saving} onClick={complete}>{saving?'Saving…':done?'Undo practice':'Mark practiced'}<Check size={16}/></button><button className="btn btn-ghost btn-sm" disabled={position>=list.length-1} onClick={()=>move(1)}>Next<ArrowRight size={15}/></button></footer>
+   </article>:<p role="status">No matching words.</p>}
+  </div><p className="vocab-clear-source">Vocabulary adapted from the <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener noreferrer">New General Service List</a> (CC BY-SA 4.0) and original curated lessons. Progress is shared with Daily Practice.</p>
+ </section>;
 }

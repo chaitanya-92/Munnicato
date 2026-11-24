@@ -42,3 +42,5 @@
 
 /* Keep the floating entry away from the existing contextual help and dock. */
 .workspace-shell:has(.tooltip-help-nudge) .practice-ai-trigger { visibility:hidden; }
+
+.product-tour-track button{height:24px;flex:1;min-width:0;position:relative;border:0;background:transparent;cursor:pointer}.product-tour-track button::after{content:'';position:absolute;inset:10px 0;border-radius:4px;background:var(--color-base-300)}.product-tour-track button.is-filled::after{background:var(--color-primary)}.product-tour-track button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}.workspace-tour-resume{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0;padding:9px 12px;background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:10px;font-size:12px}.workspace-tour-resume>span{flex:1 1 160px}.muni-modal-layer .product-tour-modal .product-tour-body{flex:1 1 auto;min-height:0;overflow:auto}.muni-modal-layer .product-tour-modal .practice-ai-footer{flex-shrink:0}

@@ -1,4 +1,5 @@
 import AsyncButton from '../components/ui/AsyncButton.jsx';
+import '../styles/studio-clear-flow.css';
 import VideoPlayer from '../components/ui/VideoPlayer.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -72,7 +73,8 @@ export default function StudioView({
   // Session storage retains it when navigating away and returning during this browser session.
   const [guideOpen, setGuideOpen] = useState(() => {
     try {
-      return window.sessionStorage.getItem('munnicato-studio-guide') !== 'closed';
+      const saved=window.sessionStorage.getItem('munnicato-studio-guide');
+      return saved ? saved==='open' : window.innerWidth>=1024;
     } catch {
       return true;
     }
@@ -90,6 +92,8 @@ export default function StudioView({
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
   const [deviceIssue, setDeviceIssue] = useState('');
+  const [previewReady,setPreviewReady]=useState(false);
+  useEffect(()=>{setPreviewReady(false);},[stream]);
 
   useEffect(() => {
     if (!guideOpen && restoreGuideFocusRef.current) {
@@ -122,7 +126,7 @@ export default function StudioView({
     : topic || practiceMode?.prompt || 'Choose any topic that matters to you.';
   const stageIndex = inReview || phase === 'processing' ? 2 : isLive ? 1 : 0;
   const showDevices = ['idle', 'ready'].includes(phase);
-  const showCameraAction = ['idle', 'ready'].includes(phase);
+  const showCameraAction = phase==='ready';
   const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || saving;
 
   useEffect(() => {
@@ -137,8 +141,8 @@ export default function StudioView({
   useEffect(() => {
     // Close when capture or upload *begins*. An intentional AI preference
     // opened later during recording remains available for the save decision.
-    if (isLive || phase === 'processing' || saving) setPanelKind(null);
-  }, [isLive, phase, saving]);
+    if (isLive || phase === 'processing' || inReview || saving) setPanelKind(null);
+  }, [isLive, phase, inReview, saving]);
   useEffect(() => {
     if (!showDevices) setPanelKind((old) => (old === 'devices' ? null : old));
   }, [showDevices]);
@@ -157,12 +161,12 @@ export default function StudioView({
   return (
     <section
       id="studio"
-      className="studio-workspace studio-premium w-full ui-reveal"
+      className="studio-workspace studio-premium studio-clear-flow w-full" data-phase={phase}
       aria-labelledby="studio-page-title"
     >
-      <h1 id="studio-page-title" className="sr-only">
-        Video Studio
-      </h1>
+      <header className="studio-flow-heading"><div><h1 id="studio-page-title">Video Studio</h1><p>{inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}</p></div><span className="studio-flow-duration">{clock(duration)} target</span></header>
+      <div className="studio-flow-steps" aria-label="Recording progress">{['Prepare','Record','Review & save'].map((label,i)=><span key={label} aria-current={stageIndex===i?'step':undefined} className={stageIndex===i?'is-current':stageIndex>i?'is-complete':''}><i>{i+1}</i>{label}</span>)}</div>
+      {!inReview&&phase!=='processing'&&<div className="studio-flow-focus"><div><span>Speaking focus</span><strong>{guideTitle}</strong><p>{guidePrompt}</p></div>{!guideOpen&&<button type="button" className="btn btn-outline btn-sm" ref={guideReopenRef} onClick={()=>changeGuide(true)} aria-label="Show session guide" aria-expanded={false}>Session guide</button>}</div>}
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -182,7 +186,7 @@ export default function StudioView({
           <div className="studio-preview-shell">
             <div className="studio-preview-topline">
               <span className="studio-preview-label">
-                <Video size={14} /> Camera preview
+                <Video size={14} /> {inReview?'Recorded video':isLive?'Live recording':'Camera preview'}
               </span>
               <span className={'studio-preview-local' + (isLive ? ' is-live' : '')}>
                 {inReview
@@ -195,20 +199,7 @@ export default function StudioView({
                         ? 'FINALIZING SESSION'
                         : 'PRIVATE PREVIEW'}
               </span>
-              {!guideOpen && (
-                <button
-                  type="button"
-                  className="btn btn-ghost btn-xs studio-guide-reopen"
-                  ref={guideReopenRef}
-                  onClick={() => changeGuide(true)}
-                  aria-controls="studio-session-guide"
-                  aria-expanded={false}
-                  aria-label="Show session guide"
-                >
-                  <PanelRightOpen size={15} aria-hidden="true" />
-                  <span>Session guide</span>
-                </button>
-              )}
+
             </div>
 
             <div
@@ -254,6 +245,8 @@ export default function StudioView({
                   muted
                   playsInline
                   className="studio-camera-video h-full w-full scale-x-[-1] object-contain"
+                  onLoadedData={()=>setPreviewReady(true)}
+                  onCanPlay={()=>setPreviewReady(true)}
                   aria-label="Live camera preview"
                 />
               ) : (
@@ -339,10 +332,16 @@ export default function StudioView({
             </div>
           </div>
 
+          {inReview && status?.connected && (
+            <div className="studio-transcript-option">
+              <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="Generate transcript and speaking feedback" description={status.aiConfigured === false ? 'AI transcription is not configured. You can still save your recording privately.' : 'Optional: send only the audio to the AI provider for transcription and filler-word feedback when saving.'} />
+            </div>
+          )}
           <StudioCaptureDock
             {...{
               showCameraAction,
               phase,
+              previewReady,
               release,
               openCamera,
               busy,
@@ -374,11 +373,6 @@ export default function StudioView({
             }}
           />
 
-          {inReview && status?.connected && (
-            <div className="studio-transcript-option">
-              <ConsentField className="studio-transcript-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="Generate transcript and speaking feedback" description={status.aiConfigured === false ? 'AI transcription is not configured. You can still save your recording privately.' : 'Optional: send only the audio to the AI provider for transcription and filler-word feedback when saving.'} />
-            </div>
-          )}
           <StudioFloatingControlPanel
             kind={panelKind}
             deviceTriggerRef={devicesButtonRef}
@@ -431,7 +425,7 @@ export default function StudioView({
         </div>
 
         <StudioSessionGuide
-          guideOpen={guideOpen}
+          guideOpen={guideOpen && !inReview && phase!=='processing'}
           reduced={reduced}
           changeGuide={changeGuide}
           speakingTopic={speakingTopic}
