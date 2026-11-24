@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Clock3,
   Headphones,
-  LockKeyhole,
+  HardDrive,
   Mic2,
   ShieldCheck,
   TrendingUp,
@@ -115,7 +115,7 @@ export default function LandingPage({
               </div>
               <div className="ml-hero-trust">
                 <ShieldCheck size={16} aria-hidden="true" /> Private by design <i />{' '}
-                <LockKeyhole size={16} aria-hidden="true" /> Invite-only workspace
+                <HardDrive size={16} aria-hidden="true" /> Recordings in your Google Drive
               </div>
             </div>
             <div className="ml-hero-visual">
@@ -202,7 +202,7 @@ export default function LandingPage({
           <Logo />
           <span>Speak with purpose. Improve with practice.</span>
         </div>
-        <small>© Munnicato · Private communication studio</small>
+        <small>© Munnicato · Private communication studio · <a className="link" href="/privacy.html">Privacy notice</a></small>
       </footer>
     </div>
   );

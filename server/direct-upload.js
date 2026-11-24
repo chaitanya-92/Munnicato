@@ -257,11 +257,12 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
       const uploaded = (
         await drive.files.get({
           fileId,
-          fields: 'id,name,mimeType,size,parents,trashed',
+          fields: 'id,name,mimeType,size,parents,trashed,ownedByMe',
         })
       ).data;
       if (
         uploaded.trashed ||
+        uploaded.ownedByMe !== true ||
         uploaded.name !== pending.name ||
         uploaded.mimeType !== pending.mime ||
         !uploaded.parents?.includes(pending.folder) ||

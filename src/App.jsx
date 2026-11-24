@@ -266,6 +266,10 @@ export default function App() {
     const code = url.searchParams.get('auth_error');
     if (code) {
       setError(AUTH_ERRORS[code] || 'Sign-in failed. Please retry.');
+      if (!window.location.hash || window.location.hash === '#welcome') {
+        url.hash = 'studio';
+        setView('studio');
+      }
       url.searchParams.delete('auth_error');
       window.history.replaceState({}, '', url.pathname + url.search + url.hash);
     }
@@ -281,7 +285,8 @@ export default function App() {
       setStatus((current) => ({ ...current, connected: false, user: null }));
       invalidateLibrary();
       release();
-      navigate('studio', true);
+      window.location.replace('/#welcome');
+      window.location.reload();
     } catch (cause) {
       setError('Sign out failed: ' + cause.message);
     }
@@ -311,7 +316,7 @@ export default function App() {
   if (showLanding) return <PublicLanding status={status} navigate={navigate} />;
   // Production remains invite-only: landing exposes no library, account, or API data.
   if (import.meta.env.PROD && !status?.connected) {
-    return <PrivateAccessGate checking={status === null} error={error} />;
+    return <PrivateAccessGate checking={status === null} error={error} status={status} destination={view} retry={load} />;
   }
   return (
     <div

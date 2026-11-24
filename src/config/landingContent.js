@@ -47,7 +47,7 @@ export const questions = [
   },
   {
     q: 'Where are recordings stored?',
-    a: 'Approved users save their recordings privately in their connected Google Drive account.',
+    a: 'Your saved audio and video originals live in your connected Google Drive. Munnicato stores practice history, recording references and feedback separately. Optional AI analysis may process your audio and transcript.',
   },
   {
     q: 'Is AI transcription always enabled?',
@@ -55,6 +55,6 @@ export const questions = [
   },
   {
     q: 'Can anyone open the private workspace?',
-    a: 'The studio requires a Google account authorized for the Munnicato workspace. The public landing page does not expose your recordings.',
+    a: 'Sign in with Google to open your personal workspace. Access may be limited during a private rollout. Other users cannot browse your recording library.',
   },
 ];

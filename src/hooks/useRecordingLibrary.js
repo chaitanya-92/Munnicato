@@ -135,6 +135,9 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     setRecords([]);
     setLibraryError('');
     setSelected(null);
+    setPendingDelete(null);
+    setEditingRecord(null);
+    setDeleteError('');
   }
   return {
     status,

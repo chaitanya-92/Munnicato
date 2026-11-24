@@ -1,0 +1,33 @@
+import crypto from 'node:crypto';
+
+export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+export const ACCESS_MODE = process.env.ACCESS_MODE === 'public' ? 'public' : 'invite';
+const WORKSPACE_ROUTES = new Set(['studio','voice','coach','pronunciation','topics','vocabulary','questions','insights','recordings','audio-recordings','settings']);
+export function safeDestination(value) {
+  return typeof value === 'string' && WORKSPACE_ROUTES.has(value) ? value : 'studio';
+}
+export function emailAllowed(email, mode, allowlist) {
+  return typeof email === 'string' && email.trim().length > 0 &&
+    (mode === 'public' || allowlist.has(email.trim().toLowerCase()));
+}
+export function newOAuthAttempt(destination, now = Date.now()) {
+  const verifier = crypto.randomBytes(48).toString('base64url');
+  return {
+    state: crypto.randomBytes(32).toString('base64url'),
+    verifier,
+    challenge: crypto.createHash('sha256').update(verifier).digest('base64url'),
+    destination: safeDestination(destination),
+    createdAt: now,
+  };
+}
+export function validOAuthAttempt(attempt, state, now = Date.now()) {
+  if (!attempt || typeof state !== 'string' || typeof attempt.state !== 'string' ||
+      !Number.isFinite(attempt.createdAt) || now < attempt.createdAt ||
+      now - attempt.createdAt > 10 * 60 * 1000) return false;
+  const expected = Buffer.from(attempt.state);
+  const received = Buffer.from(state);
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
+}
+export function hasDriveScope(scope) {
+  return typeof scope === 'string' && scope.split(/\s+/).includes(DRIVE_SCOPE);
+}
