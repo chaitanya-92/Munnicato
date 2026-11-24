@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import AudioWaveform from './AudioWaveform.jsx';
+import VideoPlayer, { VideoControls } from './ui/VideoPlayer.jsx';
 import { observePreview } from '../lib/observePreview.js';
 import { rememberPlaybackPosition } from '../lib/mediaWorkspace.js';
 
@@ -394,19 +395,18 @@ export default function RecordingMedia({
       }
       aria-busy={pending}
     >
-      <video
+      <VideoPlayer
         key={url + ':' + attempt}
-        ref={mediaRef}
+        mediaRef={mediaRef}
+        compact={compact}
+        durationHint={safeDuration}
+        controlsHidden={pending || unavailable}
+        listenOnly={presentation === 'listen'}
+        forceMuted={muted}
         src={visible ? url : undefined}
-        controls={presentation !== 'listen'}
         playsInline
         muted={audioMuted}
         preload={autoLoad || compact ? 'auto' : 'metadata'}
-        controlsList={
-          compact ? 'nodownload noplaybackrate noremoteplayback' : 'nodownload noremoteplayback'
-        }
-        disablePictureInPicture
-        disableRemotePlayback
         className="recording-video"
         aria-label={'Video recording: ' + record.title}
         onContextMenu={(event) => event.preventDefault()}
@@ -460,55 +460,7 @@ export default function RecordingMedia({
               if (mediaRef.current) mediaRef.current.currentTime = value;
             }}
           />
-          <div className="recording-audio-controls">
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() =>
-                mediaRef.current?.paused ? startPlayback() : mediaRef.current?.pause()
-              }
-              aria-label={playing ? 'Pause audio' : 'Play audio'}
-            >
-              {playing ? <Pause size={17} /> : <Play size={17} />}
-            </button>
-            <span>{clock(Math.floor(currentTime))}</span>
-            <input
-              type="range"
-              className="range range-primary range-xs flex-1"
-              aria-label="Seek recording"
-              min={0}
-              max={safeDuration || 1}
-              step={0.1}
-              value={Math.min(currentTime, safeDuration || 1)}
-              onChange={(event) => {
-                if (mediaRef.current) mediaRef.current.currentTime = Number(event.target.value);
-              }}
-            />
-            <span>{clock(Math.ceil(safeDuration))}</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              aria-label="Change playback speed"
-              onClick={() => {
-                const next = speed >= 1.5 ? 1 : speed + 0.25;
-                setSpeed(next);
-                if (mediaRef.current) mediaRef.current.playbackRate = next;
-              }}
-            >
-              {speed}×
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-square btn-sm"
-              aria-label={audioMuted ? 'Unmute' : 'Mute'}
-              onClick={() => {
-                setAudioMuted(!audioMuted);
-                if (mediaRef.current) mediaRef.current.muted = !audioMuted;
-              }}
-            >
-              {audioMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            </button>
-          </div>
+          <VideoControls mediaRef={mediaRef} sourceKey={url + ':' + attempt} durationHint={safeDuration} showFullscreen={false} forceMuted={muted} onMutedChange={setAudioMuted} />
         </div>
       )}
       {pending && (

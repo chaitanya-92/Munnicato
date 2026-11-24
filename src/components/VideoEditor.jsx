@@ -8,19 +8,16 @@ import {
   Music2,
   X,
   Check,
-  Play,
-  Pause,
   Volume2,
   VolumeX,
   RotateCcw,
-  Maximize,
 } from 'lucide-react';
-import { clock } from '../lib/format.js';
 import { CROP_RATIOS, FILTERS, cropRect, exportEditedMedia } from '../lib/videoEditing.js';
 import SelectControl from './ui/SelectControl.jsx';
 import AppModal from './AppModal.jsx';
 import { AnimatedSegmentedControl, SlidingIndicator } from './motion/PremiumMotion.jsx';
 import VideoTimeline from '../features/recordings/VideoTimeline.jsx';
+import { VideoControls } from './ui/VideoPlayer.jsx';
 
 const FULL_FRAME = { x: 0, y: 0, width: 1, height: 1 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -32,6 +29,7 @@ function CropPicker({value,onChange,disabled}) {
 
 export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApply }) {
   const videoRef = useRef(null);
+  const editorMainRef = useRef(null);
   const filterGroupId = React.useId();
   const cropStageRef = useRef(null);
   const dragRef = useRef(null);
@@ -39,7 +37,6 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
   const [start, setStart] = useState(0);
   const [end, setEnd] = useState(recordedSeconds || 0);
   const [position, setPosition] = useState(0);
-  const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [videoSize, setVideoSize] = useState({ width: 16, height: 9 });
   const [crop, setCrop] = useState('original');
@@ -266,7 +263,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
         </button>
       </header>
       <div className="video-editor-content grid gap-4 p-4 md:grid-cols-[minmax(0,1fr)_280px] md:p-5">
-        <div className="video-editor-main min-w-0 space-y-3">
+        <div ref={editorMainRef} className="video-editor-main min-w-0 space-y-3">
           <div className="video-editor-preview">
             {!ready && (
               <div
@@ -295,10 +292,14 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
                 src={previewUrl}
                 playsInline
                 preload="auto"
+                controls={false}
+                data-muni-playback
+                disablePictureInPicture
+                disableRemotePlayback
+                onContextMenu={(event) => event.preventDefault()}
+                onPlay={(event) => { document.querySelectorAll("video[data-muni-playback]").forEach(other => { if (other !== event.currentTarget) other.pause(); }); }}
                 onLoadedMetadata={onMetadata}
                 onLoadedData={makeThumbnail}
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
                 onTimeUpdate={(event) => {
                   const next = event.currentTarget.currentTime;
                   setPosition(next);
@@ -333,51 +334,7 @@ export default function VideoEditor({ videoBlob, recordedSeconds, onClose, onApp
               )}
             </div>
           </div>
-          <div className="video-editor-playback" aria-label="Video playback controls">
-            <button
-              type="button"
-              className="btn btn-ghost btn-square btn-sm"
-              title={playing ? 'Pause preview' : 'Play preview'}
-              aria-label={playing ? 'Pause preview' : 'Play preview'}
-              onClick={togglePlayback}
-              disabled={!ready || processing}
-            >
-              {playing ? <Pause size={18} /> : <Play size={18} />}
-            </button>
-            <span className="text-xs muni-timecode tabular-nums min-w-12">{clock(Math.floor(Math.max(0, position - start)))}</span>
-            <input
-              type="range"
-              aria-label="Preview timeline"
-              className="range range-primary range-xs flex-1"
-              min={start}
-              max={Math.max(start + 0.1, end)}
-              step={0.05}
-              value={clamp(position, start, end)}
-              disabled={!ready || processing}
-              onChange={(event) => seekTo(event.target.value)}
-            />
-            <span className="text-xs muni-timecode tabular-nums">{clock(Math.floor(end - start))}</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-square btn-sm"
-              aria-label="Fullscreen preview"
-              onClick={() =>
-                cropStageRef.current?.parentElement
-                  ?.requestFullscreen?.()
-                  .catch(() => setError('Fullscreen preview is unavailable.'))
-              }
-            >
-              <Maximize size={17} />
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost btn-square btn-sm"
-              aria-label={muted ? 'Unmute preview' : 'Mute preview'}
-              onClick={() => setMuted((value) => !value)}
-            >
-              {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
-            </button>
-          </div>
+          <VideoControls mediaRef={videoRef} fullscreenRef={editorMainRef} sourceKey={previewUrl} durationHint={duration} start={start} end={end} disabled={!ready || processing} showSpeed={false} onToggle={togglePlayback} onSeek={seekTo} onMutedChange={setMuted} onError={setError} />
           <VideoTimeline
             blob={videoBlob}
             duration={duration}

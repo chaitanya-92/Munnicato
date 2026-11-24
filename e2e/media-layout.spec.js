@@ -108,7 +108,7 @@ test('two compact Settings actions appear only when changed, above viewport edge
 test('delete confirmation is padded, accessible and safely cancellable in light mode', async ({ page }) => {
   await mockLibrary(page);
   await page.goto('/#recordings');
-  await page.getByRole('button', { name: 'Review recording' }).first().click();
+  await page.getByRole('button', { name: /View recording Video check/i }).click();
   const review = page.getByRole('dialog').last();
   await expect(review).toBeVisible();
   await review.getByRole('button', { name: /delete/i }).first().click();
@@ -128,4 +128,20 @@ test('delete confirmation is padded, accessible and safely cancellable in light 
   expect(layout.gap).toBeGreaterThanOrEqual(8);
   await cancel.click();
   await expect(dialog).toHaveCount(0);
+});
+
+
+test('video library and review never expose browser-native video controls', async ({ page }) => {
+  await mockLibrary(page);
+  await page.route('**/api/recordings/*/media', route => route.fulfill({ status: 404, body: '' }));
+  await page.goto('/#recordings');
+  const cardVideo = page.locator('.video-session-card video').first();
+  await expect(cardVideo).toBeAttached();
+  expect(await cardVideo.evaluate(node => node.controls)).toBe(false);
+  await page.getByRole('button', { name: /View recording Video check/i }).click();
+  const dialog = page.getByRole('dialog', { name: 'Recording details' });
+  await expect(dialog).toBeVisible();
+  expect(await dialog.locator('video').evaluate(node => node.controls)).toBe(false);
+  await dialog.getByRole('tab', { name: 'Watch muted' }).click();
+  expect(await dialog.locator('video').evaluate(node => node.muted)).toBe(true);
 });

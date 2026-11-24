@@ -1,4 +1,5 @@
 import SelectControl from './ui/SelectControl.jsx';
+import VideoPlayer from './ui/VideoPlayer.jsx';
 import FormField from './ui/FormField.jsx';
 import React, { useMemo, useState } from 'react';
 import { ArrowLeftRight, Play } from 'lucide-react';
@@ -80,9 +81,9 @@ export default function RecordingComparison({ records = [] }) {
                 {record.kind === 'audio' || record.mime?.startsWith('audio/') ? (
                   <audio controls className="w-full" src={media(record)} preload="none" onPlay={pauseOtherComparisonMedia} />
                 ) : (
-                  <video
-                    controls
-                    className="aspect-video w-full bg-neutral rounded-md"
+                  <VideoPlayer
+                    durationHint={Number(record.duration) || 0}
+                    className="aspect-video w-full rounded-md"
                     src={media(record)}
                     preload="none"
                     onPlay={pauseOtherComparisonMedia}

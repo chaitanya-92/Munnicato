@@ -1,4 +1,5 @@
 import AsyncButton from '../components/ui/AsyncButton.jsx';
+import VideoPlayer from '../components/ui/VideoPlayer.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -226,10 +227,9 @@ export default function StudioView({
                   <audio src={audioUrl} controls preload="metadata" className="w-full" />
                 </div>
               ) : inReview && videoBlob && videoUrl ? (
-                <video
+                <VideoPlayer
                   src={videoUrl}
-                  controls
-                  playsInline
+                  durationHint={seconds}
                   preload="metadata"
                   className="studio-playback-video h-full w-full"
                   aria-label="Review your recorded video"
