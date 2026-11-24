@@ -1,8 +1,9 @@
+import { AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import React, { memo, useDeferredValue, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { CircleHelp, Search, X } from 'lucide-react';
 import { COACH_EXERCISES } from '../../config/coaching.js';
-import { COACH_CATEGORIES, COACH_SPRING } from './coachingUi.js';
+import { COACH_CATEGORIES } from './coachingUi.js';
 import ExerciseCard from './ExerciseCard.jsx';
 
 /** Filters and search are local: typing does not re-render the hero,
@@ -33,30 +34,7 @@ function ExerciseCatalog({ reduced, onOpen }) {
         <span className="coaching-exercise-count">{availableExercises.length} EXERCISES</span>
       </div>
       <div className="coaching-library-controls">
-        <div
-          className="coaching-category-scroll coaching-scroll"
-          role="group"
-          aria-label="Filter coaching exercises by skill"
-        >
-          {COACH_CATEGORIES.map((skill) => (
-            <button
-              key={skill}
-              type="button"
-              className={category === skill ? 'is-active' : ''}
-              aria-pressed={category === skill}
-              onClick={() => setCategory(skill)}
-            >
-              {category === skill && (
-                <motion.span
-                  layoutId="coaching-active-category"
-                  className="coaching-category-highlight"
-                  transition={reduced ? { duration: 0 } : COACH_SPRING}
-                />
-              )}
-              <span>{skill === 'Body language' ? 'Body Language' : skill}</span>
-            </button>
-          ))}
-        </div>
+        <AnimatedSegmentedControl className="coaching-category-scroll coaching-scroll" ariaLabel="Filter coaching exercises by skill" items={COACH_CATEGORIES.map(value=>({value,label:value==='Body language'?'Body Language':value}))} value={category} onChange={setCategory} activeClassName="is-active" rounded={false} scroll/>
         <label className="coaching-search">
           <Search size={16} />
           <input

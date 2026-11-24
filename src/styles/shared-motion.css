@@ -56,3 +56,24 @@
 
 /* Scope tokens to the actual theme, including portalled menus. */
 [data-theme]{--muni-motion-surface:color-mix(in srgb,var(--color-primary) 13%,var(--color-base-200));--muni-motion-border:color-mix(in srgb,var(--color-primary) 25%,var(--color-base-300))}
+
+/* Legacy feature-specific containers retain their layout; the surfaces share one primitive. */
+.workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-content{position:relative;inset:auto;background:none;border:0;z-index:2;font-weight:620}
+.workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-hover,.workspace-shell .coaching-resource-tabs .motion-pill-item>.motion-pill-hover{background:color-mix(in srgb,var(--color-base-content) 7%,transparent);border-color:transparent}
+.workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-active,.workspace-shell .coaching-resource-tabs .motion-pill-item>.motion-pill-active{background:var(--muni-motion-surface);border-color:var(--muni-motion-border)}
+.workspace-shell .academy-collections.motion-pill-group{align-items:stretch;justify-content:flex-start}
+.workspace-shell .academy-collections .motion-pill-item{justify-content:flex-start}
+.workspace-shell .academy-collections .motion-pill-content{white-space:normal;text-align:left;justify-content:flex-start}
+.pron-sound-row.motion-pill-item{justify-content:flex-start}
+.pron-sound-row.motion-pill-item:hover{background:transparent}
+.pron-sound-row>.pron-moving-surface{z-index:-1;inset:0}
+.pron-stage.motion-pill-item{display:grid;position:relative;isolation:isolate}
+.pron-stage.motion-pill-item.is-active{background:transparent;border-color:var(--pron-line)}
+.pron-stage.motion-pill-item>:not(.motion-pill-indicator){position:relative;z-index:1}
+.pron-stage.motion-pill-item>.motion-pill-indicator{display:block;inset:0}
+.pron-passage-select{width:min(170px,50%)}
+.video-filter-card.motion-pill-item{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.video-filter-card.motion-pill-item.is-selected{background:transparent;border-color:transparent}
+.video-filter-card>.video-filter-moving{inset:0;z-index:3;background:transparent;border:2px solid var(--color-primary);box-shadow:none}
+.voice-library-row>.voice-library-moving{inset:3px 0;z-index:-1}
+@media(prefers-reduced-motion:reduce){.motion-pill-indicator{transition:none!important}}

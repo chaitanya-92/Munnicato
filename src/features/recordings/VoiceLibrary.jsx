@@ -2,7 +2,7 @@ import SelectControl from '../../components/ui/SelectControl.jsx';
 import { RECORDING_SORT_OPTIONS, sortRecordings } from '../../config/recordingFilters.js';
 import VideoSessionMenu from './VideoSessionMenu.jsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   AudioLines,
   Mic2,
@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import Heading from '../../components/Heading.jsx';
 import RecordingMedia from '../../components/RecordingMedia.jsx';
-import { AnimatedTabs } from '../../components/motion/PremiumMotion.jsx';
+import { AnimatedTabs, SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import { clock } from '../../lib/format.js';
 import { getPlaybackPosition } from '../../lib/mediaWorkspace.js';
 
@@ -26,13 +26,7 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete }) {
       layoutId={reduced ? undefined : 'recording-review-' + record.id}
       transition={{ duration: reduced ? 0 : 0.22 }}
     >
-      {active && (
-        <motion.div
-          className="voice-library-selection"
-          layoutId={reduced ? undefined : 'voice-library-selection'}
-          transition={reduced ? { duration: 0 } : { duration: 0.22 }}
-        />
-      )}
+      <SlidingIndicator active={active} rounded={false} radius={9} className="voice-library-moving"/>
       <button
         className="btn btn-ghost btn-square btn-sm voice-row-play"
         type="button"
@@ -77,6 +71,7 @@ export default function VoiceLibrary({
   activeReviewId,
 }) {
   const [selectedId, setSelectedId] = useState(null);
+  const listGroupId=React.useId();
   const [sort, setSort] = useState('newest');
   const [playRequest, setPlayRequest] = useState({ id: null, nonce: 0 });
   const [expanded, setExpanded] = useState(false);
@@ -173,7 +168,7 @@ export default function VoiceLibrary({
               ))}
             </div>
           ) : sorted.length ? (
-            <div className="voice-library-list">
+            <LayoutGroup id={listGroupId}><motion.div layoutScroll className="voice-library-list">
               {sorted.slice(0, visibleCount).map((record) => (
                 <RecordingRow
                   key={record.id}
@@ -185,7 +180,7 @@ export default function VoiceLibrary({
                   onDelete={onDelete}
                 />
               ))}
-            </div>
+            </motion.div></LayoutGroup>
           ) : (
             <div className="voice-library-empty">
               <AudioLines size={28} />

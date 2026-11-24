@@ -1,3 +1,6 @@
+import { LayoutGroup } from 'motion/react';
+import { SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
+import SelectControl from '../../components/ui/SelectControl.jsx';
 import React from 'react';
 import { Check, ChevronRight, Pause, Play, Volume2 } from 'lucide-react';
 import {
@@ -16,6 +19,8 @@ export default function PracticeSession({
   onBeforeRecord,
 }) {
   const timer = usePracticeTimer();
+  const groupId=React.useId();
+  const [hovered,setHovered]=React.useState(null);
   const [passageId, setPassageId] = React.useState(PRONUNCIATION_PASSAGES[0].id);
   const passage = PRONUNCIATION_PASSAGES.find((item) => item.id === passageId);
   const [completed, setCompleted] = React.useState([]);
@@ -42,15 +47,18 @@ export default function PracticeSession({
         </button>
         <span className="pron-muted">{completed.length}/5 steps</span>
       </div>
-      <div className="pron-stage-list" aria-label="Practice steps">
+      <LayoutGroup id={groupId+"-steps"}><div className="pron-stage-list" aria-label="Practice steps" onPointerLeave={()=>setHovered(null)}>
         {PRACTICE_STAGES.map((stage, index) => (
           <button
             key={stage.id}
             type="button"
-            className={'pron-stage' + (timer.index === index ? ' is-active' : '')}
+            className={'pron-stage motion-pill-item' + (timer.index === index ? ' is-active' : '')}
             aria-pressed={timer.index === index}
+            onPointerEnter={e=>{if(e.pointerType!=='touch')setHovered(index);}}
+            onFocus={()=>setHovered(index)} onBlur={()=>setHovered(null)}
             onClick={() => timer.select(index)}
           >
+            <SlidingIndicator active={timer.index===index} hovered={hovered===index} rounded={false} radius={8}/>
             <span>
               {completed.includes(stage.id) ? (
                 <Check size={14} />
@@ -61,7 +69,7 @@ export default function PracticeSession({
             <strong>{stage.title}</strong>
           </button>
         ))}
-      </div>
+      </div></LayoutGroup>
       <div className="pron-stage-work">
         <div>
           <h3>{timer.stage.title}</h3>
@@ -124,18 +132,7 @@ export default function PracticeSession({
       <div className="pron-reading">
         <div className="pron-panel-heading">
           <h3>Read aloud & record</h3>
-          <select
-            className="select select-sm"
-            aria-label="Reading passage"
-            value={passageId}
-            onChange={(event) => setPassageId(event.target.value)}
-          >
-            {PRONUNCIATION_PASSAGES.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.title}
-              </option>
-            ))}
-          </select>
+          <SelectControl className="pron-passage-select" size="small" label="Reading passage" value={passageId} onChange={setPassageId} options={PRONUNCIATION_PASSAGES.map(item=>({value:item.id,label:item.title}))}/>
         </div>
         <p>{passage.text}</p>
         <div className="pron-device-actions">

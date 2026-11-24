@@ -1,9 +1,10 @@
+import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 import EverydayQuestionLibrary from '../features/question-academy/EverydayQuestionLibrary.jsx';
 import { EVERYDAY_QUESTIONS } from '../config/everydayQuestions.js';
 import '../styles/question-coaching-premium.css';
 import QuestionWall from '../features/question-academy/QuestionWall.jsx';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
 import { BookOpen, History, Info, X } from 'lucide-react';
 import { getDailyAcademyQuestion } from '../config/questionAcademy.js';
 import useDailyLearning from '../hooks/useDailyLearning.js';
@@ -15,7 +16,6 @@ import useDailyQuestionQueue from '../features/question-academy/useDailyQuestion
 import { cachedDraft, safeDraftKey } from '../features/question-academy/questionUtils.js';
 
 const TABS = ['Everyday Questions', 'Question Tenses', 'Today', 'Question Library', 'Grammar Book', 'Revision'];
-const SPRING = { type: 'spring', stiffness: 420, damping: 36 };
 
 /**
  * Academy orchestration only. Search, pagination, imports and question-card
@@ -162,26 +162,7 @@ export default function QuestionsView({
           </div>
         </header>
 
-        <nav className="academy-tabs" aria-label="Question Academy views">
-          {TABS.map((name) => (
-            <button
-              key={name}
-              type="button"
-              className={tab === name ? 'is-active' : ''}
-              aria-current={tab === name ? 'page' : undefined}
-              onClick={() => setTab(name)}
-            >
-              {tab === name && (
-                <motion.span
-                  layoutId="academy-active-tab"
-                  className="academy-tab-indicator"
-                  transition={reduced ? { duration: 0 } : SPRING}
-                />
-              )}
-              <span>{name}</span>
-            </button>
-          ))}
-        </nav>
+        <AnimatedNavGroup className="academy-tabs" ariaLabel="Question Academy views" items={TABS.map(value=>({value,label:value}))} value={tab} onChange={setTab} activeClassName="is-active" rounded={false} scroll/>
         {!connected && (
           <div className="academy-status-note" role="status">
             <Info size={15} />

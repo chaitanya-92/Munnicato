@@ -61,6 +61,7 @@ export function AnimatedNavGroup({
   namespace,
   activeClassName = '',
   scroll = false,
+  heading,
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
@@ -74,6 +75,7 @@ export function AnimatedNavGroup({
         role={role === 'navigation' ? undefined : role}
         onPointerLeave={() => setHovered(null)}
       >
+        {heading}
         {items.map(({ value: key, label, icon: Icon, disabled = false }) => {
           const selected = value === key;
           return (

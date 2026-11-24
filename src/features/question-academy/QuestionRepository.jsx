@@ -1,7 +1,8 @@
+import { AnimatedNavGroup, AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import SelectControl from '../../components/ui/SelectControl.jsx';
 import FormField from '../../components/ui/FormField.jsx';
 import React, { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { ChevronLeft, ChevronRight, CircleHelp, Plus, Search, UploadCloud, X } from 'lucide-react';
 import {
   getQuestionCollections,
@@ -12,7 +13,6 @@ import QuestionResultCard from './QuestionResultCard.jsx';
 import { BLANK, parseQuestionsFile } from './questionUtils.js';
 
 const PER_PAGE = 9;
-const SPRING = { type: 'spring', stiffness: 420, damping: 36 };
 const CATEGORIES = [
   'All Questions',
   'Daily Communication Challenges',
@@ -268,48 +268,10 @@ function QuestionRepository({
             </button>
           )}
         </label>
-        <div className="academy-difficulties" role="group" aria-label="Difficulty">
-          {QUESTION_DIFFICULTIES.map((level) => (
-            <button
-              key={level}
-              type="button"
-              className={difficulty === level ? 'is-active' : ''}
-              aria-pressed={difficulty === level}
-              onClick={() => setDifficulty(level)}
-            >
-              {difficulty === level && (
-                <motion.span
-                  layoutId="academy-difficulty"
-                  transition={reduced ? { duration: 0 } : SPRING}
-                />
-              )}
-              <strong>{level}</strong>
-            </button>
-          ))}
-        </div>
+        <AnimatedSegmentedControl className="academy-difficulties" ariaLabel="Difficulty" items={QUESTION_DIFFICULTIES.map(value=>({value,label:value}))} value={difficulty} onChange={setDifficulty} activeClassName="is-active" rounded={false} scroll/>
       </div>
       <div className="academy-repository-grid">
-        <aside className="academy-collections" aria-label="Question collections">
-          <span className="academy-rail-label">COLLECTIONS</span>
-          {CATEGORIES.map((name) => (
-            <button
-              key={name}
-              type="button"
-              className={collection === name ? 'is-current' : ''}
-              onClick={() => setCollection(name)}
-              aria-current={collection === name ? 'true' : undefined}
-            >
-              {collection === name && (
-                <motion.span
-                  className="academy-collection-active"
-                  layoutId="academy-collection-pill"
-                  transition={reduced ? { duration: 0 } : SPRING}
-                />
-              )}
-              <span>{name}</span>
-            </button>
-          ))}
-        </aside>
+        <AnimatedNavGroup className="academy-collections" ariaLabel="Question collections" heading={<span className="academy-rail-label">COLLECTIONS</span>} items={CATEGORIES.map(value=>({value,label:value}))} value={collection} onChange={setCollection} rounded={false} scroll/>
         <div className="academy-results">
           {loading ? (
             <div className="academy-loading">
