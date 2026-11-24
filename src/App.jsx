@@ -51,7 +51,7 @@ export default function App() {
     [voiceBusy, setVoiceBusy] = useState(false),
     [search, setSearch] = useState(''),
     [error, setError] = useState(''),
-    [message, setMessage] = useState(''),
+    [message, setMessage] = useState('');
   const { status, setStatus, records, setRecords, loadingRecords, libraryError, selected, setSelected, pendingDelete, setPendingDelete, editingRecord, setEditingRecord, deleting, deleteError, setDeleteError, load, refreshRecords, editSavedRecording, saveRecordingDetails, remove, confirmDelete, invalidateLibrary } = useRecordingLibrary({ setError, setMessage });
   const { learningSettings, learningDraft, setLearningDraft, nudgeSuppressed, setNudgeSuppressed, learningSettingsLoading, learningSettingsSaving, learningSettingsError, setLearningSettingsError, previewNudgeVersion, setPreviewNudgeVersion, learningPreviewSettings, setLearningPreviewSettings, saveLearningSettings } = useLearningPreferences({ status, tooltipDraft, tooltipEnabled, setTooltipEnabled, browserPrefsDirty, commitBrowserPrefs, setMessage });
   const { aiConsent, setAiConsent, mode, setMode, topic, setTopic, duration, phase, stream, seconds, videoBlob, exportKind, editing, setEditing, saving, uploadFailure, cameras, mics, cameraId, setCameraId, micId, setMicId, cameraBusy, player, videoUrl, audioUrl, chosen, release, openCamera, finish, start, retake, save, applyVideoEdit } = useVideoStudio({ status, view, speakingTopic, setError, setMessage, onSaved: (saved) => { setRecords((items) => [saved, ...items]); setSelected(saved); setSpeakingTopic(null); }, onNavigate: (target) => navigate(target, true) });
