@@ -1,7 +1,8 @@
+import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React from 'react';
 import { LayoutGroup } from 'motion/react';
 import { AnimatedNavGroup, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
-import DaisySelect from '../components/DaisySelect.jsx';
+import DaisySelect from '../components/ui/SelectControl.jsx';
 import {
   Bell,
   BellOff,
@@ -26,7 +27,7 @@ import {
 
 import AppearanceSettings from '../features/settings/AppearanceSettings.jsx';
 import AccountSettings from '../features/settings/AccountSettings.jsx';
-import SettingToggle from '../features/settings/SettingToggle.jsx';
+import SettingToggle from '../components/ui/ToggleField.jsx';
 
 export default function SettingsView({
   settings,
@@ -333,19 +334,7 @@ export default function SettingsView({
             >
               Discard changes
             </button>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm settings-save-button"
-              disabled={loading || saving || (cloudDirty && !status?.connected)}
-              onClick={async () => { setSaved(false); const ok = await onSave(); if (ok === true) setSaved(true); }}
-            >
-              {saving ? (
-                <span className="loading loading-spinner loading-xs" aria-hidden="true" />
-              ) : (
-                <Check size={15} aria-hidden="true" />
-              )}
-              {saving ? 'Saving…' : 'Save settings'}
-            </button>
+            <AsyncButton className="btn btn-primary btn-sm settings-save-button" disabled={loading||(cloudDirty&&!status?.connected)} pending={saving} pendingLabel="Saving…" icon={Check} onClick={async()=>{setSaved(false);const ok=await onSave();if(ok===true)setSaved(true);}}>Save settings</AsyncButton>
           </div>
         </footer>
       )}

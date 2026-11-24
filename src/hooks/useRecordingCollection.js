@@ -1,3 +1,4 @@
+import { RECORDING_PAGE_SIZE } from '../config/recordingFilters.js';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { totalScore } from '../lib/format.js';
 const EMPTY = Object.freeze([]);
@@ -12,7 +13,7 @@ export function indexRecordings(records) {
   }));
 }
 export default function useRecordingCollection(records, view, search) {
-  const [visibleCount, setVisibleCount] = useState(12);
+  const [visibleCount, setVisibleCount] = useState(RECORDING_PAGE_SIZE);
   const deferredSearch = useDeferredValue(search);
   const isLibrary = view === 'recordings' || view === 'audio-recordings';
   const pageRecords = useMemo(

@@ -1,3 +1,5 @@
+import ConsentField from '../components/ui/ConsentField.jsx';
+import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
@@ -390,25 +392,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                   >
                     <RotateCcw size={16} aria-hidden="true" /> Retake
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-primary voice-capsule-save"
-                    disabled={saving || uploadSucceeded || !connected || !audioBlob}
-                    onClick={save}
-                  >
-                    {saving ? (
-                      <span className="loading loading-spinner loading-xs" />
-                    ) : uploadSucceeded ? (
-                      <CheckCircle2 size={17} aria-hidden="true" />
-                    ) : (
-                      <CloudUpload size={17} aria-hidden="true" />
-                    )}
-                    {uploadSucceeded
-                      ? 'Saved to Google Drive'
-                      : saving
-                        ? 'Uploading…'
-                        : 'Save to Google Drive'}
-                  </button>
+                  <AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob} pending={saving} pendingLabel="Uploading…" icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>
                 </div>
               </motion.div>
             )}
@@ -416,18 +400,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
         </div>
 
         <footer className="voice-capsule-footer">
-          <label className="voice-capsule-consent">
-            <input
-              type="checkbox"
-              className="checkbox checkbox-primary checkbox-sm"
-              checked={aiConsent}
-              onChange={(event) => setAiConsent(event.target.checked)}
-            />
-            <span>
-              <strong>Optional AI transcription & feedback</strong>
-              <small>Allow audio analysis when you save this recording.</small>
-            </span>
-          </label>
+          <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded} title="Optional AI transcription & feedback" description="Allow audio analysis when you save this recording."/>
           <span className="voice-capsule-privacy">
             <ShieldCheck size={15} aria-hidden="true" /> Private until you save
           </span>

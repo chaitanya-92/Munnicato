@@ -1,3 +1,4 @@
+import { preferredRecorderMime } from '../lib/mediaTracks.js';
 import { useEffect, useRef, useState } from 'react';
 import { PRACTICE_MODES } from '../config/practice.js';
 import {
@@ -152,8 +153,8 @@ export default function useVideoStudio({
       setVideoBlob(null);
       setAudioBlob(null);
       setExportKind('video');
-      const vm = VIDEO_CAPTURE_MIMES.find((type) => MediaRecorder.isTypeSupported(type));
-      const am = AUDIO_CAPTURE_MIMES.find((type) => MediaRecorder.isTypeSupported(type));
+      const vm = preferredRecorderMime(VIDEO_CAPTURE_MIMES);
+      const am = preferredRecorderMime(AUDIO_CAPTURE_MIMES);
       const vr = new MediaRecorder(
         media.current,
         vm ? { mimeType: vm, videoBitsPerSecond: VIDEO_BITS_PER_SECOND } : {},

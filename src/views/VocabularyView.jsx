@@ -1,3 +1,5 @@
+import { DELIVERY, DELIVERY_OPTIONS } from '../config/speechDelivery.js';
+import useVocabularySpeech from '../features/vocabulary/useVocabularySpeech.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   BookOpen,
@@ -16,10 +18,10 @@ const VocabularyInfiniteMenu = React.lazy(
 );
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { AnimatedSegmentedControl, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
-import DaisySelect from '../components/DaisySelect.jsx';
+import DaisySelect from '../components/ui/SelectControl.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
-import { isGoogleEnglishVoice, recommendedGoogleVoice } from '../lib/googleVoices.js';
+import { storePreference } from '../lib/browserStorage.js';
 import { WORDS } from '../config/dailyLearning.js';
 import {
   readVocabularyDeck,
@@ -28,31 +30,6 @@ import {
   replaceVocabularyCards,
 } from '../lib/vocabularyDeck.js';
 
-const DELIVERY_OPTIONS = [
-  { value: 'natural', label: 'Natural · balanced' },
-  { value: 'clear', label: 'Clear · slower' },
-  { value: 'expressive', label: 'Expressive · lively' },
-];
-const DELIVERY = {
-  natural: { rate: 0.92, pitch: 1 },
-  clear: { rate: 0.8, pitch: 1 },
-  expressive: { rate: 1.02, pitch: 1.06 },
-};
-
-function readPreference(key, fallback) {
-  try {
-    return window.localStorage.getItem(key) || fallback;
-  } catch {
-    return fallback;
-  }
-}
-function storePreference(key, value) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    // Browser-only enhancement, never an API request.
-  }
-}
 export default function VocabularyView({ connected, onPractice }) {
   const { date, state, saving, loading, error, save } = useDailyLearning(connected);
   const [deck, setDeck] = useState(() => readVocabularyDeck(date));
@@ -60,35 +37,10 @@ export default function VocabularyView({ connected, onPractice }) {
   const [wheelOpen, setWheelOpen] = useState(false);
   const [selectedWord, setSelectedWord] = useState(null);
   const reduced = useReducedMotion();
-  const [voices, setVoices] = useState([]);
-  const [voiceUri, setVoiceUri] = useState(() =>
-    readPreference('munnicato-pronunciation-voice', 'auto'),
-  );
-  const [delivery, setDelivery] = useState(() =>
-    readPreference('munnicato-pronunciation-delivery', 'natural'),
-  );
-  const [pronunciationError, setPronunciationError] = useState('');
+  const {voices,voiceUri,setVoiceUri,delivery,setDelivery,pronunciationError,speak}=useVocabularySpeech();
   const [changingWord, setChangingWord] = useState(null);
 
   useEffect(() => setDeck(readVocabularyDeck(date)), [date]);
-  useEffect(() => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
-    const synth = window.speechSynthesis;
-    const refresh = () => {
-      const english = synth
-        .getVoices()
-        .filter(isGoogleEnglishVoice)
-        .sort((a, b) => a.name.localeCompare(b.name));
-      setVoices(english);
-    };
-    refresh();
-    synth.addEventListener?.('voiceschanged', refresh);
-    return () => {
-      synth.removeEventListener?.('voiceschanged', refresh);
-      synth.cancel();
-    };
-  }, []);
-
   const words = useMemo(
     () => deck.cards.map((name) => WORDS.find(({ word }) => word === name)).filter(Boolean),
     [deck],
@@ -123,41 +75,6 @@ export default function VocabularyView({ connected, onPractice }) {
     }
     updateDeck({ ...deck, cards: nextCards });
     setWheelOpen(false);
-  };
-
-  const speak = (text) => {
-    if (!voices.length) {
-      setPronunciationError(
-        'No Google English voice is available. Try Chrome with Google speech voices enabled.',
-      );
-      return;
-    }
-    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
-      setPronunciationError('Speech playback is not supported by this browser.');
-      return;
-    }
-    setPronunciationError('');
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utterance = new window.SpeechSynthesisUtterance(text);
-    const selected =
-      voices.find((voice) => voice.voiceURI === voiceUri) || recommendedGoogleVoice(voices);
-    if (!selected) {
-      setPronunciationError('No Google English voice is available in this browser.');
-      return;
-    }
-    utterance.voice = selected;
-    utterance.lang = selected.lang;
-    const profile = DELIVERY[delivery] || DELIVERY.natural;
-    utterance.rate = profile.rate;
-    utterance.pitch = profile.pitch;
-    utterance.volume = 1;
-    utterance.onerror = (event) => {
-      if (event.error !== 'canceled' && event.error !== 'interrupted') {
-        setPronunciationError('Unable to play this voice. Try another installed voice.');
-      }
-    };
-    synth.speak(utterance);
   };
 
   const voiceOptions = [

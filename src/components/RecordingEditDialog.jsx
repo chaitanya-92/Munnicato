@@ -1,3 +1,5 @@
+import AsyncButton from './ui/AsyncButton.jsx';
+import InlineError from './ui/InlineError.jsx';
 import React, { useState } from 'react';
 import { FilePenLine, AlertTriangle, X, Check, RotateCcw } from 'lucide-react';
 import AppModal from './AppModal.jsx';
@@ -105,11 +107,7 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
           <div className="recording-edit-info">
             The original recording, practice prompt and AI feedback will not change.
           </div>
-          {error && (
-            <div className="recording-edit-error" role="alert">
-              {error}
-            </div>
-          )}
+          <InlineError message={error} className="recording-edit-error"/>
           <div className="recording-edit-actions">
             <button
               type="button"
@@ -119,18 +117,7 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              className="btn btn-primary btn-sm"
-              disabled={!valid || !dirty || saving}
-            >
-              {saving ? (
-                <span className="loading loading-spinner loading-xs" />
-              ) : (
-                <Check size={15} />
-              )}
-              {saving ? 'Saving…' : 'Save changes'}
-            </button>
+            <AsyncButton type="submit" className="btn btn-primary btn-sm" disabled={!valid||!dirty} pending={saving} pendingLabel="Saving…" icon={Check}>Save changes</AsyncButton>
           </div>
         </form>
       </AppModal>

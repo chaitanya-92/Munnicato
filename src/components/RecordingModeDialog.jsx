@@ -1,3 +1,4 @@
+import DialogHeader from './ui/DialogHeader.jsx';
 import React from 'react';
 import { Video, Mic, X, ArrowRight } from 'lucide-react';
 import AppModal from './AppModal.jsx';
@@ -21,26 +22,7 @@ const MODES = [
 export default function RecordingModeDialog({ exercise, onChoose, onClose }) {
   return (
     <AppModal label="Choose recording format" onClose={onClose} className="max-w-lg p-5">
-      <header className="mb-4 flex items-start justify-between gap-3">
-        <div>
-          <h2 className="text-base font-semibold">How would you like to practice?</h2>
-          <p className="mt-1 text-xs text-base-content/55">
-            {exercise?.speakingTopic
-              ? 'Choose video or voice. Your speaking topic will follow you into the recorder.'
-              : exercise?.prompt
-                ? 'Choose video or voice. Your selected exercise will carry over.'
-                : 'Choose video or voice to start a new recording.'}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm btn-square shrink-0"
-          aria-label="Close recording choices"
-          onClick={onClose}
-        >
-          <X size={17} />
-        </button>
-      </header>
+      <DialogHeader className="mb-4 flex items-start justify-between gap-3" title="How would you like to practice?" description={exercise?.speakingTopic?'Choose video or voice. Your speaking topic will follow you into the recorder.':exercise?.prompt?'Choose video or voice. Your selected exercise will carry over.':'Choose video or voice to start a new recording.'} onClose={onClose} closeLabel="Close recording choices"/>
       {exercise?.speakingTopic && (
         <p className="mb-4 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm leading-5">
           <span className="font-semibold text-primary">Five-minute topic:</span>{' '}

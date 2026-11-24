@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {preferredRecorderMime,stopTracks} from '../src/lib/mediaTracks.js';import {RECORDING_PAGE_SIZE,sortRecordings} from '../src/config/recordingFilters.js';
+test('capture format preference stays ordered and gracefully handles unsupported browsers',()=>{assert.equal(preferredRecorderMime(['a','b','c'],{isTypeSupported:x=>x!=='a'}),'b');assert.equal(preferredRecorderMime(['a'],null),undefined);});
+test('release only the tracks in the provided stream',()=>{let stopped=0;stopTracks({getTracks:()=>[{stop:()=>stopped++},{stop:()=>stopped++}]});stopTracks(null);assert.equal(stopped,2);});
+test('recording sorting preserves input and common page size',()=>{const input=[{title:'B',duration:1},{title:'A',duration:2}];assert.deepEqual(sortRecordings(input,'title').map(x=>x.title),['A','B']);assert.equal(input[0].title,'B');assert.equal(RECORDING_PAGE_SIZE,12);});

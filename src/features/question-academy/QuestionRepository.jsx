@@ -1,3 +1,5 @@
+import ProductLoader from '../../components/ui/ProductLoader.jsx';
+import SearchField from '../../components/ui/SearchField.jsx';
 import { AnimatedNavGroup, AnimatedSegmentedControl } from '../../components/motion/PremiumMotion.jsx';
 import SelectControl from '../../components/ui/SelectControl.jsx';
 import FormField from '../../components/ui/FormField.jsx';
@@ -253,30 +255,14 @@ function QuestionRepository({
         </form>
       )}
       <div className="academy-filters">
-        <label className="academy-search">
-          <Search size={17} />
-          <input
-            type="search"
-            aria-label="Search question repository"
-            placeholder="Search by question, grammar, topic or source…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {query && (
-            <button type="button" aria-label="Clear search" onClick={() => setQuery('')}>
-              <X size={15} />
-            </button>
-          )}
-        </label>
+        <SearchField className="academy-search" iconSize={17} label="Search question repository" placeholder="Search by question, grammar, topic or source…" value={query} onChange={setQuery}/>
         <AnimatedSegmentedControl className="academy-difficulties" ariaLabel="Difficulty" items={QUESTION_DIFFICULTIES.map(value=>({value,label:value}))} value={difficulty} onChange={setDifficulty} activeClassName="is-active" rounded={false} scroll/>
       </div>
       <div className="academy-repository-grid">
         <AnimatedNavGroup className="academy-collections" ariaLabel="Question collections" heading={<span className="academy-rail-label">COLLECTIONS</span>} items={CATEGORIES.map(value=>({value,label:value}))} value={collection} onChange={setCollection} rounded={false} scroll/>
         <div className="academy-results">
           {loading ? (
-            <div className="academy-loading">
-              <span className="loading loading-spinner loading-md" /> Loading your questions…
-            </div>
+            <div className="academy-loading"><ProductLoader variant="inline" label="Loading your questions"/></div>
           ) : paged.length ? (
             <div className="academy-results-list academy-scroll">
               <AnimatePresence initial={false}>

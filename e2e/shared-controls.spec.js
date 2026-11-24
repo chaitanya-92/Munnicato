@@ -66,3 +66,19 @@ test('reduced motion keeps dropdown selection functional',async({page})=>{
  await page.getByRole('option',{name:'Oldest'}).click();
  await expect(trigger).toContainText('Oldest');
 });
+
+for(const [route,label,clearLabel] of [
+ ['recordings','Search recordings','Clear search'],
+ ['audio-recordings','Search recordings','Clear search'],
+ ['questions','Search everyday questions','Clear question search'],
+ ['coach','Search coaching exercises','Clear exercise search'],
+ ['speaking-topics','Search speaking topics','Clear search'],
+]) test('common search clears and restores focus on '+route,async({page})=>{
+ await session(page);await page.goto('/#'+route);
+ const input=page.getByRole('searchbox',{name:label});
+ await input.fill('example');
+ const clear=page.locator('.muni-search-field').filter({has:input}).getByRole('button',{name:clearLabel,exact:true});
+ await clear.click();
+ await expect(input).toHaveValue('');
+ await expect(input).toBeFocused();
+});

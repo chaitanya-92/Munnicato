@@ -1,0 +1,24 @@
+# Shared component system
+
+Use the existing components before building new feature-local controls.
+
+| Need | Source |
+| --- | --- |
+| Controlled searchable text | components/ui/SearchField.jsx |
+| Select / dropdown | components/ui/SelectControl.jsx |
+| Contextual menu | components/ui/ActionMenu.jsx |
+| Form field layout | components/ui/FormField.jsx |
+| Toggle and optional consent | components/ui/ToggleField.jsx, ConsentField.jsx |
+| Pending action | components/ui/AsyncButton.jsx |
+| Loading | components/ui/ProductLoader.jsx, components/RecordingsSkeleton.jsx |
+| Empty / error | components/ui/EmptyState.jsx, InlineError.jsx |
+| Dialog / header | components/AppModal.jsx, components/ui/DialogHeader.jsx |
+| Pagination | components/ui/LoadMore.jsx |
+| Sliding selection | components/motion/PremiumMotion.jsx |
+| Recording navigation, search, sort, refresh, stats | features/recordings/RecordingLibrary*.jsx |
+
+Keep UI primitives controlled; callers own API operations, error handling, permissions and persistence. Do not put feature-specific upload logic into general buttons or dialogs. Use named imports directly, not a global barrel that eagerly loads unrelated media components. Shared visual tokens live in shared-controls.css and shared-motion.css. Page-specific composition stays within views/features. Compatibility exports can delegate to the canonical component until all legacy imports are removed.
+
+Media capture preserves separate stream owners and format preferences. mediaTracks.js provides only shared operations, not a second recorder or stream. Use RECORDING_PAGE_SIZE for recording library pagination.
+
+Validation: npm test, npm run build, npm run test:e2e. Browser tests should cover keyboard, reduced motion, narrow viewports, recording permission, review/edit/delete, and real persistence where configured.
