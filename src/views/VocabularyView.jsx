@@ -14,6 +14,8 @@ import {
 const VocabularyInfiniteMenu = React.lazy(
   () => import('../components/reactbits/VocabularyInfiniteMenu.jsx'),
 );
+import { motion, useReducedMotion } from 'motion/react';
+import { AnimatedSegmentedControl } from '../components/motion/PremiumMotion.jsx';
 import DaisySelect from '../components/DaisySelect.jsx';
 import useDailyLearning from '../hooks/useDailyLearning.js';
 import { isWordPracticed, updateWordPractice } from '../lib/vocabularyProgress.js';
@@ -56,6 +58,8 @@ export default function VocabularyView({ connected, onPractice }) {
   const [deck, setDeck] = useState(() => readVocabularyDeck(date));
   const [practiceSentence, setPracticeSentence] = useState('');
   const [wheelOpen, setWheelOpen] = useState(false);
+  const [selectedWord, setSelectedWord] = useState(null);
+  const reduced = useReducedMotion();
   const [voices, setVoices] = useState([]);
   const [voiceUri, setVoiceUri] = useState(() =>
     readPreference('munnicato-pronunciation-voice', 'auto'),
@@ -89,6 +93,7 @@ export default function VocabularyView({ connected, onPractice }) {
     () => deck.cards.map((name) => WORDS.find(({ word }) => word === name)).filter(Boolean),
     [deck],
   );
+  const focused = words.find(w => w.word === selectedWord) || words[0];
   const completed = words.filter(({ word }) => isWordPracticed(state.practicedWords, word)).length;
 
   const changePractice = async (word, alreadyPracticed) => {
@@ -202,6 +207,7 @@ export default function VocabularyView({ connected, onPractice }) {
           </button>
         </div>
       </header>
+      <div className="vocabulary-learning-journey"><div><span className="premium-kicker">01 · DISCOVER</span><strong>Choose a word</strong></div><div><span className="premium-kicker">02 · UNDERSTAND</span><strong>Listen and explore</strong></div><div><span className="premium-kicker">03 · APPLY</span><strong>Speak in context</strong></div><div className="vocabulary-confirmed-progress"><strong>{loading ? 'Loading progress…' : completed + ' / 3 practiced'}</strong><progress className="progress progress-primary" max={3} value={loading ? 0 : completed} aria-label="Saved practice progress"/></div></div>
       {wheelOpen && (
         <div id="vocabulary-word-wheel">
           <React.Suspense
@@ -250,15 +256,7 @@ export default function VocabularyView({ connected, onPractice }) {
           </label>
           <label className="flex flex-col gap-1.5 text-xs font-medium min-w-0">
             Delivery
-            <DaisySelect
-              label="Pronunciation delivery"
-              value={DELIVERY[delivery] ? delivery : 'natural'}
-              onChange={(value) => {
-                setDelivery(value);
-                storePreference('munnicato-pronunciation-delivery', value);
-              }}
-              options={DELIVERY_OPTIONS}
-            />
+            <AnimatedSegmentedControl ariaLabel="Pronunciation delivery" items={DELIVERY_OPTIONS.map(option => ({...option,label:option.label.split(' · ')[0]}))} value={DELIVERY[delivery] ? delivery : 'natural'} onChange={value => { setDelivery(value); storePreference('munnicato-pronunciation-delivery', value); }} itemClassName="btn btn-sm" rounded={false}/>
           </label>
         </div>
         {!voices.length && (
@@ -288,11 +286,9 @@ export default function VocabularyView({ connected, onPractice }) {
           const done = isWordPracticed(state.practicedWords, word.word);
           return (
             <div key={index} className="vocabulary-stack" style={{ '--card-index': index }}>
-              <div className="vocabulary-stack-back vocabulary-stack-back-two" aria-hidden="true" />
-              <div className="vocabulary-stack-back vocabulary-stack-back-one" aria-hidden="true" />
               <article
                 key={word.word}
-                className="card vocabulary-stack-card vocabulary-card-flip bg-base-100 border border-base-300 p-4 space-y-3"
+                className={"card vocabulary-stack-card bg-base-100 border border-base-300 p-4 space-y-3" + (focused?.word === word.word ? " is-focused-word" : "")}
               >
                 <div className="flex items-center justify-between gap-2">
                   <BookOpen size={17} className="text-primary" aria-hidden="true" />
@@ -306,6 +302,7 @@ export default function VocabularyView({ connected, onPractice }) {
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold">{word.word}</h2>
+                  <button type="button" className="btn btn-ghost btn-xs" aria-pressed={focused?.word === word.word} onClick={() => setSelectedWord(word.word)}>Explore word <ArrowRight size={13}/></button>
                   <p className="text-sm text-base-content/75 mt-1">{word.meaning}</p>
                 </div>
                 <div className="vocabulary-example rounded-lg bg-base-200 p-3 text-sm italic">
@@ -322,16 +319,16 @@ export default function VocabularyView({ connected, onPractice }) {
                   >
                     <Volume2 size={15} aria-hidden="true" /> Hear
                   </button>
-                  <button
+                  {connected && <button
                     type="button"
-                    disabled={saving || loading || Boolean(changingWord) || !connected}
+                    disabled={saving || loading || Boolean(changingWord)}
                     onClick={() => changePractice(word.word, done)}
                     aria-label={(done ? 'Undo practice for ' : 'Mark practiced ') + word.word}
                     className={'btn btn-sm ' + (done ? 'btn-outline' : 'btn-primary')}
                   >
                     <Check size={14} aria-hidden="true" />
-                    {done ? 'Undo' : 'Mark practiced'}
-                  </button>
+                    {changingWord === word.word ? 'Saving…' : done ? 'Undo' : 'Mark practiced'}
+                  </button>}
                   {done && (
                     <button
                       type="button"
@@ -350,8 +347,9 @@ export default function VocabularyView({ connected, onPractice }) {
           );
         })}
       </div>
-      <section className="card bg-base-100 border border-base-300 p-4 space-y-3 ui-reveal">
-        <h2 className="font-semibold text-sm">Make your own sentence</h2>
+      {focused && <motion.section key={focused.word} initial={reduced ? false : {opacity:0,y:5}} animate={{opacity:1,y:0}} transition={{duration:reduced ? 0 : .2}} className="vocabulary-focus-panel"><div><span className="premium-kicker">UNDERSTAND · FOCUSED WORD</span><h2>{focused.word}</h2><p>{focused.meaning}</p></div><div><p>“{focused.example}”</p><p>{focused.prompt}</p><div className="flex flex-wrap gap-2"><button className="btn btn-outline btn-sm" disabled={!voices.length} onClick={() => speak(focused.example)}><Volume2 size={15}/> Hear example</button><button className="btn btn-primary btn-sm" onClick={() => onPractice({mode:'free',prompt:focused.prompt || focused.example,label:'Vocabulary · '+focused.word})}><Mic size={15}/> Speak this word</button></div></div></motion.section>}
+      <section className="card bg-base-100 border border-base-300 p-4 space-y-3">
+        <h2 className="font-semibold text-sm">Apply Your Learning</h2>
         <p className="text-xs text-base-content/65">
           Use at least one visible word in a clear sentence, then speak it aloud.
         </p>

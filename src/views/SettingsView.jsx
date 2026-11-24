@@ -1,6 +1,6 @@
 import React from 'react';
 import { LayoutGroup } from 'motion/react';
-import { AnimatedSegmentedControl, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
+import { AnimatedNavGroup, SlidingIndicator } from '../components/motion/PremiumMotion.jsx';
 import DaisySelect from '../components/DaisySelect.jsx';
 import {
   Bell,
@@ -57,6 +57,10 @@ export default function SettingsView({
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
   const [styleHover, setStyleHover] = React.useState(null);
+  const [category, setCategory] = React.useState('companion');
+  const [previewExpanded, setPreviewExpanded] = React.useState(false);
+  const [saved, setSaved] = React.useState(false);
+  React.useEffect(() => { if (focusTooltips) setCategory('appearance'); }, [focusTooltips]);
   React.useEffect(() => {
     if (!focusTooltips) return undefined;
     const frame = window.requestAnimationFrame(() => {
@@ -68,13 +72,13 @@ export default function SettingsView({
       onTooltipSectionFocused?.();
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [focusTooltips, onTooltipSectionFocused]);
+  }, [focusTooltips, onTooltipSectionFocused, category]);
 
   const cloudDirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
   const dirty = cloudDirty || tooltipEnabled !== savedTooltipEnabled || browserPrefsDirty;
   return (
     <section
-      className="settings-page max-w-4xl mx-auto pt-0 pb-0 mb-0 space-y-3"
+      className="settings-page max-w-6xl mx-auto pt-0 pb-0 mb-0 space-y-3"
       aria-label="Settings"
     >
       <header className="settings-page-header flex flex-wrap justify-between items-center gap-3">
@@ -93,18 +97,30 @@ export default function SettingsView({
         </div>
       )}
 
+      <div className="settings-control-grid">
+        <AnimatedNavGroup className="settings-category-rail" itemClassName="settings-category-button" ariaLabel="Settings categories" rounded={false} items={[
+          {value:'companion',label:'Learning Companion',icon:Bell},
+          {value:'content',label:'Learning content',icon:BookOpen},
+          {value:'practice',label:'Practice preferences',icon:Mic2},
+          {value:'appearance',label:'Workspace appearance',icon:Eye},
+          {value:'navigation',label:'Navigation and layout',icon:LayoutPanelTop},
+          {value:'account',label:'Account and integrations',icon:Settings2},
+        ]} value={category} onChange={setCategory}/>
+        <div className="settings-active-category">
+        {['companion','content','practice'].includes(category) && (
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4 ui-reveal">
         <div className="flex items-center gap-3">
           <span className="settings-section-icon">
             <Bell size={20} />
           </span>
           <div>
-            <h2 className="font-semibold text-base">Learning pop-ups</h2>
+            <h2 className="font-semibold text-base">{category === "content" ? "Learning content" : category === "practice" ? "Practice preferences" : "Learning Companion"}</h2>
             <p className="text-xs text-base-content/60 mt-1">
               Short vocabulary, phrase and question cards while you use Munnicato.
             </p>
           </div>
         </div>
+{category === "companion" && <>
         <SettingToggle
           label="Continuous learning pop-ups"
           description="Show a different bite-sized learning card automatically at your chosen frequency. Off by default."
@@ -113,6 +129,8 @@ export default function SettingsView({
           onChange={(value) => onChange({ enabled: value })}
           icon={settings.enabled ? Bell : BellOff}
         />
+</>}
+{category === "content" && <>
         <div className="grid gap-2 ui-cascade">
           <p className="text-xs font-bold uppercase tracking-wider text-base-content/55">
             What should appear?
@@ -154,6 +172,8 @@ export default function SettingsView({
             icon={MessageCircleQuestion}
           />
         </div>
+</>}
+{category === "companion" && <>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="text-xs flex flex-col gap-1.5">
             <span className="font-semibold flex items-center gap-1.5">
@@ -235,6 +255,8 @@ export default function SettingsView({
             </div>
           </LayoutGroup>
         </div>
+</>}
+{category === "practice" && <>
         <SettingToggle
           label="Pause during recordings"
           description="Keep practice distraction-free while recording, reviewing a take or uploading media."
@@ -243,12 +265,13 @@ export default function SettingsView({
           onChange={(value) => onChange({ pauseDuringRecording: value })}
           icon={Mic2}
         />
+</>}
         <div className="settings-footer-actions">
           <button
             type="button"
             className="btn btn-primary btn-sm"
             disabled={loading || saving}
-            onClick={() => onPreview(settings)}
+            onClick={() => setPreviewExpanded(v => !v)}
           >
             <BellRing size={15} /> Show sample pop-up
           </button>
@@ -261,6 +284,7 @@ export default function SettingsView({
             <RotateCcw size={14} /> Restore defaults
           </button>
         </div>
+        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card"><strong>Ask with intention</strong><p>What made you see it that way?</p><button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
         <p className="text-xs text-base-content/55 leading-5">
           These are in-app reminders, not browser notifications. Pop-ups never appear over dialogs
           and you can dismiss or switch them off at any time. Motion is reduced when your device
@@ -268,7 +292,9 @@ export default function SettingsView({
         </p>
       </div>
 
-      <AppearanceSettings
+        )}
+      {['appearance','navigation'].includes(category) && <AppearanceSettings
+        category={category}
         {...{
           theme,
           onThemeChange,
@@ -281,9 +307,10 @@ export default function SettingsView({
           tooltipEnabled,
           onTooltipChange,
         }}
-      />
-
-      <AccountSettings status={status} onSignOut={onSignOut} />
+      />}
+      {category === 'account' && <AccountSettings status={status} onSignOut={onSignOut} />}
+      </div></div>
+      {saved && !dirty && !saving && !error && <p className="premium-save-status" role="status"><Check size={15}/> Preferences saved</p>}
       {(dirty || saving) && (
         <footer className="settings-save-dock" aria-label="Unsaved settings actions">
           <span className="sr-only" role="status" aria-live="polite">
@@ -306,7 +333,7 @@ export default function SettingsView({
               type="button"
               className="btn btn-primary btn-sm settings-save-button"
               disabled={loading || saving || (cloudDirty && !status?.connected)}
-              onClick={onSave}
+              onClick={async () => { setSaved(false); const ok = await onSave(); if (ok === true) setSaved(true); }}
             >
               {saving ? (
                 <span className="loading loading-spinner loading-xs" aria-hidden="true" />
