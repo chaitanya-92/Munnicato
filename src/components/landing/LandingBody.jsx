@@ -55,7 +55,7 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
           text="Practice on camera or work with just your microphone. A simple five-minute format keeps your attention on the thing that matters: communicating more clearly."
           features={[
             'Video and audio recording modes',
-            'Private Google Drive saving for authorized accounts',
+            'Audio and video originals saved in your own Google Drive',
             'Optional, consent-based AI speech feedback',
           ]}
           illustrationLabel="Interactive speech waveform player and delivery instrument"

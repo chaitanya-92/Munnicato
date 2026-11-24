@@ -97,7 +97,7 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
           </nav>
         ) : null}
         <button type="button" className="btn btn-primary ml-header-cta" onClick={onOpenWorkspace}>
-          {connected ? 'Open workspace' : 'Get started'}{' '}
+          {connected ? 'Open workspace' : 'Sign in / Get started'}{' '}
           <ArrowUpRight size={16} aria-hidden="true" />
         </button>
       </div>
