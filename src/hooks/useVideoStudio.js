@@ -252,6 +252,7 @@ export default function useVideoStudio({
     }
   };
   const retake = () => {
+    setAiConsent(false);
     setUploadStatus(null);
     setUploadFailure(null);
     setVideoBlob(null);
@@ -263,6 +264,8 @@ export default function useVideoStudio({
   const save = async () => {
     if (saveLock.current) return;
     if (!status?.connected) return setError('Connect your Google account first');
+    if(status.aiConfigured===false)return setError('Transcription service is unavailable. Download your local recording or retry when available.');
+    if(!aiConsent)return setError('Confirm required transcription before saving.');
     const isAudioOnly = exportKind === 'audio';
     if (isAudioOnly ? !audioBlob : !videoBlob) return;
     saveLock.current = true;

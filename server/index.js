@@ -9,7 +9,8 @@ import crypto from 'node:crypto';
 import { ACCESS_MODE, DRIVE_SCOPE, safeDestination, emailAllowed, newOAuthAttempt, validOAuthAttempt, hasDriveScope } from './auth-policy.js';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
+import { MODES } from './coach.js';
+import { requireTranscription, validateSpeechAudio, transcribeAudio, evaluateStoredTranscript, sendTranscriptionError } from './transcription.js';
 import { findOrCreateFolder } from './drive-library.js';
 import { firestoreLibrary, firebaseConfigured } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
@@ -244,7 +245,7 @@ app.post(
     { name: 'voice', maxCount: 1 },
   ]),
   async (req, res, next) => {
-    let drive, fileId;
+    let drive, fileId, persisted=false;
     let uploadStage = 'validate';
     try {
       const video = req.files?.video?.[0];
@@ -252,6 +253,8 @@ app.post(
       const audio = voice || req.files?.audio?.[0];
       const media = voice || video;
       const kind = voice ? 'audio' : 'video';
+      requireTranscription(req.body.aiConsent==='true');
+      validateSpeechAudio(audio);
       if (video && voice) return res.status(400).json({ error: 'Choose one recording type' });
       const validatedMime = detectRecordingMime(media, kind);
       if (!validatedMime)
@@ -267,6 +270,8 @@ app.post(
           .slice(0, 180),
         duration = Math.max(1, Math.min(1800, Number(req.body.duration) || 300)),
         id = crypto.randomUUID();
+      uploadStage = 'transcription';
+      const transcript=await transcribeAudio(audio,duration);
       uploadStage = 'drive_folder';
       drive = google.drive({ version: 'v3', auth: client(req) });
       const root = await findOrCreateFolder(drive, 'Munnicato');
@@ -311,68 +316,23 @@ app.post(
         metrics: null,
         analysisError: null,
       };
-      if (process.env.OPENAI_API_KEY && audio && req.body.aiConsent === 'true') {
-        try {
-          const { default: OpenAI, toFile } = await import('openai');
-          const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
-          const ext = audio.mimetype.includes('mp4') ? 'm4a' : 'webm';
-          const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
-          const transcription = await ai.audio.transcriptions.create({
-            model,
-            prompt: 'Transcribe verbatim, retaining audible hesitation sounds, repetitions and filler expressions. Do not invent speech or correct grammar.',
-            file: await toFile(audio.buffer, 'audio.' + ext, { type: audio.mimetype }),
-            ...(model === 'whisper-1'
-              ? {
-                  response_format: 'verbose_json',
-                  timestamp_granularities: ['segment'],
-                }
-              : {}),
-          });
-          const text = transcription.text || '';
-          r.transcript = text;
-          r.transcriptSegments = transcriptSegments(transcription.segments);
-          r.findings = transcriptFindings(r.transcriptSegments);
-          r.metrics = metrics(text, duration);
-          if (text.trim()) {
-            const response = await ai.chat.completions.create({
-              model: process.env.OPENAI_EVALUATION_MODEL || 'gpt-4o-mini',
-              response_format: { type: 'json_object' },
-              messages: [
-                {
-                  role: 'system',
-                  content:
-                    'You are a thoughtful communication coach. Evaluate TEXT only, never claim to assess voice, pronunciation, confidence, emotions, posture or face. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths (array), improvements (array), nextExercise, corrections (array {original,better,why}). Use only transcript evidence.',
-                },
-                {
-                  role: 'user',
-                  content:
-                    (topic ? 'Speaking topic: ' + topic : 'Prompt: ' + prompt) +
-                    '\nTranscript: ' +
-                    text.slice(0, 25000),
-                },
-              ],
-            });
-            r.analysis = safeReport(JSON.parse(response.choices[0].message.content || '{}'));
-          }
-        } catch (e) {
-          console.error('AI:', e.message);
-          r.analysisError = 'Recording saved; AI feedback unavailable.';
-        }
-      } else
-        r.analysisError =
-          req.body.aiConsent === 'true'
-            ? 'Recording saved; AI feedback not configured or audio unavailable.'
-            : 'Recording saved without AI analysis, as requested.';
-      uploadStage = 'firestore';
-      await firestoreLibrary.add(req.session.user.id, r);
-      res.status(201).json(out(r));
+      Object.assign(r,transcript,{analysisStatus:'pending',analysisError:'Transcript saved. Coaching feedback is being prepared.'});
+      uploadStage='firestore';
+      await firestoreLibrary.add(req.session.user.id,r);
+      persisted=true;
+      const stored=await firestoreLibrary.recording(req.session.user.id,id);
+      if(!stored)return res.status(409).json({error:'Recording was removed before analysis completed.'});
+      const feedback=await evaluateStoredTranscript(stored);
+      const updated=await firestoreLibrary.update(req.session.user.id,id,feedback);
+      res.status(201).json(out(updated||stored));
     } catch (e) {
       // Never send OAuth tokens, Google SDK payloads or service account details to browsers.
       console.error('Recording save failed at', uploadStage, {
         status: e?.response?.status || e?.code || null,
         message: e?.message || 'Unknown error',
       });
-      if (drive && fileId) await drive.files.delete({ fileId }).catch(() => {});
+      if (!persisted && drive && fileId) await drive.files.delete({ fileId }).catch(() => {});
+      if(e.publicTranscriptionError)return sendTranscriptionError(res,e);
       const descriptions = {
         validate: 'Could not validate the recording. Please record or export it again.',
         drive_folder:

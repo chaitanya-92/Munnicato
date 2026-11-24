@@ -11,7 +11,7 @@ export function uploadStatus(state){
   case 'uploading':return state.destination==='server'?'Sending recording…':'Uploading to Google Drive…';
   case 'confirming':return 'Waiting for Drive confirmation…';
   case 'finalizing':return 'Saving recording details…';
-  case 'feedback':return 'Finalizing recording and optional AI feedback…';
+  case 'feedback':return 'Generating transcript and coaching feedback…';
   case 'server-processing':return 'Saving to Drive and processing recording…';
   case 'complete':return 'Saved to Google Drive';
   default:return 'Preparing upload…';

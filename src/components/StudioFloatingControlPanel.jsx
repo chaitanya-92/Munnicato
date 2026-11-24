@@ -1,4 +1,3 @@
-import ConsentField from './ui/ConsentField.jsx';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -303,9 +302,9 @@ export default function StudioFloatingControlPanel({
                   transition={{ duration: reduced ? 0 : 0.19 }}
                 >
                   <p className="studio-floating-description">
-                    Entirely optional. Off unless you choose otherwise.
+                    Transcription is required for saved practice sessions. You can review a local recording without sending it.
                   </p>
-                  <ConsentField className="studio-floating-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||aiConfigured===false} title="Allow AI transcription and feedback" description={aiConfigured===false?'AI transcription is not configured. You can still record and save privately.':'If enabled, audio is shared with the configured AI provider when you save. No AI analysis occurs when this remains off.'}/>
+                  <p className="studio-floating-description">{aiConfigured===false?'Transcription is currently unavailable.':'Before saving, confirm that you agree to audio processing by OpenAI and storage of the resulting transcript in your practice history.'}</p>
                   <p className="studio-floating-privacy">
                     <ShieldCheck size={14} /> Your recording remains local until you choose to save
                     it.

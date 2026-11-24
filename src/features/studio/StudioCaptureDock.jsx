@@ -157,16 +157,16 @@ export default function StudioCaptureDock({
             (panelKind === 'consent' ? ' is-open' : '') +
             (aiConsent ? ' is-enabled' : '')
           }
-          aria-label="AI feedback options"
+          aria-label="Transcription information"
           aria-describedby="studio-ai-feedback-state"
           aria-expanded={panelKind === 'consent'}
           aria-controls="studio-floating-controls"
           disabled={saving}
           onClick={() => setPanelKind((old) => (old === 'consent' ? null : 'consent'))}
-          title="Optional AI transcription and feedback"
+          title="Required transcription information"
         >
           <ShieldCheck size={17} aria-hidden="true" />
-          <span>AI feedback</span>
+          <span>Transcription</span>
           {aiConsent && (
             <span className="studio-consent-on" aria-label="Enabled">
               On
@@ -174,7 +174,7 @@ export default function StudioCaptureDock({
           )}
         </button>}
         <span id="studio-ai-feedback-state" className="sr-only">
-          AI feedback {aiConsent ? 'enabled' : 'disabled'}
+          Required transcription {aiConsent ? 'confirmed' : 'requires confirmation before saving'}
         </span>
         {fullscreenSupported && phase==='ready' && (
           <button

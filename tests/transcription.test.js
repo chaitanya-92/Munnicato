@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {requireTranscription,transcriptFields} from '../server/transcription.js';
+test('required transcription rejects missing consent or configuration',()=>{assert.throws(()=>requireTranscription(false,true),{code:'TRANSCRIPTION_CONSENT_REQUIRED'});assert.throws(()=>requireTranscription(true,false),{code:'TRANSCRIPTION_NOT_CONFIGURED'});assert.doesNotThrow(()=>requireTranscription(true,true));});
+test('empty transcription cannot become a saved record',()=>{assert.throws(()=>transcriptFields({text:'  '},60,'whisper-1'),{code:'TRANSCRIPTION_EMPTY'});});
+test('transcript metadata and metrics derive from actual words',()=>{const r=transcriptFields({text:'Um, I think this works.',segments:[{start:0,end:2,text:'Um, I think this works.'}]},60,'whisper-1');assert.equal(r.transcript,'Um, I think this works.');assert.equal(r.transcriptionStatus,'complete');assert.equal(r.metrics.fillerCount,1);assert.equal(r.transcriptSegments.length,1);assert.equal(r.findings.length,1);assert.equal(r.transcriptionModel,'whisper-1');});

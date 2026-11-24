@@ -12,7 +12,7 @@ export default function UploadProgress({state}){
  const description=transferring
   ? state.destination==='server'?'Sending the file to the application server. Drive saving follows.':'Transferring the original recording directly to your Google Drive.'
   : state.stage==='confirming'?'File transfer finished. Waiting for Google Drive to confirm receipt.'
-  : state.stage==='feedback'?'Drive confirmed the file. Saving the library entry and processing requested feedback, when available.'
+  : state.stage==='feedback'?'Drive confirmed the file. Generating the required transcript, saving it to your practice history, then preparing text-based feedback.'
   : state.stage==='finalizing'?'Drive confirmed the file. Completing the recording library entry.'
   : state.stage==='server-processing'?'Browser transfer finished. Waiting for the server to save the recording and finish processing.'
   : complete?'Your recording is saved.':'Keep this page open while the upload is prepared.';

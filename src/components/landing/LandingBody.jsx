@@ -56,7 +56,7 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
           features={[
             'Video and audio recording modes',
             'Audio and video originals saved in your own Google Drive',
-            'Optional, consent-based AI speech feedback',
+            'Required transcription with clear consent and text-based coaching',
           ]}
           illustrationLabel="Interactive speech waveform player and delivery instrument"
         >

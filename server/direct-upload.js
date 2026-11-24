@@ -4,7 +4,8 @@ import { google } from 'googleapis';
 import { database, firestoreLibrary } from './firestore.js';
 import { findOrCreateFolder } from './drive-library.js';
 import { detectRecordingMime, recordingExtension } from './media-validation.js';
-import { MODES, metrics, safeReport, transcriptSegments, transcriptFindings } from './coach.js';
+import { MODES } from './coach.js';
+import { requireTranscription, validateSpeechAudio, transcribeAudio, evaluateStoredTranscript, sendTranscriptionError, transcriptionError, MAX_SPEECH_BYTES } from './transcription.js';
 import { normalizeAudioAnalysis } from './audio.js';
 import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 import { extractDriveResumableSessionUrl } from './drive-resumable.js';
@@ -77,6 +78,10 @@ function responseRecord(record) {
     driveUrl: 'https://drive.google.com/file/d/' + record.driveFileId + '/view',
     analysis: record.analysis,
     transcript: record.transcript,
+    transcriptionStatus:record.transcriptionStatus||null,
+    transcriptionModel:record.transcriptionModel||null,
+    transcribedAt:record.transcribedAt||null,
+    analysisStatus:record.analysisStatus||null,
     metrics: record.metrics,
     analysisError: record.analysisError,
     transcriptSegments: record.transcriptSegments || [],
@@ -86,82 +91,15 @@ function responseRecord(record) {
   };
 }
 
-async function analyzeAudio(record, drive, file, transcriptionAudio) {
-  if (!file.aiConsent) {
-    record.analysisError = 'Recording saved without AI analysis, as requested.';
-    return;
-  }
-  if (!process.env.OPENAI_API_KEY) {
-    record.analysisError = 'Recording saved; AI feedback is not configured.';
-    return;
-  }
-  const sidecarMime = file.kind === 'video' ? detectRecordingMime(transcriptionAudio, 'audio') : null;
-  if (file.kind === 'video' && !sidecarMime) {
-    record.analysisError = 'Recording saved. Audio for transcription was unavailable or exceeded the upload limit.';
-    return;
-  }
-  if (file.kind === 'audio' && file.size > 24 * 1024 * 1024) {
-    record.analysisError = 'Recording saved. Audio is too large for the transcription provider.';
-    return;
-  }
-  try {
-    const mime = sidecarMime || file.mime;
-    const buffer = sidecarMime
-      ? transcriptionAudio.buffer
-      : Buffer.from((await drive.files.get(
-          { fileId: record.driveFileId, alt: 'media' },
-          { responseType: 'arraybuffer', timeout: 60000, maxContentLength: 26 * 1024 * 1024 },
-        )).data);
-    const { default: OpenAI, toFile } = await import('openai');
-    const ai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY, timeout: 90000 });
-    const model = process.env.OPENAI_TRANSCRIPTION_MODEL || 'whisper-1';
-    const transcription = await ai.audio.transcriptions.create({
-      model,
-      prompt: 'Transcribe verbatim, retaining spoken hesitation sounds, repetitions, and filler expressions when audible. Do not invent speech or correct grammar.',
-      file: await toFile(buffer, 'audio.' + recordingExtension(mime), { type: mime }),
-      ...(model === 'whisper-1'
-        ? { response_format: 'verbose_json', timestamp_granularities: ['segment'] }
-        : {}),
-    });
-    const text = transcription.text || '';
-    record.transcript = text;
-    record.transcriptSegments = transcriptSegments(transcription.segments);
-    record.findings = transcriptFindings(record.transcriptSegments);
-    record.metrics = metrics(text, file.duration);
-    if (text.trim()) {
-      const answer = await ai.chat.completions.create({
-        model: process.env.OPENAI_EVALUATION_MODEL || 'gpt-4o-mini',
-        response_format: { type: 'json_object' },
-        messages: [
-          {
-            role: 'system',
-            content:
-              'Evaluate TRANSCRIPT TEXT only; never claim to assess voice, confidence, pronunciation, emotion, or physical appearance. Subjective scores, not validated measures. Return JSON: summary, clarity, structure, grammar, vocabulary, relevance (0-100), strengths, improvements, nextExercise, corrections ({original,better,why}). Cite transcript evidence.',
-          },
-          {
-            role: 'user',
-            content:
-              (file.topic ? 'Speaking topic: ' + file.topic : 'Prompt: ' + file.prompt) +
-              '\nTranscript: ' +
-              text.slice(0, 25000),
-          },
-        ],
-      });
-      record.analysis = safeReport(JSON.parse(answer.choices[0].message.content || '{}'));
-    }
-  } catch (error) {
-    // Never log tokens, response body, or the session URL.
-    console.error('Optional recording analysis failed:', error?.code || error?.name || 'unknown');
-    record.analysisError = 'Recording saved; AI feedback is temporarily unavailable.';
-  }
-}
-
 export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
   app.post('/api/uploads/start', guard, limitRecordingUpload, async (req, res, next) => {
     let options;
     try {
       options = validateDirectUpload(req.body || {});
+      requireTranscription(options.aiConsent);
+      if(options.kind==='audio'&&options.size>MAX_SPEECH_BYTES)throw transcriptionError('TRANSCRIPTION_AUDIO_TOO_LARGE','Audio is too large for transcription. Shorten the recording and try again.');
     } catch (error) {
+      if(error.publicTranscriptionError)return sendTranscriptionError(res,error);
       return res.status(400).json({ error: error.message });
     }
     let stage = 'create_folders';
@@ -249,6 +187,8 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
     }
     try {
       const uid = req.session.user.id;
+      const saved=await firestoreLibrary.recording(uid,uploadId);
+      if(saved){if(saved.driveFileId!==fileId)return res.status(403).json({error:'Recording reference does not match.'});return res.json(responseRecord(saved));}
       const snapshot = await pendingUploads(uid).doc(uploadId).get();
       if (!snapshot.exists) {
         const existing = await firestoreLibrary.recording(uid, uploadId);
@@ -256,6 +196,7 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         return res.status(404).json({ error: 'Upload session expired; please retry the upload.' });
       }
       const pending = snapshot.data();
+      requireTranscription(pending.aiConsent);
       if (new Date(pending.expiresAt?.toDate?.() || pending.expiresAt).getTime() < Date.now()) {
         return res.status(410).json({ error: 'Upload session expired; please retry.' });
       }
@@ -299,7 +240,10 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         metrics: null,
         analysisError: null,
       };
-      await analyzeAudio(record, drive, pending, req.file);
+      // Only a valid, non-empty transcript can enter the recording library.
+      const speech=pending.kind==='video'?req.file:{buffer:Buffer.from((await drive.files.get({fileId,alt:'media'},{responseType:'arraybuffer',timeout:60000,maxContentLength:MAX_SPEECH_BYTES+1024})).data),mimetype:pending.mime};
+      validateSpeechAudio(speech);
+      Object.assign(record,await transcribeAudio(speech,pending.duration),{analysisStatus:'pending',analysisError:'Transcript saved. Coaching feedback is being prepared.'});
       try {
         await firestoreLibrary.add(uid, record);
       } catch (error) {
@@ -311,9 +255,15 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         }
         throw error;
       }
-      await pendingUploads(uid).doc(uploadId).delete();
-      res.status(201).json(responseRecord(record));
+      await pendingUploads(uid).doc(uploadId).delete().catch(()=>{});
+      // Durable transcript first. Coaching uses only that stored text; a coaching failure cannot lose the transcript.
+      const stored=await firestoreLibrary.recording(uid,uploadId);
+      if(!stored)return res.status(409).json({error:'Recording was removed before analysis completed.'});
+      const feedback=await evaluateStoredTranscript(stored);
+      const result=await firestoreLibrary.update(uid,uploadId,feedback);
+      res.status(201).json(responseRecord(result||stored));
     } catch (error) {
+      if(error.publicTranscriptionError)return sendTranscriptionError(res,error);
       next(error);
     }
   });

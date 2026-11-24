@@ -34,7 +34,7 @@ export default function DriveUploadNotice({
         <strong>
           {preflight
             ? 'Google Drive connection needs attention'
-            : 'Recording not saved to Google Drive'}
+            : issue.code?.startsWith('TRANSCRIPTION_') ? 'Transcription required to finish saving' : 'Recording save incomplete'}
         </strong>
       </div>
       <p>{issue.message}</p>

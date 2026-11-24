@@ -47,11 +47,11 @@ export const questions = [
   },
   {
     q: 'Where are recordings stored?',
-    a: 'Your saved audio and video originals live in your connected Google Drive. Munnicato stores practice history, recording references and feedback separately. Optional AI analysis may process your audio and transcript.',
+    a: 'Your saved audio and video originals live in your connected Google Drive. Munnicato stores practice history, recording references and feedback separately. Saving requires audio transcription and text-based feedback processing with your confirmation.',
   },
   {
-    q: 'Is AI transcription always enabled?',
-    a: 'No. AI transcription and speech feedback are optional and require your consent on the recording.',
+    q: 'Is transcription required to save a recording?',
+    a: 'Yes. Before saving, confirm audio processing by OpenAI. Your original stays in Google Drive and the transcript is stored in your practice history. You can review or download a local recording without submitting it.',
   },
   {
     q: 'Can anyone open the private workspace?',

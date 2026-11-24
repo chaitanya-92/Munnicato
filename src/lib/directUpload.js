@@ -14,7 +14,7 @@ async function finalizeUpload(blob, receipt, transcriptionAudio) {
     body: JSON.stringify(receipt),
   };
   // Vercel's request cap applies only to this small audio sidecar, never video.
-  // Oversized/unavailable audio must not prevent the original Drive file saving.
+  // A required video audio sidecar is validated before starting the Drive transfer.
   if (transcriptionAudio instanceof Blob && transcriptionAudio.size > 0 && transcriptionAudio.size <= MAX_TRANSCRIPTION_AUDIO) {
     const form = new FormData();
     form.append('uploadId', receipt.uploadId);
@@ -49,8 +49,10 @@ export async function uploadRecordingDirect({
   if (!(blob instanceof Blob) || !blob.size) {
     throw new Error('Record audio or video before saving.');
   }
+  if(aiConsent!==true)throw new Error('Confirm required transcription before saving.');
+  if(kind==='video'&&(!(transcriptionAudio instanceof Blob)||!transcriptionAudio.size||transcriptionAudio.size>MAX_TRANSCRIPTION_AUDIO))throw new Error('The microphone audio is missing or exceeds the transcription upload limit. Download a backup or shorten the recording.');
   const finish = async receipt => {
-    onStatus({stage: aiConsent ? 'feedback' : 'finalizing', loaded:blob.size,total:blob.size,percent:100});
+    onStatus({stage:'feedback', loaded:blob.size,total:blob.size,percent:100});
     const result = await finalizeUpload(blob, receipt, aiConsent ? transcriptionAudio : null);
     onStatus({stage:'complete',loaded:blob.size,total:blob.size,percent:100});
     return result;

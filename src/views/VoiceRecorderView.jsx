@@ -107,6 +107,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
     setIsPlaying(false);
     setUploadIssue(null);
     setUploadStatus(null);
+    setAiConsent(false);
     setUploadSucceeded(false);
     setPlaybackError('');
     reset();
@@ -146,6 +147,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
       return;
     }
 
+    if(aiConfigured===false||!aiConsent)return;
     saveLock.current = true;
     setSaving(true);
     setUploadStatus({stage:'preparing'});
@@ -389,6 +391,8 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                 <div className="voice-capsule-local-caption">
                   <ShieldCheck size={15} aria-hidden="true" /> {saving?'Saving your recording privately.':'Stored locally until you choose to upload.'}
                 </div>
+                <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="I agree to required transcription" description={aiConfigured===false?'Transcription is unavailable. Download your local recording instead.':'Saving sends audio to OpenAI for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in Google Drive.'}/>
+                {aiConfigured===false&&<a className="btn btn-outline btn-sm" href={previewUrl} download="munnicato-voice-recording">Download local backup</a>}
                 {saving && <UploadProgress state={uploadStatus}/>}
                 <div className="voice-capsule-review-actions">
                   <button
@@ -399,7 +403,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                   >
                     <RotateCcw size={16} aria-hidden="true" /> Retake
                   </button>
-                  <AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>
+                  <AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob||!aiConsent||aiConfigured===false} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>
                 </div>
               </motion.div>
             )}
@@ -407,7 +411,6 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
         </div>
 
         <footer className="voice-capsule-footer">
-          <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="Optional AI transcription & feedback" description={aiConfigured===false?'AI feedback is not configured. Private recording and saving still work.':'Allow audio analysis when you save this recording.'}/>
           <span className="voice-capsule-privacy">
             <ShieldCheck size={15} aria-hidden="true" /> Private until you save
           </span>
@@ -430,7 +433,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
             localUrl={previewUrl}
             kind="audio"
             onRetry={save}
-            disabled={saving || !connected}
+            disabled={saving || !connected || !aiConsent || aiConfigured===false}
           />
         )}
         {!connected && (

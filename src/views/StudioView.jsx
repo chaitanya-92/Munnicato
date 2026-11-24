@@ -130,7 +130,7 @@ export default function StudioView({
   const showDevices = ['idle', 'ready'].includes(phase);
   const guideVisible=guideOpen&&!inReview&&phase!=='processing';
   const showCameraAction = phase==='ready';
-  const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || saving;
+  const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || status?.aiConfigured===false || !aiConsent || saving;
 
   useEffect(() => {
     setFullscreenSupported(
@@ -337,9 +337,10 @@ export default function StudioView({
 
           {inReview && status?.connected && (
             <div className="studio-transcript-option">
-              <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="Generate transcript and speaking feedback" description={status.aiConfigured === false ? 'AI transcription is not configured. You can still save your recording privately.' : 'Optional: send only the audio to the AI provider for transcription and filler-word feedback when saving.'} />
+              <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="I agree to required transcription" description={status.aiConfigured === false ? 'Transcription is unavailable. You can download your local recording, but saving to the library requires transcription.' : 'Saving sends audio to OpenAI for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in your Google Drive.'} />
             </div>
           )}
+          {inReview && status?.aiConfigured===false && <a className="btn btn-outline btn-sm" href={exportKind==='audio'?audioUrl:videoUrl} download="munnicato-recording">Download local backup</a>}
           {inReview && saving && <UploadProgress state={uploadStatus}/>}
           <StudioCaptureDock
             {...{
@@ -410,7 +411,7 @@ export default function StudioView({
               localUrl={exportKind === 'audio' ? audioUrl : videoUrl}
               kind={exportKind}
               onRetry={save}
-              disabled={saving}
+              disabled={saving || !aiConsent || status?.aiConfigured===false}
             />
           )}
           {inReview && !status?.connected && (
