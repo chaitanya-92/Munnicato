@@ -1,3 +1,4 @@
+import ProgressIndicator from '../../components/ui/ProgressIndicator.jsx';
 import { LayoutGroup } from 'motion/react';
 import { SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import SelectControl from '../../components/ui/SelectControl.jsx';
@@ -88,12 +89,7 @@ export default function PracticeSession({
           </button>
         </div>
       </div>
-      <progress
-        className="progress progress-primary w-full"
-        value={timer.stage.seconds - timer.remaining}
-        max={timer.stage.seconds}
-        aria-label="Elapsed step time"
-      />
+      <ProgressIndicator className="w-full" value={timer.stage.seconds-timer.remaining} max={timer.stage.seconds} label="Elapsed step time"/>
       {timer.index === 3 && (
         <div className="pron-projection-list">
           {PROJECTION_DRILLS.map((drill) => (

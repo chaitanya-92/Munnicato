@@ -1,3 +1,6 @@
+import StatusMark from '../components/ui/StatusMark.jsx';
+import { handleExclusivePlay } from '../lib/exclusivePlayback.js';
+import InlineError from '../components/ui/InlineError.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React, { useEffect, useRef, useState } from 'react';
@@ -24,7 +27,6 @@ import VoiceStudioHeader from '../features/voice/VoiceStudioHeader.jsx';
 import {
   FadeContent,
   LiveVoiceWave,
-  StatusMark,
   useRecordedPeaks,
   VoiceCapsulePill,
 } from '../components/voice/VoiceCapsuleVisual.jsx';
@@ -365,7 +367,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                     onTimeUpdate={(event) => setPlayhead(event.currentTarget.currentTime)}
                     onEnded={() => setIsPlaying(false)}
                     onPause={() => setIsPlaying(false)}
-                    onPlay={() => setIsPlaying(true)}
+                    onPlay={event=>{handleExclusivePlay(event);setIsPlaying(true);}}
                   />
                 </div>
                 {(decodeFailed || playbackError) && (
@@ -376,6 +378,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
                       controls
                       preload="metadata"
                       aria-label="Browser audio player fallback"
+                      onPlay={handleExclusivePlay}
                     />
                   </div>
                 )}
@@ -406,15 +409,7 @@ export default function VoiceRecorderView({ connected, onSaved, onPendingChange,
           </span>
         </footer>
 
-        {error && (
-          <div role="alert" className="alert alert-error voice-capsule-alert">
-            <AlertCircle size={18} aria-hidden="true" />
-            <span>{error}</span>
-            {phase === 'idle' && (
-              <button className="btn btn-sm btn-outline" type="button" onClick={start}>
-                Retry microphone
-              </button>
-            )}
+        <InlineError message={error} className="alert alert-error voice-capsule-alert" icon={AlertCircle} retryLabel="Retry microphone" onRetry={phase==='idle'?start:undefined}/>
           </div>
         )}
         {uploadIssue && review && (

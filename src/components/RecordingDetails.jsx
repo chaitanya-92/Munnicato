@@ -1,3 +1,4 @@
+import DialogHeader from './ui/DialogHeader.jsx';
 import React from 'react';
 import {
   AlertCircle,
@@ -9,7 +10,6 @@ import {
   Sparkles,
   Trash2,
   Video,
-  X,
 } from 'lucide-react';
 import AppModal from './AppModal.jsx';
 import Bar from './Bar.jsx';
@@ -52,28 +52,7 @@ export default function RecordingDetails({ record, close, remove, edit }) {
       className="recording-details-modal review-theater p-0"
       layoutId={'recording-review-' + record.id}
     >
-      <header className="recording-details-header p-4 border-b border-base-300 flex items-start justify-between gap-3">
-        <div className="recording-details-title">
-          <span className="settings-section-icon" aria-hidden="true">
-            {audio ? <Mic2 size={18} /> : <Video size={18} />}
-          </span>
-          <div className="min-w-0">
-            <h3 className="text-lg font-bold break-words">{record.title}</h3>
-            <p className="recording-details-subtitle">
-              {audio ? 'Voice recording' : 'Video recording'} ·{' '}
-              {new Date(record.createdAt).toLocaleString()}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          aria-label="Close recording details"
-          className="btn btn-ghost btn-square btn-sm shrink-0"
-          onClick={close}
-        >
-          <X size={19} />
-        </button>
-      </header>
+      <DialogHeader className="recording-details-header p-4 border-b border-base-300 flex items-start justify-between gap-3" title={record.title} titleClassName="text-lg font-bold break-words" description={(audio?'Voice recording':'Video recording')+' · '+new Date(record.createdAt).toLocaleString()} descriptionClassName="recording-details-subtitle" icon={audio?Mic2:Video} iconClassName="settings-section-icon" iconSize={18} titleGroupClassName="recording-details-title" headingClassName="min-w-0" onClose={close} closeLabel="Close recording details" closeSize={19}/>
 
       <div className="recording-details-body review-theater-body">
         <div className="review-theater-player">

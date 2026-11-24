@@ -1,7 +1,9 @@
+import DialogHeader from './ui/DialogHeader.jsx';
+import TextField from './ui/TextField.jsx';
 import AsyncButton from './ui/AsyncButton.jsx';
 import InlineError from './ui/InlineError.jsx';
 import React, { useState } from 'react';
-import { FilePenLine, AlertTriangle, X, Check, RotateCcw } from 'lucide-react';
+import { FilePenLine, AlertTriangle, Check, RotateCcw } from 'lucide-react';
 import AppModal from './AppModal.jsx';
 
 const TITLE_MAX = 80;
@@ -47,63 +49,10 @@ export default function RecordingEditDialog({ record, onClose, onSave }) {
         locked={saving}
         className="recording-edit-modal max-w-lg p-0"
       >
-        <div className="recording-edit-header">
-          <div className="recording-edit-title">
-            <span className="recording-edit-icon" aria-hidden="true">
-              <FilePenLine size={19} />
-            </span>
-            <div>
-              <h2 className="text-base font-semibold">Edit recording details</h2>
-              <p className="text-xs text-base-content/60 mt-1">
-                Update how this session appears in your library.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm btn-square"
-            onClick={requestClose}
-            disabled={saving}
-            aria-label="Close editing"
-          >
-            <X size={17} />
-          </button>
-        </div>
+        <DialogHeader title="Edit recording details" description="Update how this session appears in your library." icon={FilePenLine} onClose={requestClose} locked={saving} closeLabel="Close editing" className="recording-edit-header" iconClassName="recording-edit-icon" titleGroupClassName="recording-edit-title"/>
         <form onSubmit={save} className="recording-edit-body">
-          <label className="recording-edit-label" htmlFor="recording-edit-title">
-            Recording title <span className="text-primary">*</span>
-          </label>
-          <input
-            id="recording-edit-title"
-            className="input input-bordered w-full"
-            maxLength={TITLE_MAX}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            required
-            autoFocus
-            disabled={saving}
-            placeholder="e.g. Monday speaking practice"
-          />
-          <p className="recording-edit-counter">
-            {title.length}/{TITLE_MAX} characters
-          </p>
-          <label className="recording-edit-label mt-3" htmlFor="recording-edit-notes">
-            Personal notes{' '}
-            <span className="text-base-content/50 text-xs font-normal">(optional)</span>
-          </label>
-          <textarea
-            id="recording-edit-notes"
-            className="textarea textarea-bordered w-full"
-            rows={4}
-            maxLength={NOTES_MAX}
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            disabled={saving}
-            placeholder="What went well? What should you improve next time?"
-          />
-          <p className="recording-edit-counter">
-            {notes.length}/{NOTES_MAX} characters
-          </p>
+          <TextField id="recording-edit-title" label="Recording title" labelClassName="recording-edit-label" maxLength={TITLE_MAX} value={title} onChange={setTitle} required autoFocus disabled={saving} placeholder="e.g. Monday speaking practice" showCounter counterClassName="recording-edit-counter"/>
+          <TextField id="recording-edit-notes" label={<>Personal notes <span className="text-base-content/50 text-xs font-normal">(optional)</span></>} labelClassName="recording-edit-label mt-3" multiline rows={4} maxLength={NOTES_MAX} value={notes} onChange={setNotes} disabled={saving} placeholder="What went well? What should you improve next time?" showCounter counterClassName="recording-edit-counter"/>
           <div className="recording-edit-info">
             The original recording, practice prompt and AI feedback will not change.
           </div>

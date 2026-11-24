@@ -1,3 +1,6 @@
+import ProgressIndicator from '../components/ui/ProgressIndicator.jsx';
+import InlineError from '../components/ui/InlineError.jsx';
+import TextField from '../components/ui/TextField.jsx';
 import { DELIVERY, DELIVERY_OPTIONS } from '../config/speechDelivery.js';
 import useVocabularySpeech from '../features/vocabulary/useVocabularySpeech.js';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -124,7 +127,7 @@ export default function VocabularyView({ connected, onPractice }) {
           </button>
         </div>
       </header>
-      <div className="vocabulary-learning-journey"><div><span className="premium-kicker">01 · DISCOVER</span><strong>Choose a word</strong></div><div><span className="premium-kicker">02 · UNDERSTAND</span><strong>Listen and explore</strong></div><div><span className="premium-kicker">03 · APPLY</span><strong>Speak in context</strong></div><div className="vocabulary-confirmed-progress"><strong>{loading ? 'Loading progress…' : completed + ' / 3 practiced'}</strong><progress className="progress progress-primary" max={3} value={loading ? 0 : completed} aria-label="Saved practice progress"/></div></div>
+      <div className="vocabulary-learning-journey"><div><span className="premium-kicker">01 · DISCOVER</span><strong>Choose a word</strong></div><div><span className="premium-kicker">02 · UNDERSTAND</span><strong>Listen and explore</strong></div><div><span className="premium-kicker">03 · APPLY</span><strong>Speak in context</strong></div><div className="vocabulary-confirmed-progress"><strong>{loading ? 'Loading progress…' : completed + ' / 3 practiced'}</strong><ProgressIndicator max={3} value={completed} pending={loading} label="Saved practice progress"/></div></div>
       {wheelOpen && (
         <div id="vocabulary-word-wheel">
           <React.Suspense
@@ -183,9 +186,7 @@ export default function VocabularyView({ connected, onPractice }) {
           </p>
         )}
         {pronunciationError && (
-          <p role="alert" className="text-xs text-error mt-2">
-            {pronunciationError}
-          </p>
+          <InlineError message={pronunciationError} className="text-xs text-error mt-2"/>
         )}
       </div>
       {!connected && (
@@ -194,9 +195,7 @@ export default function VocabularyView({ connected, onPractice }) {
         </p>
       )}
       {error && (
-        <p role="alert" className="learning-inline-error text-xs">
-          {error}
-        </p>
+        <InlineError message={error} className="learning-inline-error text-xs"/>
       )}
       <LayoutGroup id="vocabulary-word-selection"><div className="grid md:grid-cols-3 gap-4 vocabulary-stack-grid">
         {words.map((word, index) => {
@@ -271,14 +270,7 @@ export default function VocabularyView({ connected, onPractice }) {
         <p className="text-xs text-base-content/65">
           Use at least one visible word in a clear sentence, then speak it aloud.
         </p>
-        <textarea
-          className="textarea textarea-bordered w-full text-sm"
-          rows={2}
-          value={practiceSentence}
-          maxLength={400}
-          onChange={(event) => setPracticeSentence(event.target.value)}
-          placeholder="One useful sentence using today's vocabulary..."
-        />
+        <TextField multiline inputClassName="text-sm" rows={2} value={practiceSentence} maxLength={400} onChange={setPracticeSentence} aria-label="Practice sentence" placeholder="One useful sentence using today's vocabulary..."/>
         <div className="flex justify-end">
           <button
             type="button"

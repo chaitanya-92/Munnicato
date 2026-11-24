@@ -1,3 +1,5 @@
+import { recordingMediaEndpoint } from '../lib/recordingEndpoints.js';
+import { claimPlayback, releasePlayback } from '../lib/exclusivePlayback.js';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -35,14 +37,13 @@ export default function RecordingMedia({
   presentation = 'original',
   initialTime = 0,
 }) {
-  const url = '/api/recordings/' + encodeURIComponent(record.id) + '/media';
+  const url = recordingMediaEndpoint(record.id);
   const containerRef = useRef(null);
   const mediaRef = useRef(null);
   const playWhenReady = useRef(false);
   const pendingSeek = useRef(null);
   const lastPlayRequest = useRef(0);
   const lastPosition = useRef(initialTime);
-  const instanceId = useRef(Symbol('playback'));
   const [visible, setVisible] = useState(!compact);
   const [activated, setActivated] = useState(false);
   const [state, setState] = useState(audioOnly ? 'idle' : 'loading');
@@ -84,6 +85,7 @@ export default function RecordingMedia({
           element?.readyState >= 1 ? element.currentTime : lastPosition.current,
         );
       element?.pause();
+      releasePlayback(element);
       if (audioOnly && element) {
         element.removeAttribute('src');
         element.load();
@@ -105,18 +107,10 @@ export default function RecordingMedia({
     return () => window.clearTimeout(timeout);
   }, [audioOnly, visible, state, attempt]);
 
-  useEffect(() => {
-    const onOtherPlayback = (event) => {
-      if (event.detail !== instanceId.current) mediaRef.current?.pause();
-    };
-    window.addEventListener('munnicato:audio-play', onOtherPlayback);
-    return () => window.removeEventListener('munnicato:audio-play', onOtherPlayback);
-  }, [audioOnly]);
-
   const startPlayback = () => {
     const media = mediaRef.current;
     if (!media) return;
-    window.dispatchEvent(new CustomEvent('munnicato:audio-play', { detail: instanceId.current }));
+
     const outcome = media.play();
     if (outcome?.catch) {
       outcome.catch(() => {
@@ -270,10 +264,8 @@ export default function RecordingMedia({
             setPlaying(false);
             playWhenReady.current = false;
           }}
-          onPlay={() => {
-            window.dispatchEvent(
-              new CustomEvent('munnicato:audio-play', { detail: instanceId.current }),
-            );
+          onPlay={(event) => {
+            claimPlayback(event.currentTarget);
             setPlaying(true);
           }}
           onPause={() => setPlaying(false)}
@@ -420,10 +412,8 @@ export default function RecordingMedia({
         onTimeUpdate={(event) => {
           if (presentation === 'listen') setCurrentTime(event.currentTarget.currentTime || 0);
         }}
-        onPlay={() => {
-          window.dispatchEvent(
-            new CustomEvent('munnicato:audio-play', { detail: instanceId.current }),
-          );
+        onPlay={(event) => {
+            claimPlayback(event.currentTarget);
           setPlaying(true);
         }}
         onPause={() => setPlaying(false)}

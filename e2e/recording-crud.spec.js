@@ -100,6 +100,8 @@ test('recording edit saves title and notes while preserving original prompt', as
   const editor = page.getByRole('dialog', { name: 'Edit recording details' });
   await expect(editor).toBeVisible();
   await editor.getByLabel('Recording title').fill('My improved speech');
+  await expect(editor.getByText('18/80 characters',{exact:true})).toBeVisible();
+  await expect(editor.getByLabel('Recording title')).toHaveAttribute('maxlength','80');
   await editor.getByLabel('Personal notes').fill('Keep an even pace.');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(editor).toHaveCount(0);
