@@ -15,6 +15,13 @@
   --ml-soft: #f4edf5;
   --ml-accent-soft: #f7e6ef;
   --ml-accent-ink: #92345f;
+  --ml-skill-alternate: #f4edf5;
+  --ml-accent-stroke: #b04a81;
+  --ml-purple-stroke: #7956a3;
+  --ml-control-border: #d8c7d9;
+  --ml-focus: #a82f69;
+  --ml-success: #28734e;
+  --ml-error: #a62e4c;
   --ml-shadow: 0 16px 40px #4c25480d;
   color: var(--ml-ink);
   background: var(--ml-bg);
@@ -96,3 +103,53 @@
 .landing-shell .ml-page .ml-final-call { background: linear-gradient(145deg,#f7e9f2,#f5effa); border-color: var(--ml-line); }
 .landing-shell .ml-page .ml-scroll-cue-line { background: #dfc3d5; }
 .landing-shell .ml-page .ml-scroll-cue-line::after { background: #b73570; }
+
+/* Contrast refinements: use semantic palette values for interactive and text states.
+   Keep the intentional dark hero orb isolated from ordinary UI surfaces. */
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-feature-row { border-top-color: var(--ml-line); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-heading,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-info,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-transform-toolbar,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-transform-stage-picker,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-transform-bottom { border-color: var(--ml-line); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-heading span { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-heading small,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-stage-footer { color: var(--ml-muted); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-pill.btn { background: var(--ml-panel); color: var(--ml-ink); border-color: var(--ml-control-border); box-shadow: 0 5px 15px #4c254809; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-pill.btn:is(.ml-parallax-pill-2,.ml-parallax-pill-4,.ml-parallax-pill-6) { background: var(--ml-skill-alternate); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-pill.btn:is(:hover,:focus-visible,[aria-pressed="true"]) { background: var(--ml-accent-soft); color: var(--ml-accent-ink); border-color: var(--ml-accent-stroke); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-pill-dot { background: var(--ml-accent-stroke); box-shadow: none; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-pill[aria-pressed="true"] .ml-parallax-pill-dot { background: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-parallax-description small svg { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-bento-video-center,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-bento-video-center svg { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-bento-video-badge > span { background: var(--ml-accent-stroke); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-bento-target { background: transparent; color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-bento-target i { border-color: #cf9bb8; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-bento-target i:nth-child(3) { background: var(--ml-accent-soft); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(.ml-bento-wave-bars,.ml-voice-pill-wave,.muni-wave-bars) i { background: linear-gradient(180deg,var(--ml-accent-stroke),var(--ml-purple-stroke)); opacity: .86; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-wave-icon,
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-dimension-icon { background: var(--ml-accent-soft); border-color: var(--ml-control-border); color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-demo-label { border-color: var(--ml-control-border); background: var(--ml-panel); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-wave-error { color: var(--ml-error) !important; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-dimension-row.is-current .muni-dimension-marker { background: var(--ml-accent-stroke); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-dimension-row.is-current .muni-dimension-copy strong { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-media-choice:is(:hover,:focus-visible) { color: var(--ml-accent-ink) !important; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-media-choice .motion-pill-active,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-transform-stage .motion-pill-active,
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-graph-timeframe .motion-pill-active { background: var(--ml-accent-soft); border-color: var(--ml-control-border); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(.ml-transform-toolbar-actions,.ml-transform-toolbar-divider,.ml-transform-bottom > span) { color: var(--ml-muted); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(.ml-transform-stage-title svg,.ml-pipeline-selected-icon,.ml-pipeline-footer svg) { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(.ml-transform-play,.ml-transform-engine) { color: var(--ml-accent-ink); background: var(--ml-accent-soft); border-color: var(--ml-control-border); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(.ml-transform-result-icon,.ml-transform-output-chips span,.ml-pipeline-detail-icon,.ml-journey-icon,.ml-voice-pill-mic) { border-color: var(--ml-control-border); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-transform-stage-meter span { background: linear-gradient(90deg,var(--ml-accent-stroke),var(--ml-purple-stroke)); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(.ml-transform-activity-dot,.ml-pipeline-live-dot) { background: var(--ml-success); box-shadow: none; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-pipeline-track { stroke: #b9a2bc; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-pipeline-glow { stroke: var(--ml-accent-stroke); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-floating-header .ml-mobile-menu-toggle { color: var(--ml-accent-ink); background: var(--ml-accent-soft); border-color: var(--ml-control-border); }
+.landing-shell[data-theme="munnicato-light"] .ml-page :is(button,a,summary,[tabindex]):focus-visible { outline: 2px solid var(--ml-focus); outline-offset: 3px; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .btn:disabled { color: var(--ml-muted); opacity: .6; }
+.landing-shell[data-theme="munnicato-light"] .ml-page .ml-footer .brand-wordmark > span { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-loader-mark,
+.landing-shell[data-theme="munnicato-light"] .ml-page .muni-loader-copy strong span { color: var(--ml-accent-ink); }
+.landing-shell[data-theme="munnicato-light"] .muni-loader-signal i { background: #b73570; }

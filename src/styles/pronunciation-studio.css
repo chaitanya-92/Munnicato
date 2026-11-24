@@ -253,7 +253,7 @@
   overflow: hidden;
   display: grid;
   place-items: center;
-  color: #c9c5ce;
+  color: var(--pron-muted);
 }
 .pron-mirror-preview video {
   width: 100%;
