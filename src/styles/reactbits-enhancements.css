@@ -14,7 +14,7 @@
   min-height: 38px;
   height: 38px;
   font-size: 0.8rem;
-  font-weight: 620;
+  font-weight: 600;
   gap: 7px;
   line-height: 1.12;
   padding-inline: 13px;
@@ -147,7 +147,7 @@
   border: 1px solid color-mix(in srgb, var(--color-base-content) 18%, transparent);
   border-radius: 14px;
   background: color-mix(in srgb, var(--color-base-100) 91%, transparent);
-  box-shadow: 0 15px 55px rgb(0 0 0 / 35%);
+  box-shadow: 0 15px 55px rgb(0 0 0 / 0.20);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
   pointer-events: auto;
@@ -202,7 +202,7 @@
   background: var(--color-base-100);
   color: var(--color-base-content);
   border: 1px solid var(--color-base-300);
-  box-shadow: 0 8px 22px rgb(0 0 0 / 19%);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.19);
   font-size: 11px;
   pointer-events: none;
   opacity: 0;
@@ -323,7 +323,7 @@
   background: var(--color-base-200);
   color: var(--color-base-content);
   font-size: 0.84rem;
-  font-weight: 640;
+  font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   padding-inline: 6px;
@@ -333,7 +333,7 @@
   border-color: var(--color-primary);
   background: color-mix(in srgb, var(--color-primary) 15%, var(--color-base-100));
   color: var(--color-primary);
-  box-shadow: 0 7px 24px rgb(0 0 0 / 12%);
+  box-shadow: 0 7px 24px rgb(0 0 0 / 0.12);
 }
 .workspace-shell .reactbits-infinite-detail {
   border-radius: 11px;

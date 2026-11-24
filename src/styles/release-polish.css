@@ -78,7 +78,7 @@
   border: 1px solid var(--color-base-300);
   border-bottom: 0;
   border-radius: 12px 12px 0 0;
-  box-shadow: 0 -5px 20px rgb(0 0 0 / 8%);
+  box-shadow: 0 -5px 20px rgb(0 0 0 / 0.08);
 }
 .workspace-shell .settings-save-dock .settings-save-status {
   display: inline-flex;
@@ -150,7 +150,7 @@
   border-radius: 99px !important;
   background: var(--color-base-300) !important;
   background-image: none !important;
-  box-shadow: inset 0 1px 3px rgb(0 0 0 / 9%);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.09);
   cursor: pointer;
   transition: background 180ms ease;
 }
@@ -163,11 +163,11 @@
   height: 18px !important;
   border: 0 !important;
   border-radius: 50% !important;
-  background: #ffffff !important;
+  background: var(--muni-input) !important;
   background-image: none !important;
   mask: none !important;
   -webkit-mask: none !important;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.18);
   transform: translateX(0) !important;
   transition: transform 180ms ease !important;
 }
@@ -194,121 +194,121 @@
 /* Page-wide light-mode contrast: avoid charcoal form controls, pale text,
    oversized dark icon backgrounds and pink/grey inconsistencies. */
 .workspace-shell[data-theme='munnicato-light'] {
-  --color-base-100: #ffffff;
-  --color-base-200: #f4f6fa;
-  --color-base-300: #dce2eb;
-  --color-base-content: #202b3a;
-  --color-primary: #b82e70;
-  --color-primary-content: #ffffff;
-  --color-neutral: #364153;
-  --color-neutral-content: #ffffff;
-  color: #202b3a;
-  background: #f4f6fa !important;
+  
+  
+  
+  
+  
+  
+  
+  
+  color: var(--muni-text);
+  background: var(--muni-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] #home {
-  background: #f4f6fa !important;
+  background: var(--muni-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page > .card,
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-pronunciation-toolbar,
 .workspace-shell[data-theme='munnicato-light'] .topics-browse-card,
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-stack-card {
-  background: #fff !important;
-  color: #202b3a !important;
-  border-color: #dce2eb !important;
+  background: var(--muni-surface) !important;
+  color: var(--muni-text) !important;
+  border-color: var(--muni-border) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page .settings-toggle-row {
-  background: #f8f9fc !important;
-  border-color: #dce2eb !important;
-  color: #263244 !important;
+  background: var(--muni-surface) !important;
+  border-color: var(--muni-border) !important;
+  color: var(--muni-text) !important;
 }
 .workspace-shell[data-theme='munnicato-light']
   .settings-page
   .settings-toggle-row
   .settings-toggle-icon,
 .workspace-shell[data-theme='munnicato-light'] .settings-section-icon {
-  color: #a52d65 !important;
-  background: #fce9f2 !important;
+  color: var(--muni-accent) !important;
+  background: var(--muni-hover-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page .settings-toggle-row strong {
-  color: #243146;
+  color: var(--muni-text);
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page p,
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-page p,
 .workspace-shell[data-theme='munnicato-light'] .speaking-topics-page p {
-  color: #536174;
+  color: var(--muni-muted);
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page .settings-save-dock {
-  background: #ffffff !important;
-  border-color: #dce2eb;
-  color: #263244;
-  box-shadow: 0 -5px 18px rgb(20 30 45 / 6%);
+  background: var(--muni-surface) !important;
+  border-color: var(--muni-border);
+  color: var(--muni-text);
+  box-shadow: 0 -5px 18px rgb(0 0 0 / 0.06);
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-save-dock .settings-save-status {
-  background: #f4f6fa;
-  color: #38465a;
-  border-color: #dce2eb;
+  background: var(--muni-surface);
+  color: var(--muni-text);
+  border-color: var(--muni-border);
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page .settings-style-choice {
-  background: #fff !important;
-  color: #253145 !important;
-  border-color: #dce2eb !important;
+  background: var(--muni-surface) !important;
+  color: var(--muni-text) !important;
+  border-color: var(--muni-border) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-page .settings-style-choice.is-selected {
-  background: #fff0f6 !important;
-  color: #7c244b !important;
-  border-color: #bd3674 !important;
+  background: var(--muni-selected) !important;
+  color: var(--muni-accent) !important;
+  border-color: var(--muni-accent) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] :where(input, textarea, select).input,
 .workspace-shell[data-theme='munnicato-light'] :where(input, textarea, select).textarea,
 .workspace-shell[data-theme='munnicato-light'] textarea,
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-trigger.select,
 .workspace-shell[data-theme='munnicato-light'] .device-picker-trigger {
-  background: #ffffff !important;
-  color: #253145 !important;
-  border-color: #d7dfe9 !important;
+  background: var(--muni-input) !important;
+  color: var(--muni-text) !important;
+  border-color: var(--muni-border) !important;
   box-shadow: none;
 }
 .workspace-shell[data-theme='munnicato-light'] :where(input, textarea)::placeholder {
-  color: #758295 !important;
+  color: var(--muni-muted) !important;
   opacity: 1;
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select .daisy-select-list,
 .workspace-shell[data-theme='munnicato-light'] .device-picker .device-picker-popover {
-  color: #253145;
-  background: #fff !important;
-  border-color: #dce2eb !important;
+  color: var(--muni-text);
+  background: var(--muni-surface) !important;
+  border-color: var(--muni-border) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-example {
-  color: #344459 !important;
-  background: #f5f7fb !important;
-  border: 1px solid #e0e5ee;
+  color: var(--muni-text) !important;
+  background: var(--muni-surface) !important;
+  border: 1px solid var(--muni-border);
 }
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-page .badge-ghost {
-  background: #f1f4f9;
-  color: #47576c;
+  background: var(--muni-surface);
+  color: var(--muni-muted);
 }
 .workspace-shell[data-theme='munnicato-light'] .topics-browse-card:hover,
 .workspace-shell[data-theme='munnicato-light'] .topics-browse-card.is-selected {
-  background: #fff1f7 !important;
-  border-color: #c5648f !important;
+  background: var(--muni-surface) !important;
+  border-color: var(--muni-accent) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .topics-browse-card .btn-ghost,
 .workspace-shell[data-theme='munnicato-light'] .topics-browse-card .btn-outline {
-  background: #ffffff;
-  color: #354156;
-  border-color: #d7dfe9;
+  background: var(--muni-surface);
+  color: var(--muni-text);
+  border-color: var(--muni-border);
 }
 .workspace-shell[data-theme='munnicato-light'] .btn:disabled {
   opacity: 0.48;
 }
 .workspace-shell[data-theme='munnicato-light'] .badge-success {
-  color: #17754f !important;
-  border-color: #9bdac0 !important;
+  color: var(--color-success) !important;
+  border-color: var(--muni-border) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-page .text-base-content\/60,
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-page .text-base-content\/65,
 .workspace-shell[data-theme='munnicato-light'] .speaking-topics-page .text-base-content\/55 {
-  color: #586579 !important;
+  color: var(--muni-muted) !important;
 }
 
 /* Pronunciation settings remain intentionally compact; browser speech is

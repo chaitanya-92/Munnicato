@@ -59,12 +59,12 @@
 }
 .pron-panel-heading h2 {
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .pron-panel-heading h3,
 .pron-stage-work h3 {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .pron-muted,
 .pron-kicker {
@@ -131,7 +131,7 @@
 .pron-ipa {
   flex: 0 0 36px;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--color-primary);
 }
 .pron-sound-row > span:nth-last-child(1),
@@ -248,7 +248,7 @@
 }
 .pron-mirror-preview {
   aspect-ratio: 4/3;
-  background: #17181d;
+  background: var(--muni-surface);
   border-radius: 9px;
   overflow: hidden;
   display: grid;
