@@ -26,6 +26,7 @@ test('sidebar entries are unique and have real routes', () => {
     'insights',
     'recordings',
     'audio-recordings',
+    'feedback',
     'settings',
   ]);
   assert.equal(new Set(values).size, values.length);

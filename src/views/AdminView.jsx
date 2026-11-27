@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import { ArrowLeft,RefreshCw,ShieldCheck,Users,Activity,UserPlus,Video,Lock,Search,LogOut,Clock3 } from 'lucide-react';
+import AdminFeedbackInbox from '../components/admin/AdminFeedbackInbox.jsx';
 import AppModal from '../components/AppModal.jsx';
 import {request} from '../lib/api.js';
 import '../styles/admin.css';
@@ -60,6 +61,7 @@ export default function AdminView({onExit,onLogout}){
  <Metric icon={Video} label="Saved recordings" value={data.recordings} note="Metadata count only · originals stay in Drive"/>
  </div>}
  <section className="admin-panel"><div className="admin-panel-header"><div><h2>AI service health</h2><p>Test coaching with a synthetic sample. No user's recording or transcript is sent.</p></div><button type="button" className="btn btn-outline btn-sm" disabled={checkingService} onClick={checkService}>{checkingService?'Testing…':'Test coaching'}</button></div>{service&&<p role="status" className={service.ok?'text-success':'text-error'}>{service.ok?'Coaching verified · '+service.model:service.error||'Coaching is unavailable.'}</p>}</section>
+ <AdminFeedbackInbox onAccessError={failure}/>
  <section className="admin-panel"><div className="admin-panel-header"><div><h2>Manage platform</h2><p>Directory data starts from deployment; old accounts appear on their next visit.</p></div><div className="admin-actions" role="group" aria-label="Admin views"><button className={'btn btn-sm '+(tab==='users'?'btn-primary':'btn-outline')} aria-pressed={tab==='users'} onClick={()=>setTab('users')}>Users</button><button className={'btn btn-sm '+(tab==='audit'?'btn-primary':'btn-outline')} aria-pressed={tab==='audit'} onClick={()=>setTab('audit')}>Audit log</button></div></div>
  {tab==='users'?<>
  <form className="admin-search" onSubmit={submit}><input className="input input-bordered" type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Search exact Google email" aria-label="Search user email"/><button className="btn btn-outline" disabled={busy}><Search size={16}/> Search</button><button type="button" className="btn btn-ghost" disabled={busy} onClick={()=>{setEmail('');setApplied('');setStack([]);setCursor(null);void load({position:null,search:''});}}>Clear</button></form>
@@ -67,7 +69,7 @@ export default function AdminView({onExit,onLogout}){
  {!busy&&!users.length&&<p>No matching accounts.</p>}
  <footer className="admin-pagination"><button className="btn btn-outline btn-sm" disabled={busy||!stack.length} onClick={()=>{const prior=stack.at(-1);setStack(s=>s.slice(0,-1));setCursor(prior);void load({position:prior});}}>Previous</button><span>Page {stack.length+1}</span><button className="btn btn-outline btn-sm" disabled={busy||!next} onClick={()=>{setStack(s=>[...s,cursor]);setCursor(next);void load({position:next});}}>Next</button></footer>
  </>:<div className="admin-table-wrap"><table className="table admin-table"><thead><tr><th>Time</th><th>Action</th><th>Administrator ID</th><th>Target ID</th><th>Reason</th></tr></thead><tbody>{audit.map(entry=><tr key={entry.id}><td>{format(entry.at)}</td><td>{entry.event.replaceAll('_',' ')}</td><td>{entry.actorId}</td><td>{entry.targetId||'—'}</td><td>{entry.reason||'—'}</td></tr>)}</tbody></table>{!audit.length&&<p>No audit entries.</p>}</div>}
- </section><section className="admin-privacy"><ShieldCheck size={20}/><div><strong>Privacy boundary</strong><p>Admin access exposes account identities, activity timestamps and counts only. No playback, recording files, transcripts, notes, credentials, IP history or impersonation tools are provided.</p></div></section>
+ </section><section className="admin-privacy"><ShieldCheck size={20}/><div><strong>Privacy boundary</strong><p>Admin access exposes account identities, activity timestamps, counts and explicitly submitted product feedback. No playback, recording files, transcripts, notes, credentials, IP history or impersonation tools are provided.</p></div></section>
  {target&&<AccessDialog user={target} busy={saving} error={actionError} onClose={()=>setTarget(null)} onConfirm={changeAccess}/>}
  {usage&&<AppModal label="Account usage" onClose={()=>setUsage(null)} className="admin-confirm max-w-md"><h2>Account usage</h2><p>{usage.user.email}</p>{usage.loading?<p role="status">Loading counts…</p>:usage.error?<p role="alert">{usage.error}</p>:<dl>{[['Saved recordings',usage.result.recordings],['Daily practice records',usage.result.learningDays],['Question progress records',usage.result.academyItems]].map(([label,value])=><div className="admin-usage-row" key={label}><dt>{label}</dt><dd>{number(value)}</dd></div>)}</dl>}<button className="btn btn-outline" onClick={()=>setUsage(null)}>Close</button></AppModal>}
  </>}

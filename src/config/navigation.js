@@ -12,6 +12,7 @@ import {
   AudioLines,
   CalendarCheck,
   SpellCheck,
+  MessageSquare,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
@@ -52,6 +53,7 @@ export const NAV_ITEMS = [
     icon: ListMusic,
     description: 'Saved voice practice',
   },
+  { id: 'feedback', label: 'Feedback', icon: MessageSquare, description: 'Report issues and suggest improvements' },
   {
     id: 'settings',
     label: 'Settings',
@@ -66,5 +68,5 @@ export const NAV_GROUPS = [
   { label: 'Practice', items: ['daily-plan', 'studio', 'voice', 'coach', 'pronunciation', 'topics'] },
   { label: 'Learn', items: ['vocabulary', 'grammar', 'questions'] },
   { label: 'Your activity', items: ['insights', 'recordings', 'audio-recordings'] },
-  { label: 'Account', items: ['settings'] },
+  { label: 'Account', items: ['feedback', 'settings'] },
 ];

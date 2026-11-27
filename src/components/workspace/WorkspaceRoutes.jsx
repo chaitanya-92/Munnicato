@@ -7,6 +7,7 @@ import {
   RecordingsView,
   VocabularyView,
   GrammarView,
+  FeedbackView,
   SettingsView,
   CoachView,
   PronunciationView,
@@ -244,6 +245,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
       {view === 'vocabulary' && (
         <VocabularyView key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')} />
       )}
+      {view === 'feedback' && <FeedbackView key={status?.user?.id || 'guest'} connected={status?.connected}/>}
       {view === 'grammar' && <GrammarView key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')}/>}
       {view === 'questions' && (
         <QuestionsView

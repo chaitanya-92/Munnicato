@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {validateFeedback,validFeedbackStatus} from '../src/config/feedback.js';
+const valid={category:'bug',area:'studio',title:' Camera issue ',message:'The camera preview freezes.',rating:4,requestId:'12345678-1234-1234-1234-123456789abc'};
+test('feedback trims text and strips client-controlled ownership/status',()=>{const result=validateFeedback({...valid,userId:'other',status:'resolved'});assert.equal(result.title,'Camera issue');assert.equal(result.userId,undefined);assert.equal(result.status,undefined);});
+test('invalid categories, lengths, ratings and request IDs rejected',()=>{for(const patch of [{category:'__proto__'},{area:'unknown'},{title:'a'},{message:'short'},{message:'x'.repeat(2001)},{rating:6},{rating:'5'},{requestId:'bad'}])assert.equal(validateFeedback({...valid,...patch}),null);assert.ok(validateFeedback({...valid,rating:null}));});
+test('status allowlist rejects unknown values',()=>{assert.ok(validFeedbackStatus('resolved'));assert.ok(!validFeedbackStatus('constructor'));assert.ok(!validFeedbackStatus('deleted'));});

@@ -111,6 +111,7 @@ export default function Header({
               ...(status.admin===true?[{icon:ShieldCheck,label:'Admin dashboard',onClick:()=>navigate('admin')}]:[]),
               {icon:BookOpen,label:'Product walkthrough',disabled:tourDisabled,onClick:onOpenTour},
               {icon:MessageCircle,label:'Practice with AI',disabled:tourDisabled,onClick:onOpenAssistant},
+              {icon:MessageCircle,label:'Send feedback',onClick:()=>navigate('feedback')},
               {icon:Settings2,label:'Settings',onClick:openSettings},
               {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},
               {icon:Eye,label:'Workspace appearance',onClick:()=>onOpenSettingsCategory?.('appearance')},

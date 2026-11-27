@@ -6,6 +6,7 @@ const loaders = {
   insights: () => import('../views/InsightsView.jsx'),
   recordings: () => import('../views/RecordingsView.jsx'),
   vocabulary: () => import('../views/VocabularyView.jsx'),
+  feedback: () => import('../views/FeedbackView.jsx'),
   grammar: () => import('../views/GrammarView.jsx'),
   settings: () => import('../views/SettingsView.jsx'),
   coach: () => import('../views/CoachView.jsx'),
@@ -48,3 +49,5 @@ export const SpeakingTopicsView = lazy(() => loadWorkspaceRoute('topics'));
 export const DailyPracticeView = lazy(() => loadWorkspaceRoute('daily-plan'));
 
 export const GrammarView = lazy(() => loadWorkspaceRoute('grammar'));
+
+export const FeedbackView = lazy(() => loadWorkspaceRoute('feedback'));

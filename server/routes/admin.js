@@ -1,3 +1,4 @@
+import { registerAdminFeedbackRoutes } from './feedback.js';
 import { database } from '../firestore.js';
 import { accounts } from '../account-directory.js';
 import { limitRecordingUpload } from '../upload-limits.js';
@@ -17,6 +18,7 @@ export function registerAdminRoutes(app,guard,origin){
     if(!['GET','HEAD'].includes(req.method)&&(req.get('Origin')!==origin||req.get('X-Munnicato-Admin')!=='1'))return res.status(403).json({error:'Invalid admin request origin.'});
     next();
   };
+  registerAdminFeedbackRoutes(app,guard,owner);
   app.post('/api/admin/check-coaching',guard,owner,limitRecordingUpload,async(req,res,next)=>{
     try{
       const result=await evaluateStoredTranscript({transcript:'I want to explain three steps clearly. First, prepare. Next, practice. Finally, review the result.',topic:'Synthetic service check'});
