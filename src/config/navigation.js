@@ -11,6 +11,7 @@ import {
   Settings2,
   AudioLines,
   CalendarCheck,
+  SpellCheck,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
@@ -31,6 +32,7 @@ export const NAV_ITEMS = [
     icon: BookOpen,
     description: 'Personalized daily words and pronunciation',
   },
+  { id: 'grammar', label: 'Daily Grammar', icon: SpellCheck, description: 'Grammar practice and common speaking mistakes' },
   {
     id: 'questions',
     label: 'Better Questions',
@@ -62,7 +64,7 @@ export const isView = (name) => name === 'welcome' || name === 'admin' || NAV_IT
 
 export const NAV_GROUPS = [
   { label: 'Practice', items: ['daily-plan', 'studio', 'voice', 'coach', 'pronunciation', 'topics'] },
-  { label: 'Learn', items: ['vocabulary', 'questions'] },
+  { label: 'Learn', items: ['vocabulary', 'grammar', 'questions'] },
   { label: 'Your activity', items: ['insights', 'recordings', 'audio-recordings'] },
   { label: 'Account', items: ['settings'] },
 ];

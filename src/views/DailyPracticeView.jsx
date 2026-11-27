@@ -1,11 +1,12 @@
 import React,{useDeferredValue,useMemo,useState} from 'react';
-import { Video,BookOpen,MessageCircleQuestion,AudioLines,Check,ArrowRight,SlidersHorizontal,Quote,Volume2,ExternalLink,ChevronLeft,ChevronRight } from 'lucide-react';
+import { Video,BookOpen,MessageCircleQuestion,AudioLines,Check,ArrowRight,SlidersHorizontal,Quote,Volume2,ExternalLink,ChevronLeft,ChevronRight,SpellCheck } from 'lucide-react';
 import AppModal from '../components/AppModal.jsx';
 import WordDetails from '../features/vocabulary/WordDetails.jsx';
 import PageHint from '../components/ui/PageHint.jsx';
 import SelectControl from '../components/ui/SelectControl.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
 import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection,videoProgress } from '../config/dailyPractice.js';
+import {grammarSummary} from '../config/grammar.js';
 import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
 import questions from '../data/conversation-questions.json';
 import phrases from '../data/sentence-starters.json';
@@ -14,7 +15,7 @@ import '../styles/clear-learning.css';
 const vocabulary=VOCABULARY_LIBRARY;
 const LIBRARY={questions,words:vocabulary,phrases};
 const LABELS={questions:'Questions',words:'Vocabulary',phrases:'Sentence starters'};
-const GOAL_LABELS={videos:'Five-minute videos',questions:'Questions to read aloud',words:'Words to learn',phrases:'Sentence starters',mouthMinutes:'Mouth gym minutes'};
+const GOAL_LABELS={videos:'Five-minute videos',questions:'Questions to read aloud',words:'Words to learn',phrases:'Sentence starters',mouthMinutes:'Mouth gym minutes',grammar:'Grammar exercises'};
 function GoalsDialog({goals,saving,onClose,onSave}){
  const [draft,setDraft]=useState(goals);
  return <AppModal label="Customize daily goals" onClose={onClose} locked={saving} className="daily-goal-modal max-w-lg"><h2>Customize your daily goals</h2><p>Choose a routine that fits your day. You can change these targets any time.</p>
@@ -42,18 +43,20 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const chooseKind=value=>{setKind(value);setQuery('');setCategory('all');setPage(0);};
  const chooseLearning=value=>{chooseKind(value);setTab('today');document.getElementById('daily-learning-content')?.scrollIntoView({block:'start'});};
  const ready=connected&&!loading&&!saving;
- const completed=[!loadingRecords&&!libraryError&&video.complete>=goals.videos,progress.questions.length>=goals.questions,progress.words.length>=goals.words,progress.phrases.length>=goals.phrases,progress.mouthMinutes>=goals.mouthMinutes].filter(Boolean).length;
+ const grammar=grammarSummary(date,goals.grammar,progress.grammarAnswers);
+ const completed=[!loadingRecords&&!libraryError&&video.complete>=goals.videos,progress.questions.length>=goals.questions,progress.words.length>=goals.words,progress.phrases.length>=goals.phrases,progress.mouthMinutes>=goals.mouthMinutes,grammar.completed>=goals.grammar].filter(Boolean).length;
  return <section className="daily-practice-page" aria-label="Daily practice plan">
  <header className="daily-practice-heading"><div><span>YOUR DAILY COMMUNICATION ROUTINE</span><h1>Daily Practice</h1><p>{date} · Small, consistent steps toward clearer speech.</p></div><button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button></header>
  <PageHint id="daily-plan" title="How to use your daily plan" steps={['Set your daily targets','Complete the suggested speaking and learning tasks','Track your progress as you save recordings or mark learning complete']}/>
  {error&&<div role="alert" className="alert alert-warning"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
  {libraryError&&<div role="alert" className="alert alert-warning"><span>Recording progress could not be refreshed.</span><button className="btn btn-outline btn-sm" onClick={refreshRecords}>Retry recordings</button></div>}
- {!loading&&<div className="daily-overall"><strong>{completed} of 5 daily goals completed</strong><progress className="progress progress-primary" max={5} value={completed} aria-label="Daily goals completed"/></div>}
+ {!loading&&<div className="daily-overall"><strong>{completed} of 6 daily goals completed</strong><progress className="progress progress-primary" max={6} value={completed} aria-label="Daily goals completed"/></div>}
  {loading?<p role="status">Loading daily progress…</p>:<div className="daily-progress-grid">
  <ProgressCard icon={Video} label="Five-minute videos" value={loadingRecords?'…':libraryError?'—':video.complete} target={goals.videos} detail={loadingRecords?'Loading saved recordings…':libraryError?'Recording count unavailable':Math.floor(video.seconds/60)+' min recorded · '+video.total+' videos saved'} action="Record video" onClick={()=>navigate('studio')}/>
  <ProgressCard icon={MessageCircleQuestion} label="Questions" value={progress.questions.length} target={goals.questions} detail="Read aloud and practice asking." action="Start questions" onClick={()=>chooseLearning('questions')}/>
  <ProgressCard icon={BookOpen} label="Vocabulary" value={progress.words.length} target={goals.words} detail="Understand, say and use new words." action="Start vocabulary" onClick={()=>chooseLearning('words')}/>
  <ProgressCard icon={Quote} label="Sentence starters" value={progress.phrases.length} target={goals.phrases} detail="Start answers naturally." action="Practice phrases" onClick={()=>chooseLearning('phrases')}/>
+ <ProgressCard icon={SpellCheck} label="Grammar" value={grammar.completed} target={goals.grammar} detail={grammar.correct+' correct on first attempt · learn from mistakes'} action="Practice grammar" onClick={()=>navigate('grammar')}/>
  <ProgressCard icon={AudioLines} label="Mouth gym" value={progress.mouthMinutes} target={goals.mouthMinutes} detail="Minutes logged · self-reported" action="Open pronunciation" onClick={()=>navigate('pronunciation')}/>
  </div>}
  <section className="daily-mouth-log"><div><h2>Mouth movement &amp; vocal projection</h2><p>Practice clear articulation at a comfortable volume. After your mouth gym session, log the minutes you actually practiced.</p></div><div className="daily-mouth-actions"><button className="btn btn-outline btn-sm" disabled={!ready} onClick={()=>plan.setMouth(Math.min(120,progress.mouthMinutes+5))}>Log 5 min</button><button className="btn btn-outline btn-sm" disabled={!ready} onClick={()=>plan.setMouth(Math.min(120,progress.mouthMinutes+10))}>Log 10 min</button><button className="btn btn-ghost btn-sm" disabled={!ready||!progress.mouthMinutes} onClick={()=>plan.setMouth(0)}>Reset log</button></div></section>

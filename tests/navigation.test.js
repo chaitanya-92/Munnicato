@@ -14,12 +14,14 @@ test('Vite uses the automatic React JSX runtime in every component', () => {
 test('sidebar entries are unique and have real routes', () => {
   const values = NAV_ITEMS.map((item) => item.id);
   assert.deepEqual(values, [
+    'daily-plan',
     'studio',
     'voice',
     'coach',
     'pronunciation',
     'topics',
     'vocabulary',
+    'grammar',
     'questions',
     'insights',
     'recordings',

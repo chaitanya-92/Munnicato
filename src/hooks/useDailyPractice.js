@@ -1,7 +1,7 @@
 import { useEffect,useRef,useState } from 'react';
 import { request } from '../lib/api.js';
-import { DEFAULT_GOALS, localDay } from '../config/dailyPractice.js';
-const empty=()=>({questions:[],words:[],phrases:[],mouthMinutes:0});
+import { DEFAULT_GOALS, normalizeGoals, localDay } from '../config/dailyPractice.js';
+const empty=()=>({questions:[],words:[],phrases:[],mouthMinutes:0,grammarAnswers:{}});
 export default function useDailyPractice(connected){
   const [date,setDate]=useState(localDay);
   const [goals,setGoals]=useState({...DEFAULT_GOALS});
@@ -14,7 +14,7 @@ export default function useDailyPractice(connected){
     const id=++generation.current;
     if(!connected){setLoading(false);return;}
     setLoading(true);setError('');
-    try{const result=await request(url);if(id===generation.current){setGoals(result.goals);setProgress(result.progress);}}
+    try{const result=await request(url);if(id===generation.current){setGoals(normalizeGoals(result.goals));setProgress({...empty(),...result.progress});}}
     catch(cause){if(id===generation.current)setError(cause.message||'Could not load your plan.');}
     finally{if(id===generation.current)setLoading(false);}
   };
@@ -25,11 +25,11 @@ export default function useDailyPractice(connected){
     try{
       const result=await request(url+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
       if(id!==generation.current)return false;
-      if(result.goals)setGoals(result.goals);
+      if(result.goals)setGoals(normalizeGoals(result.goals));
       if(result.progress)setProgress(old=>({...old,...result.progress}));
       return true;
     }catch(cause){if(id===generation.current)setError(cause.message||'Could not save your progress.');return false;}
     finally{lock.current=false;setSaving(false);}
   }
-  return {date,goals,progress,loading,saving,error,retry:load,saveGoals:goals=>mutate('/goals','PUT',goals),mark:(kind,id,done)=>mutate('','PATCH',{kind,id,done}),setMouth:minutes=>mutate('','PATCH',{kind:'mouth',minutes})};
+  return {date,goals,progress,loading,saving,error,retry:load,saveGoals:goals=>mutate('/goals','PUT',goals),mark:(kind,id,done)=>mutate('','PATCH',{kind,id,done}),answerGrammar:(id,answer)=>mutate('','PATCH',{kind:'grammar',id,answer}),setMouth:minutes=>mutate('','PATCH',{kind:'mouth',minutes})};
 }

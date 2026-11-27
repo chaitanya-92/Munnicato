@@ -4,11 +4,11 @@ import AppModal from './AppModal.jsx';
 import '../styles/practice-assistant.css';
 
 const TOUR = [
-  {icon:BookOpen,title:'Your daily practice plan',description:'Set your own targets for five-minute videos, everyday questions, vocabulary, sentence starters and mouth gym practice.',target:'daily-plan',action:'Open Daily Practice'},
+  {icon:BookOpen,title:'Your daily practice plan',description:'Set your own targets for five-minute videos, everyday questions, vocabulary, grammar, sentence starters and mouth gym practice.',target:'daily-plan',action:'Open Daily Practice'},
   {icon:Video,title:'Record yourself',description:'Use the Studio for mirrored video practice or Voice Recorder for audio-only sessions.',target:'studio',action:'Open Studio'},
   {icon:AudioLines,title:'Review how you speak',description:'Replay recordings, listen without video or watch muted. Saved recordings require transcription, which supports filler detection and text-based coaching.',target:'recordings',action:'View recordings'},
   {icon:GraduationCap,title:'Practice a specific skill',description:'Explore coaching exercises, pronunciation drills and speaking topics.',target:'coach',action:'Explore coaching'},
-  {icon:BookOpen,title:'Learn every day',description:'Build vocabulary and learn better questions through guided exercises.',target:'questions',action:'Explore learning'},
+  {icon:BookOpen,title:'Learn every day',description:'Build vocabulary, correct common grammar mistakes and learn better questions through guided exercises.',target:'questions',action:'Explore learning'},
   {icon:TrendingUp,title:'Track your progress',description:'See your practice history and available feedback. Saved original audio and video stay in your own Google Drive.',target:'insights',action:'Open Insights'},
   {icon:MessageCircle,title:'Practice with AI',description:'Create a personalized conversation prompt for ChatGPT or another AI tool, then practice in its voice mode if available.',target:'ai',action:'Build a practice prompt'},
 ];

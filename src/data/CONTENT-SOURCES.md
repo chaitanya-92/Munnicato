@@ -9,3 +9,6 @@
 
 ## Build-time dictionary
 Pinned Wordset source: https://github.com/wordset/wordset-dictionary/tree/4503bfafbe4556361a296b9d368c18168dfb56c3 (CC BY-SA 4.0 and Princeton WordNet notice). American IPA from https://github.com/open-dict-data/ipa-dict/tree/972cd67dd5f96bc5660e28070cde26e3928abcd7 (MIT; upstream CMUdict notice). Only exact headword matches are retained; source senses/examples are preserved, with at most four senses per word and original practice prompts. The generated files are served with `/vocabulary-licenses.txt` and `/vocabulary-coverage.json`. Daily lessons require meaning, written IPA, example and exercise. Missing source fields stay missing; the full library can still use live lookup for additional information. US IPA is not a guarantee of a matching browser voice. No recorded audio is manufactured.
+
+## Grammar
+80 original paired examples and explanations for standard/international spoken English, covering subject–verb agreement, tense, articles, prepositions, questions, modals, comparisons and clear phrasing. The list is editorial practice material, not a measured frequency ranking. Regional usages are noted where appropriate.

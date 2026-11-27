@@ -1,5 +1,5 @@
-export const DEFAULT_GOALS = Object.freeze({videos:4,questions:10,words:10,phrases:5,mouthMinutes:10});
-export const GOAL_LIMITS = Object.freeze({videos:[1,10],questions:[1,30],words:[1,30],phrases:[1,20],mouthMinutes:[5,20]});
+export const DEFAULT_GOALS = Object.freeze({videos:4,questions:10,words:10,phrases:5,mouthMinutes:10,grammar:5});
+export const GOAL_LIMITS = Object.freeze({videos:[1,10],questions:[1,30],words:[1,30],phrases:[1,20],mouthMinutes:[5,20],grammar:[1,10]});
 export function normalizeGoals(input={}) {
   return Object.fromEntries(Object.entries(GOAL_LIMITS).map(([key,[min,max]])=>{
     const value=Number(input?.[key]);
