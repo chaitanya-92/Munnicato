@@ -21,6 +21,8 @@ const PracticeWithAI = React.lazy(() => import('./components/PracticeWithAI.jsx'
 const ProductWalkthrough = React.lazy(() => import('./components/ProductWalkthrough.jsx'));
 import Sidebar from './components/Sidebar.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
+import SessionStartup from './components/workspace/SessionStartup.jsx';
+import {sessionView} from './config/sessionView.js';
 
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
@@ -86,6 +88,8 @@ export default function App() {
     [message, setMessage] = useState('');
   const {
     status,
+    sessionChecking,
+    sessionError,
     setStatus,
     records,
     setRecords,
@@ -351,14 +355,10 @@ export default function App() {
   // Anonymous visitors get only a marketing page at the root URL; protected
   // workspace routes still require the existing invite-only access gate.
   const practiceBlocked = view==='admin' || !status?.connected || voiceBusy || saving || cameraBusy || ['recording','processing','review'].includes(phase) || editing || deleting || mobileNavOpen || Boolean(practiceChoice || selected || pendingDelete || editingRecord);
-  const showLanding =
-    view === 'welcome' ||
-    (import.meta.env.PROD && status !== null && !status?.connected && !window.location.hash);
-  if (showLanding) return <PublicLanding status={status} navigate={navigate} />;
-  // Production remains invite-only: landing exposes no library, account, or API data.
-  if (import.meta.env.PROD && !status?.connected) {
-    return <PrivateAccessGate checking={status === null} error={error} status={status} destination={view} retry={load} />;
-  }
+  const accessView=sessionView({view,status,checking:sessionChecking,error:sessionError,production:import.meta.env.PROD,hasHash:Boolean(window.location.hash)});
+  if(accessView==='landing')return <PublicLanding status={status} navigate={navigate}/>;
+  if(accessView==='checking'||accessView==='unavailable')return <SessionStartup theme={theme} error={accessView==='unavailable'?sessionError:''} retry={load}/>;
+  if(accessView==='signin')return <PrivateAccessGate error={error} status={status} destination={view} retry={load}/>;
   if(view==='admin') return <div data-theme={theme}><React.Suspense fallback={<ProductLoader label="Preparing administration"/>}>{status?.admin===true?<><AdminView onExit={()=>navigate('studio')} onLogout={logout}/><AppToast error={error} message={message} onDismiss={dismissToast}/></>:<main className="p-6 max-w-lg mx-auto"><h1 className="text-xl font-semibold">Administrator access required</h1><p className="my-3">This area is available only to authorized administrators.</p><button className="btn btn-primary" onClick={()=>navigate('studio')}>Back to workspace</button><a className="btn btn-ghost" href="/auth/google?next=admin">Sign in with another account</a></main>}</React.Suspense></div>;
   return (
     <div

@@ -1,5 +1,6 @@
 import LandingShell from './components/landing/LandingShell.jsx';
 import ProductLoader from './components/ui/ProductLoader.jsx';
+import SessionStartup from './components/workspace/SessionStartup.jsx';
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { request } from './lib/api.js';
 import { uiStore, uiActions } from './store/uiStore.js';
@@ -26,6 +27,8 @@ function StartupFallback() {
 export default function Bootstrap() {
   const [mode, setMode] = useState(initialMode);
   const [status, setStatus] = useState(null);
+  const [sessionError,setSessionError]=useState('');
+  const [retryVersion,setRetryVersion]=useState(0);
   useLayoutEffect(() => { if (mode === 'workspace') applyDocumentTheme(uiStore.getState().theme); }, [mode]);
   useEffect(() => {
     if (mode === 'workspace') return;
@@ -44,6 +47,7 @@ export default function Bootstrap() {
     request('/api/status')
       .then((data) => {
         if (!active) return;
+        if(typeof data?.connected!=='boolean')throw Error('Invalid session response');
         setStatus(data);
         if (mode === 'checking') {
           if (data?.connected) enter('studio');
@@ -51,14 +55,14 @@ export default function Bootstrap() {
         }
       })
       .catch(() => {
-        if (active && mode === 'checking') setMode('public');
+        if(active&&mode==='checking')setSessionError('The service is temporarily unavailable.');
       });
     return () => {
       active = false;
       window.removeEventListener('hashchange', onHash);
       window.removeEventListener('popstate', onHash);
     };
-  }, [mode === 'workspace']);
+  }, [mode === 'workspace',retryVersion]);
   const open = useCallback((route) => {
     if (!isView(route) || route === 'welcome') return;
     uiStore.dispatch(uiActions.setView(route));
@@ -72,7 +76,7 @@ export default function Bootstrap() {
       {mode === 'workspace' ? (
         <Workspace />
       ) : mode === 'checking' ? (
-        <LandingShell><StartupFallback /></LandingShell>
+        <SessionStartup theme={uiStore.getState().theme} error={sessionError} retry={()=>{setSessionError('');setRetryVersion(n=>n+1);}}/>
       ) : (
         <LandingShell>
           <Landing

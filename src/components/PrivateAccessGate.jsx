@@ -1,9 +1,9 @@
 import React from 'react';
-import { ArrowRight, ShieldCheck, LoaderCircle, HardDrive } from 'lucide-react';
+import { ArrowRight, ShieldCheck, HardDrive } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { useUiSelector } from '../store/uiStore.js';
 
-export default function PrivateAccessGate({ checking = false, error = '', status, destination = 'studio', retry }) {
+export default function PrivateAccessGate({ error = '', status, destination = 'studio', retry }) {
   const theme = useUiSelector((state) => state.theme);
   const publicAccess = status?.accessMode === 'public';
   const ownerLogin=destination==='admin';
@@ -27,9 +27,7 @@ export default function PrivateAccessGate({ checking = false, error = '', status
             <span><strong>Your recordings, your Google Drive.</strong><br />Saved audio and video files live in your connected Drive. Saving requires confirmed transcription. Practice history and feedback are stored separately.</span>
           </div>
           {(error||status?.accessError) && <div className="private-access-error" role="alert">{error||(status.accessError==='ACCOUNT_SUSPENDED'?'This account is suspended. Contact Munnicato support.':'Your session has expired. Sign in again.')}</div>}
-          {checking ? (
-            <div className="private-access-check" role="status"><LoaderCircle className="animate-spin" size={20} /> Checking your access…</div>
-          ) : unavailable ? (
+          {unavailable ? (
             <button type="button" className="private-access-signin" onClick={retry}>Retry connection <ArrowRight size={18} /></button>
           ) : (
             <a className="private-access-signin" href={signIn}>Continue with Google <ArrowRight size={18} /></a>

@@ -5,7 +5,9 @@ const pendingReads = new Map();
 const SHAREABLE_READS = new Set(['/api/status', '/api/settings', '/api/recordings']);
 
 async function performRequest(path, options) {
-  const response = await fetch(path, { credentials: 'same-origin', ...options });
+  // Bound session checks without adding artificial loading delays. Preserve in-flight deduplication.
+  const sessionOptions=path==='/api/status'&&!options.signal?{signal:AbortSignal.timeout(15000),cache:'no-store'}:{};
+  const response = await fetch(path, { credentials: 'same-origin', ...sessionOptions, ...options });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const failure = new Error(data.error || 'Request unsuccessful');

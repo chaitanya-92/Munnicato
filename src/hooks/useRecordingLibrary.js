@@ -12,6 +12,8 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     [records, setRecords] = useState([]),
     [loadingRecords, setLoadingRecords] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [sessionChecking,setSessionChecking]=useState(true);
+  const [sessionError,setSessionError]=useState('');
   const libraryRequestId = useRef(0);
   const statusRequestId = useRef(0);
   const loadedAccount = useRef(null);
@@ -34,8 +36,12 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
 
   const load = async () => {
     const requestId = ++statusRequestId.current;
+    setSessionError('');
+    // Only block startup/recovery; ordinary activity checks do not flash a loader.
+    if(!status?.connected)setSessionChecking(true);
     try {
       const data = await request('/api/status');
+      if(typeof data?.connected!=='boolean')throw Error('Invalid session response');
       if (requestId !== statusRequestId.current) return;
       const nextAccount = data.connected ? data.user?.id || 'connected' : null;
       if (account.current !== nextAccount) {
@@ -56,14 +62,12 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
       loadedAccount.current = null;
       setRecords([]);
       clearDialogs();
-      setStatus({ connected: false, oauthConfigured: false });
+      setStatus(null);
       setLoadingRecords(false);
       setLibraryError('');
-      setError(
-        import.meta.env.PROD
-          ? 'Munnicato is temporarily unavailable. Please try again shortly.'
-          : 'Unable to reach the Munnicato backend. Start npm run dev and check port 3000.',
-      );
+      setSessionError(import.meta.env.PROD?'The service is temporarily unavailable.':'Unable to reach the Munnicato backend. Check that the development server is running.');
+    } finally {
+      if(requestId===statusRequestId.current)setSessionChecking(false);
     }
   };
 
@@ -166,6 +170,8 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
   }
   return {
     status,
+    sessionChecking,
+    sessionError,
     setStatus,
     records,
     setRecords,
