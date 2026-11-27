@@ -22,7 +22,12 @@ test('daily grammar saves first answers, survives reload and links to daily goal
  await page.reload();
  await expect(page.getByRole('progressbar',{name:'Grammar exercises completed'})).toHaveAttribute('value','1');
  await page.getByRole('button',{name:'Common mistakes'}).click();
- await page.getByRole('textbox',{name:'Search grammar mistakes'}).fill('university');
+ const category=page.getByRole('combobox',{name:'Grammar category'});
+ await category.click();
+ await expect(page.getByRole('listbox',{name:'Grammar category'})).toBeVisible();
+ await page.getByRole('option',{name:'Articles & countability'}).click();
+ await expect(category).toContainText('Articles & countability');
+ await page.getByRole('searchbox',{name:'Search grammar mistakes'}).fill('university');
  await expect(page.getByText('She is a university student.',{exact:true})).toBeVisible();
  await expect(page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
  await page.getByRole('button',{name:'Daily goals',exact:true}).click();
