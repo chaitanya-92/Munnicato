@@ -179,9 +179,9 @@ export const GRAMMAR_EXERCISES = [
   {
     "id": "pronouns-03",
     "category": "Pronouns & comparisons",
-    "incorrect": "Each student brought their own laptops.",
+    "incorrect": "Each student brought they own laptop.",
     "correct": "Each student brought their own laptop.",
-    "explanation": "Here each student brought one laptop; singular they is acceptable.",
+    "explanation": "Use the possessive determiner their before a noun. Singular they is acceptable.",
     "correctIndex": 0
   },
   {
@@ -331,9 +331,9 @@ export const GRAMMAR_EXERCISES = [
   {
     "id": "tense-06",
     "category": "Tenses & verb forms",
-    "incorrect": "When I arrived, the train already left before my arrival.",
+    "incorrect": "When I arrived, the train had already leave.",
     "correct": "When I arrived, the train had already left.",
-    "explanation": "The past perfect makes an earlier past event clear.",
+    "explanation": "Use had plus the past participle for an earlier past event.",
     "correctIndex": 0
   },
   {
@@ -427,9 +427,9 @@ export const GRAMMAR_EXERCISES = [
   {
     "id": "modals-07",
     "category": "Modals & conditionals",
-    "incorrect": "You don't have to not enter.",
-    "correct": "You must not enter.",
-    "explanation": "For a prohibition, use must not. Don't have to means something is not necessary.",
+    "incorrect": "You must not to enter this room.",
+    "correct": "You must not enter this room.",
+    "explanation": "For a prohibition, use must not followed by the base verb.",
     "correctIndex": 1
   },
   {
@@ -531,9 +531,9 @@ export const GRAMMAR_EXERCISES = [
   {
     "id": "articles-09",
     "category": "Articles & countability",
-    "incorrect": "I saw a moon last night.",
-    "correct": "I saw the moon last night.",
-    "explanation": "Use the for Earth's moon when referring to the familiar object.",
+    "incorrect": "I have new idea for the project.",
+    "correct": "I have a new idea for the project.",
+    "explanation": "A singular countable noun such as idea needs a determiner in this context.",
     "correctIndex": 0
   },
   {
@@ -547,9 +547,9 @@ export const GRAMMAR_EXERCISES = [
   {
     "id": "questions-09",
     "category": "Questions & word order",
-    "incorrect": "Who did call you yesterday?",
-    "correct": "Who called you yesterday?",
-    "explanation": "In a neutral subject question, who is the subject; do is unnecessary.",
+    "incorrect": "Who called you yesterday evening, and what did they said?",
+    "correct": "Who called you yesterday evening, and what did they say?",
+    "explanation": "After did, use the base form say, not the past form said.",
     "correctIndex": 0
   },
   {

@@ -4,7 +4,7 @@ export { GRAMMAR_EXERCISES };
 export const GRAMMAR_CATEGORIES=[...new Set(GRAMMAR_EXERCISES.map(item=>item.category))];
 const byId=new Map(GRAMMAR_EXERCISES.map(item=>[item.id,item]));
 export const grammarOptions=item=>item.correctIndex===0?[item.correct,item.incorrect]:[item.incorrect,item.correct];
-export const dailyGrammar=(date,count=5)=>dailySelection(GRAMMAR_EXERCISES,date,Math.max(1,Math.min(10,Number(count)||5)),Number(count)||5);
+export function dailyGrammar(date,count=5){const size=Number.isFinite(Number(count))?Math.max(1,Math.min(10,Math.trunc(Number(count)))):5;return dailySelection(GRAMMAR_EXERCISES,date,size,size);}
 export function gradeGrammar(id,answer){
  const item=byId.get(id);
  if(!item||!Number.isInteger(answer)||answer<0||answer>1)return null;

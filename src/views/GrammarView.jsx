@@ -17,7 +17,7 @@ function Explanation({item,onPractice}){
  </div>;
 }
 function DailyQuiz({items,answers,ready,saving,onAnswer,onPractice}){
- const [index,setIndex]=useState(0),[choice,setChoice]=useState(null);
+ const [index,setIndex]=useState(()=>Math.max(0,items.findIndex(item=>!answers[item.id]))),[choice,setChoice]=useState(null);
  const currentIndex=Math.min(index,items.length-1),item=items[currentIndex];
  if(!item)return <p>No exercises available.</p>;
  const result=answers[item.id],options=grammarOptions(item);
