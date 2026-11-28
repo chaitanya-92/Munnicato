@@ -18,3 +18,12 @@
 .workspace-tour-actions .btn{min-height:40px;height:auto;padding:8px 11px;border-radius:8px;font-size:13px}
 .workspace-tour-card button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
 @media(max-width:480px){.workspace-tour-card{padding:14px;gap:8px}.workspace-tour-card h2{font-size:16px}.workspace-tour-card p{font-size:12px}.workspace-tour-actions .btn{min-height:42px}}
+
+.workspace-tour-pointer{position:absolute;width:14px;height:14px;pointer-events:none;z-index:1;background:var(--color-base-100);border:1px solid var(--color-base-300);transform:rotate(45deg)}
+.workspace-tour-card{z-index:2}
+/* Draw above the card edge so the triangle has no seam across its base. */
+.workspace-tour-pointer{z-index:3;border:0;background:var(--color-base-100)}
+.workspace-tour-pointer[data-side=right]{border-left:1px solid var(--color-base-300);border-bottom:1px solid var(--color-base-300)}
+.workspace-tour-pointer[data-side=left]{border-right:1px solid var(--color-base-300);border-top:1px solid var(--color-base-300)}
+.workspace-tour-pointer[data-side=bottom]{border-left:1px solid var(--color-base-300);border-top:1px solid var(--color-base-300)}
+.workspace-tour-pointer[data-side=top]{border-right:1px solid var(--color-base-300);border-bottom:1px solid var(--color-base-300)}

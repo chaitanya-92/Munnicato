@@ -34,3 +34,13 @@ export function clipTourRect(rect,width,height,top=0,padding=6){
  if(right-left<12||bottom-y<12)return null;
  return {left,right,top:y,bottom,width:right-left,height:bottom-y};
 }
+
+// Pointer stays on the card edge, toward the highlighted control, not its center
+// when the card has been clamped against the viewport.
+export function tourPointer(rect,position,cardWidth,cardHeight){
+ if(!rect||position.side==='center')return null;
+ const {left,top,side}=position;
+ const cx=(rect.left+rect.right)/2,cy=(rect.top+rect.bottom)/2;
+ if(side==='right'||side==='left')return {left:(side==='right'?left:left+cardWidth)-7,top:clamp(cy,top+18,top+cardHeight-18)-7};
+ return {left:clamp(cx,left+18,left+cardWidth-18)-7,top:(side==='bottom'?top:top+cardHeight)-7};
+}

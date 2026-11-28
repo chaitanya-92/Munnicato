@@ -4,7 +4,7 @@ import {motion,useReducedMotion} from 'motion/react';
 import {ArrowLeft,ArrowRight} from 'lucide-react';
 import {lockOverlayScroll} from '../lib/overlayScrollLock.js';
 import {useUiSelector} from '../store/uiStore.js';
-import {WORKSPACE_TOUR,placeTourCard,clipTourRect} from '../config/workspaceTour.js';
+import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer} from '../config/workspaceTour.js';
 import '../styles/workspace-tour.css';
 
 function visibleAnchor(selector){
@@ -83,15 +83,18 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
  }
  const {rect,width,height}=geometry;
  const position=placeTourCard(rect,width,height,cardSize.width,cardSize.height);
+ const pointer=tourPointer(rect,position,Math.min(cardSize.width,width-24),Math.min(cardSize.height,height-24));
  const path=rect?'M0 0H'+width+'V'+height+'H0Z M'+rect.left+' '+rect.top+'H'+rect.right+'V'+rect.bottom+'H'+rect.left+'Z':'M0 0H'+width+'V'+height+'H0Z';
  return createPortal(<div data-theme={theme} className="workspace-spotlight-tour" data-tour-step={item.id}>
   <svg className="workspace-tour-mask" width="100%" height="100%" aria-hidden="true"><path d={path} fill="rgba(12,24,19,.66)" fillRule="evenodd"/></svg>
   {rect&&<motion.div className="workspace-tour-outline" aria-hidden="true" initial={false} animate={{left:rect.left,top:rect.top,width:rect.width,height:rect.height,opacity:1}} transition={{duration:reduce?0:.14}}/>}
+  {pointer&&<motion.div aria-hidden="true" className="workspace-tour-pointer" data-side={position.side} initial={false} animate={{left:pointer.left,top:pointer.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}/>}
   <motion.section ref={card} role="dialog" aria-modal="true" aria-label="Munnicato walkthrough" className="workspace-tour-card" data-side={position.side} initial={false}
    animate={{left:position.left,top:position.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}>
    <div className="workspace-tour-meta"><strong>Step {step+1} of {total}</strong><button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Skip tour</button></div>
    <h2 ref={heading} tabIndex={-1}>{item.title}</h2><p>{item.description}</p>
    {waiting&&<small role="status">Finding this feature…</small>}
+   {!waiting&&!rect&&<small>This control is not visible in your current layout. You can continue the tour.</small>}
    {blocked&&<small role="alert">Save or discard your pending changes before continuing the tour.</small>}
    <div className="workspace-tour-dots" role="progressbar" aria-label="Tour progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step+1}>{WORKSPACE_TOUR.map((s,i)=><span key={s.id} className={i===step?'is-current':i<step?'is-done':''}/>)}</div>
    <div className="workspace-tour-actions"><button type="button" className="btn btn-outline btn-sm" disabled={step===0} onClick={()=>move(step-1)}><ArrowLeft size={15}/> Previous</button><button type="button" className="btn btn-primary btn-sm" onClick={()=>step===total-1?onFinish():move(step+1)}>{step===total-1?'Finish tour':'Next'}<ArrowRight size={15}/></button></div>
