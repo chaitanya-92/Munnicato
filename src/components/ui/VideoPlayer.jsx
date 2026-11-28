@@ -14,7 +14,7 @@ export function VideoControls({
   mediaRef, fullscreenRef, sourceKey, durationHint = 0, start = 0, end,
   disabled = false, hidden = false, forceMuted = false, showSpeed = true,
   showFullscreen = true, onToggle, onSeek, onMutedChange, onError,
-  className = '',
+  className = '', mediaKind = 'video',
 }) {
   const [mediaState, setMediaState] = useState({ playing: false, position: 0, duration: 0, muted: false, volume: 1, rate: 1, ready: false, waiting: false, error: false, ended: false });
   const [fullscreen, setFullscreen] = useState(false);
@@ -99,18 +99,19 @@ export function VideoControls({
   }
   if (hidden) return null;
   const silent = forceMuted || mediaState.muted || mediaState.volume === 0;
-  const playLabel = mediaState.playing ? 'Pause video' : mediaState.ended ? 'Replay video' : 'Play video';
+  const kind=mediaKind==='audio'?'audio':'video';
+  const playLabel = (mediaState.playing?'Pause ':mediaState.ended?'Replay ':'Play ')+kind;
   return (
-    <div className={'muni-video-controls ' + className} role="group" aria-label="Video playback controls">
+    <div className={'muni-video-controls ' + className} role="group" aria-label={kind==='audio'?'Audio playback controls':'Video playback controls'}>
       <div className="muni-video-control-row">
         <button type="button" className="muni-video-button muni-video-play" aria-label={playLabel} title={playLabel} disabled={disabled || mediaState.error} onClick={toggle}>
           {mediaState.waiting ? <span className="loading loading-spinner loading-xs" aria-hidden="true" /> : mediaState.playing ? <Pause size={17} fill="currentColor" /> : mediaState.ended ? <RotateCcw size={16} /> : <Play size={17} fill="currentColor" />}
         </button>
         <span className="muni-video-time" aria-label="Elapsed playback time">{stamp(position - start)}</span>
-        <input className="muni-video-seek" type="range" aria-label="Seek video" min={start} max={Math.max(start + 0.01, duration)} step={0.05} value={position} disabled={disabled || !mediaState.ready || duration <= start || mediaState.error} onChange={event => seek(Number(event.target.value))} />
+        <input className="muni-video-seek" type="range" aria-label={'Seek '+kind} min={start} max={Math.max(start + 0.01, duration)} step={0.05} value={position} disabled={disabled || !mediaState.ready || duration <= start || mediaState.error} onChange={event => seek(Number(event.target.value))} />
         <span className="muni-video-time" aria-label="Total playback time">{stamp(duration - start)}</span>
         {showSpeed && <button type="button" className="muni-video-button muni-video-speed" aria-label={'Playback speed ' + mediaState.rate + ' times; change speed'} title="Change playback speed" onClick={changeRate} disabled={disabled || mediaState.error}>{mediaState.rate}×</button>}
-        <button type="button" className="muni-video-button" aria-label={forceMuted ? 'Muted review' : silent ? 'Unmute video' : 'Mute video'} title={forceMuted ? 'Sound is disabled in muted review' : silent ? 'Unmute' : 'Mute'} disabled={disabled || forceMuted} onClick={toggleMute}>{silent ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
+        <button type="button" className="muni-video-button" aria-label={forceMuted ? 'Muted review' : silent ? 'Unmute '+kind : 'Mute '+kind} title={forceMuted ? 'Sound is disabled in muted review' : silent ? 'Unmute' : 'Mute'} disabled={disabled || forceMuted} onClick={toggleMute}>{silent ? <VolumeX size={17} /> : <Volume2 size={17} />}</button>
         {showFullscreen && <button type="button" className="muni-video-button" aria-label={fullscreen ? 'Exit fullscreen' : 'Fullscreen video'} title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'} disabled={disabled || !fullscreenRef || typeof document === 'undefined' || !document.fullscreenEnabled} onClick={toggleFullscreen}>{fullscreen ? <Minimize2 size={17} /> : <Maximize2 size={17} />}</button>}
       </div>
       {notice && <p className="muni-video-notice" role="status">{notice}</p>}

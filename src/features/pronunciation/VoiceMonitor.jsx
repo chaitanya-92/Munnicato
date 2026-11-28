@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-import {Mic,Square,AudioLines} from 'lucide-react';
+import {Mic,Square} from 'lucide-react';
 import {Panel} from '../../components/ui/Panel.jsx';
 import SectionHeading from '../../components/ui/SectionHeading.jsx';
 import AsyncButton from '../../components/ui/AsyncButton.jsx';
@@ -16,7 +16,7 @@ export default function VoiceMonitor(){
   try{if(!AudioContext)throw Error('Voice monitoring is not supported.');
    context=new AudioContext();source=context.createMediaStreamSource(stream);analyser=context.createAnalyser();analyser.fftSize=2048;source.connect(analyser);
    const samples=new Float32Array(analyser.fftSize);
-   context.resume().catch(()=>{if(active)setError('Audio monitoring could not start.');});
+   context.resume().catch(()=>{if(active){setError('Audio monitoring could not start. Stop the monitor and try again.');}});
    timer=setInterval(()=>{if(document.hidden||context.state!=='running')return;analyser.getFloatTimeDomainData(samples);const value=voiceMeasurements(samples,context.sampleRate);
    const wave=Array.from({length:100},(_,i)=>samples[Math.floor(i*samples.length/100)]);
    setReading(old=>({...value,wave,history:[...old.history,value.pitch].slice(-80)}));},200);

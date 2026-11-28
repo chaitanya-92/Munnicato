@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+test('training lab uses shared filters and does not request microphone on mount',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'speech-test',name:'Tester'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));
+ await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
+ await page.route('**/api/daily-practice/**',r=>r.fulfill({json:{goals:{mouthMinutes:10},progress:{mouthMinutes:0,trainingStages:[]}}}));
+ await page.addInitScript(()=>{window.micRequests=0;if(navigator.mediaDevices)Object.defineProperty(navigator.mediaDevices,'getUserMedia',{configurable:true,value:async()=>{window.micRequests++;throw new DOMException('Denied','NotAllowedError');}});});
+ await page.goto('/#pronunciation');
+ await page.getByRole('button',{name:'Speech Training Lab',exact:true}).click();
+ await expect(page.getByRole('heading',{name:"Today's 10-minute routine"})).toBeVisible();
+ await page.getByRole('group',{name:'Speech exercises'}).getByRole('button',{name:'Tongue twisters',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Tongue twister academy'})).toBeVisible();
+ await page.getByRole('combobox',{name:'Difficulty',exact:true}).click();
+ await page.getByRole('option',{name:'Advanced',exact:true}).click();
+ await expect(page.getByRole('combobox',{name:'Difficulty',exact:true})).toContainText('Advanced');
+ await page.getByRole('group',{name:'Speech exercises'}).getByRole('button',{name:'Voice Lab',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Live voice monitor'})).toBeVisible();
+ expect(await page.evaluate(()=>window.micRequests)).toBe(0);
+ await page.getByRole('button',{name:'Enable microphone'}).click();
+ await expect(page.getByRole('alert')).toContainText('Permission denied');
+ expect(await page.evaluate(()=>window.micRequests)).toBe(1);
+ expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
+});
