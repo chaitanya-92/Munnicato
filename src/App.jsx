@@ -73,6 +73,7 @@ export default function App() {
   const [assistantOpen,setAssistantOpen] = useState(false);
   const [tourOpen,setTourOpen] = useState(false);
   const [tourStep,setTourStep] = useState(0);
+  const [routeRecoveryVersion,setRouteRecoveryVersion]=useState(0);
   const [tourInProgress,setTourInProgress] = useState(false);
   const openTour=()=>{setAssistantOpen(false);setTourInProgress(true);setTourOpen(true);};
   const finishTour=()=>{setTourOpen(false);setTourInProgress(false);setTourStep(0);dismissOverview();};
@@ -423,7 +424,7 @@ export default function App() {
             </button>
           </div>
         )}
-        <WorkspaceRouteBoundary route={view} onBack={()=>navigate('daily-plan')}>
+        <WorkspaceRouteBoundary route={view} recoveryVersion={routeRecoveryVersion} onBack={()=>navigate('daily-plan')}>
         <React.Suspense
           key={parentView(view)}
           fallback={
@@ -540,7 +541,7 @@ export default function App() {
       {!practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)}/>}
       <React.Suspense fallback={null}>
         {assistantOpen && !practiceBlocked && <PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
-        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)}/>}
+        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
       </React.Suspense>
       <TooltipHelpNudge
         enabled={tooltipEnabled && !assistantOpen && !tourOpen && !practiceBlocked}

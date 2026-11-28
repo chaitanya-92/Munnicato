@@ -58,7 +58,7 @@ async function prepareRoute(route){
   ]);
  }finally{clearTimeout(timer);}
 }
-export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate}){
+export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate,onRetryRoute}){
  const theme=useUiSelector(s=>s.theme),reduce=useReducedMotion();
  const [step,setStep]=useState(()=>Math.min(WORKSPACE_TOUR.length-1,Math.max(0,initialStep)));
  const [geometry,setGeometry]=useState({...viewport(),rect:null,key:null});
@@ -117,8 +117,10 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
     const global=item.id==='navigation'||item.id==='ai';
     const scope=global?document:page;
     if(scope){
+     const previousAnchor=anchor;
      anchor=item.selectors.map(selector=>visibleAnchor(global?selector:selector.replace(/^#home\s+(?:\.workspace-page-frame\s+)?/,''),scope)).find(Boolean)||null;
      if(!anchor&&elapsed>3500&&item.id!=='training'&&page&&!page.querySelector('.muni-loader'))anchor=visibleAnchor('h1',page)||visibleAnchor('header',page)||visibleAnchor('h2',page);
+     if(anchor!==previousAnchor){scrolled=false;stable=0;previousRect=null;}
     }
    }
    if(anchor){
@@ -158,6 +160,7 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
    await prepareRoute(target.route);
    if(!alive.current)return;
    if(target.route&&target.route!==viewRef.current&&navigateRef.current(target.route)===false)throw new Error('Save or discard your pending changes before continuing.');
+   if(next===step&&document.querySelector('#home [data-workspace-route-error]'))onRetryRoute?.();
    setPhase('locating');setStep(next);onStepChange?.(next);setRetry(n=>n+1);
   }catch(cause){if(alive.current)setError(cause.message?.startsWith('Save or discard')?cause.message:'The next page could not be loaded. Your current page is unchanged. Please try again.');}
   finally{lock.current=false;if(alive.current)setPending(null);}

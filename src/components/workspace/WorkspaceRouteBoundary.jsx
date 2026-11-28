@@ -2,8 +2,8 @@ import React from 'react';
 
 // A failed lazy page must not unmount the sidebar, session or guided tour.
 export default class WorkspaceRouteBoundary extends React.Component {
- state={route:this.props.route,failed:false};
- static getDerivedStateFromProps(props,state){return props.route===state.route?null:{route:props.route,failed:false};}
+ state={route:this.props.route,recoveryVersion:this.props.recoveryVersion,failed:false};
+ static getDerivedStateFromProps(props,state){return props.route===state.route&&props.recoveryVersion===state.recoveryVersion?null:{route:props.route,recoveryVersion:props.recoveryVersion,failed:false};}
  static getDerivedStateFromError(){return {failed:true};}
  componentDidCatch(error){console.error('[Munnicato] Workspace route failed:',error?.name||'UnknownError');}
  render(){

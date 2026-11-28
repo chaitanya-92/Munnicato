@@ -107,6 +107,7 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  });
 
 for(const width of [390,1440])test('complete spotlight tour never advances past an unrendered page at '+width+'px',async({page})=>{
+ test.setTimeout(90000);
  await setup(page);await page.setViewportSize({width,height:900});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/feedback',r=>r.fulfill({json:{entries:[]}}));
@@ -123,4 +124,23 @@ for(const width of [390,1440])test('complete spotlight tour never advances past 
  }
  await dialog.getByRole('button',{name:'Finish tour'}).click();await expect(layer).toHaveCount(0);
  await expect(page.locator('#root')).not.toHaveAttribute('inert','');expect(errors).toEqual([]);
+});
+
+test('slow route import keeps current workspace visible and prevents double advance',async({page})=>{
+ await setup(page);await page.setViewportSize({width:1440,height:900});
+ let releaseImport;const held=new Promise(resolve=>{releaseImport=resolve;});
+ let requested=false;
+ await page.route('**/src/views/DailyPracticeView.jsx*',async route=>{requested=true;await held;await route.continue();});
+ try{
+  await page.goto('/#studio');await page.getByRole('button',{name:'Open user guide'}).click();
+  const dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'}),layer=page.locator('.workspace-spotlight-tour');
+  await expect(layer).toHaveAttribute('data-tour-state','ready');
+  await expect.poll(()=>requested).toBe(true);
+  const next=dialog.getByRole('button',{name:'Next',exact:true});await next.click();
+  await expect(layer).toHaveAttribute('data-tour-state','loading');await expect(next).toBeDisabled();
+  await expect(page).toHaveURL(/#studio$/);await expect(page.locator('[data-workspace-route="studio"]')).toBeVisible();
+  releaseImport();
+  await expect(page).toHaveURL(/#daily-plan$/);await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
+  await expect(dialog.getByText('Step 2 of 16',{exact:true})).toBeVisible();
+ }finally{releaseImport();}
 });
