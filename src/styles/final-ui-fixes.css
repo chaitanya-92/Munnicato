@@ -172,11 +172,11 @@
   opacity: 0.65 !important;
 }
 .workspace-shell[data-theme='munnicato-light']
-  :is(.sidebar-nav-item, .sidebar-group .menu li > button):hover:not(.is-active) {
+  :is(.sidebar-nav-item, .sidebar-group .menu li > button):not(.motion-pill-item):hover:not(.is-active) {
   background: var(--muni-surface) !important;
   color: var(--muni-accent) !important;
 }
-.workspace-shell[data-theme='munnicato-light'] .sidebar-nav-item.is-active {
+.workspace-shell[data-theme='munnicato-light'] .sidebar-nav-item.is-active:not(.motion-pill-item) {
   background: var(--muni-selected) !important;
   color: var(--muni-accent) !important;
 }

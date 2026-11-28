@@ -45,6 +45,21 @@ export function SlidingIndicator({
   );
 }
 
+/** A single persistent hover surface for scrollable, hierarchical navigation.
+ * Coordinates are supplied by the owning list; selection stays independent.
+ * Keeping this node mounted lets the shared spring travel across gaps and
+ * selected rows instead of restarting its layout animation on each hover.
+ */
+export function MovingHoverSurface({target,className=''}) {
+  const reduce=useReducedMotion();
+  const position=target;
+  return <motion.span aria-hidden="true" className={'motion-pill-indicator motion-pill-hover '+className}
+    initial={false}
+    animate={{x:position?.x||0,y:position?.y||0,width:position?.width||0,height:position?.height||0,opacity:target?.visible?1:0}}
+    transition={reduce?{duration:0}:{...PREMIUM_SPRING,opacity:{duration:0.12}}}
+    style={{borderRadius:9,pointerEvents:'none'}}/>;
+}
+
 /**
  * Accessible, controlled pill nav. Pass href/route actions through onChange;
  * it doesn't own URL state or mutate selection independently of the parent.

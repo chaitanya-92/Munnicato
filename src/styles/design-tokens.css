@@ -14,6 +14,7 @@
   --muni-font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --muni-text: var(--color-base-content);
   --muni-surface: var(--color-base-100);
+  --muni-navigation-surface: var(--muni-surface);
   --muni-surface-secondary: var(--color-base-200);
   --muni-border: var(--color-base-300);
   --muni-accent: var(--color-primary);

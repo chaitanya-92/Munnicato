@@ -51,7 +51,7 @@
   inset:1px 0;border:0!important;border-radius:9px!important;box-shadow:none!important;
 }
 .workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item>.motion-pill-active {background:var(--muni-selected)}
-.workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item>.motion-pill-hover {background:color-mix(in srgb,var(--color-base-content) 5%,transparent)}
+.workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item>.motion-pill-hover {background:var(--muni-hover-surface)}
 .workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item .motion-pill-content {display:flex;width:100%;min-width:0;justify-content:flex-start;gap:11px}
 .workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item .sidebar-nav-label {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
 .workspace-shell .sidebar-tree-navigation .sidebar-tree-row:has(>.sidebar-disclosure)>.sidebar-nav-item {padding-right:39px}
@@ -87,3 +87,23 @@
 /* Long parent names remain readable alongside the disclosure target. */
 .workspace-shell .sidebar-tree-navigation .sidebar-tree-row:has(>.sidebar-disclosure) .sidebar-nav-label {white-space:normal;overflow-wrap:anywhere}
 @media(max-width:767px){.workspace-shell .sidebar-mobile-panel .sidebar-tree-navigation .sidebar-disclosure {width:38px;height:38px}.workspace-shell .sidebar-mobile-panel .sidebar-tree-navigation .sidebar-tree-row:has(>.sidebar-disclosure)>.sidebar-nav-item {padding-right:43px}}
+
+/* One opaque shared chrome surface, regardless of which feature stylesheet loads. */
+.workspace-shell[data-theme] :is(.workspace-topbar.navbar,.sidebar-desktop,.sidebar-desktop.is-collapsed,.sidebar-header,.sidebar-mobile-panel,.sidebar-mobile-header) {
+  background:var(--muni-navigation-surface) !important;
+  color:var(--muni-text);
+  box-shadow:none;
+  backdrop-filter:none;
+}
+.workspace-shell[data-theme] .workspace-topbar.navbar {border-bottom:1px solid var(--muni-border) !important}
+.workspace-shell[data-theme] .sidebar-desktop {border-right:1px solid var(--muni-border) !important}
+.workspace-shell[data-theme] .sidebar-header {border-color:transparent !important}
+.workspace-shell .sidebar-tree-navigation {position:relative;isolation:isolate}
+.workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover {
+  position:absolute;inset:auto;top:0;left:0;z-index:0;
+  background:var(--muni-hover-surface);border:0;box-shadow:none;
+  pointer-events:none;will-change:transform,opacity;
+}
+.workspace-shell .sidebar-tree-navigation .sidebar-group {position:relative;z-index:1;background:transparent}
+.workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item {overflow:visible}
+.workspace-shell .sidebar-tree-navigation .sidebar-tree-row.has-current-route>.sidebar-nav-item.is-active>.motion-pill-active {background:var(--muni-selected)}

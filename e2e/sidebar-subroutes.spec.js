@@ -30,7 +30,13 @@ test('sidebar rows keep one animated surface and module navigation resets only c
  await expect(active).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  const row=nav.getByRole('button',{name:'Speaking Topics',exact:true});
  await row.hover();
- await expect(row.locator('.motion-pill-hover')).toHaveCount(1);
+ await expect(nav.locator(':scope > .sidebar-moving-hover')).toHaveCount(1);
+ await expect(nav.locator(':scope > .sidebar-moving-hover')).toHaveCSS('opacity','1');
+ const hover=nav.locator(':scope > .sidebar-moving-hover');
+ const first=await hover.boundingBox();
+ await nav.getByRole('button',{name:'Coach',exact:true}).hover();
+ await expect.poll(async()=>Math.abs((await hover.boundingBox()).y-first.y)).toBeGreaterThan(15);
+ await expect(nav.locator('.motion-pill-hover')).toHaveCount(1);
  await expect(row).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(row.locator('..')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(nav.locator('.menu')).toHaveCount(0);
@@ -61,4 +67,22 @@ test('main groups remain visible and only nested modules expand or collapse',asy
  await expect(page).toHaveURL(/#conversation-responses$/);
  await expect(nav.getByRole('button',{name:'Collapse Conversation Toolkit',exact:true})).toHaveAttribute('aria-expanded','true');
  await expect(nav.getByRole('button',{name:'Quick Responses & Reactions',exact:true})).toHaveAttribute('aria-current','page');
+});
+
+test('workspace navigation shares one surface color on route changes',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'chrome-test',name:'Tester'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/daily-practice/**',r=>r.fulfill({json:{goals:{words:10,phrases:5},progress:{words:[],phrases:[]}}}));
+ await page.goto('/#pronunciation');
+ const sidebar=page.locator('#desktop-workspace-navigation');
+ const navbar=page.locator('.workspace-topbar');
+ await expect(navbar).toBeVisible();
+ const color=await navbar.evaluate(el=>getComputedStyle(el).backgroundColor);
+ await expect(sidebar).toHaveCSS('background-color',color);
+ await expect(sidebar.locator('.sidebar-header')).toHaveCSS('background-color',color);
+ await sidebar.getByRole('button',{name:'Daily Vocabulary',exact:true}).click();
+ await expect(page).toHaveURL(/#vocabulary$/);
+ await expect(navbar).toHaveCSS('background-color',color);
+ await expect(sidebar).toHaveCSS('background-color',color);
 });
