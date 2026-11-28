@@ -16,3 +16,5 @@ Pinned Wordset source: https://github.com/wordset/wordset-dictionary/tree/4503bf
 Speech Training Lab: original editorial exercises (50 minimal pairs, 100 alliterative tongue twisters, seven shadowing passages and 12 stress/intonation/linking exercises). Browser voices are references, not verified recordings or automated pronunciation grades.
 
 Speaking Topics: 330 standalone original practice subjects, including 264 additions in 22 categories. Difficulty labels are editorial estimates, not standardized assessment levels. Original topic IDs are preserved. These are distinct from the Better Questions dataset.
+
+Grammar extension: 100 additional original paired corrections (180 total, ten categories). Existing exercise IDs and pre-2026-11-29 daily selections are retained. Word combinations: 100 original explanations and examples of conventional English collocations and conversation transitions (ten categories). Categories and examples are editorial learning material, not measured frequency rankings. Audio uses the existing browser speech engine.

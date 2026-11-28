@@ -1,5 +1,6 @@
 // Original practice examples for standard/international spoken English. Stable IDs: append new lessons without reusing IDs.
-export const GRAMMAR_EXERCISES = [
+import {EXTRA_GRAMMAR_EXERCISES} from './extraGrammarExercises.js';
+export const ORIGINAL_GRAMMAR_EXERCISES = [
   {
     "id": "agreement-01",
     "category": "Subject–verb agreement",
@@ -641,3 +642,5 @@ export const GRAMMAR_EXERCISES = [
     "correctIndex": 0
   }
 ];
+
+export const GRAMMAR_EXERCISES=[...ORIGINAL_GRAMMAR_EXERCISES,...EXTRA_GRAMMAR_EXERCISES];
