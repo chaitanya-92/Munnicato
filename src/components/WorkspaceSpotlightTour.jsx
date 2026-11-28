@@ -2,31 +2,78 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {motion,useReducedMotion} from 'motion/react';
 import {ArrowLeft,ArrowRight} from 'lucide-react';
-import {lockOverlayScroll} from '../lib/overlayScrollLock.js';
 import {useUiSelector} from '../store/uiStore.js';
+import {loadWorkspaceRoute} from '../config/workspaceRoutes.js';
 import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer} from '../config/workspaceTour.js';
 import '../styles/workspace-tour.css';
 
-function visibleAnchor(selector){
- return Array.from(document.querySelectorAll(selector)).find(el=>{
-  const r=el.getBoundingClientRect(),style=getComputedStyle(el);
-  return r.width>12&&r.height>12&&style.visibility!=='hidden'&&style.display!=='none'&&!el.closest('[hidden]')&&r.right>0&&r.left<window.innerWidth;
+const WAIT_LIMIT=12000;
+function viewport(){return {width:window.innerWidth,height:window.innerHeight};}
+function visibleAnchor(selector,scope=document){
+ return Array.from(scope.querySelectorAll(selector)).find(el=>{
+  const r=el.getBoundingClientRect();
+  if(r.width<=12||r.height<=12||el.closest('[hidden]')||r.right<=0||r.left>=window.innerWidth)return false;
+  for(let node=el;node&&node!==document.body;node=node.parentElement){
+   const style=getComputedStyle(node);
+   if(style.visibility==='hidden'||style.display==='none'||Number(style.opacity)<.85)return false;
+  }
+  return true;
  });
+}
+function routeFrame(view){
+ return Array.from(document.querySelectorAll('#home [data-workspace-route]')).find(el=>el.dataset.workspaceRoute===view&&el.getClientRects().length&&!el.closest('[hidden]'));
+}
+function anchorRect(anchor){
+ if(!anchor?.isConnected)return null;
+ const {width,height}=viewport(),raw=anchor.getBoundingClientRect();
+ const top=anchor.closest('#home')?Math.max(0,document.querySelector('.workspace-topbar')?.getBoundingClientRect().bottom||0):0;
+ let rect=clipTourRect(raw,width,height,top);
+ if(!rect)return null;
+ // Cutouts respect scrolling panels instead of highlighting clipped controls.
+ for(let el=anchor.parentElement;el&&el!==document.body;el=el.parentElement){
+  const style=getComputedStyle(el),bounds=el.getBoundingClientRect();
+  if(/auto|scroll|hidden|clip/.test(style.overflowY)){rect.top=Math.max(rect.top,bounds.top+el.clientTop);rect.bottom=Math.min(rect.bottom,bounds.top+el.clientTop+el.clientHeight);}
+  if(/auto|scroll|hidden|clip/.test(style.overflowX)){rect.left=Math.max(rect.left,bounds.left+el.clientLeft);rect.right=Math.min(rect.right,bounds.left+el.clientLeft+el.clientWidth);}
+ }
+ rect.width=rect.right-rect.left;rect.height=rect.bottom-rect.top;
+ return rect.width>=12&&rect.height>=12?rect:null;
+}
+function revealAnchor(anchor){
+ const r=anchor.getBoundingClientRect(),clipped=anchorRect(anchor);
+ // No scroll for visible targets, fixed chrome or the AI floating button.
+ if(clipped&&clipped.height>=Math.min(r.height,window.innerHeight*.65)-2&&clipped.width>=Math.min(r.width,window.innerWidth*.85)-2)return;
+ if(anchor.closest('.workspace-topbar,.practice-ai-trigger'))return;
+ const nav=anchor.closest('.sidebar-tree-navigation');
+ if(nav){const area=nav.getBoundingClientRect();nav.scrollTop+=r.top-area.top-(nav.clientHeight-r.height)/2;return;}
+ // scrollIntoView is permitted here because document scrolling is not locked.
+ anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+}
+async function prepareRoute(route){
+ if(!route)return;
+ let timer;
+ try{
+  await Promise.race([
+   Promise.all([loadWorkspaceRoute(route),route==='speech-training'?import('../features/pronunciation/SpeechTraining.jsx'):Promise.resolve()]),
+   new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Page load timed out')),WAIT_LIMIT);})
+  ]);
+ }finally{clearTimeout(timer);}
 }
 export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate}){
  const theme=useUiSelector(s=>s.theme),reduce=useReducedMotion();
  const [step,setStep]=useState(()=>Math.min(WORKSPACE_TOUR.length-1,Math.max(0,initialStep)));
- const [geometry,setGeometry]=useState({rect:null,width:window.innerWidth,height:window.innerHeight});
- const [cardSize,setCardSize]=useState({width:340,height:250}),[blocked,setBlocked]=useState(false),[waiting,setWaiting]=useState(true);
- const card=useRef(null),heading=useRef(null),closeRef=useRef(onClose);
- closeRef.current=onClose;
- const item=WORKSPACE_TOUR[step],total=WORKSPACE_TOUR.length;
- // This is an explanatory tour: the cutout is visual only. Underlying controls
- // are inert so users cannot accidentally start recordings or change settings.
+ const [geometry,setGeometry]=useState({...viewport(),rect:null,key:null});
+ const [cardSize,setCardSize]=useState({width:340,height:250});
+ const [phase,setPhase]=useState('locating'),[error,setError]=useState(''),[retry,setRetry]=useState(0),[pending,setPending]=useState(null);
+ const card=useRef(null),heading=useRef(null),overlay=useRef(null),closeRef=useRef(onClose),navigateRef=useRef(onNavigate),viewRef=useRef(view),alive=useRef(false),lock=useRef(false);
+ closeRef.current=onClose;navigateRef.current=onNavigate;viewRef.current=view;
+ const item=WORKSPACE_TOUR[step],total=WORKSPACE_TOUR.length,geometryKey=step+':'+view+':'+retry;
+ // Keep the actual page layout intact: locking body overflow changes the
+ // sticky header/grid geometry, and breaks programmatic scroll on mobile.
+ // The portal intercepts input; inert prevents interaction with live controls.
  useLayoutEffect(()=>{
+  alive.current=true;
   const root=document.getElementById('root'),wasInert=root?.inert,previous=document.activeElement;
   if(root)root.inert=true;
-  const unlock=lockOverlayScroll();
   function keyboard(e){
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRef.current?.();return;}
    if(e.key!=='Tab')return;
@@ -35,8 +82,12 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
    if(!first){e.preventDefault();return;}
    if(!buttons.includes(document.activeElement)||(e.shiftKey&&document.activeElement===first)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();(e.shiftKey?last:first).focus();}
   }
+  const layer=overlay.current;
+  const blockScroll=e=>{if(!card.current?.contains(e.target))e.preventDefault();};
+  layer?.addEventListener('wheel',blockScroll,{passive:false});
+  layer?.addEventListener('touchmove',blockScroll,{passive:false});
   document.addEventListener('keydown',keyboard,true);
-  return()=>{document.removeEventListener('keydown',keyboard,true);unlock();if(root)root.inert=Boolean(wasInert);if(previous?.isConnected)previous.focus({preventScroll:true});else document.querySelector('.workspace-guide-help')?.focus({preventScroll:true});};
+  return()=>{alive.current=false;document.removeEventListener('keydown',keyboard,true);layer?.removeEventListener('wheel',blockScroll);layer?.removeEventListener('touchmove',blockScroll);if(root)root.inert=Boolean(wasInert);if(previous?.isConnected)previous.focus({preventScroll:true});else document.querySelector('.workspace-guide-help')?.focus({preventScroll:true});};
  },[]);
  useLayoutEffect(()=>{heading.current?.focus({preventScroll:true});},[step]);
  useLayoutEffect(()=>{
@@ -46,58 +97,89 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
   return()=>{observer?.disconnect();window.removeEventListener('resize',measure);};
  },[]);
  useLayoutEffect(()=>{
-  let active=true,anchor=null,observer=null,frame=0,timer=0;
-  const started=performance.now();
-  setWaiting(true);setGeometry({rect:null,width:window.innerWidth,height:window.innerHeight});
-  function measure(){
-   if(!active)return;
-   const width=window.innerWidth,height=window.innerHeight;
-   const top=anchor?.closest('#home')?Math.max(0,document.querySelector('.workspace-topbar')?.getBoundingClientRect().bottom||0):0;
-   const rect=anchor?.isConnected?clipTourRect(anchor.getBoundingClientRect(),width,height,top):null;
-   setGeometry(old=>{const next={rect,width,height};return JSON.stringify(old)===JSON.stringify(next)?old:next;});
-  }
-  const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(measure);};
+  let active=true,anchor=null,observer=null,frame=0,timer=0,stable=0,previousRect=null,scrolled=false;
+  let started=performance.now();
+  setPhase('locating');setError('');
+  setGeometry({...viewport(),rect:null,key:geometryKey});
+  function update(rect){const next={...viewport(),rect,key:geometryKey};setGeometry(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);}
   function locate(){
    if(!active)return;
    const elapsed=performance.now()-started;
-   const routeReady=!item.route||view===item.route;
-   anchor=routeReady?item.selectors.map(visibleAnchor).find(Boolean):null;
-   if(!anchor&&routeReady&&elapsed>2200)anchor=visibleAnchor('#home .workspace-page-frame h1')||visibleAnchor('#home .workspace-page-frame header');
-   if(anchor){
-    anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    measure();setWaiting(false);
-    observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;observer?.observe(anchor);
-    timer=setTimeout(schedule,220);return;
+   const readyRoute=!item.route||view===item.route;
+   const page=readyRoute?routeFrame(view):null;
+   if(document.querySelector('#home [data-workspace-route-error]')){
+    setPhase('error');setError('This page could not render. Go back, retry the step, or skip the tour.');update(null);return;
    }
-   if(elapsed<3500)timer=setTimeout(locate,80);
-   else{setWaiting(false);measure();}
+   // Wait for the committed route subtree, not merely the changed URL.
+   // The speech lab has a nested lazy boundary; never use its parent title
+   // as a substitute while the real exercise is still loading.
+   if(readyRoute&&(!item.route||page)){
+    const global=item.id==='navigation'||item.id==='ai';
+    const scope=global?document:page;
+    if(scope){
+     anchor=item.selectors.map(selector=>visibleAnchor(global?selector:selector.replace(/^#home\s+(?:\.workspace-page-frame\s+)?/,''),scope)).find(Boolean)||null;
+     if(!anchor&&elapsed>3500&&item.id!=='training'&&page&&!page.querySelector('.muni-loader'))anchor=visibleAnchor('h1',page)||visibleAnchor('header',page)||visibleAnchor('h2',page);
+    }
+   }
+   if(anchor){
+    if(!scrolled){revealAnchor(anchor);scrolled=true;}
+    const rect=anchorRect(anchor);
+    if(rect){
+     const signature=[rect.left,rect.top,rect.width,rect.height].map(Math.round).join(',');
+     stable=signature===previousRect?stable+1:0;previousRect=signature;
+     if(stable>=1){
+      update(rect);setPhase('ready');observer=typeof ResizeObserver==='function'?new ResizeObserver(schedule):null;observer?.observe(anchor);return;
+     }
+    }
+   }
+   if(elapsed>=WAIT_LIMIT){
+    update(null);setPhase('error');setError('The highlighted control did not become visible. Retry this step, go back, or skip it.');return;
+   }
+   timer=setTimeout(locate,80);
   }
+  function refresh(){
+   if(!active)return;
+   const rect=anchorRect(anchor);update(rect);
+   if(!rect){observer?.disconnect();observer=null;anchor=null;scrolled=false;stable=0;previousRect=null;setPhase('locating');started=performance.now();clearTimeout(timer);timer=setTimeout(locate,80);}
+  }
+  function schedule(){cancelAnimationFrame(frame);frame=requestAnimationFrame(refresh);}
   timer=setTimeout(locate,40);
-  window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,true);
-  return()=>{active=false;clearTimeout(timer);cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',schedule);window.removeEventListener('scroll',schedule,true);};
- },[step,view,item]);
- function move(next){
-  const nextItem=WORKSPACE_TOUR[next];if(!nextItem)return;
-  if(nextItem.route&&nextItem.route!==view&&onNavigate(nextItem.route)===false){setBlocked(true);return;}
-  setBlocked(false);setStep(next);onStepChange?.(next);
+  const onViewportChange=()=>{if(anchor)schedule();else update(null);};
+  window.addEventListener('resize',onViewportChange);window.addEventListener('scroll',onViewportChange,true);
+  window.visualViewport?.addEventListener('resize',onViewportChange);
+  return()=>{active=false;clearTimeout(timer);cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',onViewportChange);window.removeEventListener('scroll',onViewportChange,true);window.visualViewport?.removeEventListener('resize',onViewportChange);};
+ },[step,view,retry,item,geometryKey]);
+ // Preload the next page while the current explanation is being read.
+ useEffect(()=>{const next=WORKSPACE_TOUR[step+1]?.route;if(next&&next!==view)void prepareRoute(next).catch(()=>{});},[step,view]);
+ async function move(next){
+  const target=WORKSPACE_TOUR[next];if(!target||lock.current)return;
+  lock.current=true;setPending(next);setError('');
+  try{
+   await prepareRoute(target.route);
+   if(!alive.current)return;
+   if(target.route&&target.route!==viewRef.current&&navigateRef.current(target.route)===false)throw new Error('Save or discard your pending changes before continuing.');
+   setPhase('locating');setStep(next);onStepChange?.(next);setRetry(n=>n+1);
+  }catch(cause){if(alive.current)setError(cause.message?.startsWith('Save or discard')?cause.message:'The next page could not be loaded. Your current page is unchanged. Please try again.');}
+  finally{lock.current=false;if(alive.current)setPending(null);}
  }
- const {rect,width,height}=geometry;
+ const ready=phase==='ready'&&geometry.key===geometryKey&&Boolean(geometry.rect);
+ const rect=ready?geometry.rect:null,{width,height}=geometry;
  const position=placeTourCard(rect,width,height,cardSize.width,cardSize.height);
  const pointer=tourPointer(rect,position,Math.min(cardSize.width,width-24),Math.min(cardSize.height,height-24));
  const path=rect?'M0 0H'+width+'V'+height+'H0Z M'+rect.left+' '+rect.top+'H'+rect.right+'V'+rect.bottom+'H'+rect.left+'Z':'M0 0H'+width+'V'+height+'H0Z';
- return createPortal(<div data-theme={theme} className="workspace-spotlight-tour" data-tour-step={item.id}>
-  <svg className="workspace-tour-mask" width="100%" height="100%" aria-hidden="true"><path d={path} fill="rgba(12,24,19,.66)" fillRule="evenodd"/></svg>
+ return createPortal(<div ref={overlay} data-theme={theme} className="workspace-spotlight-tour" data-tour-step={item.id} data-tour-state={pending!==null?'loading':ready?'ready':phase}>
+  <svg className="workspace-tour-mask" width="100%" height="100%" viewBox={'0 0 '+width+' '+height} preserveAspectRatio="none" aria-hidden="true"><path d={path} fill={rect?'rgba(12,24,19,.62)':'rgba(12,24,19,.12)'} fillRule="evenodd"/></svg>
   {rect&&<motion.div className="workspace-tour-outline" aria-hidden="true" initial={false} animate={{left:rect.left,top:rect.top,width:rect.width,height:rect.height,opacity:1}} transition={{duration:reduce?0:.14}}/>}
   {pointer&&<motion.div aria-hidden="true" className="workspace-tour-pointer" data-side={position.side} initial={false} animate={{left:pointer.left,top:pointer.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}/>}
   <motion.section ref={card} role="dialog" aria-modal="true" aria-label="Munnicato walkthrough" className="workspace-tour-card" data-side={position.side} initial={false}
    animate={{left:position.left,top:position.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}>
    <div className="workspace-tour-meta"><strong>Step {step+1} of {total}</strong><button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Skip tour</button></div>
    <h2 ref={heading} tabIndex={-1}>{item.title}</h2><p>{item.description}</p>
-   {waiting&&<small role="status">Finding this feature…</small>}
-   {!waiting&&!rect&&<small>This control is not visible in your current layout. You can continue the tour.</small>}
-   {blocked&&<small role="alert">Save or discard your pending changes before continuing the tour.</small>}
+   {pending!==null?<small role="status">Opening {WORKSPACE_TOUR[pending].title}…</small>:phase==='locating'&&<small role="status">Waiting for the page to render…</small>}
+   {error&&<small role="alert">{error}</small>}
+   {phase==='error'&&pending===null&&<div className="workspace-tour-recovery"><button type="button" className="btn btn-outline btn-sm" onClick={()=>move(step)}>Retry step</button>{step<total-1&&<button type="button" className="btn btn-ghost btn-sm" onClick={()=>move(step+1)}>Skip this step</button>}</div>}
    <div className="workspace-tour-dots" role="progressbar" aria-label="Tour progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step+1}>{WORKSPACE_TOUR.map((s,i)=><span key={s.id} className={i===step?'is-current':i<step?'is-done':''}/>)}</div>
-   <div className="workspace-tour-actions"><button type="button" className="btn btn-outline btn-sm" disabled={step===0} onClick={()=>move(step-1)}><ArrowLeft size={15}/> Previous</button><button type="button" className="btn btn-primary btn-sm" onClick={()=>step===total-1?onFinish():move(step+1)}>{step===total-1?'Finish tour':'Next'}<ArrowRight size={15}/></button></div>
+   <div className="workspace-tour-actions"><button type="button" className="btn btn-outline btn-sm" disabled={step===0||pending!==null} onClick={()=>move(step-1)}><ArrowLeft size={15}/> Previous</button><button type="button" className="btn btn-primary btn-sm" disabled={pending!==null||(!ready&&step!==total-1)} onClick={()=>step===total-1?onFinish():move(step+1)}>{step===total-1?'Finish tour':'Next'}<ArrowRight size={15}/></button></div>
   </motion.section>
  </div>,document.body);
 }

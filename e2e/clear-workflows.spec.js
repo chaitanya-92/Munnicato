@@ -15,6 +15,7 @@ test('spotlight guide navigates actual features and restores access after skip',
  await page.getByRole('button',{name:'Open user guide'}).click();
  const dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'});
  await expect(dialog.getByRole('heading',{name:'Find your way around'})).toBeVisible();
+ await expect(page.locator('.workspace-spotlight-tour')).toHaveAttribute('data-tour-state','ready');
  await expect(page.locator('.workspace-tour-outline')).toBeVisible();
  await expect(page.locator('#root')).toHaveAttribute('inert','');
  await dialog.getByRole('button',{name:'Next',exact:true}).click();
@@ -104,3 +105,22 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await page.getByRole('group',{name:'Choose a response'}).getByRole('button',{name:'Exactly!',exact:true}).click();
  await expect(page.getByText('Correct — this matches the intended response.',{exact:true})).toBeVisible();
  });
+
+for(const width of [390,1440])test('complete spotlight tour never advances past an unrendered page at '+width+'px',async({page})=>{
+ await setup(page);await page.setViewportSize({width,height:900});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/feedback',r=>r.fulfill({json:{entries:[]}}));
+ await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
+ await page.goto('/#studio');await page.getByRole('button',{name:'Open user guide'}).click();
+ const layer=page.locator('.workspace-spotlight-tour'),dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'});
+ const routes=[null,'daily-plan','studio','voice','topics','vocabulary','word-combinations','conversation-responses','grammar','questions','pronunciation','speech-training','recordings','insights','feedback','feedback'];
+ for(let i=0;i<routes.length;i++){
+  await expect(dialog.getByText('Step '+(i+1)+' of 16',{exact:true})).toBeVisible();
+  if(routes[i]){await expect(page).toHaveURL(new RegExp('#'+routes[i]+'$'));await expect(page.locator('[data-workspace-route="'+routes[i]+'"]')).toBeVisible();}
+  await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
+  await expect(layer.locator('.workspace-tour-outline')).toBeVisible();
+  if(i<routes.length-1)await dialog.getByRole('button',{name:'Next',exact:true}).click();
+ }
+ await dialog.getByRole('button',{name:'Finish tour'}).click();await expect(layer).toHaveCount(0);
+ await expect(page.locator('#root')).not.toHaveAttribute('inert','');expect(errors).toEqual([]);
+});

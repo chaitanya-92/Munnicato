@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
 import WorkspaceRoutes from './components/workspace/WorkspaceRoutes.jsx';
+import WorkspaceRouteBoundary from './components/workspace/WorkspaceRouteBoundary.jsx';
 import WorkspaceDialogs from './components/workspace/WorkspaceDialogs.jsx';
 import useBrowserPreferences from './hooks/useBrowserPreferences.js';
 import useLearningPreferences from './hooks/useLearningPreferences.js';
@@ -422,6 +423,7 @@ export default function App() {
             </button>
           </div>
         )}
+        <WorkspaceRouteBoundary route={view} onBack={()=>navigate('daily-plan')}>
         <React.Suspense
           key={parentView(view)}
           fallback={
@@ -430,8 +432,8 @@ export default function App() {
         >
           <motion.div
             key={parentView(view)}
-            className="workspace-page-frame"
-            initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+            className="workspace-page-frame" data-workspace-route={view}
+            initial={prefersReduced || tourOpen ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: prefersReduced ? 0 : 0.14, ease: 'easeOut' }}
           >
@@ -533,6 +535,7 @@ export default function App() {
             />
           </motion.div>
         </React.Suspense>
+        </WorkspaceRouteBoundary>
       </main>
       {!practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)}/>}
       <React.Suspense fallback={null}>
