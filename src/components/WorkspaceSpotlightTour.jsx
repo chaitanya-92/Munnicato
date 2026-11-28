@@ -3,10 +3,12 @@ import {createPortal} from 'react-dom';
 import {motion,useReducedMotion} from 'motion/react';
 import {ArrowLeft,ArrowRight} from 'lucide-react';
 import {loadWorkspaceRoute} from '../config/workspaceRoutes.js';
-import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer,spotlightPanels} from '../config/workspaceTour.js';
+import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer,spotlightPanels,retainTourGeometry} from '../config/workspaceTour.js';
 import '../styles/workspace-tour.css';
 
 const WAIT_LIMIT=12000;
+// Shared non-overshooting tween keeps all four mask edges and the outline aligned.
+const TOUR_TRAVEL={duration:.34,ease:[.22,1,.36,1]};
 function viewport(){return {width:window.innerWidth,height:window.innerHeight};}
 function visibleAnchor(selector,scope=document){
  return Array.from(scope.querySelectorAll(selector)).find(el=>{
@@ -60,7 +62,7 @@ async function prepareRoute(route){
 export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate,onRetryRoute}){
  const reduce=useReducedMotion();
  const [step,setStep]=useState(()=>Math.min(WORKSPACE_TOUR.length-1,Math.max(0,initialStep)));
- const [geometry,setGeometry]=useState({...viewport(),rect:null,key:null});
+ const [geometry,setGeometry]=useState({...viewport(),rect:null,key:null,lastRect:null});
  const [cardSize,setCardSize]=useState({width:340,height:250});
  const [phase,setPhase]=useState('locating'),[error,setError]=useState(''),[retry,setRetry]=useState(0),[pending,setPending]=useState(null);
  const card=useRef(null),heading=useRef(null),overlay=useRef(null),closeRef=useRef(onClose),navigateRef=useRef(onNavigate),viewRef=useRef(view),alive=useRef(false),lock=useRef(false);
@@ -99,8 +101,8 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
   let active=true,anchor=null,observer=null,frame=0,timer=0,stable=0,previousRect=null,scrolled=false;
   let started=performance.now();
   setPhase('locating');setError('');
-  setGeometry({...viewport(),rect:null,key:geometryKey});
-  function update(rect){const next={...viewport(),rect,key:geometryKey};setGeometry(old=>JSON.stringify(old)===JSON.stringify(next)?old:next);}
+  setGeometry(old=>retainTourGeometry(old,viewport(),null,geometryKey));
+  function update(rect){setGeometry(old=>{const next=retainTourGeometry(old,viewport(),rect,geometryKey);return JSON.stringify(old)===JSON.stringify(next)?old:next;});}
   function locate(){
    if(!active)return;
    const elapsed=performance.now()-started;
@@ -165,18 +167,24 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
   finally{lock.current=false;if(alive.current)setPending(null);}
  }
  const ready=phase==='ready'&&geometry.key===geometryKey&&Boolean(geometry.rect);
- const rect=ready?geometry.rect:null,{width,height}=geometry;
- const position=placeTourCard(rect,width,height,cardSize.width,cardSize.height);
- const pointer=tourPointer(rect,position,Math.min(cardSize.width,width-24),Math.min(cardSize.height,height-24));
- const panels=spotlightPanels(rect,width,height);
+ const {width,height}=geometry;
+ // During locating the old cutout is only a visual bridge. It never enables Next.
+ // Avoid the former collapse-to-center, then jump-to-anchor sequence.
+ const displayRect=ready?geometry.rect:geometry.lastRect;
+ const position=placeTourCard(displayRect,width,height,cardSize.width,cardSize.height);
+ const pointer=tourPointer(displayRect,position,Math.min(cardSize.width,width-24),Math.min(cardSize.height,height-24));
+ const panels=spotlightPanels(displayRect,width,height);
+ const travel=reduce?{duration:0}:TOUR_TRAVEL;
  return createPortal(<div ref={overlay} className="workspace-spotlight-tour" data-tour-step={item.id} data-tour-state={pending!==null?'loading':ready?'ready':phase}>
-  <div className="workspace-tour-mask" aria-hidden="true">{panels.map(({id,...style})=><div key={id} className="workspace-tour-shade" style={style}/>)}</div>
-  {rect&&<motion.div className="workspace-tour-outline" aria-hidden="true" initial={false} animate={{left:rect.left,top:rect.top,width:rect.width,height:rect.height,opacity:1}} transition={{duration:reduce?0:.14}}/>}
-  {pointer&&<motion.div aria-hidden="true" className="workspace-tour-pointer" data-side={position.side} initial={false} animate={{left:pointer.left,top:pointer.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}/>}
+  <div className="workspace-tour-mask" aria-hidden="true">{panels.map(({id,...style})=><motion.div key={id} className="workspace-tour-shade" initial={false} animate={{...style,opacity:ready?1:.22}} transition={travel}/>)}</div>
+  {displayRect&&<motion.div className="workspace-tour-outline" aria-hidden="true" initial={false} animate={{left:displayRect.left,top:displayRect.top,width:displayRect.width,height:displayRect.height,opacity:ready?1:0}} transition={travel}/>}
+  <motion.div aria-hidden="true" className="workspace-tour-pointer" data-side={position.side} initial={false} animate={{left:pointer?.left??position.left,top:pointer?.top??position.top,opacity:ready&&pointer?1:0}} transition={reduce?travel:{...travel,opacity:{duration:ready ? .18 : .1,delay:ready ? .14 : 0}}}/>
   <motion.section ref={card} role="dialog" aria-modal="true" aria-label="Munnicato walkthrough" className="workspace-tour-card" data-side={position.side} initial={false}
-   animate={{left:position.left,top:position.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}>
+   animate={{left:position.left,top:position.top}} transition={travel}>
    <div className="workspace-tour-meta"><strong>Step {step+1} of {total}</strong><button type="button" className="btn btn-ghost btn-sm" onClick={onClose}>Skip tour</button></div>
-   <h2 ref={heading} tabIndex={-1}>{item.title}</h2><p>{item.description}</p>
+   <motion.div key={item.id} className="workspace-tour-copy" initial={reduce?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:{duration:.24,ease:[.22,1,.36,1]}}>
+    <h2 ref={heading} tabIndex={-1}>{item.title}</h2><p>{item.description}</p>
+   </motion.div>
    {pending!==null?<small role="status">Opening {WORKSPACE_TOUR[pending].title}…</small>:phase==='locating'&&<small role="status">Waiting for the page to render…</small>}
    {error&&<small role="alert">{error}</small>}
    {phase==='error'&&pending===null&&<div className="workspace-tour-recovery"><button type="button" className="btn btn-outline btn-sm" onClick={()=>move(step)}>Retry step</button>{step<total-1&&<button type="button" className="btn btn-ghost btn-sm" onClick={()=>move(step+1)}>Skip this step</button>}</div>}

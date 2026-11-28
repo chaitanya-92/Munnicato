@@ -53,3 +53,11 @@ export function spotlightPanels(rect,width,height){
  const top=clamp(rect.top,0,height),bottom=clamp(rect.bottom,top,height);
  return [panel('top',0,0,width,top),panel('bottom',0,bottom,width,height-bottom),panel('left',0,top,left,bottom-top),panel('right',right,top,width-right,bottom-top)];
 }
+
+// Keep the last real target during lazy route changes, but clip it to the
+// current viewport. It is only used for visual continuity, never readiness.
+export function retainTourGeometry(previous,viewport,rect,key){
+ const last=rect||previous?.lastRect||previous?.rect||null;
+ const retained=last?clipTourRect(last,viewport.width,viewport.height,0,0):null;
+ return {...viewport,rect,key,lastRect:retained};
+}

@@ -167,3 +167,19 @@ test('spotlight leaves real sidebar and page content visible rather than paintin
  await expect(page.locator('.daily-practice-heading')).toBeVisible();
  await dialog.getByRole('button',{name:'Skip tour'}).click();await expect(layer).toHaveCount(0);
 });
+
+test('tour retains its card and mask panels while transitioning between real targets',async({page})=>{
+ await setup(page);await page.setViewportSize({width:1440,height:900});await page.goto('/#studio');
+ await page.getByRole('button',{name:'Open user guide'}).click();
+ const layer=page.locator('.workspace-spotlight-tour'),dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'});
+ await expect(layer).toHaveAttribute('data-tour-state','ready');
+ const cardHandle=await dialog.elementHandle(),panelHandle=await layer.locator('.workspace-tour-shade').first().elementHandle();
+ await dialog.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page).toHaveURL(/#daily-plan$/);await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
+ await expect(dialog.getByRole('heading',{name:'Your daily practice plan'})).toBeVisible();
+ expect(await cardHandle.evaluate(el=>el===document.querySelector('.workspace-tour-card'))).toBe(true);
+ expect(await panelHandle.evaluate(el=>el===document.querySelector('.workspace-tour-shade'))).toBe(true);
+ await expect(layer.locator('.workspace-tour-outline')).toHaveCSS('opacity','1');
+ await dialog.getByRole('button',{name:'Previous'}).click();await expect(layer).toHaveAttribute('data-tour-step','navigation');await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
+ await dialog.getByRole('button',{name:'Skip tour'}).click();await expect(layer).toHaveCount(0);
+});

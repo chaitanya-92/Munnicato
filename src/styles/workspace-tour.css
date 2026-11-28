@@ -45,8 +45,11 @@
 }
 .workspace-tour-mask{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 .workspace-tour-shade{position:absolute;background:rgba(12,24,19,.55);pointer-events:none}
-.workspace-spotlight-tour:not([data-tour-state="ready"]):not([data-tour-state="loading"]) .workspace-tour-shade,
-.workspace-tour-shade:only-child{background:rgba(12,24,19,.12)}
+/* Dimming is animated on the panels, not applied via an opaque overlay. */
 /* Only the floating instruction card and pointer have a solid surface. */
 .workspace-spotlight-tour>.workspace-tour-card{background:var(--color-base-100,#fff)}
 .workspace-spotlight-tour>.workspace-tour-pointer{background:var(--color-base-100,#fff)}
+
+.workspace-tour-copy{display:grid;gap:8px;min-width:0}
+.workspace-tour-dots span{transition:width 260ms cubic-bezier(.22,1,.36,1),background-color 220ms ease}
+@media(prefers-reduced-motion:reduce){.workspace-tour-dots span{transition:none}}
