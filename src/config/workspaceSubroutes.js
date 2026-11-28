@@ -1,0 +1,268 @@
+// Shared route manifest, safe to import in the browser and the OAuth server.
+export const WORKSPACE_SUBROUTES=[
+  {
+    "id": "vocabulary-library",
+    "parent": "vocabulary",
+    "label": "Full word library",
+    "selection": {
+      "tab": "library"
+    },
+    "keywords": "dictionary words meanings pronunciation"
+  },
+  {
+    "id": "word-combinations",
+    "parent": "vocabulary",
+    "label": "Word Combinations",
+    "selection": {
+      "tab": "combinations"
+    },
+    "keywords": "collocations natural word partnerships"
+  },
+  {
+    "id": "conversation-toolkit",
+    "parent": "vocabulary",
+    "label": "Conversation Toolkit",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "today"
+    },
+    "keywords": "phrases daily sentence starters reactions"
+  },
+  {
+    "id": "conversation-library",
+    "parent": "vocabulary",
+    "label": "All expressions",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "all"
+    },
+    "keywords": "phrase library"
+  },
+  {
+    "id": "conversation-starters",
+    "parent": "vocabulary",
+    "label": "Sentence Starters",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Sentence starters"
+    },
+    "keywords": "I think that opening answers"
+  },
+  {
+    "id": "conversation-connectors",
+    "parent": "vocabulary",
+    "label": "Connecting Phrases",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Connecting phrases"
+    },
+    "keywords": "transitions discourse markers linking"
+  },
+  {
+    "id": "conversation-responses",
+    "parent": "vocabulary",
+    "label": "Quick Responses & Reactions",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Quick responses"
+    },
+    "keywords": "exactly great agree acknowledgment backchannel"
+  },
+  {
+    "id": "conversation-natural",
+    "parent": "vocabulary",
+    "label": "Natural Expressions",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Natural expressions"
+    },
+    "keywords": "it goes like it turns out that"
+  },
+  {
+    "id": "conversation-thinking",
+    "parent": "vocabulary",
+    "label": "Thinking Time",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Thinking time"
+    },
+    "keywords": "hesitation pause fillers"
+  },
+  {
+    "id": "conversation-professional",
+    "parent": "vocabulary",
+    "label": "Professional Phrases",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Professional phrases"
+    },
+    "keywords": "meetings interview business"
+  },
+  {
+    "id": "conversation-storytelling",
+    "parent": "vocabulary",
+    "label": "Storytelling Phrases",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Storytelling phrases"
+    },
+    "keywords": "narration stories"
+  },
+  {
+    "id": "conversation-idioms",
+    "parent": "vocabulary",
+    "label": "Idioms",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Idioms"
+    },
+    "keywords": "figurative expressions"
+  },
+  {
+    "id": "conversation-phrasal-verbs",
+    "parent": "vocabulary",
+    "label": "Phrasal Verbs",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "library",
+      "section": "Phrasal verbs"
+    },
+    "keywords": "multiword verbs figure out"
+  },
+  {
+    "id": "conversation-quiz",
+    "parent": "vocabulary",
+    "label": "Response Practice",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "quiz"
+    },
+    "keywords": "interactive conversation quiz"
+  },
+  {
+    "id": "conversation-alternatives",
+    "parent": "vocabulary",
+    "label": "Phrase Alternatives",
+    "selection": {
+      "tab": "toolkit",
+      "mode": "alternatives"
+    },
+    "keywords": "repetitive expressions replacement"
+  },
+  {
+    "id": "grammar-mistakes",
+    "parent": "grammar",
+    "label": "Common Mistakes",
+    "selection": {
+      "tab": "library"
+    },
+    "keywords": "grammar corrections rules"
+  },
+  {
+    "id": "pronunciation-gym",
+    "parent": "pronunciation",
+    "label": "Mouth Gym",
+    "selection": {
+      "workspace": "sounds",
+      "tab": "practice"
+    },
+    "keywords": "articulation exercises mouth movement"
+  },
+  {
+    "id": "pronunciation-mirror",
+    "parent": "pronunciation",
+    "label": "Practice Mirror & Mic",
+    "selection": {
+      "workspace": "sounds",
+      "tab": "mirror"
+    },
+    "keywords": "camera mouth microphone"
+  },
+  {
+    "id": "speech-training",
+    "parent": "pronunciation",
+    "label": "Speech Training Lab",
+    "selection": {
+      "workspace": "training",
+      "module": "warmup"
+    },
+    "keywords": "daily routine warm-up voice"
+  },
+  {
+    "id": "speech-pairs",
+    "parent": "pronunciation",
+    "label": "Minimal Pairs",
+    "selection": {
+      "workspace": "training",
+      "module": "pairs"
+    },
+    "keywords": "sound contrast listening"
+  },
+  {
+    "id": "speech-twisters",
+    "parent": "pronunciation",
+    "label": "Tongue Twisters",
+    "selection": {
+      "workspace": "training",
+      "module": "twisters"
+    },
+    "keywords": "articulation clarity"
+  },
+  {
+    "id": "speech-shadowing",
+    "parent": "pronunciation",
+    "label": "Shadowing",
+    "selection": {
+      "workspace": "training",
+      "module": "shadow"
+    },
+    "keywords": "listen imitate repeat"
+  },
+  {
+    "id": "speech-rhythm",
+    "parent": "pronunciation",
+    "label": "Stress & Rhythm",
+    "selection": {
+      "workspace": "training",
+      "module": "rhythm"
+    },
+    "keywords": "intonation connected speech word stress"
+  },
+  {
+    "id": "speech-free",
+    "parent": "pronunciation",
+    "label": "Free Speaking",
+    "selection": {
+      "workspace": "training",
+      "module": "free"
+    },
+    "keywords": "natural speech transfer"
+  },
+  {
+    "id": "speech-monitor",
+    "parent": "pronunciation",
+    "label": "Voice Lab",
+    "selection": {
+      "workspace": "training",
+      "module": "monitor"
+    },
+    "keywords": "waveform pitch volume microphone"
+  }
+];
+const routes=new Map(WORKSPACE_SUBROUTES.map(item=>[item.id,item]));
+export const subrouteFor=id=>routes.get(id);
+export const parentView=id=>routes.get(id)?.parent||id;
+export const selectionFor=id=>routes.get(id)?.selection||{};
+export const vocabularyRoute=tab=>({today:'vocabulary',library:'vocabulary-library',combinations:'word-combinations',toolkit:'conversation-toolkit'})[tab]||'vocabulary';
+export function toolkitRoute(mode,section='all'){if(mode==='today')return 'conversation-toolkit';if(mode==='quiz')return 'conversation-quiz';if(mode==='alternatives')return 'conversation-alternatives';return WORKSPACE_SUBROUTES.find(x=>x.selection.tab==='toolkit'&&x.selection.mode==='library'&&x.selection.section===section)?.id||'conversation-library';}
+export const grammarRoute=tab=>tab==='library'?'grammar-mistakes':'grammar';
+export function pronunciationRoute(workspace,tab='learn',module='warmup'){if(workspace==='training')return WORKSPACE_SUBROUTES.find(x=>x.parent==='pronunciation'&&x.selection.module===module)?.id||'speech-training';return tab==='practice'?'pronunciation-gym':tab==='mirror'?'pronunciation-mirror':'pronunciation';}

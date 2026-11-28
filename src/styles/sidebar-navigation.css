@@ -1,0 +1,28 @@
+/* Only the sidebar is restructured; reuse the existing light tokens and Motion indicator. */
+.workspace-shell .sidebar-search-wrap{padding:4px 12px 8px;flex:0 0 auto;min-width:0}
+.workspace-shell .sidebar-search-wrap .muni-search-field{min-width:0;width:100%;font-size:12px}
+.workspace-shell .sidebar-tree-navigation{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--color-primary) 28%,transparent) transparent;gap:10px;min-height:0;padding-block:6px 16px}
+.workspace-shell .sidebar-tree-navigation::-webkit-scrollbar{width:5px}
+.workspace-shell .sidebar-tree-navigation::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--color-primary) 27%,transparent);border-radius:20px}
+.workspace-shell .sidebar-group-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:27px;text-align:left;gap:6px;cursor:pointer;margin-bottom:3px;padding:0 10px}
+.workspace-shell .sidebar-group-toggle svg,.workspace-shell .sidebar-disclosure svg{flex:none;transition:transform 160ms ease}
+.workspace-shell .sidebar-group-toggle[aria-expanded="false"] svg,.workspace-shell .sidebar-disclosure[aria-expanded="false"] svg{transform:rotate(-90deg)}
+.workspace-shell .sidebar-group-toggle:disabled,.workspace-shell .sidebar-disclosure:disabled{cursor:default}
+.workspace-shell .sidebar-tree-row{display:flex;align-items:center;min-width:0;gap:2px}
+.workspace-shell .sidebar-tree-node{min-width:0;width:100%}
+.workspace-shell .sidebar-tree-row>.sidebar-nav-item{flex:1;min-width:0}
+.workspace-shell .sidebar-tree-row .motion-pill-content{min-width:0}
+.workspace-shell .sidebar-tree-row .sidebar-nav-label{white-space:normal;overflow-wrap:anywhere;line-height:1.25;text-align:left}
+.workspace-shell .sidebar-tree-row .sidebar-nav-item{height:auto;min-height:37px;padding-block:6px}
+.workspace-shell .sidebar-disclosure{display:grid;place-items:center;flex:0 0 25px;height:30px;border-radius:7px;color:var(--muni-muted);cursor:pointer}
+.workspace-shell .sidebar-disclosure:hover:not(:disabled),.workspace-shell .sidebar-group-toggle:hover:not(:disabled){color:var(--color-primary);background:var(--color-base-200)}
+.workspace-shell .sidebar-disclosure:focus-visible,.workspace-shell .sidebar-group-toggle:focus-visible{outline:2px solid var(--color-primary);outline-offset:-2px}
+.workspace-shell .sidebar-tree-children{margin:3px 0 5px 16px;padding:0 0 0 7px;border-left:1px solid var(--color-base-300);display:grid;gap:2px;min-width:0}
+.workspace-shell .sidebar-tree-children .sidebar-nav-item{min-height:32px;padding-inline:6px;font-size:12px;gap:5px}
+.workspace-shell .sidebar-tree-children .sidebar-nav-icon{width:14px;height:14px;flex:0 0 14px}
+.workspace-shell .sidebar-search-empty{display:grid;justify-items:center;gap:6px;padding:16px 6px;font-size:12px;color:var(--muni-muted)}
+.workspace-shell .sidebar-desktop.is-collapsed .sidebar-tree-row{justify-content:center}
+.workspace-shell .sidebar-desktop.is-collapsed .sidebar-tree-row>.sidebar-nav-item{flex:none;width:44px;min-height:40px;padding:0}
+.workspace-shell .sidebar-desktop.is-collapsed .sidebar-tree-navigation{overflow-y:auto;padding-inline:5px}
+.workspace-shell .sidebar-mobile-panel .sidebar-tree-navigation{overscroll-behavior:contain;overflow-y:auto;min-height:0}
+@media(prefers-reduced-motion:reduce){.workspace-shell .sidebar-group-toggle svg,.workspace-shell .sidebar-disclosure svg{transition:none}}

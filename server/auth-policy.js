@@ -1,8 +1,9 @@
+import {WORKSPACE_SUBROUTES} from '../src/config/workspaceSubroutes.js';
 import crypto from 'node:crypto';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const ACCESS_MODE = process.env.ACCESS_MODE === 'public' ? 'public' : 'invite';
-const WORKSPACE_ROUTES = new Set(['admin','daily-plan','studio','voice','coach','pronunciation','topics','vocabulary','grammar','questions','insights','recordings','audio-recordings','feedback','settings']);
+const WORKSPACE_ROUTES = new Set(['admin','daily-plan','studio','voice','coach','pronunciation','topics','vocabulary','grammar','questions','insights','recordings','audio-recordings','feedback','settings',...WORKSPACE_SUBROUTES.map(x=>x.id)]);
 export function safeDestination(value) {
   return typeof value === 'string' && WORKSPACE_ROUTES.has(value) ? value : 'studio';
 }

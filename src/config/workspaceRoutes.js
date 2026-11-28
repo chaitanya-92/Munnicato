@@ -1,3 +1,4 @@
+import {parentView} from './workspaceSubroutes.js';
 import { lazy } from 'react';
 const loaders = {
   'daily-plan': () => import('../views/DailyPracticeView.jsx'),
@@ -16,7 +17,7 @@ const loaders = {
 };
 const promises = new Map();
 export function loadWorkspaceRoute(id) {
-  const route = id === 'audio-recordings' ? 'recordings' : id;
+  const route = id === 'audio-recordings' ? 'recordings' : parentView(id);
   if (!loaders[route]) return Promise.resolve(null);
   if (!promises.has(route)) {
     const promise = loaders[route]().catch((error) => {

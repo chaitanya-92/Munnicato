@@ -1,3 +1,4 @@
+import {WORKSPACE_SUBROUTES,subrouteFor,parentView} from './workspaceSubroutes.js';
 import {
   Video,
   Mic,
@@ -13,6 +14,9 @@ import {
   CalendarCheck,
   SpellCheck,
   MessageSquare,
+  MessagesSquare,
+  Repeat,
+  BookOpenCheck,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
@@ -62,7 +66,7 @@ export const NAV_ITEMS = [
   },
 ];
 
-export const isView = (name) => name === 'welcome' || name === 'admin' || NAV_ITEMS.some(({ id }) => id === name);
+export const isView = (name) => name === 'welcome' || name === 'admin' || NAV_ITEMS.some(({ id }) => id === name) || Boolean(subrouteFor(name));
 
 export const NAV_GROUPS = [
   { label: 'Practice', items: ['daily-plan', 'studio', 'voice', 'coach', 'pronunciation', 'topics'] },
@@ -70,3 +74,36 @@ export const NAV_GROUPS = [
   { label: 'Your activity', items: ['insights', 'recordings', 'audio-recordings'] },
   { label: 'Account', items: ['feedback', 'settings'] },
 ];
+
+// Keep NAV_ITEMS and NAV_GROUPS stable for the existing dock and consumers.
+// A separate hierarchy describes expandable desktop/mobile navigation.
+const root=(id,children=[],label)=>({id,children,...(label?{label}:{})});
+export const SIDEBAR_GROUPS=[
+ {label:'Daily routine',items:[root('daily-plan')]},
+ {label:'Recording & practice',items:[root('studio'),root('voice'),root('topics'),root('coach')]},
+ {label:'Vocabulary & language',items:[
+  root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),
+  root('conversation-toolkit',[root('conversation-library'),root('conversation-starters'),root('conversation-connectors'),root('conversation-responses'),root('conversation-natural'),root('conversation-thinking'),root('conversation-professional'),root('conversation-storytelling'),root('conversation-idioms'),root('conversation-phrasal-verbs'),root('conversation-quiz'),root('conversation-alternatives')]),
+  root('grammar',[root('grammar-mistakes')]),root('questions')]},
+ {label:'Pronunciation & speech',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')])]},
+ {label:'Your activity',items:[root('insights'),root('recordings'),root('audio-recordings')]},
+ {label:'Account',items:[root('feedback'),root('settings')]}
+];
+export function navigationItem(id){
+ const main=NAV_ITEMS.find(x=>x.id===id);if(main)return main;
+ const sub=subrouteFor(id);if(!sub)return null;
+ const parent=NAV_ITEMS.find(x=>x.id===parentView(id));
+ return {...sub,description:sub.keywords,icon:id==='conversation-toolkit'?MessagesSquare:id==='speech-training'?AudioLines:id==='word-combinations'?BookOpenCheck:id==='conversation-alternatives'?Repeat:parent.icon};
+}
+export function containsRoute(node,view){return node.id===view||node.children.some(child=>containsRoute(child,view));}
+export function filterSidebar(query){
+ const terms=String(query||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+ if(!terms.length)return SIDEBAR_GROUPS;
+ function match(node,group,ancestor=''){
+  const item=navigationItem(node.id),haystack=[group,ancestor,item.label,item.description].join(' ').toLowerCase();
+  if(terms.every(term=>haystack.includes(term)))return node;
+  const children=node.children.map(child=>match(child,group,ancestor+' '+item.label)).filter(Boolean);
+  return children.length?{...node,children}:null;
+ }
+ return SIDEBAR_GROUPS.map(group=>({...group,items:group.items.map(node=>match(node,group.label)).filter(Boolean)})).filter(group=>group.items.length);
+}

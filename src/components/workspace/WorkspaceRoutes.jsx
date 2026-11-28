@@ -1,3 +1,4 @@
+import {parentView,selectionFor} from '../../config/workspaceSubroutes.js';
 import React, { useSyncExternalStore } from 'react';
 import {
   StudioView,
@@ -22,7 +23,8 @@ function LiveStudio({ timer, seconds, phase, ...props }) {
   );
 }
 export default function WorkspaceRoutes({ navigation, session, studio, preferences, library }) {
-  const { view, navigate, logout, dailyLibraryEntry, openLearningLibrary } = navigation;
+  const { view:route, navigate, logout, dailyLibraryEntry, openLearningLibrary } = navigation;
+  const view=parentView(route),selection=selectionFor(route);
   const {
     status,
     voicePractice,
@@ -238,16 +240,17 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
       )}
       {view === 'pronunciation' && (
         <PronunciationView
+          routeSelection={selection} onRouteChange={navigate}
           connected={status?.connected}
           userId={status?.user?.id || 'guest'}
           onPracticeMedia={launchPracticeMedia}
         />
       )}
       {view === 'vocabulary' && (
-        <VocabularyView key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')} />
+        <VocabularyView routeSelection={selection} onRouteChange={navigate} key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')} />
       )}
       {view === 'feedback' && <FeedbackView key={status?.user?.id || 'guest'} connected={status?.connected}/>}
-      {view === 'grammar' && <GrammarView key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')}/>}
+      {view === 'grammar' && <GrammarView routeSelection={selection} onRouteChange={navigate} key={status?.user?.id || 'guest'} connected={status?.connected} onPractice={setPracticeChoice} onOpenPlan={()=>navigate('daily-plan')}/>}
       {view === 'questions' && (
         <QuestionsView
           onOpenLibrary={()=>openLearningLibrary('questions')}

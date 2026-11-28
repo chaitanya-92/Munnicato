@@ -15,7 +15,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import Logo from './Logo.jsx';
-import { NAV_ITEMS } from '../config/navigation.js';
+import { navigationItem } from '../config/navigation.js';
 
 export default function Header({
   status,
@@ -31,7 +31,7 @@ export default function Header({
   onOpenAssistant,
   tourDisabled = false,
 }) {
-  const currentPage = NAV_ITEMS.find((item) => item.id === view);
+  const currentPage = navigationItem(view);
   const person = status?.user;
 
   const openSettings = () => navigate('settings');

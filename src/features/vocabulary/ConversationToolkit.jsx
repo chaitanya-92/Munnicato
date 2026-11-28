@@ -1,4 +1,5 @@
-import React,{useMemo,useState} from 'react';
+import {toolkitRoute} from '../../config/workspaceSubroutes.js';
+import React,{useEffect,useMemo,useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,Check,Mic,Volume2} from 'lucide-react';
 import {Panel} from '../../components/ui/Panel.jsx';
 import SectionHeading from '../../components/ui/SectionHeading.jsx';
@@ -31,18 +32,21 @@ function ResponsePractice({voice,plan,connected,onPractice}){
   <div className="toolkit-actions"><button type="button" className="btn btn-outline btn-sm" disabled={!checked} onClick={()=>setAnswer(null)}>Try again</button><button type="button" className="btn btn-primary btn-sm" onClick={()=>{setIndex(i=>i+1);setAnswer(null);}}>Next situation <ArrowRight size={15}/></button><small>Situation {index%total+1} of {total} · different reference answers on later rounds</small></div>
  </Panel>;
 }
-export default function ConversationToolkit({plan,connected,voice,onPractice}){
- const [mode,setMode]=useState('today'),[section,setSection]=useState('all'),[category,setCategory]=useState('all'),[register,setRegister]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
+export default function ConversationToolkit({plan,connected,voice,onPractice,routeSelection,onRouteChange}){
+ const [localMode,setMode]=useState('today'),[localSection,setSection]=useState('all'),[category,setCategory]=useState('all'),[register,setRegister]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
+ const mode=routeSelection?routeSelection.mode||'today':localMode,section=routeSelection?routeSelection.section||'all':localSection;
+ useEffect(()=>{setCategory('all');setQuery('');setPage(0);},[section]);
  const categories=useMemo(()=>[...new Set(filterExpressions({section}).map(x=>x.category))],[section]);
  const matches=useMemo(()=>filterExpressions({section,category,register,query}),[section,category,register,query]);
  const pages=Math.max(1,Math.ceil(matches.length/10)),current=Math.min(page,pages-1);
  const today=dailyExpressions(plan.date,plan.goals.phrases),practiced=plan.progress.phrases.filter(validExpressionId).length;
- const chooseSection=value=>{setSection(value);setCategory('all');setPage(0);};
+ const chooseSection=value=>{if(onRouteChange)onRouteChange(toolkitRoute('library',value));else setSection(value);setCategory('all');setPage(0);};
+ const chooseMode=value=>{if(onRouteChange)onRouteChange(toolkitRoute(value));else setMode(value);setPage(0);};
  const rows=mode==='today'?today:matches.slice(current*10,current*10+10);
  return <Panel as="section" className="toolkit-library" aria-label="Conversation Toolkit"><SectionHeading title="Conversation Toolkit" description="Learn how to start, connect, react and respond in natural English."/>
  <div className="toolkit-summary"><div><strong>{CONVERSATION_EXPRESSIONS.length}</strong><small>Expressions</small></div><div><strong>{plan.loading?'…':practiced+' / '+plan.goals.phrases}</strong><small>Daily phrases practiced</small></div><div><strong>{CONVERSATION_EXPRESSIONS.filter(x=>x.section==='Quick responses').length}</strong><small>Quick responses</small></div></div>
  <progress className="progress progress-primary" max={plan.goals.phrases} value={Math.min(practiced,plan.goals.phrases)} aria-label="Conversation phrase progress"/>
- <div role="group" aria-label="Conversation Toolkit view" className="toolkit-actions">{[['today',"Today's phrases"],['library','Full expression library'],['quiz','Response practice'],['alternatives','Phrase alternatives']].map(([value,label])=><button type="button" key={value} className={'btn btn-sm '+(mode===value?'btn-primary':'btn-outline')} aria-pressed={mode===value} onClick={()=>{setMode(value);setPage(0);}}>{label}</button>)}</div>
+ <div role="group" aria-label="Conversation Toolkit view" className="toolkit-actions">{[['today',"Today's phrases"],['library','Full expression library'],['quiz','Response practice'],['alternatives','Phrase alternatives']].map(([value,label])=><button type="button" key={value} className={'btn btn-sm '+(mode===value?'btn-primary':'btn-outline')} aria-pressed={mode===value} onClick={()=>chooseMode(value)}>{label}</button>)}</div>
  <InlineError message={voice.pronunciationError}/>
  {!voice.supported&&<p className="vocab-clear-source">Reference audio is unavailable in this browser.</p>}
  {mode==='quiz'?<ResponsePractice voice={voice} plan={plan} connected={connected} onPractice={onPractice}/>:mode==='alternatives'?<div className="toolkit-list"><SectionHeading title="Phrase alternatives" description="Vary your expression when it helps the meaning. Simple phrases are not mistakes."/>{PHRASE_ALTERNATIVES.map(item=><Panel as="article" key={item.original} className="toolkit-card"><small>{item.purpose}</small><h3>{item.original}</h3><p>{item.alternatives.join(' · ')}</p><p>{item.note}</p><button type="button" className="btn btn-outline btn-sm" onClick={()=>onPractice({mode:'free',label:'Phrase alternatives',prompt:'Express the same idea using two appropriate alternatives to '+item.original+': '+item.alternatives.join(', ')+'. '+item.note})}><Mic size={15}/> Practice alternatives</button></Panel>)}</div>:<>

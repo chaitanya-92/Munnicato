@@ -16,6 +16,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
+import {parentView} from '../../config/workspaceSubroutes.js';
 import { NAV_ITEMS } from '../../config/navigation.js';
 import { prefetchWorkspaceRoute } from '../../config/workspaceRoutes.js';
 
@@ -92,7 +93,7 @@ export default function DockNavigation({ view, navigate, intensity = 70, showLab
               key={entry.id}
               entry={entry}
               pointer={pointer}
-              selected={view === entry.id}
+              selected={parentView(view) === entry.id}
               navigate={navigate}
               intensity={intensity}
               showLabels={showLabels}

@@ -1,3 +1,4 @@
+import {grammarRoute} from '../config/workspaceSubroutes.js';
 import React,{useMemo,useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,CheckCircle2,Check,Mic,SpellCheck,XCircle,Volume2} from 'lucide-react';
 import SelectControl from '../components/ui/SelectControl.jsx';
@@ -51,15 +52,17 @@ function MistakeLibrary({onPractice}){
   <footer className="grammar-card-footer"><button type="button" className="btn btn-outline btn-sm" disabled={current===0} onClick={()=>setPage(current-1)}>Previous</button><span>Page {current+1} of {pages}</span><button type="button" className="btn btn-outline btn-sm" disabled={current+1>=pages} onClick={()=>setPage(current+1)}>Next</button></footer>
  </Panel>;
 }
-export default function GrammarView({connected,onPractice,onOpenPlan}){
+export default function GrammarView({connected,onPractice,onOpenPlan,routeSelection,onRouteChange}){
  const plan=useDailyPractice(connected),{date,goals,progress,loading,saving,error,answerGrammar}=plan;
- const [tab,setTab]=useState('daily');
+ const [localTab,setTab]=useState('daily');
+ const tab=routeSelection?routeSelection.tab||'daily':localTab;
+ const chooseTab=value=>onRouteChange?onRouteChange(grammarRoute(value)):setTab(value);
  const items=dailyGrammar(date,goals.grammar),answers=progress.grammarAnswers||{},summary=grammarSummary(date,goals.grammar,answers);
  return <section className="grammar-page" aria-label="Grammar practice">
   <header className="grammar-header"><SectionHeading level="h1" eyebrow={<><SpellCheck size={17}/> LEARN &amp; SPEAK</>} eyebrowClassName="grammar-kicker" title="Daily Grammar" description="Build accurate sentences and avoid common mistakes when speaking."/><button type="button" className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals <ArrowRight size={15}/></button></header>
   <PageHint id="grammar" title="How to practice grammar" steps={['Choose the correct sentence','Read the explanation and repeat the corrected sentence','Use the rule in your own spoken response']}/>
   <div className="grammar-summary"><Panel><small>Today's progress · {date}</small><strong>{loading?'…':summary.completed} / {goals.grammar}</strong><progress className="progress progress-primary" max={goals.grammar} value={loading?0:summary.completed} aria-label="Grammar exercises completed"/></Panel><Panel><small>First-attempt correct</small><strong>{loading?'…':summary.correct} / {loading?'…':summary.completed}</strong><p>Review every mistake; completion is not the same as accuracy.</p></Panel><Panel><small>Common mistake library</small><strong>{GRAMMAR_EXERCISES.length}</strong><p>{GRAMMAR_CATEGORIES.length} grammar categories</p></Panel></div>
-  <nav className="grammar-tabs" aria-label="Grammar learning view"><button type="button" className={'btn btn-sm '+(tab==='daily'?'btn-primary':'btn-ghost')} aria-pressed={tab==='daily'} onClick={()=>setTab('daily')}><SpellCheck size={16}/> Daily practice</button><button type="button" className={'btn btn-sm '+(tab==='library'?'btn-primary':'btn-ghost')} aria-pressed={tab==='library'} onClick={()=>setTab('library')}><BookOpen size={16}/> Common mistakes</button></nav>
+  <nav className="grammar-tabs" aria-label="Grammar learning view"><button type="button" className={'btn btn-sm '+(tab==='daily'?'btn-primary':'btn-ghost')} aria-pressed={tab==='daily'} onClick={()=>chooseTab('daily')}><SpellCheck size={16}/> Daily practice</button><button type="button" className={'btn btn-sm '+(tab==='library'?'btn-primary':'btn-ghost')} aria-pressed={tab==='library'} onClick={()=>chooseTab('library')}><BookOpen size={16}/> Common mistakes</button></nav>
   <InlineError message={error} onRetry={saving?undefined:plan.retry}/>
   {tab==='daily'?(loading?<ProductLoader variant="inline" label="Loading your grammar progress"/>:<DailyQuiz key={date+'-'+goals.grammar} items={items} answers={answers} ready={connected&&!loading} saving={saving} onAnswer={answerGrammar} onPractice={onPractice}/>):<MistakeLibrary onPractice={onPractice}/>}
   {tab==='daily'&&summary.completed===goals.grammar&&<p className="grammar-complete" role="status"><CheckCircle2 size={19}/> Daily grammar goal complete. You can review today's answers or explore the mistake library.</p>}

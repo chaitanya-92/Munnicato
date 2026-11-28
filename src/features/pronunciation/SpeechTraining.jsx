@@ -1,3 +1,4 @@
+import {pronunciationRoute} from '../../config/workspaceSubroutes.js';
 import React,{useEffect,useRef,useState} from 'react';
 import {CheckCircle2,Mic,Play,Pause,Repeat,Volume2,Square} from 'lucide-react';
 import {Panel} from '../../components/ui/Panel.jsx';
@@ -71,9 +72,11 @@ function Routine({plan,onModule,module}){
  {item&&<div className="training-actions"><strong className="training-clock">{clock(remaining)}</strong>{remaining>0?<button className="btn btn-primary btn-sm" onClick={toggle}>{running?<Pause size={15}/>:<Play size={15}/>} {running?'Pause timer':'Start timer'}</button>:completed.includes(item.id)?<span>Already logged today.</span>:<AsyncButton className="btn btn-primary btn-sm" pending={plan.saving} pendingLabel="Saving…" disabled={plan.loading||!plan.connected} onClick={finish}>Log completed stage</AsyncButton>}</div>}
  <InlineError message={plan.error} onRetry={plan.retry}/><p className="pron-muted">Completion is self-confirmed. A stage counts once per day; repeat freely without double-counting. Timers pause when the tab is hidden.</p></Panel>;
 }
-export default function SpeechTraining({connected,onPracticeMedia}){
- const [module,setModule]=useState('warmup'),voice=useSampleVoice(),plan=useDailyPractice(connected);
- const change=next=>{voice.stop();setModule(next);};
+export default function SpeechTraining({connected,onPracticeMedia,routeSelection,onRouteChange}){
+ const [localModule,setModule]=useState('warmup'),voice=useSampleVoice(),plan=useDailyPractice(connected);
+ const module=routeSelection?routeSelection.module||'warmup':localModule;
+ useEffect(()=>{voice.stop();},[module]);
+ const change=next=>{voice.stop();if(onRouteChange)onRouteChange(pronunciationRoute('training','learn',next));else setModule(next);};
  return <div className="speech-training"><Routine plan={{...plan,connected}} module={module} onModule={change}/><AnimatedSegmentedControl ariaLabel="Speech exercises" value={module} onChange={change} items={modules} className="training-tabs"/>
  {module==='pairs'?<PairPractice voice={voice}/>:['twisters','shadow','rhythm'].includes(module)?<PhrasePractice key={module} module={module} voice={voice} onPracticeMedia={onPracticeMedia}/>:module==='monitor'?<VoiceMonitor/>:<Panel className="training-panel"><SectionHeading title={module==='warmup'?'Gentle mouth warm-up':'Free speaking transfer'} description={module==='warmup'?'Relax the jaw and shoulders. Use gentle, comfortable movements.':'Use what you practiced in natural speech.'}/>{module==='warmup'?<><p>Gently open and close your jaw, alternate relaxed lips and a smile, then hum briefly. Repeat “ma, mee, moo” slowly without forcing the voice.</p><SampleControls voice={voice} text="Ma, mee, moo. Pa, ta, ka." repeat/></>:<><p>Describe one thing you learned today in your own words. Pause between ideas, emphasize important words and use a comfortable speaking level.</p><button className="btn btn-primary btn-sm" onClick={()=>{voice.stop();onPracticeMedia({mode:'free',label:'Speech training transfer',prompt:'Describe one thing you learned today. Focus on clear articulation, comfortable projection and natural pauses.'},'audio');}}>Practice in Voice Recorder</button></>}</Panel>}
  <p className="pron-muted">Reference speech is browser-generated and may use a browser voice service. Local comparison recordings and microphone measurements are not stored or sent to AI. Dedicated phoneme-level assessment is not included.</p></div>;

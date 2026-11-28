@@ -27,6 +27,7 @@ import {sessionView} from './config/sessionView.js';
 import LearningNudgeOverlay from './components/LearningNudgeOverlay.jsx';
 import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
 import TooltipLayer from './components/TooltipLayer.jsx';
+import {parentView} from './config/workspaceSubroutes.js';
 import { isView } from './config/navigation.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
@@ -247,7 +248,7 @@ export default function App() {
     if(next==='daily-plan')setDailyLibraryEntry(null);
     setView(next);
     window.history.pushState(null, '', '#' + next);
-    window.scrollTo(0, 0);
+    if(parentView(next)!==parentView(view))window.scrollTo(0,0);
     return true;
   };
   useEffect(() => {
@@ -292,7 +293,7 @@ export default function App() {
       setMobileNavOpen(false);
       if(next==='daily-plan')setDailyLibraryEntry(null);
       setView(next);
-      window.scrollTo(0, 0);
+      if(parentView(next)!==parentView(currentView))window.scrollTo(0,0);
     };
     window.addEventListener('hashchange', change);
     window.addEventListener('popstate', change);
@@ -412,13 +413,13 @@ export default function App() {
           </div>
         )}
         <React.Suspense
-          key={view}
+          key={parentView(view)}
           fallback={
             <ProductLoader label="Preparing this workspace" />
           }
         >
           <motion.div
-            key={view}
+            key={parentView(view)}
             className="workspace-page-frame"
             initial={prefersReduced ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -539,7 +540,7 @@ export default function App() {
         settings={{ ...learningSettings, enabled: learningSettings.enabled && !nudgeSuppressed }}
         paused={
           !status?.connected ||
-          view === 'pronunciation' ||
+          parentView(view) === 'pronunciation' ||
           learningSettingsLoading ||
           Boolean(
             assistantOpen || tourOpen || practiceChoice ||

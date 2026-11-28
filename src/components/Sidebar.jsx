@@ -1,82 +1,52 @@
 import { lockOverlayScroll } from '../lib/overlayScrollLock.js';
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { LayoutGroup } from 'motion/react';
+import { LayoutGroup, motion } from 'motion/react';
 import { SlidingIndicator } from './motion/PremiumMotion.jsx';
-import { X, Mic2 } from 'lucide-react';
-import { NAV_ITEMS, NAV_GROUPS } from '../config/navigation.js';
+import { X, Mic2, ChevronDown, Search } from 'lucide-react';
+import { SIDEBAR_GROUPS, navigationItem, containsRoute, filterSidebar } from '../config/navigation.js';
+import SearchField from './ui/SearchField.jsx';
+import '../styles/sidebar-navigation.css';
 import Logo from './Logo.jsx';
 import { prefetchWorkspaceRoute } from '../config/workspaceRoutes.js';
 
-export function NavigationLinks({ view, navigate, collapsed = false, onNavigated }) {
-  const groupId = useId();
-  const [hovered, setHovered] = useState(null);
-  return (
-    <LayoutGroup id={'sidebar-' + groupId}>
-      <nav
-        aria-label="Main navigation"
-        className="sidebar-navigation"
-        onPointerLeave={() => setHovered(null)}
-      >
-        {NAV_GROUPS.map((group, groupIndex) => (
-          <section className="sidebar-group" key={group.label} aria-label={group.label}>
-            <p className="sidebar-group-label" aria-hidden={collapsed}>
-              {group.label}
-            </p>
-            <span className="sidebar-group-divider" aria-hidden="true" />
-            <ul className="menu sidebar-group-items p-0 gap-1" aria-label={group.label}>
-              {group.items.map((id, itemIndex) => {
-                const item = NAV_ITEMS.find((entry) => entry.id === id);
-                if (!item) return null;
-                const { label, icon: Icon } = item;
-                const active = view === id;
-                return (
-                  <li
-                    key={id}
-                    className="sidebar-nav-entry"
-                    style={{ '--nav-index': groupIndex * 4 + itemIndex }}
-                  >
-                    <button
-                      type="button"
-                      className={'sidebar-nav-item motion-pill-item ' + (active ? 'is-active' : '')}
-                      aria-label={collapsed ? label : undefined}
-                      aria-current={active ? 'page' : undefined}
-                      onPointerEnter={(event) => {
-                        if (event.pointerType !== 'touch') setHovered(id);
-                      }}
-                      onPointerDown={() => prefetchWorkspaceRoute(id)}
-                      onFocus={() => setHovered(id)}
-                      onBlur={() => setHovered(null)}
-                      onClick={() => {
-                        const result = navigate(id);
-                        if (result !== false) onNavigated?.();
-                      }}
-                    >
-                      <SlidingIndicator
-                        active={active}
-                        hovered={hovered === id}
-                        rounded={collapsed}
-                      />
-                      <span className="motion-pill-content">
-                        <Icon
-                          size={18}
-                          strokeWidth={1.8}
-                          className="sidebar-nav-icon"
-                          aria-hidden="true"
-                        />
-                        <span className="sidebar-nav-label" aria-hidden={collapsed}>
-                          {label}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-      </nav>
-    </LayoutGroup>
-  );
+// The existing indicator remains shared across every visible row.
+function SidebarNode({node,view,collapsed,searching,openNodes,setOpenNodes,hovered,setHovered,navigate,onNavigated,depth=0}){
+ const item=navigationItem(node.id),Icon=item.icon;
+ const hasChildren=node.children.length>0,expanded=!collapsed&&hasChildren&&(searching||Boolean(openNodes[node.id]));
+ const active=view===node.id||(!expanded&&containsRoute(node,view));
+ const disclosureId=useId();
+ return <li className={'sidebar-nav-entry sidebar-tree-node '+(depth?'sidebar-tree-child':'')}>
+  <div className="sidebar-tree-row">
+   <button type="button" className={'sidebar-nav-item motion-pill-item '+(active?'is-active':'')} aria-label={item.label} aria-current={active?'page':undefined} title={collapsed?item.label:undefined}
+    onPointerEnter={event=>{if(event.pointerType!=='touch')setHovered(node.id);}} onPointerDown={()=>prefetchWorkspaceRoute(node.id)}
+    onFocus={()=>setHovered(node.id)} onBlur={()=>setHovered(null)}
+    onClick={()=>{if(navigate(node.id)!==false)onNavigated?.();}}>
+    <SlidingIndicator active={active} hovered={hovered===node.id} rounded={collapsed}/>
+    <span className="motion-pill-content"><Icon size={depth?15:18} strokeWidth={1.8} className="sidebar-nav-icon" aria-hidden="true"/><span className="sidebar-nav-label" aria-hidden={collapsed}>{node.label||item.label}</span></span>
+   </button>
+   {hasChildren&&!collapsed&&<button type="button" className="sidebar-disclosure" aria-label={(expanded?'Collapse ':'Expand ')+item.label} aria-expanded={expanded} aria-controls={expanded?disclosureId:undefined} disabled={searching} onClick={()=>setOpenNodes(old=>({...old,[node.id]:!expanded}))}><ChevronDown size={15} aria-hidden="true"/></button>}
+  </div>
+  {expanded&&<ul id={disclosureId} className="sidebar-tree-children" aria-label={item.label+' sections'}>{node.children.map(child=><SidebarNode key={child.id} {...{node:child,view,collapsed,searching,openNodes,setOpenNodes,hovered,setHovered,navigate,onNavigated,depth:depth+1}}/>)}</ul>}
+ </li>;
+}
+function activeBranches(view){return Object.fromEntries(SIDEBAR_GROUPS.flatMap(group=>group.items.filter(node=>node.children.length&&containsRoute(node,view)).map(node=>[node.id,true])));}
+export function NavigationLinks({view,navigate,collapsed=false,onNavigated}){
+ const groupId=useId(),[hovered,setHovered]=useState(null),[query,setQuery]=useState(''),[closedGroups,setClosedGroups]=useState({}),[openNodes,setOpenNodes]=useState(()=>activeBranches(view));
+ const searching=!collapsed&&Boolean(query.trim()),groups=searching?filterSidebar(query):SIDEBAR_GROUPS;
+ const navRef=useRef(null);
+ useEffect(()=>{setOpenNodes(old=>({...old,...activeBranches(view)}));setClosedGroups(old=>{const group=SIDEBAR_GROUPS.find(g=>g.items.some(node=>containsRoute(node,view)));return group?{...old,[group.label]:false}:old;});},[view]);
+ useEffect(()=>{if(collapsed)setQuery('');},[collapsed]);
+ useEffect(()=>{const current=navRef.current?.querySelector('[aria-current="page"]');if(current&&navRef.current){const area=navRef.current.getBoundingClientRect(),row=current.getBoundingClientRect();if(row.top<area.top||row.bottom>area.bottom)current.scrollIntoView({block:'nearest',inline:'nearest'});}},[view,collapsed]);
+ return <LayoutGroup id={'sidebar-'+groupId}>
+  {!collapsed&&<div className="sidebar-search-wrap"><SearchField label="Search navigation" placeholder="Search sections…" value={query} onChange={setQuery} clearLabel="Clear navigation search"/></div>}
+  <motion.nav layoutScroll ref={navRef} aria-label="Main navigation" className="sidebar-navigation sidebar-tree-navigation" onPointerLeave={()=>setHovered(null)}>
+   {groups.map(group=>{const expanded=collapsed||searching||!closedGroups[group.label];return <section className="sidebar-group" key={group.label} aria-label={group.label}>
+    {!collapsed?<button type="button" className="sidebar-group-label sidebar-group-toggle" aria-expanded={expanded} disabled={searching} onClick={()=>setClosedGroups(old=>({...old,[group.label]:expanded}))}><span>{group.label}</span><ChevronDown size={13} aria-hidden="true"/></button>:<span className="sidebar-group-divider" aria-hidden="true"/>}
+    {expanded&&<ul className="menu sidebar-group-items p-0 gap-1" aria-label={group.label}>{group.items.map(node=><SidebarNode key={node.id} {...{node,view,collapsed,searching,openNodes,setOpenNodes,hovered,setHovered,navigate,onNavigated}}/>)}</ul>}
+   </section>;})}
+   {!groups.length&&<div className="sidebar-search-empty" role="status"><Search size={18}/><span>No matching sections</span><button className="btn btn-ghost btn-xs" onClick={()=>setQuery('')}>Clear search</button></div>}
+  </motion.nav>
+ </LayoutGroup>;
 }
 
 function SidebarHeader({ collapsed, navigate }) {
