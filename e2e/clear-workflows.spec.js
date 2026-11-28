@@ -10,18 +10,25 @@ async function setup(page){
   return r.fulfill({json:{goals:{videos:4,questions:10,words:10,phrases:5,mouthMinutes:10},progress}});
  });
 }
-test('guide can be resumed after visiting a feature',async({page})=>{
+test('spotlight guide navigates actual features and restores access after skip',async({page})=>{
  await setup(page);await page.goto('/#studio');
  await page.getByRole('button',{name:'Open user guide'}).click();
  const dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'});
- await dialog.getByRole('button',{name:'Open Daily Practice'}).click();
- await expect(page).toHaveURL(/#daily-plan$/);
- await page.getByRole('button',{name:'Resume guide'}).click();
- await expect(dialog.getByRole('heading',{name:'Your daily practice plan'})).toBeVisible();
+ await expect(dialog.getByRole('heading',{name:'Find your way around'})).toBeVisible();
+ await expect(page.locator('.workspace-tour-outline')).toBeVisible();
+ await expect(page.locator('#root')).toHaveAttribute('inert','');
  await dialog.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page).toHaveURL(/#daily-plan$/);
+ await expect(dialog.getByRole('heading',{name:'Your daily practice plan'})).toBeVisible();
+ await expect(page.locator('.workspace-tour-outline')).toBeVisible();
+ await dialog.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page).toHaveURL(/#studio$/);
  await expect(dialog.getByRole('heading',{name:'Record yourself'})).toBeVisible();
- await dialog.getByRole('button',{name:'Close walkthrough'}).click();
+ await dialog.getByRole('button',{name:'Previous'}).click();
+ await expect(page).toHaveURL(/#daily-plan$/);
+ await dialog.getByRole('button',{name:'Skip tour'}).click();
  await expect(dialog).toHaveCount(0);
+ await expect(page.locator('#root')).not.toHaveAttribute('inert','');
 });
 test('studio shows one camera entry action before recording',async({page})=>{
  await setup(page);await page.goto('/#studio');

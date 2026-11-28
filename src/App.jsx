@@ -18,7 +18,7 @@ import Header from './components/Header.jsx';
 import { PracticeAssistantTrigger } from './components/PracticeWithAI.jsx';
 import { MobileProductOverview } from './components/ProductWalkthrough.jsx';
 const PracticeWithAI = React.lazy(() => import('./components/PracticeWithAI.jsx'));
-const ProductWalkthrough = React.lazy(() => import('./components/ProductWalkthrough.jsx'));
+const WorkspaceSpotlightTour = React.lazy(() => import('./components/WorkspaceSpotlightTour.jsx'));
 import Sidebar from './components/Sidebar.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 import SessionStartup from './components/workspace/SessionStartup.jsx';
@@ -73,7 +73,7 @@ export default function App() {
   const [tourOpen,setTourOpen] = useState(false);
   const [tourStep,setTourStep] = useState(0);
   const [tourInProgress,setTourInProgress] = useState(false);
-  const openTour=()=>{setTourInProgress(true);setTourOpen(true);};
+  const openTour=()=>{setAssistantOpen(false);setTourInProgress(true);setTourOpen(true);};
   const finishTour=()=>{setTourOpen(false);setTourInProgress(false);setTourStep(0);dismissOverview();};
   const [overviewDismissed,setOverviewDismissed] = useState(()=>{try{return localStorage.getItem('munnicato-overview-v1')==='seen';}catch{return false;}});
   const dismissOverview = () => {setOverviewDismissed(true);try{localStorage.setItem('munnicato-overview-v1','seen');}catch{}};
@@ -385,7 +385,7 @@ export default function App() {
         status={status}
         onOpenTour={openTour}
         onOpenAssistant={()=>setAssistantOpen(true)}
-        tourDisabled={practiceBlocked}
+        tourDisabled={practiceBlocked || phase==='ready'}
         logout={logout}
         navigate={navigate}
         openSidebar={() => setMobileNavOpen(true)}
@@ -534,10 +534,10 @@ export default function App() {
           </motion.div>
         </React.Suspense>
       </main>
-      {!practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && !tourOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)}/>}
+      {!practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)}/>}
       <React.Suspense fallback={null}>
         {assistantOpen && !practiceBlocked && <PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
-        {tourOpen && !practiceBlocked && <ProductWalkthrough initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>{if(navigate(target)!==false){setTourOpen(false);dismissOverview();}}} onPractice={()=>{finishTour();setAssistantOpen(true);}}/>}
+        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)}/>}
       </React.Suspense>
       <TooltipHelpNudge
         enabled={tooltipEnabled && !assistantOpen && !tourOpen && !practiceBlocked}

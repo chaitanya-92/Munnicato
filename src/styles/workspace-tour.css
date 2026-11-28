@@ -1,0 +1,20 @@
+/* Portal is above workspace chrome but isolated from all page-specific styles. */
+.workspace-spotlight-tour{position:fixed;inset:0;z-index:10000;isolation:isolate;pointer-events:auto;font-family:var(--muni-font-sans,Manrope,sans-serif);color:var(--color-base-content)}
+.workspace-tour-mask{position:absolute;inset:0;pointer-events:none}
+.workspace-tour-outline{position:absolute;border:2px solid var(--color-primary);border-radius:11px;box-shadow:0 0 0 3px color-mix(in srgb,var(--color-primary) 20%,transparent);pointer-events:none}
+.workspace-tour-card{position:absolute;display:grid;gap:10px;width:min(340px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;padding:17px;border:1px solid var(--color-base-300);border-radius:14px;background:var(--color-base-100);box-shadow:0 14px 42px rgb(10 35 23/.20);text-align:left}
+.workspace-tour-meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.workspace-tour-meta strong{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--color-primary)}
+.workspace-tour-meta .btn{font-size:12px;font-weight:500;min-height:30px;height:30px;padding-inline:8px}
+.workspace-tour-card h2{font-size:18px;font-weight:650;line-height:1.4;outline:none}
+.workspace-tour-card p{font-size:13px;line-height:1.65;color:color-mix(in srgb,var(--color-base-content) 85%,var(--color-base-100))}
+.workspace-tour-card small{font-size:11px;color:var(--color-primary)}
+.workspace-tour-card small[role=alert]{color:var(--color-error)}
+.workspace-tour-dots{display:flex;gap:5px;align-items:center;flex-wrap:wrap;min-height:12px}
+.workspace-tour-dots span{display:block;width:6px;height:6px;border-radius:8px;background:var(--color-base-300)}
+.workspace-tour-dots .is-done,.workspace-tour-dots .is-current{background:var(--color-primary)}
+.workspace-tour-dots .is-current{width:17px}
+.workspace-tour-actions{display:flex;justify-content:flex-end;gap:7px}
+.workspace-tour-actions .btn{min-height:40px;height:auto;padding:8px 11px;border-radius:8px;font-size:13px}
+.workspace-tour-card button:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+@media(max-width:480px){.workspace-tour-card{padding:14px;gap:8px}.workspace-tour-card h2{font-size:16px}.workspace-tour-card p{font-size:12px}.workspace-tour-actions .btn{min-height:42px}}
