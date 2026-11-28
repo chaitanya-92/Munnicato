@@ -36,7 +36,7 @@ test('vocabulary uses one daily goal and searchable library',async({page})=>{
  await page.getByRole('button',{name:'Mark practiced',exact:true}).click();
  await expect(page.getByRole('progressbar',{name:'Saved practice progress'})).toHaveAttribute('value','1');
  await page.getByRole('button',{name:/Full library/}).click();
- await page.getByRole('textbox',{name:'Search vocabulary'}).fill('communication');
+ await page.getByRole('searchbox',{name:'Search vocabulary'}).fill('communication');
  await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
  await expect(page.locator('body').evaluate(el=>el.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
@@ -48,7 +48,7 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await page.goto('/#vocabulary');
  await expect(page.getByRole('region',{name:'How to learn a word'})).toBeVisible();
  await page.getByRole('button',{name:/Full library/}).click();
- await page.getByRole('textbox',{name:'Search vocabulary'}).fill('communication');
+ await page.getByRole('searchbox',{name:'Search vocabulary'}).fill('communication');
  await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
  const more=page.getByRole('button',{name:'Find recorded pronunciation & additional meanings'});
  if(await more.isVisible())await more.click();
@@ -68,4 +68,19 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  }
  await page.evaluate(()=>{window.location.hash='vocabulary'});
  await expect(page.getByRole('region',{name:'How to learn a word'})).toHaveCount(1);
+ });
+
+ test('word combinations use shared search and category controls independently of daily word progress',async({page})=>{
+ await setup(page);await page.setViewportSize({width:390,height:844});await page.goto('/#vocabulary');
+ await page.getByRole('button',{name:'Word combinations (100)',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Natural word combinations'})).toBeVisible();
+ await expect(page.getByRole('progressbar',{name:'Saved practice progress'})).toHaveCount(0);
+ await page.getByRole('combobox',{name:'Word combination category'}).click();
+ await page.getByRole('option',{name:'Work & meetings',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'raise a concern',exact:true})).toBeVisible();
+ await page.getByRole('searchbox',{name:'Search word combinations'}).fill('raise a concern');
+ await expect(page.locator('.combination-card')).toHaveCount(1);
+ await expect(page.getByText("I'd like to raise a concern about the timeline.",{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:"Today's words",exact:true}).click();
+ await expect(page.getByRole('progressbar',{name:'Saved practice progress'})).toBeVisible();
  });
