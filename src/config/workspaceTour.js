@@ -44,3 +44,12 @@ export function tourPointer(rect,position,cardWidth,cardHeight){
  if(side==='right'||side==='left')return {left:(side==='right'?left:left+cardWidth)-7,top:clamp(cy,top+18,top+cardHeight-18)-7};
  return {left:clamp(cx,left+18,left+cardWidth-18)-7,top:(side==='bottom'?top:top+cardHeight)-7};
 }
+
+// Four non-overlapping translucent panels leave a genuine unpainted cutout.
+export function spotlightPanels(rect,width,height){
+ const panel=(id,left,top,w,h)=>({id,left,top,width:Math.max(0,w),height:Math.max(0,h)});
+ if(!rect)return [panel('loading',0,0,width,height)];
+ const left=clamp(rect.left,0,width),right=clamp(rect.right,left,width);
+ const top=clamp(rect.top,0,height),bottom=clamp(rect.bottom,top,height);
+ return [panel('top',0,0,width,top),panel('bottom',0,bottom,width,height-bottom),panel('left',0,top,left,bottom-top),panel('right',right,top,width-right,bottom-top)];
+}

@@ -144,3 +144,26 @@ test('slow route import keeps current workspace visible and prevents double adva
   await expect(dialog.getByText('Step 2 of 16',{exact:true})).toBeVisible();
  }finally{releaseImport();}
 });
+
+test('spotlight leaves real sidebar and page content visible rather than painting a white screen',async({page})=>{
+ await setup(page);await page.setViewportSize({width:1440,height:900});await page.goto('/#studio');
+ await page.getByRole('button',{name:'Open user guide'}).click();
+ const layer=page.locator('.workspace-spotlight-tour'),dialog=page.getByRole('dialog',{name:'Munnicato walkthrough'});
+ async function assertTransparentSpotlight(){
+  await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
+  await expect(layer).not.toHaveAttribute('data-theme',/.+/);
+  for(const selector of ['.workspace-spotlight-tour','.workspace-tour-mask','.workspace-tour-outline']){
+   await expect(page.locator(selector)).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  }
+  await expect(layer.locator('.workspace-tour-shade')).toHaveCount(4);
+  const noCover=await page.evaluate(()=>{
+   const r=document.querySelector('.workspace-tour-outline').getBoundingClientRect(),x=(r.left+r.right)/2,y=(r.top+r.bottom)/2;
+   return [...document.querySelectorAll('.workspace-tour-shade')].every(el=>{const s=el.getBoundingClientRect();return x<s.left||x>=s.right||y<s.top||y>=s.bottom;});
+  });
+  expect(noCover).toBe(true);
+ }
+ await assertTransparentSpotlight();
+ await dialog.getByRole('button',{name:'Next',exact:true}).click();await expect(page).toHaveURL(/#daily-plan$/);await assertTransparentSpotlight();
+ await expect(page.locator('.daily-practice-heading')).toBeVisible();
+ await dialog.getByRole('button',{name:'Skip tour'}).click();await expect(layer).toHaveCount(0);
+});

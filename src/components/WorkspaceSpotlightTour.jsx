@@ -2,9 +2,8 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {motion,useReducedMotion} from 'motion/react';
 import {ArrowLeft,ArrowRight} from 'lucide-react';
-import {useUiSelector} from '../store/uiStore.js';
 import {loadWorkspaceRoute} from '../config/workspaceRoutes.js';
-import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer} from '../config/workspaceTour.js';
+import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer,spotlightPanels} from '../config/workspaceTour.js';
 import '../styles/workspace-tour.css';
 
 const WAIT_LIMIT=12000;
@@ -59,7 +58,7 @@ async function prepareRoute(route){
  }finally{clearTimeout(timer);}
 }
 export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate,onRetryRoute}){
- const theme=useUiSelector(s=>s.theme),reduce=useReducedMotion();
+ const reduce=useReducedMotion();
  const [step,setStep]=useState(()=>Math.min(WORKSPACE_TOUR.length-1,Math.max(0,initialStep)));
  const [geometry,setGeometry]=useState({...viewport(),rect:null,key:null});
  const [cardSize,setCardSize]=useState({width:340,height:250});
@@ -169,9 +168,9 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
  const rect=ready?geometry.rect:null,{width,height}=geometry;
  const position=placeTourCard(rect,width,height,cardSize.width,cardSize.height);
  const pointer=tourPointer(rect,position,Math.min(cardSize.width,width-24),Math.min(cardSize.height,height-24));
- const path=rect?'M0 0H'+width+'V'+height+'H0Z M'+rect.left+' '+rect.top+'H'+rect.right+'V'+rect.bottom+'H'+rect.left+'Z':'M0 0H'+width+'V'+height+'H0Z';
- return createPortal(<div ref={overlay} data-theme={theme} className="workspace-spotlight-tour" data-tour-step={item.id} data-tour-state={pending!==null?'loading':ready?'ready':phase}>
-  <svg className="workspace-tour-mask" width="100%" height="100%" viewBox={'0 0 '+width+' '+height} preserveAspectRatio="none" aria-hidden="true"><path d={path} fill={rect?'rgba(12,24,19,.62)':'rgba(12,24,19,.12)'} fillRule="evenodd"/></svg>
+ const panels=spotlightPanels(rect,width,height);
+ return createPortal(<div ref={overlay} className="workspace-spotlight-tour" data-tour-step={item.id} data-tour-state={pending!==null?'loading':ready?'ready':phase}>
+  <div className="workspace-tour-mask" aria-hidden="true">{panels.map(({id,...style})=><div key={id} className="workspace-tour-shade" style={style}/>)}</div>
   {rect&&<motion.div className="workspace-tour-outline" aria-hidden="true" initial={false} animate={{left:rect.left,top:rect.top,width:rect.width,height:rect.height,opacity:1}} transition={{duration:reduce?0:.14}}/>}
   {pointer&&<motion.div aria-hidden="true" className="workspace-tour-pointer" data-side={position.side} initial={false} animate={{left:pointer.left,top:pointer.top}} transition={{duration:reduce?0:.16,ease:[.2,.75,.25,1]}}/>}
   <motion.section ref={card} role="dialog" aria-modal="true" aria-label="Munnicato walkthrough" className="workspace-tour-card" data-side={position.side} initial={false}

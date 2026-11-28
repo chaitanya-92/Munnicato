@@ -32,3 +32,21 @@
 .workspace-tour-recovery,.workspace-route-recovery>div{display:flex;gap:8px;flex-wrap:wrap}
 .workspace-route-recovery{margin:20px 0;display:grid;gap:12px;padding:20px;border:1px solid var(--color-base-300);background:var(--color-base-100);border-radius:12px}.workspace-route-recovery h2{font-size:18px;font-weight:650}
 .workspace-spotlight-tour{overscroll-behavior:contain}.workspace-tour-card{touch-action:pan-y}
+
+/* The document already owns the theme. Never create an opaque themed surface
+   on the full-viewport portal, its mask, or the spotlight outline. */
+.workspace-spotlight-tour,
+.workspace-spotlight-tour>.workspace-tour-mask,
+.workspace-spotlight-tour>.workspace-tour-outline {
+  background:transparent !important;
+  background-image:none !important;
+  backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important;
+}
+.workspace-tour-mask{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.workspace-tour-shade{position:absolute;background:rgba(12,24,19,.55);pointer-events:none}
+.workspace-spotlight-tour:not([data-tour-state="ready"]):not([data-tour-state="loading"]) .workspace-tour-shade,
+.workspace-tour-shade:only-child{background:rgba(12,24,19,.12)}
+/* Only the floating instruction card and pointer have a solid surface. */
+.workspace-spotlight-tour>.workspace-tour-card{background:var(--color-base-100,#fff)}
+.workspace-spotlight-tour>.workspace-tour-pointer{background:var(--color-base-100,#fff)}
