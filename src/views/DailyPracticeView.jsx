@@ -9,13 +9,13 @@ import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection,videoProgress } from '../confi
 import {grammarSummary} from '../config/grammar.js';
 import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
 import questions from '../data/conversation-questions.json';
-import phrases from '../data/sentence-starters.json';
+import {CONVERSATION_EXPRESSIONS as phrases,dailyExpressions} from '../config/conversationToolkit.js';
 import '../styles/daily-practice.css';
 import '../styles/clear-learning.css';
 const vocabulary=VOCABULARY_LIBRARY;
 const LIBRARY={questions,words:vocabulary,phrases};
-const LABELS={questions:'Questions',words:'Vocabulary',phrases:'Sentence starters'};
-const GOAL_LABELS={videos:'Five-minute videos',questions:'Questions to read aloud',words:'Words to learn',phrases:'Sentence starters',mouthMinutes:'Mouth gym minutes',grammar:'Grammar exercises'};
+const LABELS={questions:'Questions',words:'Vocabulary',phrases:'Conversation phrases'};
+const GOAL_LABELS={videos:'Five-minute videos',questions:'Questions to read aloud',words:'Words to learn',phrases:'Conversation phrases',mouthMinutes:'Mouth gym minutes',grammar:'Grammar exercises'};
 function GoalsDialog({goals,saving,onClose,onSave}){
  const [draft,setDraft]=useState(goals);
  return <AppModal label="Customize daily goals" onClose={onClose} locked={saving} className="daily-goal-modal max-w-lg"><h2>Customize your daily goals</h2><p>Choose a routine that fits your day. You can change these targets any time.</p>
@@ -27,7 +27,7 @@ function ProgressCard({icon:Icon,label,value,target,detail,onClick,action}){
 }
 function speak(text){if(typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replaceAll('…',''));u.lang='en';window.speechSynthesis.speak(u);}}
 function LearningList({kind,items,progress,mark,saving,onPractice}){
- return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{kind==='words'?<WordDetails key={item.id} item={item} speak={speak} compact/>:item.example&&<p>{item.example}</p>}</div><div className="daily-item-actions">{kind!=='words'&&<button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>}{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this sentence starter in a natural response: '+item.text+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
+ return <div className="daily-learning-list">{items.map(item=>{const done=progress.includes(item.id);return <article key={item.id}><div><span className="daily-item-category">{item.category}</span><h3>{item.text}</h3>{kind==='words'?<WordDetails key={item.id} item={item} speak={speak} compact/>:item.example&&<>{kind==='phrases'&&item.context&&<p>{item.context}</p>}<p>{item.example}</p></>}</div><div className="daily-item-actions">{kind!=='words'&&<button className="btn btn-ghost btn-sm btn-square" type="button" onClick={()=>speak(item.example||item.text)} aria-label={'Hear '+item.text}><Volume2 size={17}/></button>}{kind!=='words'&&<button className="btn btn-ghost btn-sm" onClick={()=>onPractice({mode:'impromptu',label:item.category,prompt:kind==='questions'?'Ask this question aloud, then answer it naturally: '+item.text:'Use this expression in context: '+item.text+' Situation: '+(item.context||'Everyday conversation')+' Example: '+item.example})}>Practice</button>}<button className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} aria-pressed={done} aria-label={(done?'Undo ':'Mark learned ')+item.text} disabled={saving} onClick={()=>mark(kind,item.id,!done)}>{done?<><Check size={14}/> Done</>:'Mark learned'}</button></div></article>;})}</div>;
 }
 export default function DailyPracticeView({connected,records=[],loadingRecords,libraryError,refreshRecords,initialKind,navigate,onPractice}){
  const plan=useDailyPractice(connected);
@@ -38,7 +38,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const categories=useMemo(()=>[...new Set(LIBRARY[kind].map(item=>item.category))],[kind]);
  const matches=useMemo(()=>LIBRARY[kind].filter(item=>(category==='all'||item.category===category)&&(item.text+' '+item.category+' '+(item.example||'')).toLowerCase().includes(deferred)),[kind,category,deferred]);
  const index=Math.min(page,Math.max(0,Math.ceil(matches.length/20)-1));
- const selection=kind==='words'?vocabularyForDay(date,goals.words):dailySelection(LIBRARY[kind],date,goals[kind],kind==='phrases'?5:10);
+ const selection=kind==='words'?vocabularyForDay(date,goals.words):kind==='phrases'?dailyExpressions(date,goals.phrases):dailySelection(LIBRARY[kind],date,goals[kind],10);
  const items=tab==='today'?selection:matches.slice(index*20,index*20+20);
  const chooseKind=value=>{setKind(value);setQuery('');setCategory('all');setPage(0);};
  const chooseLearning=value=>{chooseKind(value);setTab('today');document.getElementById('daily-learning-content')?.scrollIntoView({block:'start'});};
@@ -55,7 +55,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  <ProgressCard icon={Video} label="Five-minute videos" value={loadingRecords?'…':libraryError?'—':video.complete} target={goals.videos} detail={loadingRecords?'Loading saved recordings…':libraryError?'Recording count unavailable':Math.floor(video.seconds/60)+' min recorded · '+video.total+' videos saved'} action="Record video" onClick={()=>navigate('studio')}/>
  <ProgressCard icon={MessageCircleQuestion} label="Questions" value={progress.questions.length} target={goals.questions} detail="Read aloud and practice asking." action="Start questions" onClick={()=>chooseLearning('questions')}/>
  <ProgressCard icon={BookOpen} label="Vocabulary" value={progress.words.length} target={goals.words} detail="Understand, say and use new words." action="Start vocabulary" onClick={()=>chooseLearning('words')}/>
- <ProgressCard icon={Quote} label="Sentence starters" value={progress.phrases.length} target={goals.phrases} detail="Start answers naturally." action="Practice phrases" onClick={()=>chooseLearning('phrases')}/>
+ <ProgressCard icon={Quote} label="Conversation phrases" value={progress.phrases.length} target={goals.phrases} detail="Start, connect and respond naturally." action="Practice phrases" onClick={()=>chooseLearning('phrases')}/>
  <ProgressCard icon={SpellCheck} label="Grammar" value={grammar.completed} target={goals.grammar} detail={grammar.correct+' correct on first attempt · learn from mistakes'} action="Practice grammar" onClick={()=>navigate('grammar')}/>
  <ProgressCard icon={AudioLines} label="Mouth gym" value={progress.mouthMinutes} target={goals.mouthMinutes} detail="Guided training and manually logged minutes" action="Open pronunciation" onClick={()=>navigate('pronunciation')}/>
  </div>}

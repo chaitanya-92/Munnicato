@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Video, Headphones, EyeOff, FileText, MessageSquareWarning, Sparkles } from 'lucide-react';
 import { clock } from '../lib/format.js';
 import { getPlaybackPosition } from '../lib/mediaWorkspace.js';
+import {repeatedOpenings} from '../config/conversationToolkit.js';
 import EvidenceList from './EvidenceList.jsx';
 import RecordingMedia from './RecordingMedia.jsx';
 import { AnimatedTabs } from './motion/PremiumMotion.jsx';
@@ -36,6 +37,7 @@ function Transcript({ record, onSeek }) {
     counts[key] = (counts[key] || 0) + 1;
     return counts;
   }, {});
+  const openings=repeatedOpenings(text);
   const rankedFillers = Object.entries(fillers).sort((a,b) => b[1] - a[1]);
   return (
     <div className="rounded-lg border border-base-300 p-3 space-y-3">
@@ -53,6 +55,7 @@ function Transcript({ record, onSeek }) {
         </div>
         <div className="transcript-filler-list"><MessageSquareWarning size={16}/><div><h5>Filler words &amp; phrases</h5>{rankedFillers.length ? <div className="transcript-filler-chips">{rankedFillers.map(([word,count]) => <span key={word}>{word} <strong>×{count}</strong></span>)}</div> : <p>No matching filler expressions detected in this transcript.</p>}<p>Replace hesitation sounds with a short, intentional pause. Highlighted phrases are candidates, not necessarily mistakes. Transcription can miss fillers.</p></div></div>
       </section>}
+      {openings.length>0&&<section className="transcript-coaching" aria-label="Repeated sentence openings"><h4>Try varying repeated openings</h4>{openings.map(item=><div key={item.original}><p><strong>{item.original} · {item.count} sentence openings</strong></p><p>Try: {item.alternatives.join(' · ')}.</p><p className="text-xs">{item.note}</p></div>)}<p className="text-xs">Based on transcript punctuation. Repetition is not automatically a mistake.</p></section>}
       {segments.length ? (
         <div className="space-y-1.5 max-h-72 overflow-y-auto ui-cascade">
           {segments.map((segment, index) => (

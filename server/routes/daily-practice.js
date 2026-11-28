@@ -1,5 +1,6 @@
 import { database, firestoreLearning } from '../firestore.js';
 import {applyTrainingStage,normalizeTrainingStages,stageMinutes} from '../../src/config/speechTraining.js';
+import { validExpressionId } from '../../src/config/conversationToolkit.js';
 import { gradeGrammar,normalizeGrammarAnswers } from '../../src/config/grammar.js';
 import { GOAL_LIMITS, normalizeGoals } from '../../src/config/dailyPractice.js';
 const validDate=date=>/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isFinite(Date.parse(date+'T12:00:00Z'))&&new Date(date+'T12:00:00Z').toISOString().startsWith(date);
@@ -29,7 +30,7 @@ export function registerDailyPracticeRoutes(app,guard){
     if(!validDate(req.params.date))return res.status(400).json({error:'Invalid practice date'});
     const {kind,id,done,minutes,answer}=req.body||{};
     const grade=kind==='grammar'?gradeGrammar(id,answer):null;
-    const validMark=['questions','words','phrases'].includes(kind)&&typeof id==='string'&&/^[a-z0-9][a-z0-9'-]{0,39}$/.test(id)&&typeof done==='boolean';
+    const validMark=['questions','words','phrases'].includes(kind)&&typeof id==='string'&&/^[a-z0-9][a-z0-9'-]{0,39}$/.test(id)&&typeof done==='boolean'&&(kind!=='phrases'||validExpressionId(id));
     const validMouth=kind==='mouth'&&Number.isInteger(minutes)&&minutes>=0&&minutes<=120;
     const validTraining=kind==='pronunciation-stage'&&stageMinutes(id)>0;
     if(!validMark&&!validMouth&&!grade&&!validTraining)return res.status(400).json({error:'Invalid practice update'});

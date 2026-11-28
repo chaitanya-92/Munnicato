@@ -1,0 +1,53 @@
+import React,{useMemo,useState} from 'react';
+import {ArrowLeft,ArrowRight,BookOpen,Check,Mic,Volume2} from 'lucide-react';
+import {Panel} from '../../components/ui/Panel.jsx';
+import SectionHeading from '../../components/ui/SectionHeading.jsx';
+import SearchField from '../../components/ui/SearchField.jsx';
+import SelectControl from '../../components/ui/SelectControl.jsx';
+import AsyncButton from '../../components/ui/AsyncButton.jsx';
+import EmptyState from '../../components/ui/EmptyState.jsx';
+import InlineError from '../../components/ui/InlineError.jsx';
+import ProductLoader from '../../components/ui/ProductLoader.jsx';
+import {CONVERSATION_EXPRESSIONS,TOOLKIT_SECTIONS,dailyExpressions,filterExpressions,similarExpressions,PHRASE_ALTERNATIVES,responseQuiz,validExpressionId} from '../../config/conversationToolkit.js';
+import '../../styles/conversation-toolkit.css';
+const opts=values=>values.map(value=>({value,label:value}));
+function ExpressionCard({item,plan,voice,onPractice,connected}){
+ const done=plan.progress.phrases.includes(item.id),similar=similarExpressions(item);
+ return <Panel as="article" className="toolkit-card">
+  <div className="toolkit-card-heading"><div><small>{item.category} · {item.register}</small><h3>{item.text}</h3></div><button type="button" className="btn btn-outline btn-sm" disabled={!voice.supported} aria-label={'Listen to '+item.text} onClick={()=>voice.speak(item.text)}><Volume2 size={15}/> Listen</button></div>
+  <p>{item.meaning}</p><div className="toolkit-example"><small>{item.section==='Quick responses'&&item.id.startsWith('ct-')?'Other person says':'When to use it'}</small><p>{item.context}</p><small>{item.section==='Quick responses'?'You can respond':'Example sentence'}</small><p>{item.example}</p><button type="button" className="btn btn-ghost btn-sm" disabled={!voice.supported} onClick={()=>voice.speak(item.example)}><Volume2 size={14}/> Hear example</button></div>
+  {similar.length>0&&<div className="toolkit-alternatives"><small>Related expressions (choose for context)</small><p>{similar.map(x=>x.text).join(' · ')}</p></div>}
+  <p className="toolkit-challenge">{item.challenge}</p>
+  <div className="toolkit-actions"><button type="button" className="btn btn-outline btn-sm" onClick={()=>onPractice({mode:'free',label:'Conversation · '+item.text,prompt:item.context+' Use "'+item.text+'" in a natural response. '+item.challenge})}><Mic size={15}/> Practice speaking</button><AsyncButton className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} disabled={!connected||plan.loading||plan.saving} aria-pressed={done} onClick={()=>plan.mark('phrases',item.id,!done)}>{done?<><Check size={15}/> Practiced · Undo</>:'Mark practiced'}</AsyncButton></div>
+ </Panel>;
+}
+function ResponsePractice({voice,plan,connected,onPractice}){
+ const [index,setIndex]=useState(0),[answer,setAnswer]=useState(null);
+ const {correct,options,total}=responseQuiz(index),checked=answer!==null,success=answer===correct.id;
+ return <Panel className="toolkit-card"><SectionHeading title="Quick response practice" description="Choose the response that matches the stated conversational intention."/>
+  <div className="toolkit-example"><small>Other person says</small><p>{correct.context}</p><small>Your goal</small><p>{correct.meaning}</p></div>
+  <div className="toolkit-quiz-options" role="group" aria-label="Choose a response">{options.map(item=><button type="button" key={item.id} disabled={checked} className={'btn btn-outline '+(checked&&item.id===correct.id?'toolkit-correct':checked&&answer===item.id?'toolkit-incorrect':'')} aria-pressed={answer===item.id} onClick={()=>setAnswer(item.id)}>{item.text}</button>)}</div>
+  {checked&&<><p role="status" className={success?'text-success':'text-error'}>{success?'Correct — this matches the intended response.':'A better match for this intention is: '+correct.text}</p><ExpressionCard item={correct} plan={plan} voice={voice} connected={connected} onPractice={onPractice}/></>}
+  <div className="toolkit-actions"><button type="button" className="btn btn-outline btn-sm" disabled={!checked} onClick={()=>setAnswer(null)}>Try again</button><button type="button" className="btn btn-primary btn-sm" onClick={()=>{setIndex(i=>i+1);setAnswer(null);}}>Next situation <ArrowRight size={15}/></button><small>Situation {index%total+1} of {total} · different reference answers on later rounds</small></div>
+ </Panel>;
+}
+export default function ConversationToolkit({plan,connected,voice,onPractice}){
+ const [mode,setMode]=useState('today'),[section,setSection]=useState('all'),[category,setCategory]=useState('all'),[register,setRegister]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
+ const categories=useMemo(()=>[...new Set(filterExpressions({section}).map(x=>x.category))],[section]);
+ const matches=useMemo(()=>filterExpressions({section,category,register,query}),[section,category,register,query]);
+ const pages=Math.max(1,Math.ceil(matches.length/10)),current=Math.min(page,pages-1);
+ const today=dailyExpressions(plan.date,plan.goals.phrases),practiced=plan.progress.phrases.filter(validExpressionId).length;
+ const chooseSection=value=>{setSection(value);setCategory('all');setPage(0);};
+ const rows=mode==='today'?today:matches.slice(current*10,current*10+10);
+ return <Panel as="section" className="toolkit-library" aria-label="Conversation Toolkit"><SectionHeading title="Conversation Toolkit" description="Learn how to start, connect, react and respond in natural English."/>
+ <div className="toolkit-summary"><div><strong>{CONVERSATION_EXPRESSIONS.length}</strong><small>Expressions</small></div><div><strong>{plan.loading?'…':practiced+' / '+plan.goals.phrases}</strong><small>Daily phrases practiced</small></div><div><strong>{CONVERSATION_EXPRESSIONS.filter(x=>x.section==='Quick responses').length}</strong><small>Quick responses</small></div></div>
+ <progress className="progress progress-primary" max={plan.goals.phrases} value={Math.min(practiced,plan.goals.phrases)} aria-label="Conversation phrase progress"/>
+ <div role="group" aria-label="Conversation Toolkit view" className="toolkit-actions">{[['today',"Today's phrases"],['library','Full expression library'],['quiz','Response practice'],['alternatives','Phrase alternatives']].map(([value,label])=><button type="button" key={value} className={'btn btn-sm '+(mode===value?'btn-primary':'btn-outline')} aria-pressed={mode===value} onClick={()=>{setMode(value);setPage(0);}}>{label}</button>)}</div>
+ <InlineError message={voice.pronunciationError}/>
+ {!voice.supported&&<p className="vocab-clear-source">Reference audio is unavailable in this browser.</p>}
+ {mode==='quiz'?<ResponsePractice voice={voice} plan={plan} connected={connected} onPractice={onPractice}/>:mode==='alternatives'?<div className="toolkit-list"><SectionHeading title="Phrase alternatives" description="Vary your expression when it helps the meaning. Simple phrases are not mistakes."/>{PHRASE_ALTERNATIVES.map(item=><Panel as="article" key={item.original} className="toolkit-card"><small>{item.purpose}</small><h3>{item.original}</h3><p>{item.alternatives.join(' · ')}</p><p>{item.note}</p><button type="button" className="btn btn-outline btn-sm" onClick={()=>onPractice({mode:'free',label:'Phrase alternatives',prompt:'Express the same idea using two appropriate alternatives to '+item.original+': '+item.alternatives.join(', ')+'. '+item.note})}><Mic size={15}/> Practice alternatives</button></Panel>)}</div>:<>
+ {mode==='library'&&<><div className="toolkit-filters"><SearchField label="Search expressions" placeholder="Search phrases, meanings or situations" value={query} onChange={value=>{setQuery(value);setPage(0);}}/><SelectControl label="Expression section" value={section} options={[{value:'all',label:'All sections'},...opts(TOOLKIT_SECTIONS)]} onChange={chooseSection}/><SelectControl label="Expression category" value={category} options={[{value:'all',label:'All categories'},...opts(categories)]} onChange={value=>{setCategory(value);setPage(0);}}/><SelectControl label="Formality" value={register} options={[{value:'all',label:'Any formality'},...opts(['Neutral','Casual','Professional','Conversational'])]} onChange={value=>{setRegister(value);setPage(0);}}/></div><p className="vocab-clear-source">{matches.length} matching expressions</p></>}
+ {plan.loading&&mode==='today'?<ProductLoader variant="inline" label="Loading phrase progress"/>:!rows.length?<EmptyState icon={BookOpen} title="No matching expressions" description="Try another category or search."/>:<div className="toolkit-list">{rows.map(item=><ExpressionCard key={item.id} item={item} plan={plan} voice={voice} connected={connected} onPractice={onPractice}/>)}</div>}
+ {mode==='library'&&pages>1&&<footer className="vocab-pagination"><button className="btn btn-outline btn-sm" disabled={current===0} onClick={()=>setPage(current-1)}><ArrowLeft size={15}/> Previous</button><span>Page {current+1} of {pages}</span><button className="btn btn-outline btn-sm" disabled={current+1>=pages} onClick={()=>setPage(current+1)}>Next <ArrowRight size={15}/></button></footer>}</>}
+ <p className="vocab-clear-source">Practice marks are saved in your daily phrase progress, not the individual-word counter. Response quizzes are local practice, not a fluency score. Audio uses your selected browser voice. Formality depends on context and tone.</p></Panel>;
+}
