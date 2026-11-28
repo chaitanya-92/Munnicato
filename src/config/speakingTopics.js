@@ -1,3 +1,5 @@
+import {EXTRA_SPEAKING_TOPICS} from '../data/extraSpeakingTopics.js';
+
 /** Standalone five-minute conversation subjects, not coaching prompts. */
 export const SPEAKING_TOPICS = [
   {
@@ -396,6 +398,7 @@ export const SPEAKING_TOPICS = [
     difficulty: 'Hard',
     title: 'Would you rather know the future or change the past?',
   },
+  ...EXTRA_SPEAKING_TOPICS,
 ];
 
 export const TOPIC_CATEGORIES = ['All', ...new Set(SPEAKING_TOPICS.map((topic) => topic.category))];
@@ -406,7 +409,7 @@ export function topicOfTheDay(date = new Date()) {
   const utcDay = Math.floor(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000,
   );
-  return SPEAKING_TOPICS[utcDay % SPEAKING_TOPICS.length];
+  return SPEAKING_TOPICS[((utcDay % SPEAKING_TOPICS.length)+SPEAKING_TOPICS.length)%SPEAKING_TOPICS.length];
 }
 
 /** A fresh random selection that avoids repeating the topic currently on screen. */
@@ -415,4 +418,12 @@ export function pickRandomTopic(topics, previousId, random = Math.random) {
   const otherTopics = topics.filter((topic) => topic.id !== previousId);
   const candidates = otherTopics.length ? otherTopics : topics;
   return candidates[Math.floor(random() * candidates.length)];
+}
+
+// Bound the index DOM while preserving discovery and search across all topics.
+export const TOPIC_PAGE_SIZE=40;
+export function topicIndexPage(topics,currentId){
+ const index=Math.max(0,topics.findIndex(topic=>topic.id===currentId));
+ const page=Math.floor(index/TOPIC_PAGE_SIZE),pageCount=Math.max(1,Math.ceil(topics.length/TOPIC_PAGE_SIZE));
+ return {page,pageCount,rows:topics.slice(page*TOPIC_PAGE_SIZE,(page+1)*TOPIC_PAGE_SIZE)};
 }

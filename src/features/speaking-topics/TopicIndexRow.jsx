@@ -3,8 +3,8 @@ import { SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import { Bookmark } from 'lucide-react';
 
 /**
- * 66 index items no longer each own a Motion layout subscription.
- * React.memo keeps the other 64+ rows untouched when the selection changes.
+ * Paginated index rows share one Motion selection indicator.
+ * React.memo keeps unaffected rows untouched when the selection changes.
  * Only the selected indicator uses the shared-layout animation.
  */
 const TopicIndexRow = memo(

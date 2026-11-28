@@ -125,3 +125,13 @@ test('account settings can enable, preview and disable recurring learning cards'
   await expect.poll(() => preferences.enabled).toBe(false);
   await expect(preview).toHaveCount(0);
 });
+
+test('expanded topic library filters across pages and caps rendered index',async({page})=>{
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'topic-expanded-test',name:'Tester'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
+ await page.goto('/#topics');await expect(page.locator('.atlas-index-count')).toHaveText('330');
+ expect(await page.locator('.atlas-index-row').count()).toBeLessThanOrEqual(40);
+ const pager=page.locator('.atlas-index-pagination');const next=pager.getByRole('button',{name:'Next',exact:true});if(await next.isEnabled()){const before=await page.locator('.atlas-canvas-body h2').textContent();await next.click();await expect(page.locator('.atlas-canvas-body h2')).not.toHaveText(before);}
+ await page.getByRole('combobox',{name:'Topic category'}).click();await page.getByRole('option',{name:'Interviews',exact:true}).click();await expect(page.locator('.atlas-index-count')).toHaveText('12');
+ await page.getByRole('combobox',{name:'Topic difficulty'}).click();await page.getByRole('option',{name:'Hard',exact:true}).click();await expect(page.locator('.atlas-index-count')).toHaveText('4');
+});

@@ -14,3 +14,5 @@ Pinned Wordset source: https://github.com/wordset/wordset-dictionary/tree/4503bf
 80 original paired examples and explanations for standard/international spoken English, covering subject–verb agreement, tense, articles, prepositions, questions, modals, comparisons and clear phrasing. The list is editorial practice material, not a measured frequency ranking. Regional usages are noted where appropriate.
 
 Speech Training Lab: original editorial exercises (50 minimal pairs, 100 alliterative tongue twisters, seven shadowing passages and 12 stress/intonation/linking exercises). Browser voices are references, not verified recordings or automated pronunciation grades.
+
+Speaking Topics: 330 standalone original practice subjects, including 264 additions in 22 categories. Difficulty labels are editorial estimates, not standardized assessment levels. Original topic IDs are preserved. These are distinct from the Better Questions dataset.

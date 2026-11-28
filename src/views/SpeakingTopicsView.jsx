@@ -11,6 +11,8 @@ import {
   TOPIC_DIFFICULTIES,
   topicOfTheDay,
   pickRandomTopic,
+  topicIndexPage,
+  TOPIC_PAGE_SIZE,
 } from '../config/speakingTopics.js';
 import { readFavorites } from '../features/speaking-topics/atlasUtils.js';
 import ConversationArc from '../features/speaking-topics/ConversationArc.jsx';
@@ -56,6 +58,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
   }, [category, difficulty, savedOnly, favorites, search]);
 
   const current = available.find((item) => item.id === currentId) || available[0] || null;
+  const {page:indexPage,pageCount,rows:indexRows}=useMemo(()=>topicIndexPage(available,current?.id),[available,current?.id]);
 
   useEffect(() => {
     if (available.length && !available.some((item) => item.id === currentId)) {
@@ -68,6 +71,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
     setFocusOpen(false);
     setCurrentId(topic.id);
   }, []);
+  const goToIndexPage=next=>{const topic=available[next*TOPIC_PAGE_SIZE];if(topic)selectTopic(topic);};
   const favoritesRef = useRef(favorites);
   favoritesRef.current = favorites;
   const toggleSaved = useCallback(
@@ -240,7 +244,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
             <div className="atlas-index-scroll" ref={indexRef}>
               {available.length ? (
                 <ul className="atlas-index-list">
-                  {available.map((topic) => (
+                  {indexRows.map((topic) => (
                     <TopicIndexRow
                       key={topic.id}
                       ref={current?.id === topic.id ? currentItemRef : null}
@@ -264,6 +268,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
                 </div>
               )}
             </div>
+            {pageCount>1&&<div className="atlas-index-pagination" aria-label="Topic index pagination"><button type="button" className="btn btn-outline btn-xs" disabled={indexPage===0} onClick={()=>goToIndexPage(indexPage-1)}>Previous</button><span aria-live="polite">{indexPage+1} / {pageCount}</span><button type="button" className="btn btn-outline btn-xs" disabled={indexPage+1>=pageCount} onClick={()=>goToIndexPage(indexPage+1)}>Next</button></div>}
             <footer className="atlas-index-footer">
               <span>Every topic is an open-ended conversation.</span>
               <button type="button" onClick={resetFilters}>
