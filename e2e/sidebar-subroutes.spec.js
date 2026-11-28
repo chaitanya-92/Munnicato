@@ -40,3 +40,25 @@ test('sidebar rows keep one animated surface and module navigation resets only c
  await expect.poll(()=>page.evaluate(()=>({window:window.scrollY,main:document.getElementById('home').scrollTop}))).toEqual({window:0,main:0});
  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
 });
+
+test('main groups remain visible and only nested modules expand or collapse',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'nav-groups-test',name:'Tester'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/daily-practice/**',r=>r.fulfill({json:{goals:{words:10,phrases:5},progress:{words:[],phrases:[]}}}));
+ await page.goto('/#word-combinations');
+ const nav=page.locator('#desktop-workspace-navigation').getByRole('navigation',{name:'Main navigation'});
+ await expect(nav.getByRole('heading',{level:2})).toHaveCount(6);
+ await expect(nav.getByRole('button',{name:'Daily Practice',exact:true})).toBeVisible();
+ await expect(nav.getByRole('button',{name:'Word Combinations',exact:true})).toBeVisible();
+ await nav.getByRole('heading',{name:'Vocabulary & language',exact:true}).click();
+ await expect(nav.getByRole('button',{name:'Daily Vocabulary',exact:true})).toBeVisible();
+ await nav.getByRole('button',{name:'Expand Conversation Toolkit',exact:true}).click();
+ await expect(nav.getByRole('button',{name:'Quick Responses & Reactions',exact:true})).toBeVisible();
+ await expect(nav.getByRole('button',{name:'Word Combinations',exact:true})).toHaveCount(0);
+ await expect(nav.getByRole('button',{name:'Daily Vocabulary',exact:true})).toHaveAttribute('aria-current','page');
+ await nav.getByRole('button',{name:'Quick Responses & Reactions',exact:true}).click();
+ await expect(page).toHaveURL(/#conversation-responses$/);
+ await expect(nav.getByRole('button',{name:'Collapse Conversation Toolkit',exact:true})).toHaveAttribute('aria-expanded','true');
+ await expect(nav.getByRole('button',{name:'Quick Responses & Reactions',exact:true})).toHaveAttribute('aria-current','page');
+});
