@@ -1,6 +1,6 @@
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
@@ -223,6 +223,18 @@ export default function App() {
     window.addEventListener('beforeunload', preventAccidentalClose);
     return () => window.removeEventListener('beforeunload', preventAccidentalClose);
   }, [phase, voiceBusy, saving, editing]);
+  // Route changes reset content only, including sibling learning modules.
+  // The sidebar retains its own scroll position and existing selection animation.
+  useLayoutEffect(()=>{
+    const main=document.getElementById('home');
+    if(main)main.scrollTop=0;
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+  },[view]);
+  useEffect(()=>{
+    const previous=window.history.scrollRestoration;
+    window.history.scrollRestoration='manual';
+    return()=>{window.history.scrollRestoration=previous;};
+  },[]);
   const navigate = (next, force = false) => {
     if (!isView(next)) return false;
     if (next === view) return true;
@@ -248,7 +260,6 @@ export default function App() {
     if(next==='daily-plan')setDailyLibraryEntry(null);
     setView(next);
     window.history.pushState(null, '', '#' + next);
-    if(parentView(next)!==parentView(view))window.scrollTo(0,0);
     return true;
   };
   useEffect(() => {
@@ -293,7 +304,6 @@ export default function App() {
       setMobileNavOpen(false);
       if(next==='daily-plan')setDailyLibraryEntry(null);
       setView(next);
-      if(parentView(next)!==parentView(currentView))window.scrollTo(0,0);
     };
     window.addEventListener('hashchange', change);
     window.addEventListener('popstate', change);

@@ -16,3 +16,6 @@
 @import './media-workspaces.css';
 
 @import './premium-product.css';
+
+/* Navigation chrome is stable across lazy-loaded feature views. */
+@import './sidebar-navigation.css';

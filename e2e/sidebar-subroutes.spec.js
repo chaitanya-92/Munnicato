@@ -15,3 +15,28 @@ test('search opens a nested learning module and preserves it across reload',asyn
  await expect(page).toHaveURL(/#conversation-quiz$/);
  await page.goBack();await expect(page.getByRole('combobox',{name:'Expression section'})).toContainText('Quick responses');
 });
+
+test('sidebar rows keep one animated surface and module navigation resets only content scroll',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'nav-visual-test',name:'Tester'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/daily-practice/**',r=>r.fulfill({json:{goals:{phrases:5,words:10},progress:{phrases:[],words:[]}}}));
+ await page.goto('/#conversation-alternatives');
+ const sidebar=page.locator('#desktop-workspace-navigation');
+ const nav=sidebar.getByRole('navigation',{name:'Main navigation'});
+ const active=nav.locator('[aria-current="page"]');
+ await expect(active).toHaveCount(1);
+ await expect(active.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(active).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ const row=nav.getByRole('button',{name:'Speaking Topics',exact:true});
+ await row.hover();
+ await expect(row.locator('.motion-pill-hover')).toHaveCount(1);
+ await expect(row).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(row.locator('..')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(nav.locator('.menu')).toHaveCount(0);
+ await page.evaluate(()=>{window.scrollTo(0,450);document.getElementById('home').scrollTop=450;});
+ await page.getByRole('button',{name:'Full expression library',exact:true}).click();
+ await expect(page).toHaveURL(/#conversation-library$/);
+ await expect.poll(()=>page.evaluate(()=>({window:window.scrollY,main:document.getElementById('home').scrollTop}))).toEqual({window:0,main:0});
+ await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
+});
