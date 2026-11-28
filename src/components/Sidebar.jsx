@@ -7,6 +7,7 @@ import { SIDEBAR_GROUPS, navigationItem, containsRoute, filterSidebar } from '..
 import SearchField from './ui/SearchField.jsx';
 import SelectControl from './ui/SelectControl.jsx';
 import Logo from './Logo.jsx';
+import SidebarHoverPreview from './SidebarHoverPreview.jsx';
 import { prefetchWorkspaceRoute } from '../config/workspaceRoutes.js';
 
 // The existing indicator remains shared across every visible row.
@@ -18,7 +19,7 @@ function SidebarNode({node,view,collapsed,searching,openNodes,setOpenNodes,navig
  const disclosureId=useId();
  return <li className={'sidebar-nav-entry sidebar-tree-node '+(depth?'sidebar-tree-child':'')}>
   <div data-nav-row={node.id} className={'sidebar-tree-row'+(branchActive?' has-current-route':'')}>
-   <button type="button" className={'sidebar-nav-item motion-pill-item '+(active?'is-active':'')} aria-label={item.label} aria-current={active?'page':undefined} title={item.label}
+   <button type="button" className={'sidebar-nav-item motion-pill-item '+(active?'is-active':'')} aria-label={item.label} aria-current={active?'page':undefined} data-preview-id={node.id}
     onPointerDown={()=>prefetchWorkspaceRoute(node.id)}
     onClick={()=>{if(navigate(node.id)!==false){if(hasChildren&&!collapsed)setOpenNodes({[node.id]:true});onNavigated?.();}}}>
     <SlidingIndicator active={active} hovered={false} rounded={collapsed} radius={9}/>
@@ -30,7 +31,7 @@ function SidebarNode({node,view,collapsed,searching,openNodes,setOpenNodes,navig
  </li>;
 }
 function activeBranches(view){return Object.fromEntries(SIDEBAR_GROUPS.flatMap(group=>group.items.filter(node=>node.children.length&&containsRoute(node,view)).map(node=>[node.id,true])));}
-export function NavigationLinks({view,navigate,collapsed=false,onNavigated}){
+export function NavigationLinks({view,navigate,collapsed=false,onNavigated,previews=false}){
  const groupId=useId(),[hoverTarget,setHoverTarget]=useState(null),[query,setQuery]=useState(''),[groupFilter,setGroupFilter]=useState('all'),[openNodes,setOpenNodes]=useState(()=>activeBranches(view));
  const searching=!collapsed&&Boolean(query.trim()),groups=(searching?filterSidebar(query):SIDEBAR_GROUPS).filter(group=>collapsed||groupFilter==='all'||group.label===groupFilter);
  const navRef=useRef(null);
@@ -63,6 +64,7 @@ export function NavigationLinks({view,navigate,collapsed=false,onNavigated}){
    </section>)}
    {!groups.length&&<div className="sidebar-search-empty" role="status"><Search size={18}/><span>No matching sections</span><button className="btn btn-ghost btn-xs" onClick={()=>{setQuery('');setGroupFilter('all');}}>Clear search</button></div>}
   </motion.nav>
+  {previews&&<SidebarHoverPreview {...{navRef,view,collapsed,query,groupFilter,openNodes}}/>}
  </LayoutGroup>;
 }
 
@@ -118,7 +120,7 @@ export default function Sidebar({ view, navigate, collapsed, mobileOpen, setMobi
         className={'sidebar-desktop ' + (collapsed ? 'is-collapsed' : '')}
       >
         <SidebarHeader collapsed={collapsed} navigate={navigate} />
-        <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} />
+        <NavigationLinks view={view} navigate={navigate} collapsed={collapsed} previews />
       </aside>
 
       <div className="drawer sidebar-mobile-layer md:hidden">
