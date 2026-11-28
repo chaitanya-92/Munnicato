@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {MINIMAL_PAIRS,TONGUE_TWISTERS,TRAINING_STAGES,applyTrainingStage,stageMinutes} from '../src/config/speechTraining.js';
+import {voiceMeasurements} from '../src/lib/voiceMeasurements.js';
+test('unique content and ten-minute routine',()=>{assert.equal(MINIMAL_PAIRS.length,50);assert.equal(TONGUE_TWISTERS.length,100);assert.equal(new Set(TONGUE_TWISTERS.map(x=>x.text)).size,100);assert.equal(TRAINING_STAGES.reduce((n,x)=>n+x.seconds,0),600);});
+test('stage logging is idempotent and bounded',()=>{let p=applyTrainingStage({mouthMinutes:3},'pairs');assert.equal(p.mouthMinutes,5);assert.deepEqual(applyTrainingStage(p,'pairs'),p);assert.equal(stageMinutes('invalid'),0);assert.equal(applyTrainingStage({mouthMinutes:119},'pairs').mouthMinutes,120);});
+test('digital level and approximate pitch from synthetic input',()=>{const silence=voiceMeasurements(new Float32Array(2048),48000);assert.equal(silence.pitch,null);const signal=Float32Array.from({length:2048},(_,i)=>.2*Math.sin(2*Math.PI*200*i/48000));const value=voiceMeasurements(signal,48000);assert.ok(Math.abs(value.pitch-200)<=3);assert.ok(value.db<-15&&value.db>-20);});

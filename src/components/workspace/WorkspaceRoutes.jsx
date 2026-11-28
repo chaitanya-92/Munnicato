@@ -238,6 +238,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
       )}
       {view === 'pronunciation' && (
         <PronunciationView
+          connected={status?.connected}
           userId={status?.user?.id || 'guest'}
           onPracticeMedia={launchPracticeMedia}
         />
