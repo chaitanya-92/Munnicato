@@ -26,3 +26,5 @@
 .workspace-shell .sidebar-desktop.is-collapsed .sidebar-tree-navigation{overflow-y:auto;padding-inline:5px}
 .workspace-shell .sidebar-mobile-panel .sidebar-tree-navigation{overscroll-behavior:contain;overflow-y:auto;min-height:0}
 @media(prefers-reduced-motion:reduce){.workspace-shell .sidebar-group-toggle svg,.workspace-shell .sidebar-disclosure svg{transition:none}}
+
+.workspace-shell .sidebar-search-wrap{display:grid;gap:6px}.workspace-shell .sidebar-search-wrap .daisy-select-trigger{min-width:0;width:100%}.workspace-shell .sidebar-search-wrap .daisy-select-value{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.workspace-shell .sidebar-tree-navigation .sidebar-group{flex-shrink:0}
