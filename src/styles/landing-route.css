@@ -130,3 +130,14 @@
 .ml-page .ml-faq-answer{padding:0 18px 16px;font-size:13px;line-height:1.65;color:var(--muni-muted);overflow-wrap:anywhere}
 .ml-page .ml-faq-question:focus-visible{outline:2px solid var(--muni-accent);outline-offset:-3px;border-radius:9px}
 .ml-page #landing-features,.ml-page #landing-faq,.ml-page #landing-experience{scroll-margin-top:96px}
+
+.ml-page .ml-ring-carousel{display:grid;justify-items:center;gap:10px;min-width:0;width:100%}
+.ml-page .ml-ring-stage{position:relative;width:100%;height:245px;perspective:900px;overflow:hidden;touch-action:pan-y;isolation:isolate}
+.ml-page .ml-ring-card{position:absolute;left:calc(50% - 125px);top:12px;width:250px;height:215px;display:flex;flex-direction:column;gap:8px;padding:13px;text-align:left;border:1px solid var(--muni-border);border-radius:18px;background:var(--muni-surface);color:var(--muni-text);cursor:pointer;box-shadow:0 7px 20px rgb(20 45 35/.08)}
+.ml-page .ml-ring-card.is-current{border-color:var(--muni-accent);box-shadow:0 10px 24px rgb(20 45 35/.12)}
+.ml-page .ml-ring-symbol{flex:1;display:grid;place-items:center;background:var(--muni-surface-secondary);border-radius:10px;color:var(--muni-accent)}
+.ml-page .ml-ring-card>strong{font-size:15px}
+.ml-page .ml-ring-detail{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;width:min(100%,620px);text-align:center}
+.ml-page .ml-ring-detail small{color:var(--muni-accent);font-size:11px}.ml-page .ml-ring-detail h3{font-size:20px;font-weight:600}.ml-page .ml-ring-detail p{font-size:13px;color:var(--muni-muted);line-height:1.5}
+.ml-page .ml-ring-open{min-height:38px}
+@media(max-width:640px){.ml-page .ml-ring-stage{height:235px}.ml-page .ml-ring-detail{gap:8px}}
