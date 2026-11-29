@@ -1,3 +1,4 @@
+import MovementGuide from '../../features/coaching/MovementGuide.jsx';
 import React, { memo, useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, AudioLines, Mic2, PanelTop } from 'lucide-react';
@@ -31,10 +32,10 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
             icon={AudioLines}
             title={
               <>
-                A complete studio for <em>better conversations.</em>
+                A complete academy for <em>better conversations.</em>
               </>
             }
-            text="Everything connects: thoughtful prompts, clear recording tools, focused feedback and a simple routine you can return to."
+            text="A personalized learning journey connects daily practice, language skills, listening, pronunciation, physical presence, presentations and private recording review."
           />
         </motion.div>
         <MagicBentoGrid items={highlights} onOpenDestination={openDestination} />
@@ -100,11 +101,17 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
           features={[
             'Articulation and vocal clarity drills',
             'Pacing, pauses and expressive delivery',
+            'Animated body-language and presentation lessons',
             'Storytelling, listening and questioning exercises',
           ]}
           illustrationLabel="Interactive storytelling skill pills: select a skill to discover an exercise"
         >
           <SpeakingParallaxPills onOpenWorkspace={onOpenWorkspace} />
+        </ShowcaseFeature>
+        <ShowcaseFeature reverse overline="04 / BODY LANGUAGE & PRESENTATION" title={<>Learn the movement. <em>Make it natural.</em></>} text="Observe a guided illustration, rehearse for five minutes and review your own delivery. Learn comfortable gestures, posture and structured presentations." features={['24 body-language and presentation lesson guides','Learn, practice and review in a consistent workspace','Google English reference speech in supported browsers, with preferences in Settings']} illustrationLabel="Illustrative animated open-hand gesture lesson">
+          <MovementGuide lessonId="body-hands" />
+          <button type="button" className="btn btn-outline btn-sm" onClick={()=>openDestination('body-language')}>Explore Body Language <ArrowRight size={15}/></button>
+          <button type="button" className="btn btn-outline btn-sm" onClick={()=>openDestination('presentations')}>Explore Presentation Skills <ArrowRight size={15}/></button>
         </ShowcaseFeature>
       </div>
 
