@@ -25,6 +25,7 @@ import {
   NUDGE_INTERVALS,
 } from '../config/learningNudges.js';
 
+import VoiceSettings from '../features/settings/VoiceSettings.jsx';
 import AppearanceSettings from '../features/settings/AppearanceSettings.jsx';
 import AccountSettings from '../features/settings/AccountSettings.jsx';
 import SettingToggle from '../components/ui/ToggleField.jsx';
@@ -107,6 +108,7 @@ export default function SettingsView({
           {value:'companion',label:'Learning Companion',icon:Bell},
           {value:'content',label:'Learning content',icon:BookOpen},
           {value:'practice',label:'Practice preferences',icon:Mic2},
+          {value:'voice',label:'Voice',icon:Mic2},
           {value:'appearance',label:'Workspace appearance',icon:Eye},
           {value:'navigation',label:'Navigation and layout',icon:LayoutPanelTop},
           {value:'account',label:'Account and integrations',icon:Settings2},
@@ -313,6 +315,7 @@ export default function SettingsView({
           onTooltipChange,
         }}
       />}
+      {category === 'voice' && <VoiceSettings/>}
       {category === 'account' && <AccountSettings status={status} onSignOut={onSignOut} />}
       </div></div>
       {saved && !dirty && !saving && !error && <p className="premium-save-status" role="status"><Check size={15}/> Preferences saved</p>}
