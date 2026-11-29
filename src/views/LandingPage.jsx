@@ -82,7 +82,7 @@ export default function LandingPage({
           <div className="ml-hero-inner">
             <div className="ml-hero-text">
               <div className="ml-eyebrow">
-                <span className="ml-editorial-line" aria-hidden="true" /> THE ART OF SPEAKING
+                <span className="ml-editorial-line" aria-hidden="true" /> YOUR COMMUNICATION TRAINING PLATFORM
               </div>
               <h1 id="landing-main-title">
                 <span className="ml-hero-headline-line">Speak with clarity.</span>
@@ -91,8 +91,7 @@ export default function LandingPage({
                 </span>
               </h1>
               <p>
-                Build a voice people remember. Record yourself, practice deliberately, and turn
-                everyday conversations into a skill you can strengthen.
+                Build a personalized communication routine. Learn vocabulary, pronunciation, listening, body language and presentation skills, then record, review and improve through guided practice.
               </p>
               <div className="ml-hero-actions">
                 <Magnet
@@ -106,7 +105,7 @@ export default function LandingPage({
                     className="btn btn-primary ml-btn-main"
                     onClick={onOpenWorkspace}
                   >
-                    <Mic2 size={18} aria-hidden="true" /> Start your first session{' '}
+                    <Mic2 size={18} aria-hidden="true" /> Start your learning journey{' '}
                     <ArrowRight size={18} aria-hidden="true" />
                   </button>
                 </Magnet>
