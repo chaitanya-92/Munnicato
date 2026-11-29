@@ -1,6 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react';
 import { ArrowLeft, ArrowRight, AudioLines, BookOpen, GraduationCap, HardDrive, Mic2, TrendingUp, Video, X, MessageCircle } from 'lucide-react';
 import AppModal from './AppModal.jsx';
+import InteractiveDemoPlayer from './InteractiveDemoPlayer.jsx';
+import {NAVIGATION_PREVIEWS} from '../config/navigationPreviews.js';
 import '../styles/practice-assistant.css';
 
 const TOUR = [
@@ -25,7 +27,7 @@ export default function ProductWalkthrough({onClose,onNavigate,onPractice,onFini
   return <AppModal label="Munnicato walkthrough" onClose={onClose} className="practice-ai-modal product-tour-modal max-w-lg p-0">
     <header className="practice-ai-header"><span className="practice-ai-icon"><BookOpen size={21}/></span><div><h2>Discover Munnicato</h2><p>Step {step+1} of {TOUR.length} · Your communication toolkit</p></div><button className="btn btn-ghost btn-square btn-sm" type="button" onClick={onClose} aria-label="Close walkthrough"><X size={19}/></button></header>
     <div className="product-tour-track" role="group" aria-label="Walkthrough steps">{TOUR.map((x,i)=><button type="button" key={x.title} aria-label={`Step ${i+1}: ${x.title}`} aria-current={i===step?'step':undefined} className={i<=step?'is-filled':''} onClick={()=>move(i)}/>)}</div>
-    <div ref={body} className="practice-ai-body product-tour-body"><div className="product-tour-art"><Icon size={42} strokeWidth={1.5}/></div><h3 ref={heading} tabIndex={-1}>{item.title}</h3><p>{item.description}</p><button type="button" className="btn btn-outline" onClick={()=>{ if(item.target==='ai') onPractice(); else onNavigate(item.target); }}>{item.action}<ArrowRight size={15}/></button></div>
+    <div ref={body} className="practice-ai-body product-tour-body">{NAVIGATION_PREVIEWS[item.target]?<InteractiveDemoPlayer key={item.target} sample={NAVIGATION_PREVIEWS[item.target]} controls/>:<div className="product-tour-art"><Icon size={42} strokeWidth={1.5}/></div>}<h3 ref={heading} tabIndex={-1}>{item.title}</h3><p>{item.description}</p><button type="button" className="btn btn-outline" onClick={()=>{ if(item.target==='ai') onPractice(); else onNavigate(item.target); }}>{item.action}<ArrowRight size={15}/></button></div>
     <footer className="practice-ai-footer"><button type="button" className="btn btn-ghost" onClick={()=>step>0?move(step-1):onClose()}>{step>0?<><ArrowLeft size={15}/> Back</>:'Skip tour'}</button><button type="button" className="btn btn-primary" onClick={()=>step===TOUR.length-1?onFinish():move(step+1)}>{step===TOUR.length-1?'Finish tour':'Next'}<ArrowRight size={15}/></button></footer>
   </AppModal>;
 }
