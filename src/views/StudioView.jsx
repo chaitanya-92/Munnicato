@@ -1,3 +1,4 @@
+import IntroStepper from '../components/ui/IntroStepper.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
@@ -168,7 +169,7 @@ export default function StudioView({
       aria-labelledby="studio-page-title"
     >
       <header className="studio-flow-heading"><div><h1 id="studio-page-title">Video Studio</h1><p>{inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}</p></div><span className="studio-flow-duration">{clock(duration)} target</span></header>
-      <div className="studio-flow-steps" aria-label="Recording progress">{['Prepare','Record','Review & save'].map((label,i)=><span key={label} aria-current={stageIndex===i?'step':undefined} className={stageIndex===i?'is-current':stageIndex>i?'is-complete':''}><i>{i+1}</i>{label}</span>)}</div>
+      <IntroStepper steps={["Prepare","Record","Review & save"]} enabled={phase==="idle"&&!cameraBusy}/>
       {!inReview&&phase!=='processing'&&<div className="studio-flow-focus"><div><span>Speaking focus</span><strong>{guideTitle}</strong><p>{guidePrompt}</p></div>{!guideOpen&&<button type="button" className="btn btn-outline btn-sm" ref={guideReopenRef} onClick={()=>changeGuide(true)} aria-label="Show session guide" aria-expanded={false}>Session guide</button>}</div>}
 
       {status && !status.oauthConfigured && (
