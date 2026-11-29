@@ -112,7 +112,7 @@
  .ml-page .ml-pipeline-intro{margin-bottom:16px}
  .ml-page .ml-pipeline-detail.muni-panel-row{min-height:0;padding-block:12px}
  .ml-page .ml-pipeline-node{min-height:90px}
- .ml-page .ml-faq-items{max-height:calc(100svh - 240px);overflow-y:auto;overscroll-behavior-y:auto}
+ .ml-page .ml-faq-items{max-height:calc(100svh - 310px);overflow-y:auto;overscroll-behavior-y:auto;min-height:0}
 }
 @media(max-width:999px){.ml-page .ml-carousel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){.ml-page .ml-carousel-grid{grid-template-columns:minmax(0,1fr)}}
@@ -120,3 +120,13 @@
 .ml-page .ml-showcase-actions{margin-top:14px;gap:10px;row-gap:8px}
 .ml-page .ml-showcase-actions>.btn{min-height:38px;height:auto;padding:8px 12px;justify-content:center}
 @media(max-width:480px){.ml-page .ml-showcase-actions>.btn{flex:1 1 100%}}
+
+.ml-page .ml-faq-items{display:flex;flex-direction:column;justify-content:flex-start;gap:9px;padding:2px 5px 2px 2px;scrollbar-width:thin;scrollbar-color:var(--muni-border) transparent}
+.ml-page .ml-faq-item{display:block;flex:0 0 auto;min-height:0;height:auto;overflow:visible;border:1px solid var(--muni-border);border-radius:10px;background:var(--muni-surface)}
+.ml-page .ml-faq-question{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:14px 18px;list-style:none;font-size:14px;font-weight:600;cursor:pointer}
+.ml-page .ml-faq-question::-webkit-details-marker{display:none}
+.ml-page .ml-faq-question svg{flex:none;transition:transform .2s}
+.ml-page .ml-faq-item[open] .ml-faq-question svg{transform:rotate(180deg)}
+.ml-page .ml-faq-answer{padding:0 18px 16px;font-size:13px;line-height:1.65;color:var(--muni-muted);overflow-wrap:anywhere}
+.ml-page .ml-faq-question:focus-visible{outline:2px solid var(--muni-accent);outline-offset:-3px;border-radius:9px}
+.ml-page #landing-features,.ml-page #landing-faq,.ml-page #landing-experience{scroll-margin-top:96px}
