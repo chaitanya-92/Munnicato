@@ -219,3 +219,12 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
  .workspace-shell[data-theme] .workspace-topbar{grid-column:1;grid-row:1}
  .workspace-shell[data-theme] #home{grid-column:1;grid-row:2;margin-inline:var(--muni-workspace-inset);padding-top:8px}
 }
+
+/* Keep the shared viewport contract stronger than feature-specific legacy rules. */
+.workspace-shell[data-theme]:has(#studio) {height:100dvh!important;max-height:100dvh!important;min-height:0!important;overflow:hidden!important}
+.workspace-shell[data-theme]:has(#studio) #home {height:auto!important;min-height:0!important;max-height:none!important;overflow-x:hidden!important;overflow-y:auto!important;align-self:stretch;min-width:0;border-radius:var(--muni-workspace-radius,24px)}
+.workspace-shell[data-theme] #home {align-self:stretch;min-width:0}
+.workspace-shell[data-theme] :is(input,select,textarea){color-scheme:light}
+.workspace-shell[data-theme] :is(.btn.btn-outline,.btn.btn-ghost):not(:disabled){color:var(--muni-text);opacity:1}
+.workspace-shell[data-theme] .btn.btn-outline:not(:disabled){border-color:var(--muni-control-border);background:var(--muni-surface)}
+.workspace-shell[data-theme] :is(.btn.btn-outline,.btn.btn-ghost):not(:disabled):hover{color:var(--muni-accent);background:var(--muni-surface-secondary)}
