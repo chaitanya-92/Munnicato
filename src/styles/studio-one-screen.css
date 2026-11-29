@@ -459,25 +459,10 @@
         #studio .studio-local-note
       )
     ) {
-    height: 100dvh;
-    min-height: 100dvh;
-    overflow: clip;
+
+
   }
-  .workspace-shell:has(#studio):not(
-      :has(
-        #studio .studio-device-panel,
-        #studio .drive-upload-notice,
-        #studio .studio-inline-alert,
-        #studio .studio-inline-message,
-        #studio .studio-local-note
-      )
-    )
-    #home {
-    height: calc(100dvh - 64px);
-    min-height: 0;
-    padding-bottom: 0 !important;
-    overflow: clip;
-  }
+
   .workspace-shell:has(#studio):not(
       :has(
         #studio .studio-device-panel,
@@ -574,8 +559,7 @@
 @media (max-width: 1023px), (max-height: 689px) {
   .workspace-shell:has(#studio),
   .workspace-shell:has(#studio) #home {
-    height: auto;
-    min-height: 0;
-    overflow: visible;
+
+
   }
 }
