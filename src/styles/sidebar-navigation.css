@@ -116,3 +116,41 @@
 .workspace-shell .sidebar-tree-navigation .sidebar-group {position:relative;z-index:1;background:transparent}
 .workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item {overflow:visible}
 .workspace-shell .sidebar-tree-navigation .sidebar-tree-row.has-current-route>.sidebar-nav-item.is-active>.motion-pill-active {background:var(--muni-selected)}
+
+/* Shared split workspace scrolling. Native scroll chaining hands off to the
+   document at either edge, without moving the sibling pane while scrolling. */
+@media (min-width:1000px) and (min-height:520px) {
+ .workspace-shell :is(.academy-layout,.journey-layout,.vocab-clear-grid,.grammar-quiz-layout) {
+   align-items:start;
+ }
+ .workspace-shell :is(.academy-layout,.journey-layout,.vocab-clear-grid,.grammar-quiz-layout)>* {
+   min-height:0;
+   max-height:var(--muni-split-height,calc(100dvh - 100px));
+   overflow-y:auto;
+   overscroll-behavior-y:auto;
+   scroll-padding-block:12px;
+   scrollbar-width:thin;
+   scrollbar-color:color-mix(in srgb,var(--muni-accent) 30%,transparent) transparent;
+   align-content:start;
+ }
+ .workspace-shell :is(.academy-layout,.journey-layout) :is(.academy-list,.journey-task-list) {
+   max-height:none;overflow:visible;overscroll-behavior:auto;
+ }
+ .workspace-shell .pron-clear-grid {align-items:start}
+ .workspace-shell .pron-clear-grid>:is(.pron-clear-library,.pron-clear-main) {
+   position:relative;top:auto;min-height:0;
+   max-height:var(--muni-split-height,calc(100dvh - 100px));
+   overflow-y:auto;overscroll-behavior-y:auto;align-content:start;
+   scrollbar-width:thin;
+   scrollbar-color:color-mix(in srgb,var(--muni-accent) 30%,transparent) transparent;
+ }
+ .workspace-shell .pron-clear-library :is(.pron-index,.pron-sound-list) {max-height:none;overflow:visible;overscroll-behavior:auto}
+ .workspace-shell :is(.academy-scroll,.coaching-scroll,.atlas-index-scroll) {overscroll-behavior-y:auto}
+}
+@media (max-width:999px), (max-height:519px) {
+ .workspace-shell :is(.academy-layout,.journey-layout,.vocab-clear-grid,.grammar-quiz-layout)>*,
+ .workspace-shell .pron-clear-grid>:is(.pron-clear-library,.pron-clear-main) {
+   max-height:none;overflow:visible;overscroll-behavior:auto;
+ }
+ .workspace-shell :is(.academy-list,.vocab-word-list,.pron-sound-list) {overscroll-behavior-y:auto}
+}
