@@ -1,36 +1,22 @@
-import { Video, Mic2, Target, BookOpen, Lightbulb, TrendingUp } from 'lucide-react';
+import { Video, Mic2, Route, BookOpen, MessageCircleQuestion, TrendingUp, AudioLines, Headphones, PersonStanding, Presentation, SpellCheck, CalendarCheck, MessagesSquare, Target, Lightbulb } from 'lucide-react';
 
 export const highlights = [
-  {
-    icon: Video,
-    heading: 'Video Studio',
-    text: 'Practice in front of your camera. Replay and review how you deliver each idea.',
-  },
-  {
-    icon: Mic2,
-    heading: 'Voice Recorder',
-    text: 'Keep the camera off and work on articulation, pacing and vocal clarity.',
-  },
-  {
-    icon: Target,
-    heading: 'Focused Coach',
-    text: 'Pick one improvement target and follow an actionable speaking drill.',
-  },
-  {
-    icon: BookOpen,
-    heading: 'Daily Vocabulary',
-    text: 'Hear useful words, make your own sentences and revisit them.',
-  },
-  {
-    icon: Lightbulb,
-    heading: 'Speaking Topics',
-    text: 'Explore conversation prompts and talk through them for five minutes.',
-  },
-  {
-    icon: TrendingUp,
-    heading: 'Progress & Insights',
-    text: 'Review your own sessions and track your practice over time.',
-  },
+  { icon: Video, heading: "Video Studio", text: "Record five-minute talks. Review audio, muted video and full playback.", destination: "studio", label: "RECORD & REVIEW" },
+  { icon: Mic2, heading: "Voice Recorder", text: "Practice without a camera and revisit your saved audio sessions.", destination: "voice", label: "VOICE PRACTICE" },
+  { icon: Route, heading: "My Learning Journey", text: "Choose your level, goals and focus for a personalized daily learning program.", destination: "journey", label: "PERSONALIZED LEARNING" },
+  { icon: BookOpen, heading: "Vocabulary & Expressions", text: "Build practical vocabulary, collocations and natural conversational phrases.", destination: "vocabulary", label: "LANGUAGE" },
+  { icon: MessageCircleQuestion, heading: "Question Academy", text: "Learn thoughtful questions and practice conversational responses.", destination: "questions", label: "CONVERSATION" },
+  { icon: TrendingUp, heading: "Progress & Insights", text: "Review actual practice history, transcripts and available feedback.", destination: "insights", label: "PROGRESS" },
+  { icon: AudioLines, heading: "Pronunciation Studio", text: "Observe mouth positions, repeat sounds and practice with mirror and mic.", destination: "pronunciation", label: "ARTICULATION" },
+  { icon: Headphones, heading: "Listening Academy", text: "Listen to reference speech, answer comprehension questions and retell ideas.", destination: "listening", label: "LISTENING" },
+  { icon: PersonStanding, heading: "Body Language", text: "Observe animated movement references, rehearse gestures and review your delivery.", destination: "body-language", label: "PHYSICAL PRESENCE" },
+  { icon: Presentation, heading: "Presentation Skills", text: "Learn structured openings, purposeful gestures, slide delivery and audience questions.", destination: "presentations", label: "PRESENTATIONS" },
+  { icon: SpellCheck, heading: "Daily Grammar", text: "Correct common speaking mistakes and understand the rule behind each correction.", destination: "grammar", label: "LANGUAGE ACCURACY" },
+  { icon: CalendarCheck, heading: "Daily Practice", text: "Organize recording goals and daily learning tasks in one routine.", destination: "daily-plan", label: "DAILY TRAINING" },
+  { icon: MessagesSquare, heading: "Conversation Practice", text: "Practice active listening, clarification and respectful responses.", destination: "conversation-practice", label: "INTERACTION" },
+  { icon: AudioLines, heading: "Vocal Delivery", text: "Develop natural emphasis, comfortable vocal variety and purposeful pauses.", destination: "vocal-delivery", label: "EXPRESSION" },
+  { icon: Target, heading: "Focused Coach", text: "Choose one improvement target and follow an actionable speaking drill.", destination: "coach", label: "COACHING" },
+  { icon: Lightbulb, heading: "Speaking Topics", text: "Explore prompts and practice expressing your ideas in five minutes.", destination: "topics", label: "SPEAKING" },
 ];
 
 export const landingLinks = [
@@ -41,6 +27,10 @@ export const landingLinks = [
 ];
 
 export const questions = [
+  { q: 'How does personalized learning work?', a: 'Choose a level, communication goal and daily commitment in My Learning Journey. Follow assigned activities and review your own progress.' },
+  { q: 'Can I practice gestures and presentations?', a: 'Yes. Body Language and Presentation Skills include simplified animated movement references, guided five-minute rehearsals and self-review.' },
+  { q: 'Which voice is used for learning audio?', a: 'Updated reference speech uses Google English voices exposed by your browser. Select a voice and delivery preference in Settings → Voice. Availability depends on your device and browser; other voices are not used as a fallback.' },
+  { q: 'Does Munnicato automatically assess my body language?', a: 'No. Movement guides are educational illustrations. Visual delivery is reviewed by you; transcript-based coaching is separate.' },
   {
     q: 'Do I need a camera to practice?',
     a: 'No. Munnicato has a dedicated voice-only recorder as well as the video studio.',
