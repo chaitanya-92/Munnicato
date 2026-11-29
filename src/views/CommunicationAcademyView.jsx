@@ -1,5 +1,5 @@
 import React,{useEffect,useState,useRef} from 'react';
-import {ArrowRight,Check,Mic,Eye,Presentation,BookOpen} from 'lucide-react';
+import {ArrowRight,Check,Mic,Eye,Presentation,BookOpen,Camera} from 'lucide-react';
 import {Panel} from '../components/ui/Panel.jsx';
 import SectionHeading from '../components/ui/SectionHeading.jsx';
 import PageHint from '../components/ui/PageHint.jsx';
@@ -8,6 +8,8 @@ import ProductLoader from '../components/ui/ProductLoader.jsx';
 import SearchField from '../components/ui/SearchField.jsx';
 import {journeyRequest,FieldSelect,Notes,Options,ListenButton,PracticeTimer,choices} from '../features/journey/JourneyControls.jsx';
 import '../styles/learning-journey.css';
+import MovementGuide from '../features/coaching/MovementGuide.jsx';
+import {AnimatedSegmentedControl} from '../components/motion/PremiumMotion.jsx';
 const modes={
  'body-language':['body','Body Language Studio','Practice comfortable posture, purposeful gestures, expressions and visual connection.'],
  presentations:['presentation','Presentation Skills','Rehearse structured talks, slide explanations and audience questions.'],
@@ -36,15 +38,19 @@ export default function CommunicationAcademyView({view,connected,onPractice,onVi
  </section>;
 }
 function AcademyLesson({kind,current,result,saving,connected,onPractice,onVideoPractice,save}){
- const [answer,setAnswer]=useState(result?.answer??null),[reflection,setReflection]=useState(result?.reflection||''),[showText,setShowText]=useState(result?.mode==='reading'),[outline,setOutline]=useState({opening:'',points:'',close:''});
+ const [answer,setAnswer]=useState(result?.answer??null),[reflection,setReflection]=useState(result?.reflection||''),[showText,setShowText]=useState(result?.mode==='reading'),[outline,setOutline]=useState({opening:'',points:'',close:''}),[stage,setStage]=useState('learn');
+ const visual=kind==='body'||kind==='presentation';
  return <Panel className="journey-panel"><span className="journey-kicker">{bands[current.band]} · {kind==='listening'?'Comprehension':'Guided practice'}</span><h2>{current.title}</h2>
+ {visual&&<AnimatedSegmentedControl ariaLabel="Lesson workspace" value={stage} onChange={setStage} items={[{value:'learn',label:'Learn & observe',icon:BookOpen},{value:'practice',label:'Practice',icon:Camera},{value:'review',label:'Review',icon:Check}]}/>}
  {kind==='listening'?<><ListenButton text={current.passage}/><p>{current.question}</p><Options options={current.options} value={answer} onChange={setAnswer} disabled={result?.done||saving}/><AsyncButton className="btn btn-primary btn-sm" pending={saving} disabled={!connected||answer===null||result?.done} onClick={()=>save({answer,mode:showText||result?.mode==='reading'?'reading':'listening'})}>Check answer</AsyncButton>{!result&&!showText&&<button className="btn btn-outline btn-sm" onClick={()=>setShowText(true)}>Use reading alternative</button>}{(result||showText)&&<div className="journey-example"><p>{current.passage}</p>{result&&<p><strong>{result.correct?'Correct':'Try again'}</strong> · {result.explanation} · {result.mode==='reading'?'Reading alternative':'Reference speech comprehension'}</p>}</div>}<button className="btn btn-outline btn-sm" onClick={()=>onPractice({mode:'free',label:'Listening retell',prompt:'Summarize the main idea of '+current.title+' in your own words.'})}><Mic size={15}/> Retell aloud</button></>:<>
- <p>{current.instruction}</p><div className="journey-example"><h3>Practice action</h3><p>{current.action}</p></div>
+ {(!visual||stage==='learn')&&<><p>{current.instruction}</p>{visual&&<MovementGuide lessonId={current.id}/>}<div className="journey-example"><h3>Practice action</h3><p>{current.action}</p></div>{visual&&<button type="button" className="btn btn-primary" onClick={()=>setStage('practice')}>Start guided practice <ArrowRight size={15}/></button>}</>}
+ {(!visual||stage==='practice')&&<>
  {kind==='body'&&<ol className="journey-steps"><li>Try the movement in a mirror without forcing a pose.</li><li>Record the same explanation using the chosen visual cue.</li><li>Watch without sound, compare and choose one change.</li></ol>}
  {kind==='presentation'&&<div className="journey-fields"><h3>Rehearsal outline</h3><Notes label="Opening and audience" value={outline.opening} onChange={v=>setOutline(o=>({...o,opening:v}))}/><Notes label="Main points and examples" value={outline.points} onChange={v=>setOutline(o=>({...o,points:v}))}/><Notes label="Conclusion and audience action" value={outline.close} onChange={v=>setOutline(o=>({...o,close:v}))}/><p className="journey-meta">These draft notes stay in this workspace until you open the rehearsal. No slide file is required.</p></div>}
- <PracticeTimer seconds={300}/><button className="btn btn-outline btn-sm" onClick={()=>(kind==='presentation'||kind==='body'?onVideoPractice:onPractice)({mode:kind==='presentation'||kind==='body'?'presentation':'free',label:current.title,prompt:current.action+(kind==='presentation'?' Outline: '+Object.values(outline).filter(Boolean).join(' / '):'')})}><Mic size={15}/> Record this practice</button>
- <h3>Review your performance</h3><p>{current.review}</p><Notes label="What did you observe, and what will you change?" value={reflection} onChange={setReflection}/><AsyncButton className="btn btn-primary btn-sm" pending={saving} disabled={!connected||reflection.trim().length<3||result?.done} onClick={()=>save({reflection})}>Save practice reflection</AsyncButton>
- <p className="journey-meta">Self-review, not an automated body-language or confidence score. Use movements comfortable for your abilities and context.</p></>}
+ {visual&&<div className="journey-example"><h3>Five-minute rehearsal</h3><ol className="journey-steps"><li>Minute 1: Observe the reference and rehearse slowly.</li><li>Minute 2: Repeat the movement with a short sentence.</li><li>Minutes 3–4: Apply it to the speaking prompt.</li><li>Minute 5: Repeat naturally and notice one improvement.</li></ol><p>{current.action}</p></div>}<PracticeTimer seconds={300}/><button className="btn btn-outline btn-sm" onClick={()=>(kind==='presentation'||kind==='body'?onVideoPractice:onPractice)({mode:kind==='presentation'||kind==='body'?'presentation':'free',label:current.title,prompt:current.action+(kind==='presentation'?' Outline: '+Object.values(outline).filter(Boolean).join(' / '):'')})}><Mic size={15}/> Record this practice</button>
+ {visual&&<button type="button" className="btn btn-primary btn-sm" onClick={()=>setStage('review')}>Continue to review <ArrowRight size={15}/></button>}</>}
+ {(!visual||stage==='review')&&<><h3>Review your performance</h3><p>{current.review}</p><Notes label="What did you observe, and what will you change?" value={reflection} onChange={setReflection}/><AsyncButton className="btn btn-primary btn-sm" pending={saving} disabled={!connected||reflection.trim().length<3||result?.done} onClick={()=>save({reflection})}>Save practice reflection</AsyncButton>
+ <p className="journey-meta">Self-review, not an automated body-language or confidence score. Use movements comfortable for your abilities and context.</p></>}</>}
  {result?.done&&<p className="journey-evidence" role="status"><Check size={15} style={{display:'inline'}}/> Practice saved for today.</p>}
  </Panel>;
 }
