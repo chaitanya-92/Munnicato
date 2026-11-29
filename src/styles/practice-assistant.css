@@ -59,3 +59,9 @@
 @media(max-width:767px){.practice-ai-floater{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.shell-dock .practice-ai-floater{bottom:calc(82px + env(safe-area-inset-bottom))}}
 @media(hover:none),(pointer:coarse){.practice-ai-floater .practice-ai-dismiss{opacity:1;transform:none;pointer-events:auto;width:32px;height:32px;min-height:32px}}
 @media(prefers-reduced-motion:reduce){.practice-ai-floater .practice-ai-dismiss{transition:none}}
+
+/* The trigger has its own z-index; keep the dismiss control above it. */
+.practice-ai-floater{isolation:isolate}
+.practice-ai-floater .practice-ai-trigger{z-index:0}
+.practice-ai-floater .practice-ai-dismiss{z-index:2;right:0;top:-12px;display:grid;place-items:center;border-radius:50%!important;background:var(--muni-surface);color:var(--muni-text);border-color:var(--muni-control-border)}
+.practice-ai-floater .practice-ai-dismiss svg{display:block;flex:none;width:14px;height:14px;stroke-width:2.2;opacity:1}
