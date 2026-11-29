@@ -103,7 +103,7 @@
 .ml-page .ml-carousel-dot.is-current::before{width:20px;background:var(--muni-accent)}
 .ml-page .ml-carousel-dot:focus-visible{outline:2px solid var(--muni-accent);outline-offset:2px;border-radius:5px}
 @media(min-width:1000px) and (min-height:650px){
- .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-faq,.ml-final-call){box-sizing:border-box;min-height:100svh;padding-block:104px 32px;align-content:center;scroll-margin-top:0}
+ .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-faq,.ml-final-call){box-sizing:border-box;min-height:0;padding-block:56px;align-content:center;scroll-margin-top:0}
  .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-faq,.ml-final-call){display:flex;flex-direction:column;justify-content:center}
  .ml-page .ml-overview{gap:20px}
  .ml-page .ml-overview .ml-section-intro{margin-bottom:0}
@@ -150,7 +150,7 @@
 .ml-page .ml-ring-selection p{font-size:12px;line-height:1.5;color:var(--muni-muted);margin:0 0 8px}
 .ml-page .ml-ring-selection small,.ml-page .ml-ring-hint{font-size:11px;color:var(--muni-muted)}
 @media(min-width:1000px) and (min-height:650px){
- .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-faq,.ml-final-call){min-height:100svh;height:auto;max-height:none;padding-block:90px 20px;overflow:visible;justify-content:center;align-content:center}
+ .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-faq,.ml-final-call){min-height:0;height:auto;max-height:none;padding-block:56px;overflow:visible;justify-content:center;align-content:center}
  .ml-page .ml-overview{gap:12px}
  .ml-page .ml-overview .ml-section-intro h2{font-size:clamp(25px,3vw,42px);margin-block:8px}
  .ml-page .ml-overview .ml-section-intro p{font-size:14px;line-height:1.5}
@@ -161,7 +161,7 @@
 
 /* Compact desktop chapters by sizing their content, never by nesting scrollports. */
 @media(min-width:1000px) and (min-height:650px){
- .ml-page .ml-feature-row{grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:86px 24px}
+ .ml-page .ml-feature-row{grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:56px}
  .ml-page .ml-feature-copy h2{font-size:clamp(27px,4.8svh,42px);line-height:1.12;margin-block:12px}
  .ml-page .ml-feature-copy p{font-size:14px;line-height:1.55}
  .ml-page .ml-feature-copy ul{margin-block:12px;gap:8px}
@@ -184,3 +184,25 @@
  .ml-page .ml-showcase .journey-example svg{height:clamp(90px,17svh,145px)}
  .ml-page .ml-showcase .journey-example{gap:8px!important}
 }
+
+/* Content-driven editorial rhythm. Only the hero is a full-screen chapter. */
+.ml-page{--ml-section-space:clamp(32px,5vw,64px)}
+.ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-feature-row.is-reverse,.ml-faq,.ml-final-call){height:auto;min-height:0;max-height:none;padding-block:var(--ml-section-space);margin-block:0;overflow:visible}
+.ml-page :is(.ml-showcase,.ml-feature-row,.ml-feature-row.is-reverse){min-height:0;height:auto}
+.ml-page .ml-final-call{background:transparent}
+.ml-page .ml-final-call>div{margin-block:0}
+.ml-page .ml-visual-two{min-width:0;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:12px}
+.ml-page .muni-media-panel{min-width:0;min-height:0;height:auto;align-self:start}
+.ml-page .muni-graph-head{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+.ml-page .muni-graph-head>div:first-child{width:100%;min-width:0;flex:none}
+.ml-page .muni-graph-head :is(h3,p){white-space:normal;word-break:normal;overflow-wrap:break-word}
+.ml-page .ml-graph-timeframe{width:100%;max-width:100%;min-width:0}
+.ml-page .muni-graph-svg{width:100%;height:auto;min-height:0}
+.ml-page .muni-particle-visual{height:auto;min-height:0;display:grid;gap:14px;align-content:start}
+.ml-page .muni-dimensions-visual .muni-particle-description{position:static;margin:0}
+.ml-page .muni-media-segments{min-width:0;max-width:100%}
+.ml-page .muni-media-segments .muni-media-choice{min-width:0;flex:1 1 0;padding-inline:4px;font-size:11px}
+@media(min-width:1000px){
+ .ml-page .ml-feature-row.is-reverse{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+}
+@media(max-width:560px){.ml-page .ml-visual-two{grid-template-columns:minmax(0,1fr)}}
