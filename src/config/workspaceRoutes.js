@@ -22,8 +22,10 @@ const loaders = {
   topics: () => import('../views/SpeakingTopicsView.jsx'),
 };
 const promises = new Map();
+const prefetchedAcademyRoutes=new Set(['body-language','presentations','listening','conversation-practice','vocal-delivery']);
 export function loadWorkspaceRoute(id) {
-  const route = id === 'audio-recordings' ? 'recordings' : parentView(id);
+  const requested = id === 'audio-recordings' ? 'recordings' : parentView(id);
+  const route = prefetchedAcademyRoutes.has(requested) ? 'body-language' : requested;
   if (!loaders[route]) return Promise.resolve(null);
   if (!promises.has(route)) {
     const promise = loaders[route]().catch((error) => {
