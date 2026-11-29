@@ -1,0 +1,12 @@
+import React,{useEffect,useState} from 'react';
+import {Volume2} from 'lucide-react';
+import SelectControl from '../../components/ui/SelectControl.jsx';
+import {isGoogleEnglishVoice,googleUtterance} from '../../lib/googleVoices.js';
+import {readPreference,storePreference} from '../../lib/browserStorage.js';
+import {DELIVERY_OPTIONS} from '../../config/speechDelivery.js';
+export default function VoiceSettings(){
+ const [voices,setVoices]=useState([]),[uri,setUri]=useState(()=>readPreference('munnicato-pronunciation-voice','auto')),[delivery,setDelivery]=useState(()=>readPreference('munnicato-pronunciation-delivery','natural')),[error,setError]=useState('');
+ useEffect(()=>{const synth=window.speechSynthesis;if(!synth)return;const refresh=()=>setVoices(synth.getVoices().filter(isGoogleEnglishVoice));refresh();synth.addEventListener('voiceschanged',refresh);return()=>{synth.removeEventListener('voiceschanged',refresh);synth.cancel()}},[]);
+ function preview(){try{const u=googleUtterance('Clear communication begins with listening and intentional practice.');window.speechSynthesis.cancel();u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))setError('Google voice playback failed. Check your connection.');};setError('');window.speechSynthesis.speak(u)}catch(e){setError(e.message)}}
+ return <section className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4"><h2 className="font-semibold text-base">Voice preferences</h2><p className="text-sm">Choose one Google English voice for all learning sections. Changes apply immediately on this browser.</p><SelectControl label="Google voice" value={voices.some(v=>v.voiceURI===uri)?uri:'auto'} options={[{value:'auto',label:'Recommended Google English'},...voices.map(v=>({value:v.voiceURI,label:v.name+' · '+v.lang}))]} onChange={v=>{setUri(v);storePreference('munnicato-pronunciation-voice',v)}}/><SelectControl label="Speaking speed" value={delivery} options={DELIVERY_OPTIONS} onChange={v=>{setDelivery(v);storePreference('munnicato-pronunciation-delivery',v)}}/><button type="button" className="btn btn-outline btn-sm self-start" onClick={preview}><Volume2 size={16}/> Preview voice</button>{!voices.length&&<p role="status" className="text-sm">No Google English voices are exposed by this browser. Try Chrome with an internet connection; availability varies by device.</p>}{error&&<p role="alert">{error}</p>}</section>
+}
