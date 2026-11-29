@@ -45,3 +45,8 @@ body:has(#root[inert]) .sidebar-feature-preview,body:has(.workspace-spotlight-to
 .demo-phase-2 .sidebar-preview-example{background:var(--muni-selected);color:var(--muni-text);border-radius:4px}
 @keyframes interactive-demo-wave{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.interactive-demo-player *{animation:none!important;transition:none!important}}
+
+/* Keep outgoing and incoming samples in the same fixed viewport during crossfade. */
+.sidebar-feature-preview{will-change:transform,opacity}
+.sidebar-feature-preview>.sidebar-preview-content{position:absolute;inset:0;width:100%;will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){.sidebar-feature-preview,.sidebar-feature-preview>.sidebar-preview-content{will-change:auto}}
