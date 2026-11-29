@@ -89,6 +89,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     tooltipEnabled,
     browserPrefsDirty,
     setTooltipDraft,
+    assistantWidgetEnabled,
+    updateAssistantWidget,
     settingsShortcut,
     setSettingsShortcut,
     focusTooltipSettings,
@@ -214,6 +216,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
           savedTooltipEnabled={tooltipEnabled}
           browserPrefsDirty={browserPrefsDirty}
           onTooltipChange={setTooltipDraft}
+          assistantWidgetEnabled={assistantWidgetEnabled}
+          onAssistantWidgetChange={updateAssistantWidget}
           settingsShortcut={settingsShortcut}
           onSettingsShortcutHandled={()=>setSettingsShortcut(null)}
           focusTooltips={focusTooltipSettings}
