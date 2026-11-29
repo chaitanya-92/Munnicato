@@ -1,10 +1,11 @@
 import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {AnimatePresence,motion,useReducedMotion} from 'motion/react';
-import {ArrowUpRight,Check,Video,Mic,BookOpen,Volume2} from 'lucide-react';
+import {ArrowUpRight,BookOpen} from 'lucide-react';
 import {navigationItem} from '../config/navigation.js';
 import {NAVIGATION_PREVIEWS,PREVIEW_DELAY,previewPosition,hasNavigationPreview} from '../config/navigationPreviews.js';
-import {CONTENT_EASE,PREMIUM_SPRING} from './motion/PremiumMotion.jsx';
+const POSITION_SPRING={type:'spring',stiffness:320,damping:34,mass:0.85};
+const REVEAL_EASE=[0.22,1,0.36,1];
 import InteractiveDemoPlayer from './InteractiveDemoPlayer.jsx';
 import '../styles/sidebar-preview.css';
 
@@ -23,7 +24,7 @@ export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFi
   const buttonFor=node=>node instanceof Element?node.closest('.sidebar-nav-item[data-preview-id]'):null;
   function start(button,keyboard=false){
    if(!button||!nav.contains(button)||!eligible()||(!keyboard&&!hoverMedia.matches))return;
-   const id=button.dataset.previewId;if(!hasNavigationPreview(id)){clear();return;}
+   const id=button.dataset.previewId;if(!hasNavigationPreview(id)){clearTimeout(timer.current);candidate.current=null;clearTimeout(hideTimer.current);hideTimer.current=setTimeout(clear,150);return;}
    clearTimeout(hideTimer.current);
    if(candidate.current===button)return;
    clearTimeout(timer.current);candidate.current=button;
@@ -35,19 +36,19 @@ export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFi
     if(!position){clear();return;}
     const next={id,...position};current.current=next;setPreview(next);
    };
-   if(current.current)reveal();else timer.current=setTimeout(reveal,PREVIEW_DELAY);
+   timer.current=setTimeout(reveal,current.current?65:PREVIEW_DELAY);
   }
   function leave(button){
    if(candidate.current!==button)return;
    clearTimeout(timer.current);candidate.current=null;
-   clearTimeout(hideTimer.current);hideTimer.current=setTimeout(clear,90);
+   clearTimeout(hideTimer.current);hideTimer.current=setTimeout(clear,160);
   }
   function over(e){if(e.pointerType==='touch')return;const button=buttonFor(e.target);if(button&&button!==buttonFor(e.relatedTarget))start(button);}
   function out(e){if(e.pointerType==='touch')return;const button=buttonFor(e.target);if(button&&button!==buttonFor(e.relatedTarget))leave(button);}
   function focus(e){const button=buttonFor(e.target);if(button?.matches(':focus-visible'))start(button,true);}
   function blur(e){const button=buttonFor(e.target);if(button)leave(button);}
   function key(e){if(e.key==='Escape')clear();}
-  const events=[['pointerover',over],['pointerout',out],['pointerleave',clear],['pointerdown',clear],['focusin',focus],['focusout',blur],['scroll',clear]];
+  const events=[['pointerover',over],['pointerout',out],['pointerleave',()=>{clearTimeout(timer.current);candidate.current=null;clearTimeout(hideTimer.current);hideTimer.current=setTimeout(clear,160);}],['pointerdown',clear],['focusin',focus],['focusout',blur],['scroll',clear]];
   events.forEach(([name,fn])=>nav.addEventListener(name,fn));
   window.addEventListener('resize',clear);window.addEventListener('blur',clear);document.addEventListener('keydown',key);document.addEventListener('visibilitychange',clear);
   const observer=root?new MutationObserver(()=>{if(root.inert)clear();}):null;
@@ -57,15 +58,15 @@ export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFi
  const sample=preview?NAVIGATION_PREVIEWS[preview.id]:null,item=preview?navigationItem(preview.id):null;
  const Icon=item?.icon||BookOpen;
  return createPortal(<AnimatePresence>{preview&&sample&&item&&<motion.aside key="sidebar-feature-preview" aria-hidden="true" data-preview-for={preview.id} className="sidebar-feature-preview"
-  initial={{opacity:0,scale:reduce?1:.97,x:preview.x,y:preview.y}}
-  animate={{opacity:1,scale:1,x:preview.x,y:preview.y,width:preview.width,height:preview.height}}
-  exit={{opacity:0,scale:reduce?1:.98}}
-  transition={reduce?{duration:0}:{...PREMIUM_SPRING,opacity:{duration:.14},scale:{duration:.16}}}
+  initial={{opacity:0,scale:reduce?1:.985,x:preview.x+(reduce?0:5),y:preview.y}}
+  animate={{opacity:1,scale:1,x:preview.x,y:preview.y}}
+  exit={{opacity:0,scale:reduce?1:.99,transition:{duration:reduce?0:.16,ease:REVEAL_EASE}}}
+  transition={reduce?{duration:0}:{x:POSITION_SPRING,y:POSITION_SPRING,opacity:{duration:.24,ease:REVEAL_EASE},scale:{duration:.28,ease:REVEAL_EASE}}}
   style={{width:preview.width,height:preview.height}}>
-  <motion.div key={preview.id} className="sidebar-preview-content" initial={reduce?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:CONTENT_EASE}>
+  <AnimatePresence initial={false} mode="sync"><motion.div key={preview.id} className="sidebar-preview-content" initial={reduce?false:{opacity:0,y:5}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduce?0:-3,transition:{duration:reduce?0:.12}}} transition={{duration:reduce?0:.23,ease:REVEAL_EASE}}>
    <InteractiveDemoPlayer sample={sample}/>
    <div className="sidebar-preview-heading"><Icon size={16}/><strong>{item.label}</strong><ArrowUpRight size={14}/></div>
    <p>{sample.description}</p><small className="sidebar-preview-caption">Feature preview · Example only</small>
-  </motion.div>
+  </motion.div></AnimatePresence>
  </motion.aside>}</AnimatePresence>,document.body);
 }
