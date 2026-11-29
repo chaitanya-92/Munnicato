@@ -1,3 +1,4 @@
+import {googleUtterance} from '../../lib/googleVoices.js';
 import React,{useEffect,useState} from 'react';
 import {request} from '../../lib/api.js';
 import {Volume2,Square} from 'lucide-react';
@@ -12,8 +13,8 @@ export function Options({options,value,onChange,disabled=false}){return <div cla
 export function ListenButton({text}){
  const [error,setError]=useState(''),supported=typeof window!=='undefined'&&'speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
  useEffect(()=>()=>{if(supported)window.speechSynthesis.cancel();},[text,supported]);
- function play(){try{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-US';utterance.rate=.88;utterance.onerror=()=>setError('Reference audio could not play. Try another browser.');setError('');window.speechSynthesis.speak(utterance);}catch{setError('Reference audio unavailable.');}}
- return <div><div className="journey-actions"><button type="button" className="btn btn-outline btn-sm" disabled={!supported} onClick={play}><Volume2 size={15}/> Listen to reference</button><button type="button" className="btn btn-ghost btn-sm" disabled={!supported} onClick={()=>window.speechSynthesis.cancel()}><Square size={13}/> Stop</button></div><p className="journey-meta">{error||(!supported?'Browser speech is unavailable. Use the transcript for reading practice, not a listening score.':'Browser-generated reference voice; not a human recording.')}</p></div>;
+ function play(){try{window.speechSynthesis.cancel();const utterance=googleUtterance(text);utterance.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))setError('Google voice playback failed. Check your connection and Settings → Voice.');};setError('');window.speechSynthesis.speak(utterance);}catch(error){setError(error.message);}}
+ return <div><div className="journey-actions"><button type="button" className="btn btn-outline btn-sm" disabled={!supported} onClick={play}><Volume2 size={15}/> Listen to reference</button><button type="button" className="btn btn-ghost btn-sm" disabled={!supported} onClick={()=>window.speechSynthesis.cancel()}><Square size={13}/> Stop</button></div><p className="journey-meta">{error||(!supported?'Browser speech is unavailable. Use the transcript for reading practice, not a listening score.':'Google English reference voice; not a human recording.')}</p></div>;
 }
 export function PracticeTimer({seconds=300}){
  const [left,setLeft]=useState(seconds),[end,setEnd]=useState(null);
