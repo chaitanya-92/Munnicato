@@ -1,5 +1,5 @@
-import React,{useState} from 'react';
-import {motion,useReducedMotion} from 'motion/react';
+import React,{useState,useRef,useEffect} from 'react';
+import {motion,useReducedMotion,useInView} from 'motion/react';
 import {Play,Pause,RotateCcw} from 'lucide-react';
 const poses={
  neutral:[73,102,80,135,127,102,120,135,0],
@@ -51,11 +51,13 @@ function Figure({pose,animate=false,playing=false,from}){
 }
 export default function MovementGuide({lessonId}){
  const lesson=lessons[lessonId],reduce=useReducedMotion(),[playing,setPlaying]=useState(!reduce),[replay,setReplay]=useState(0);
+ const root=useRef(null),inView=useInView(root),[pageVisible,setPageVisible]=useState(()=>!document.hidden);
+ useEffect(()=>{const change=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change)},[]);
  if(!lesson)return null;
  const [from,to,tip,avoid]=lesson;
- return <div className="journey-example" style={{display:'grid',gap:12}}>
+ return <div ref={root} className="journey-example" style={{display:'grid',gap:12}}>
  <div className="flex items-center justify-between gap-2 flex-wrap"><h3>Observe the movement</h3><div className="muni-action-group"><button type="button" className="btn btn-outline btn-sm" onClick={()=>setPlaying(v=>!v)} disabled={!!reduce} aria-label={playing?'Pause movement':'Play movement'}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><button type="button" className="btn btn-outline btn-sm" onClick={()=>{setReplay(v=>v+1);setPlaying(!reduce)}} aria-label="Replay movement"><RotateCcw size={15}/></button></div></div>
- <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{label:'Starting position',pose:from},{label:'Guided movement',pose:to}].map((item,i)=><div key={item.label} className="rounded-lg p-2 text-center" style={{background:'var(--muni-surface-secondary)',color:'var(--muni-accent)'}}><Figure key={replay} pose={item.pose} from={from} animate={i===1} playing={playing}/><small>{item.label}</small></div>)}</div>
+ <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{label:'Starting position',pose:from},{label:'Guided movement',pose:to}].map((item,i)=><div key={item.label} className="rounded-lg p-2 text-center" style={{background:'var(--muni-surface-secondary)',color:'var(--muni-accent)'}}><Figure key={replay} pose={item.pose} from={from} animate={i===1} playing={playing&&inView&&pageVisible}/><small>{item.label}</small></div>)}</div>
  <p><strong>Try this:</strong> {tip}</p><p><strong>Common mistake:</strong> {avoid}</p><small>Illustrative guidance; adapt movements to your comfort, culture and abilities.</small>
  </div>
 }
