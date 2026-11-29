@@ -86,3 +86,33 @@
   .ml-page .ml-hero h1 { font-size: clamp(28px, 8.4vw, 43px); line-height: 1.16; }
   .ml-page .ml-hero-headline-line { white-space: normal; overflow-wrap: normal; }
 }.ml-page :is(.ml-section-intro h2,.ml-feature-copy h2,.ml-pipeline-intro h2,.ml-transform-heading h2){font-weight:600;letter-spacing:-.035em}
+
+/* Viewport-sized editorial chapters; allow natural expansion when content
+   cannot fit (small displays, zoom, expanded FAQ, or accessibility settings). */
+.ml-page .ml-feature-carousel{display:grid;gap:14px;min-width:0}
+.ml-page .ml-carousel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muni-muted);font-size:12px}
+.ml-page .ml-carousel-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.ml-page .ml-carousel-grid .ml-bento-card{grid-column:auto;min-width:0;min-height:0;height:100%}
+.ml-page .ml-carousel-grid .ml-bento-surface{min-height:0;display:flex;flex-direction:column;gap:10px;padding:16px}
+.ml-page .ml-carousel-grid .ml-bento-copy{flex:1;padding-bottom:14px}
+.ml-page .ml-carousel-grid .ml-bento-copy strong{font-size:16px}
+.ml-page .ml-carousel-grid .ml-bento-copy>span{font-size:12px;line-height:1.5}
+.ml-page .ml-carousel-dots{display:flex;justify-content:center;align-items:center;gap:8px}
+.ml-page .ml-carousel-dot{width:24px;height:24px;display:grid;place-items:center;border:0;background:transparent;cursor:pointer}
+.ml-page .ml-carousel-dot::before{content:'';width:7px;height:7px;border-radius:99px;background:var(--muni-border);transition:width .2s,background .2s}
+.ml-page .ml-carousel-dot.is-current::before{width:20px;background:var(--muni-accent)}
+.ml-page .ml-carousel-dot:focus-visible{outline:2px solid var(--muni-accent);outline-offset:2px;border-radius:5px}
+@media(min-width:1000px) and (min-height:650px){
+ .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-faq,.ml-final-call){box-sizing:border-box;min-height:100svh;padding-block:104px 32px;align-content:center;scroll-margin-top:0}
+ .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-faq,.ml-final-call){display:flex;flex-direction:column;justify-content:center}
+ .ml-page .ml-overview{gap:20px}
+ .ml-page .ml-overview .ml-section-intro{margin-bottom:0}
+ .ml-page .ml-hero{min-height:100svh}
+ .ml-page .ml-pipeline-canvas{height:clamp(250px,42vh,390px)}
+ .ml-page .ml-pipeline-intro{margin-bottom:16px}
+ .ml-page .ml-pipeline-detail.muni-panel-row{min-height:0;padding-block:12px}
+ .ml-page .ml-pipeline-node{min-height:90px}
+ .ml-page .ml-faq-items{max-height:calc(100svh - 240px);overflow-y:auto;overscroll-behavior-y:auto}
+}
+@media(max-width:999px){.ml-page .ml-carousel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.ml-page .ml-carousel-grid{grid-template-columns:minmax(0,1fr)}}
