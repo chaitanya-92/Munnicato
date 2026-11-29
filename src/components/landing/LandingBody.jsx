@@ -1,7 +1,7 @@
 import MovementGuide from '../../features/coaching/MovementGuide.jsx';
 import React, { memo, useEffect } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, AudioLines, Mic2, PanelTop } from 'lucide-react';
+import { ArrowRight, AudioLines, Mic2, PanelTop, ChevronDown } from 'lucide-react';
 import MagicBentoGrid from './MagicBentoGrid.jsx';
 import CommunicationFlow from './CommunicationFlow.jsx';
 import CommunicationLogoLoop from './CommunicationLogoLoop.jsx';
@@ -129,9 +129,9 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
         </motion.div>
         <div className="ml-faq-items">
           {questions.map(({ q, a }) => (
-            <details key={q} className="collapse collapse-arrow ml-faq-item">
-              <summary className="collapse-title">{q}</summary>
-              <div className="collapse-content">{a}</div>
+            <details key={q} name="munnicato-faq" className="ml-faq-item">
+              <summary className="ml-faq-question">{q}<ChevronDown size={17} aria-hidden="true"/></summary>
+              <div className="ml-faq-answer">{a}</div>
             </details>
           ))}
         </div>
