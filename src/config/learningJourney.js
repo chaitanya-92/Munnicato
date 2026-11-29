@@ -1,0 +1,46 @@
+import {LEVELS,COMMUNICATION_DRILLS,LISTENING_LESSONS,PLACEMENT_QUESTIONS,JOURNEY_WORDS} from '../data/communicationCurriculum.js';
+export const CYCLE_DAYS=84;
+export const GOALS=['general','professional','presentation','social'];
+export const COMMUNICATION_LEVELS=['beginning','developing','comfortable','refining'];
+export const FOCUS=['language','delivery','body','presentation','conversation','listening'];
+export const TIME_OPTIONS=[45,60,90];
+export const TASKS=['record','review','articulation','language','listening','skill','retry'];
+export const bandFor=level=>Math.floor(LEVELS.indexOf(level)/2);
+export const publicQuestion=({correct,explanation,...item})=>item;
+export const placementItems=()=>PLACEMENT_QUESTIONS.map(publicQuestion);
+export function placementResult(answers){
+ if(!answers||typeof answers!=='object'||Array.isArray(answers)||Object.keys(answers).length!==PLACEMENT_QUESTIONS.length||!PLACEMENT_QUESTIONS.every(q=>Number.isInteger(answers[q.id])&&answers[q.id]>=0&&answers[q.id]<q.options.length))return null;
+ const bands=[0,1,2].map(b=>{const list=PLACEMENT_QUESTIONS.filter(q=>q.band===b);return {correct:list.filter(q=>answers[q.id]===q.correct).length,total:list.length};});
+ // Conservative screening; do not infer spoken proficiency or an exact CEFR level.
+ let band=0;if(bands[0].correct>=5&&bands[1].correct>=4)band=1;if(band===1&&bands[1].correct>=5&&bands[2].correct>=4)band=2;
+ return {band,level:['A1','B1','C1'][band],range:['A1–A2','B1–B2','C1–C2'][band],bands,scope:'Vocabulary, grammar and short reading only. Provisional learning placement; spoken and listening skills are not assessed.'};
+}
+export function normalizeProfile(input){
+ if(!input||!LEVELS.includes(input.level)||!COMMUNICATION_LEVELS.includes(input.communication)||!GOALS.includes(input.goal)||!TIME_OPTIONS.includes(input.minutes))return null;
+ return {level:input.level,communication:input.communication,goal:input.goal,minutes:input.minutes,focus:FOCUS.includes(input.focus)?input.focus:'language'};
+}
+const weeks=['Self-awareness','Articulation','Language accuracy','Vocal delivery','Natural conversation','Active listening','Thought organization','Storytelling','Body language','Professional presentations','Reasoning and persuasion','Transfer and consolidation'];
+export const taskMinutes=minutes=>Object.fromEntries(TASKS.map((key,i)=>[key,({45:[5,15,5,5,5,5,5],60:[5,15,5,10,10,10,5],90:[5,15,5,20,20,20,5]})[minutes][i]]));
+function pick(items,n){return items.length?items[((n%items.length)+items.length)%items.length]:null;}
+const bands=['Beginner','Intermediate','Advanced'];
+export function buildDay(profile,number,catalog,previous=null){
+ const b=bandFor(profile.level),week=Math.floor(((number-1)%CYCLE_DAYS)/7),skillBand=profile.communication==='beginning'?0:profile.communication==='developing'?Math.min(1,b):profile.communication==='comfortable'?1:2;
+ const adaptive=previous?.nextFocus&&FOCUS.includes(previous.nextFocus)?previous.nextFocus:profile.focus;
+ const isCheckpoint=number%7===0||number%CYCLE_DAYS===0;
+ const kinds=['delivery','delivery','conversation','delivery','conversation','conversation','presentation','presentation','body','presentation','conversation','presentation'];
+ const kind=number===1?(adaptive==='body'?'body':adaptive==='presentation'?'presentation':'delivery'):number%3===0?(profile.goal==='presentation'||profile.goal==='professional'?'presentation':profile.goal==='social'?'conversation':kinds[week]):['body','presentation','conversation','delivery'].includes(adaptive)&&number%3===1?adaptive:kinds[week];
+ const skill=pick(COMMUNICATION_DRILLS.filter(x=>x.kind===kind&&x.band===skillBand),number-1)||pick(COMMUNICATION_DRILLS.filter(x=>x.kind===kind),number-1);
+ const word=pick(JOURNEY_WORDS.filter(x=>x.band===b),number-1);
+ const due=previous?.assignments?.word&&number%3===0?previous.assignments.word:null;
+ const grammarPool=catalog.filter(x=>x.type==='grammar'&&x.band===b);
+ const oldGrammar=previous?.assignments?.grammar&&previous?.progress?.language?.correct===false?previous.assignments.grammar:null;
+ const grammar=oldGrammar||pick(grammarPool,number-1)?.id;
+ const phrase=pick(catalog.filter(x=>x.type==='expression'&&x.band===b),number*7)?.id;
+ const topic=pick(catalog.filter(x=>x.type==='topic'&&x.band===b),number-1);
+ const listening=pick(LISTENING_LESSONS.filter(x=>x.band===b),number-1);
+ const speakingPrompt=b===0?'Use short sentences. Answer: '+topic.title+' Then describe an example and a reason. Aim for five minutes total, taking pauses as needed.':b===1?topic.title+' Give your main point, a reason, an example and a conclusion.':'Respond to: '+topic.title+' Address an alternative viewpoint and adapt your explanation to a particular audience.';
+ return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes:taskMinutes(profile.minutes),focus:adaptive,assignments:{word:word.id,revisionWord:due,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
+}
+export function readyToAdvance(day){return TASKS.every(key=>Boolean(day?.progress?.[key]?.done));}
+export const isVideoWithTranscript=r=>Boolean(r&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
+export const dayDate=now=>new Date(now).toISOString().slice(0,10);
