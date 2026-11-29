@@ -85,17 +85,8 @@
 @media (min-width: 1024px) and (min-height: 690px) {
   /* Preserve one-screen Studio by default; an explicitly expanded preference
      panel may scroll, exactly like the existing device setup panel. */
-  .workspace-shell:has(#studio .studio-consent-panel) {
-    height: auto !important;
-    min-height: 100dvh;
-    overflow: visible !important;
-  }
-  .workspace-shell:has(#studio .studio-consent-panel) #home {
-    height: auto !important;
-    min-height: calc(100dvh - 64px);
-    overflow: visible !important;
-    padding-bottom: 24px !important;
-  }
+
+
 }
 @media (max-width: 1270px) {
   .workspace-shell #studio .studio-dock-consent.btn > span:not(.studio-consent-on) {
