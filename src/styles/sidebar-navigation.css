@@ -88,16 +88,25 @@
 .workspace-shell .sidebar-tree-navigation .sidebar-tree-row:has(>.sidebar-disclosure) .sidebar-nav-label {white-space:normal;overflow-wrap:anywhere}
 @media(max-width:767px){.workspace-shell .sidebar-mobile-panel .sidebar-tree-navigation .sidebar-disclosure {width:38px;height:38px}.workspace-shell .sidebar-mobile-panel .sidebar-tree-navigation .sidebar-tree-row:has(>.sidebar-disclosure)>.sidebar-nav-item {padding-right:43px}}
 
-/* One opaque shared chrome surface, regardless of which feature stylesheet loads. */
+/* Continuous navigation chrome, separated from the content canvas by tone rather than borders. */
+.workspace-shell[data-theme] {
+  --muni-navigation-surface: color-mix(in srgb, var(--muni-surface-secondary) 72%, var(--muni-surface));
+  --muni-workspace-canvas: var(--muni-surface);
+  background: var(--muni-navigation-surface) !important;
+}
+.workspace-shell[data-theme] #home {
+  background: var(--muni-workspace-canvas) !important;
+  border: 0;
+}
 .workspace-shell[data-theme] :is(.workspace-topbar.navbar,.sidebar-desktop,.sidebar-desktop.is-collapsed,.sidebar-header,.sidebar-mobile-panel,.sidebar-mobile-header) {
   background:var(--muni-navigation-surface) !important;
   color:var(--muni-text);
   box-shadow:none;
   backdrop-filter:none;
 }
-.workspace-shell[data-theme] .workspace-topbar.navbar {border-bottom:1px solid var(--muni-border) !important}
-.workspace-shell[data-theme] .sidebar-desktop {border-right:1px solid var(--muni-border) !important}
-.workspace-shell[data-theme] .sidebar-header {border-color:transparent !important}
+ .workspace-shell[data-theme] .workspace-topbar.navbar {border:0 !important;box-shadow:none !important}
+ .workspace-shell[data-theme] .sidebar-desktop {border:0 !important;box-shadow:none !important}
+.workspace-shell[data-theme] :is(.sidebar-header,.sidebar-mobile-header) {border:0 !important;box-shadow:none !important}
 .workspace-shell .sidebar-tree-navigation {position:relative;isolation:isolate}
 .workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover {
   position:absolute;inset:auto;top:0;left:0;z-index:0;
