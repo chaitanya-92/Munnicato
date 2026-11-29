@@ -4,12 +4,12 @@ test('one preview changes without navigating on hover',async({page})=>{
  await setup(page);await page.setViewportSize({width:1440,height:900});await page.goto('/#studio');
  const nav=page.locator('#desktop-workspace-navigation').getByRole('navigation',{name:'Main navigation'}),card=page.locator('.sidebar-feature-preview');
  await nav.getByRole('button',{name:'Voice Recorder',exact:true}).hover();await expect(card).toHaveAttribute('data-preview-for','voice');await expect(card).toContainText('Voice recording');await expect(page).toHaveURL(/#studio$/);
- await nav.getByRole('button',{name:'Speaking Topics',exact:true}).hover();await expect(card).toHaveAttribute('data-preview-for','topics');await expect(card).toHaveCount(1);await expect(card).toHaveCSS('pointer-events','none');
+ await nav.getByRole('button',{name:'Daily Vocabulary',exact:true}).hover();await expect(card).toHaveAttribute('data-preview-for','vocabulary');await expect(card).toHaveCount(1);await expect(card).toHaveCSS('pointer-events','none');
  await page.mouse.move(1000,100);await expect(card).toHaveCount(0);
- await nav.getByRole('button',{name:'Expand Conversation Toolkit',exact:true}).click();await nav.getByRole('button',{name:'Quick Responses & Reactions',exact:true}).hover();
- await expect(card).toHaveAttribute('data-preview-for','conversation-responses');await expect(card).toContainText("That's great news!");
+ await nav.getByRole('button',{name:'Expand Daily Vocabulary',exact:true}).click();await nav.getByRole('button',{name:'Word Combinations',exact:true}).hover();
+ await expect(card).toHaveAttribute('data-preview-for','word-combinations');await expect(card).toContainText("raise a concern");
  const bounds=await card.boundingBox();expect(bounds.x+bounds.width).toBeLessThanOrEqual(1440);expect(bounds.y+bounds.height).toBeLessThanOrEqual(900);
- await nav.getByRole('button',{name:'Quick Responses & Reactions',exact:true}).click();await expect(card).toHaveCount(0);await expect(page).toHaveURL(/#conversation-responses$/);
+ await nav.getByRole('button',{name:'Word Combinations',exact:true}).click();await expect(card).toHaveCount(0);await expect(page).toHaveURL(/#word-combinations$/);
 });
 test('tour and narrow layouts suppress previews',async({page})=>{
  await setup(page);await page.setViewportSize({width:1440,height:900});await page.goto('/#studio');

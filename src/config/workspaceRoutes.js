@@ -1,6 +1,12 @@
 import {parentView} from './workspaceSubroutes.js';
 import { lazy } from 'react';
 const loaders = {
+  journey:()=>import('../views/LearningJourneyView.jsx'),
+  'body-language':()=>import('../views/CommunicationAcademyView.jsx'),
+  presentations:()=>import('../views/CommunicationAcademyView.jsx'),
+  listening:()=>import('../views/CommunicationAcademyView.jsx'),
+  'conversation-practice':()=>import('../views/CommunicationAcademyView.jsx'),
+  'vocal-delivery':()=>import('../views/CommunicationAcademyView.jsx'),
   'daily-plan': () => import('../views/DailyPracticeView.jsx'),
   studio: () => import('../views/StudioView.jsx'),
   voice: () => import('../views/VoiceRecorderView.jsx'),
@@ -52,3 +58,6 @@ export const DailyPracticeView = lazy(() => loadWorkspaceRoute('daily-plan'));
 export const GrammarView = lazy(() => loadWorkspaceRoute('grammar'));
 
 export const FeedbackView = lazy(() => loadWorkspaceRoute('feedback'));
+
+export const LearningJourneyView=lazy(()=>loadWorkspaceRoute('journey'));
+export const CommunicationAcademyView=lazy(()=>loadWorkspaceRoute('body-language'));

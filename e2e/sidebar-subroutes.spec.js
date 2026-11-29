@@ -54,7 +54,7 @@ test('main groups remain visible and only nested modules expand or collapse',asy
  await page.route('**/api/daily-practice/**',r=>r.fulfill({json:{goals:{words:10,phrases:5},progress:{words:[],phrases:[]}}}));
  await page.goto('/#word-combinations');
  const nav=page.locator('#desktop-workspace-navigation').getByRole('navigation',{name:'Main navigation'});
- await expect(nav.getByRole('heading',{level:2})).toHaveCount(6);
+ await expect(nav.getByRole('heading',{level:2})).toHaveCount(7);
  await expect(nav.getByRole('button',{name:'Daily Practice',exact:true})).toBeVisible();
  await expect(nav.getByRole('button',{name:'Word Combinations',exact:true})).toBeVisible();
  await nav.getByRole('heading',{name:'Vocabulary & language',exact:true}).click();

@@ -3,7 +3,7 @@ import {createPortal} from 'react-dom';
 import {AnimatePresence,motion,useReducedMotion} from 'motion/react';
 import {ArrowUpRight,Check,Video,Mic,BookOpen,Volume2} from 'lucide-react';
 import {navigationItem} from '../config/navigation.js';
-import {NAVIGATION_PREVIEWS,PREVIEW_DELAY,previewPosition} from '../config/navigationPreviews.js';
+import {NAVIGATION_PREVIEWS,PREVIEW_DELAY,previewPosition,hasNavigationPreview} from '../config/navigationPreviews.js';
 import {CONTENT_EASE,PREMIUM_SPRING} from './motion/PremiumMotion.jsx';
 import '../styles/sidebar-preview.css';
 
@@ -36,7 +36,7 @@ export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFi
   const buttonFor=node=>node instanceof Element?node.closest('.sidebar-nav-item[data-preview-id]'):null;
   function start(button,keyboard=false){
    if(!button||!nav.contains(button)||!eligible()||(!keyboard&&!hoverMedia.matches))return;
-   const id=button.dataset.previewId;if(!NAVIGATION_PREVIEWS[id])return;
+   const id=button.dataset.previewId;if(!hasNavigationPreview(id)){clear();return;}
    clearTimeout(hideTimer.current);
    if(candidate.current===button)return;
    clearTimeout(timer.current);candidate.current=button;

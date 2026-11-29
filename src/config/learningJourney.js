@@ -33,7 +33,7 @@ export function buildDay(profile,number,catalog,previous=null){
  const word=pick(JOURNEY_WORDS.filter(x=>x.band===b),number-1);
  const due=previous?.assignments?.word&&number%3===0?previous.assignments.word:null;
  const grammarPool=catalog.filter(x=>x.type==='grammar'&&x.band===b);
- const oldGrammar=previous?.assignments?.grammar&&previous?.progress?.language?.correct===false?previous.assignments.grammar:null;
+ const oldGrammar=previous?.assignments?.grammar&&previous?.progress?.language?.firstCorrect===false?previous.assignments.grammar:null;
  const grammar=oldGrammar||pick(grammarPool,number-1)?.id;
  const phrase=pick(catalog.filter(x=>x.type==='expression'&&x.band===b),number*7)?.id;
  const topic=pick(catalog.filter(x=>x.type==='topic'&&x.band===b),number-1);

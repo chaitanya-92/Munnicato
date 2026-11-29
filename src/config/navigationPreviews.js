@@ -322,3 +322,15 @@ export function previewPosition(row,sidebar,viewport){
  if(x===null)return null;
  return {x,y:Math.max(margin,Math.min(viewport.height-height-margin,row.top+(row.height-height)/2)),width,height};
 }
+
+// Reserve rich previews for destinations that benefit from an example, not utility routes.
+const RICH_PREVIEWS=new Set(['studio','voice','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
+Object.assign(NAVIGATION_PREVIEWS,{
+ journey:{kind:'plan',kicker:'Daily training',headline:'Your learning journey',detail:'Personalized practice',example:'Record, review and improve',description:'Follow your daily learning plan.'},
+ 'body-language':{kind:'video',kicker:'Body language drill',headline:'Purposeful gestures',detail:'Silent video review',example:'Use movement to support meaning',description:'Practice posture, gestures and camera presence.'},
+ presentations:{kind:'text',kicker:'Presentation practice',headline:'Point → Reason → Example',detail:'Clear opening and conclusion',example:'Rehearse before recording',description:'Build structured, audience-aware presentations.'},
+ listening:{kind:'wave',kicker:'Listening exercise',headline:'Listen and understand',detail:'Identify the main idea',example:'Answer a comprehension question',description:'Practice understanding reference speech.'},
+ 'conversation-practice':{kind:'chat',kicker:'Conversation practice',headline:'I’m not sure what you mean.',detail:'Could you clarify that?',example:'Listen before responding',description:'Practice thoughtful real-world responses.'},
+ 'vocal-delivery':{kind:'sound',kicker:'Vocal delivery',headline:'Pause · Emphasize',detail:'Comfortable vocal variety',example:'Match delivery to meaning',description:'Practice pauses, stress and expression.'}
+});
+export const hasNavigationPreview=id=>RICH_PREVIEWS.has(id)&&Boolean(NAVIGATION_PREVIEWS[id]);

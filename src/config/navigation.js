@@ -17,9 +17,20 @@ import {
   MessagesSquare,
   Repeat,
   BookOpenCheck,
+  Presentation,
+  PersonStanding,
+  Headphones,
+  Route,
+  MessageCircle,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
+  {id:'journey',label:'My Learning Journey',icon:Route,description:'Personalized program, daily training and placement assessment'},
+  {id:'body-language',label:'Body Language',icon:PersonStanding,description:'Posture, gestures, camera presence and visual review'},
+  {id:'presentations',label:'Presentation Skills',icon:Presentation,description:'Presentations, storytelling, structure and audience questions'},
+  {id:'listening',label:'Listening Academy',icon:Headphones,description:'Listening comprehension and reference speech'},
+  {id:'conversation-practice',label:'Conversation Practice',icon:MessageCircle,description:'Active listening, interaction and responses'},
+  {id:'vocal-delivery',label:'Vocal Delivery',icon:AudioLines,description:'Pauses, emphasis and vocal variety'},
   { id: 'daily-plan', label: 'Daily Practice', icon: CalendarCheck, description: 'Daily goals and learning library' },
   { id: 'studio', label: 'Studio', icon: Video, description: 'Video practice' },
   { id: 'voice', label: 'Voice Recorder', icon: Mic, description: 'Audio-only practice' },
@@ -69,8 +80,8 @@ export const NAV_ITEMS = [
 export const isView = (name) => name === 'welcome' || name === 'admin' || NAV_ITEMS.some(({ id }) => id === name) || Boolean(subrouteFor(name));
 
 export const NAV_GROUPS = [
-  { label: 'Practice', items: ['daily-plan', 'studio', 'voice', 'coach', 'pronunciation', 'topics'] },
-  { label: 'Learn', items: ['vocabulary', 'grammar', 'questions'] },
+  { label: 'Practice', items: ['journey', 'daily-plan', 'studio', 'voice', 'coach', 'pronunciation', 'topics'] },
+  { label: 'Learn', items: ['vocabulary', 'grammar', 'questions','listening','body-language','presentations','conversation-practice','vocal-delivery'] },
   { label: 'Your activity', items: ['insights', 'recordings', 'audio-recordings'] },
   { label: 'Account', items: ['feedback', 'settings'] },
 ];
@@ -79,13 +90,14 @@ export const NAV_GROUPS = [
 // A separate hierarchy describes expandable desktop/mobile navigation.
 const root=(id,children=[],label)=>({id,children,...(label?{label}:{})});
 export const SIDEBAR_GROUPS=[
- {label:'Daily routine',items:[root('daily-plan')]},
+ {label:'My learning',items:[root('journey'),root('daily-plan')]},
  {label:'Recording & practice',items:[root('studio'),root('voice'),root('topics'),root('coach')]},
  {label:'Vocabulary & language',items:[
   root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),
   root('conversation-toolkit',[root('conversation-library'),root('conversation-starters'),root('conversation-connectors'),root('conversation-responses'),root('conversation-natural'),root('conversation-thinking'),root('conversation-professional'),root('conversation-storytelling'),root('conversation-idioms'),root('conversation-phrasal-verbs'),root('conversation-quiz'),root('conversation-alternatives')]),
-  root('grammar',[root('grammar-mistakes')]),root('questions')]},
+  root('grammar',[root('grammar-mistakes')]),root('questions'),root('listening')]},
  {label:'Pronunciation & speech',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')])]},
+ {label:'Communication skills',items:[root('body-language'),root('presentations'),root('conversation-practice'),root('vocal-delivery')]},
  {label:'Your activity',items:[root('insights'),root('recordings'),root('audio-recordings')]},
  {label:'Account',items:[root('feedback'),root('settings')]}
 ];

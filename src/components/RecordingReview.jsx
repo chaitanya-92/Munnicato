@@ -101,7 +101,7 @@ function Transcript({ record, onSeek }) {
 }
 
 export default function RecordingReview({ record }) {
-  const [mode, setMode] = useState('transcript');
+  const [mode, setMode] = useState(()=>['listen','muted','transcript','full'].includes(record.reviewMode)?record.reviewMode:'transcript');
   const [seekTo, setSeekTo] = useState(null);
   const [seekRequest, setSeekRequest] = useState(0);
   const mediaRef = useRef(null);

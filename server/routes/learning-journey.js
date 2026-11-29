@@ -95,7 +95,7 @@ export function registerJourneyRoutes(app,guard,origin){
     const record=await readRecord(tx,r,input.recordingId);
     const min=kind==='retry'&&day.number>1?55:295;
     if(!validRecording(record,day,min))throw bad('Choose a video saved after this assignment began, with a transcript and the required duration.');
-    if(kind==='retry'&&(!p.review?.done||!p.record?.done||p.record.recordingId===record.id||Date.parse(record.createdAt)<Date.parse(p.review.completedAt)||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)))throw bad('Complete the review first, then save a new corrective recording.');
+    if(kind==='retry'&&(!TASKS.filter(k=>k!=='retry').every(k=>p[k]?.done)||p.record.recordingId===record.id||Date.parse(record.createdAt)<Date.parse(p.review.completedAt)||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)))throw bad('Complete the review first, then save a new corrective recording.');
     entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:'saved video with transcript'};
    }else if(kind==='review'){
     const prior=day.reviewRecordingId;
@@ -121,7 +121,8 @@ export function registerJourneyRoutes(app,guard,origin){
     entry=grade({options:g.correctIndex===0?[g.correct,g.incorrect]:[g.incorrect,g.correct],correct:g.correctIndex,explanation:g.explanation},input.answer,old,{sentence:note(input.sentence),recall:note(input.recall),evidence:'graded grammar; self-reported recall and usage'});
    }else if(kind==='listening'){
     const l=findContent('listening',day.assignments.listening);
-    entry=grade(l,input.answer,old,{evidence:'graded comprehension response; reference browser voice'});
+    const mode=input.mode==='reading'||old?.mode==='reading'?'reading':'listening';
+    entry=grade(l,input.answer,old,{mode,evidence:mode==='reading'?'graded reading alternative':'graded comprehension response; reference browser voice'});
    }else if(kind==='skill'){
     if(!validNote(input.reflection))throw bad('Describe what you practiced and what changed.');
     entry={done:true,reflection:note(input.reflection),lessonId:day.assignments.skill,evidence:'learner self-reflection'};
