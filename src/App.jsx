@@ -71,6 +71,9 @@ export default function App() {
     setMotionIntensity,
   });
   const [assistantOpen,setAssistantOpen] = useState(false);
+  const [assistantWidgetEnabled,setAssistantWidgetEnabled]=useState(()=>{try{return localStorage.getItem('munnicato-ai-widget')!=='off'}catch{return true}});
+  function updateAssistantWidget(enabled){setAssistantWidgetEnabled(enabled);try{localStorage.setItem('munnicato-ai-widget',enabled?'on':'off')}catch{}}
+  function dismissAssistantWidget(){updateAssistantWidget(false);setError('');setMessage('Practice with AI hidden. You can turn it back on in Settings → Practice preferences.');}
   const [tourOpen,setTourOpen] = useState(false);
   const [tourStep,setTourStep] = useState(0);
   const [routeRecoveryVersion,setRouteRecoveryVersion]=useState(0);
@@ -502,6 +505,8 @@ export default function App() {
                 tooltipEnabled,
                 browserPrefsDirty,
                 setTooltipDraft,
+                assistantWidgetEnabled,
+                updateAssistantWidget,
                 settingsShortcut,
                 setSettingsShortcut,
                 focusTooltipSettings,
@@ -538,7 +543,7 @@ export default function App() {
         </React.Suspense>
         </WorkspaceRouteBoundary>
       </main>
-      {!practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)}/>}
+      {assistantWidgetEnabled && !practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)} onDismiss={dismissAssistantWidget}/>}
       <React.Suspense fallback={null}>
         {assistantOpen && !practiceBlocked && <PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
         {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
