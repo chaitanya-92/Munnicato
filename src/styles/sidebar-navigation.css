@@ -154,3 +154,24 @@
  }
  .workspace-shell :is(.academy-list,.vocab-word-list,.pron-sound-list) {overscroll-behavior-y:auto}
 }
+
+/* One slim scrollbar treatment for shared workspace navigation and content. */
+.workspace-shell {
+ --muni-scroll-thumb:color-mix(in srgb,var(--muni-accent) 30%,transparent);
+}
+.workspace-shell,.workspace-shell * {
+ scrollbar-width:thin;
+ scrollbar-color:var(--muni-scroll-thumb) transparent;
+}
+.workspace-shell::-webkit-scrollbar,.workspace-shell *::-webkit-scrollbar {
+ width:3px;height:3px;
+}
+.workspace-shell::-webkit-scrollbar-track,.workspace-shell *::-webkit-scrollbar-track {
+ background:transparent;
+}
+.workspace-shell::-webkit-scrollbar-thumb,.workspace-shell *::-webkit-scrollbar-thumb {
+ background:var(--muni-scroll-thumb);border-radius:99px;border:0;
+}
+.workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar {
+ width:3px;
+}
