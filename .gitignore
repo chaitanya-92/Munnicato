@@ -12,3 +12,5 @@ dist/
 src/data/vocabulary-enriched.json
 public/vocabulary-coverage.json
 public/vocabulary-licenses.txt
+
+src/data/learning-catalog.json

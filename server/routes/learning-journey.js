@@ -1,0 +1,176 @@
+import {database} from '../firestore.js';
+import {LEARNING_CATALOG,findContent} from '../learning-catalog.js';
+import {COMMUNICATION_DRILLS,LISTENING_LESSONS} from '../../src/data/communicationCurriculum.js';
+import {buildDay,normalizeProfile,placementItems,placementResult,readyToAdvance,isVideoWithTranscript,FOCUS,publicQuestion,TASKS} from '../../src/config/learningJourney.js';
+
+const bad=(message,status=400)=>Object.assign(new Error(message),{status});
+const note=value=>typeof value==='string'?value.trim().slice(0,600):'';
+const validNote=value=>note(value).length>=3;
+const idPattern=/^[A-Za-z0-9_-]{1,128}$/;
+const sameZone=value=>{try{if(typeof value!=='string'||value.length>80)return 'UTC';return new Intl.DateTimeFormat('en',{timeZone:value}).resolvedOptions().timeZone;}catch{return 'UTC';}};
+function localDate(zone,now=new Date()){
+ const parts=new Intl.DateTimeFormat('en-CA',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now);
+ const get=type=>parts.find(x=>x.type===type).value;
+ return get('year')+'-'+get('month')+'-'+get('day');
+}
+const refs=req=>{
+ const user=database().collection('users').doc(req.session.user.id);
+ return {user,profile:user.collection('preferences').doc('learningJourney'),days:user.collection('journeyDays'),practice:user.collection('communicationPractice')};
+};
+const dayRef=(r,n)=>r.days.doc(String(n));
+const snapshotValue=s=>s.exists?s.data():null;
+const wrap=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(error){if(error.status===400||error.status===409||error.status===404)return res.status(error.status).json({error:error.message});next(error);}};
+function requireWrite(origin){return (req,res,next)=>req.get('Origin')===origin&&req.get('X-Munnicato-Journey')==='1'?next():res.status(403).json({error:'Invalid learning journey request origin.'});}
+function profileOutput(profile){return profile?{level:profile.level,communication:profile.communication,goal:profile.goal,minutes:profile.minutes,focus:profile.focus,timezone:profile.timezone,currentDay:profile.currentDay,placement:profile.placement||null}:null;}
+function publicDay(day){
+ if(!day)return null;
+ const a=day.assignments,grammar=findContent('grammar',a.grammar),listening=findContent('listening',a.listening);
+ return {...day,lessons:{
+  word:findContent('word',a.word),revisionWord:a.revisionWord?findContent('word',a.revisionWord):null,
+  grammar:grammar?{id:grammar.id,category:grammar.category,options:grammar.correctIndex===0?[grammar.correct,grammar.incorrect]:[grammar.incorrect,grammar.correct]}:null,
+  phrase:findContent('expression',a.phrase),
+  listening:listening?{...publicQuestion(listening)}:null,
+  skill:findContent('communication',a.skill),
+ }};
+}
+function response(profile,day){return {profile:profileOutput(profile),day:publicDay(day),canAdvance:Boolean(day&&readyToAdvance(day)&&localDate(profile.timezone)>day.openedDay),date:profile?localDate(profile.timezone):null};}
+function newDay(profile,number,previous=null,now=new Date()){
+ return {...buildDay(profile,number,LEARNING_CATALOG,previous),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
+}
+function grade(item,answer,old,extra={}){
+ if(!item||!Number.isInteger(answer)||answer<0||answer>=item.options.length)throw bad('Choose a valid answer.');
+ const correct=answer===item.correct;
+ return {done:correct,answer,correct,firstCorrect:old?.firstCorrect??correct,attempts:Math.min(100,(old?.attempts||0)+1),explanation:item.explanation,correctAnswer:correct?item.options[item.correct]:null,...extra};
+}
+async function readRecord(tx,r,id){
+ if(typeof id!=='string'||!idPattern.test(id))throw bad('Choose a saved recording.');
+ const snap=await tx.get(r.user.collection('recordings').doc(id));
+ const record=snapshotValue(snap);
+ if(!record||record.id!==id)throw bad('Recording not found in your account.',404);
+ return record;
+}
+function validRecording(record,day,min=295){
+ return isVideoWithTranscript({...record,duration: min===295?record.duration: Number(record.duration)>=min?295:0})&&Number.isFinite(Date.parse(record.createdAt))&&Date.parse(record.createdAt)>=Date.parse(day.createdAt);
+}
+export function registerJourneyRoutes(app,guard,origin){
+ const write=requireWrite(origin);
+ app.get('/api/journey/placement',guard,wrap(async(req,res)=>res.json({questions:placementItems()})));
+ app.get('/api/journey',guard,wrap(async(req,res)=>{
+  const r=refs(req),p=snapshotValue(await r.profile.get());
+  const day=p?snapshotValue(await dayRef(r,p.currentDay).get()):null;
+  if(p&&!day)throw bad('Your journey assignment is missing. Contact support.',409);
+  res.json(response(p,day));
+ }));
+ app.post('/api/journey/profile',guard,write,wrap(async(req,res)=>{
+  const raw=req.body||{},result=raw.placementAnswers===undefined?null:placementResult(raw.placementAnswers);
+  if(raw.placementAnswers!==undefined&&!result)throw bad('Answer all placement questions.');
+  const profile=normalizeProfile({...raw,level:result?.level||raw.level});
+  if(!profile)throw bad('Choose a valid English level, communication goal and daily commitment.');
+  const r=refs(req);
+  const data=await database().runTransaction(async tx=>{
+   const existing=snapshotValue(await tx.get(r.profile)),n=existing?.currentDay||1;
+   const oldDay=existing?snapshotValue(await tx.get(dayRef(r,n))):null;
+   if(existing&&!oldDay)throw bad('Your current assignment is missing.',409);
+   const next={...profile,timezone:existing?.timezone||sameZone(raw.timezone),currentDay:n,placement:result||existing?.placement||null,updatedAt:new Date().toISOString()};
+   const day=oldDay||newDay(next,1);
+   tx.set(r.profile,next);
+   if(!oldDay)tx.create(dayRef(r,1),day);
+   return response(next,day);
+  });
+  res.json(data);
+ }));
+ app.patch('/api/journey/task',guard,write,wrap(async(req,res)=>{
+  const input=req.body||{},kind=input.kind;
+  if(!TASKS.includes(kind)||!Number.isSafeInteger(input.day)||input.day<1)throw bad('Invalid practice task.');
+  const r=refs(req);
+  const data=await database().runTransaction(async tx=>{
+   const profile=snapshotValue(await tx.get(r.profile));
+   if(!profile||profile.currentDay!==input.day)throw bad('Your current day changed. Refresh the journey.',409);
+   const ref=dayRef(r,input.day),day=snapshotValue(await tx.get(ref));
+   if(!day)throw bad('Assignment not found.',404);
+   const p=day.progress||{},old=p[kind];
+   if(old?.done)return response(profile,day);
+   let entry;
+   if(kind==='record'||kind==='retry'){
+    const record=await readRecord(tx,r,input.recordingId);
+    const min=kind==='retry'&&day.number>1?55:295;
+    if(!validRecording(record,day,min))throw bad('Choose a video saved after this assignment began, with a transcript and the required duration.');
+    if(kind==='retry'&&(!p.review?.done||!p.record?.done||p.record.recordingId===record.id||Date.parse(record.createdAt)<Date.parse(p.review.completedAt)||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)))throw bad('Complete the review first, then save a new corrective recording.');
+    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:'saved video with transcript'};
+   }else if(kind==='review'){
+    const prior=day.reviewRecordingId;
+    // Prefer the previous day's recording. If it was deleted, permit review of today's own recording.
+    const expected=prior||p.record?.recordingId;
+    let reviewId=expected;
+    if(prior&&idPattern.test(prior)){
+     const prev=await tx.get(r.user.collection('recordings').doc(prior));
+     if(!prev.exists)reviewId=p.record?.recordingId;
+    }
+    if(!reviewId||input.recordingId!==reviewId)throw bad('Select the assigned review recording first.');
+    const record=await readRecord(tx,r,reviewId);
+    if(!isVideoWithTranscript(record))throw bad('Review requires a saved video and transcript.');
+    if(!['vocal','visual','verbal','priority'].every(key=>validNote(input[key]))||!FOCUS.includes(input.focus))throw bad('Write observations for all three review modes and one priority correction.');
+    entry={done:true,recordingId:reviewId,vocal:note(input.vocal),visual:note(input.visual),verbal:note(input.verbal),priority:note(input.priority),evidence:'learner self-review'};
+    day.nextFocus=input.focus;
+   }else if(kind==='articulation'){
+    if(input.minutes!==5||!validNote(input.reflection))throw bad('Complete five minutes of speech-focused articulation and describe what you practiced.');
+    entry={done:true,minutes:5,reflection:note(input.reflection),evidence:'learner self-report'};
+   }else if(kind==='language'){
+    const g=findContent('grammar',day.assignments.grammar);
+    if(!g||!validNote(input.sentence)||!validNote(input.recall))throw bad('Write your recalled meaning and a sentence using the assigned expression.');
+    entry=grade({options:g.correctIndex===0?[g.correct,g.incorrect]:[g.incorrect,g.correct],correct:g.correctIndex,explanation:g.explanation},input.answer,old,{sentence:note(input.sentence),recall:note(input.recall),evidence:'graded grammar; self-reported recall and usage'});
+   }else if(kind==='listening'){
+    const l=findContent('listening',day.assignments.listening);
+    entry=grade(l,input.answer,old,{evidence:'graded comprehension response; reference browser voice'});
+   }else if(kind==='skill'){
+    if(!validNote(input.reflection))throw bad('Describe what you practiced and what changed.');
+    entry={done:true,reflection:note(input.reflection),lessonId:day.assignments.skill,evidence:'learner self-reflection'};
+   }
+   entry.completedAt=new Date().toISOString();day.progress={...p,[kind]:entry};
+   if(readyToAdvance(day)&&!day.completedAt)day.completedAt=entry.completedAt;
+   tx.set(ref,day);return response(profile,day);
+  });
+  res.json(data);
+ }));
+ app.post('/api/journey/advance',guard,write,wrap(async(req,res)=>{
+  const r=refs(req);
+  const data=await database().runTransaction(async tx=>{
+   const p=snapshotValue(await tx.get(r.profile));
+   if(!p||req.body?.day!==p.currentDay)throw bad('Refresh your current journey.',409);
+   const old=snapshotValue(await tx.get(dayRef(r,p.currentDay)));
+   if(!old||!readyToAdvance(old))throw bad('Complete all required activities before advancing.',409);
+   if(localDate(p.timezone)<=old.openedDay)throw bad('Your next training day opens tomorrow in your saved time zone.',409);
+   if(p.currentDay>=10000)throw bad('Journey limit reached. Contact support.',409);
+   const profile={...p,currentDay:p.currentDay+1,updatedAt:new Date().toISOString()};
+   const day=newDay(profile,profile.currentDay,old);
+   tx.create(dayRef(r,profile.currentDay),day);tx.set(r.profile,profile);
+   return response(profile,day);
+  });
+  res.json(data);
+ }));
+ app.get('/api/journey/academy/:kind',guard,wrap(async(req,res)=>{
+  const kind=req.params.kind;
+  if(!['body','presentation','listening','conversation','delivery'].includes(kind))throw bad('Unknown academy.',404);
+  const r=refs(req),p=snapshotValue(await r.profile.get()),date=localDate(p?.timezone||'UTC');
+  const list=kind==='listening'?LISTENING_LESSONS.map(publicQuestion):COMMUNICATION_DRILLS.filter(x=>x.kind===kind);
+  const snap=await r.practice.where('date','==',date).limit(100).get();
+  const ids=new Set(list.map(x=>x.id));
+  res.json({items:list,profile:profileOutput(p),progress:Object.fromEntries(snap.docs.map(d=>d.data()).filter(x=>ids.has(x.lessonId)).map(x=>[x.lessonId,x]))});
+ }));
+ app.post('/api/journey/academy/:kind',guard,write,wrap(async(req,res)=>{
+  const kind=req.params.kind,input=req.body||{},r=refs(req);
+  const item=kind==='listening'?LISTENING_LESSONS.find(x=>x.id===input.id):COMMUNICATION_DRILLS.find(x=>x.kind===kind&&x.id===input.id);
+  if(!item)throw bad('Unknown practice lesson.',404);
+  const p=snapshotValue(await r.profile.get()),date=localDate(p?.timezone||'UTC'),ref=r.practice.doc(date+'-'+item.id);
+  const result=await database().runTransaction(async tx=>{
+   const old=snapshotValue(await tx.get(ref));
+   if(old?.done)return old;
+   let entry;
+   if(kind==='listening')entry=grade(item,input.answer,old,{evidence:'graded comprehension; browser reference speech'});
+   else{if(!validNote(input.reflection))throw bad('Complete the practice and write a reflection.');entry={done:true,reflection:note(input.reflection),evidence:'learner self-report'};}
+   const value={...entry,lessonId:item.id,date,updatedAt:new Date().toISOString()};
+   tx.set(ref,value);return value;
+  });
+  res.json({result});
+ }));
+}

@@ -24,6 +24,7 @@ import { classifyDriveUploadError, driveErrorDetails } from './drive-errors.js';
 import { serializeRecording as out } from './recording-response.js';
 import { registerRecordingLibraryRoutes } from './routes/recording-library.js';
 import { registerSettingsRoutes } from './routes/settings.js';
+import { registerJourneyRoutes } from './routes/learning-journey.js';
 import { registerDailyPracticeRoutes } from './routes/daily-practice.js';
 import { registerDailyLearningRoutes } from './routes/daily-learning.js';
 import { registerQuestionAcademyRoutes } from './routes/question-academy.js';
@@ -232,6 +233,7 @@ registerDictionaryRoutes(app, guard);
 registerSettingsRoutes(app, guard);
 registerDailyLearningRoutes(app, guard);
 registerDailyPracticeRoutes(app, guard);
+registerJourneyRoutes(app, guard, frontend);
 registerQuestionAcademyRoutes(app, guard);
 registerStoryRoutes(app, guard);
 

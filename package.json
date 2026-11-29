@@ -15,8 +15,9 @@
     "build:report": "node scripts/report-bundle.mjs",
     "benchmark:mobile": "node scripts/benchmark-mobile.mjs",
     "vocabulary:compile": "node scripts/compile-vocabulary.mjs",
-    "prebuild": "npm run vocabulary:compile",
-    "predev": "npm run vocabulary:compile"
+    "prebuild": "npm run vocabulary:compile && npm run catalog:compile",
+    "predev": "npm run vocabulary:compile && npm run catalog:compile",
+    "catalog:compile": "node scripts/compile-learning-catalog.mjs"
   },
   "engines": {
     "node": ">=20"

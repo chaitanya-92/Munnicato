@@ -42,5 +42,5 @@ export function buildDay(profile,number,catalog,previous=null){
  return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes:taskMinutes(profile.minutes),focus:adaptive,assignments:{word:word.id,revisionWord:due,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
 }
 export function readyToAdvance(day){return TASKS.every(key=>Boolean(day?.progress?.[key]?.done));}
-export const isVideoWithTranscript=r=>Boolean(r&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
+export const isVideoWithTranscript=r=>Boolean(r&&(r.kind==='video'||r.mime?.startsWith('video/'))&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
 export const dayDate=now=>new Date(now).toISOString().slice(0,10);
