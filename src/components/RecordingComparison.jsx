@@ -29,10 +29,10 @@ export function comparisonRows(before, after) {
 }
 
 
-export default function RecordingComparison({ records = [] }) {
-  const candidates = records.filter((record) => record.metrics);
-  const [beforeId, setBeforeId] = useState('');
-  const [afterId, setAfterId] = useState('');
+export default function RecordingComparison({ records = [], initialBeforeId='',initialAfterId='' }) {
+  const candidates = records.filter((record) => record.metrics || record.transcript);
+  const [beforeId, setBeforeId] = useState(initialBeforeId);
+  const [afterId, setAfterId] = useState(initialAfterId);
   const before = candidates.find((record) => record.id === beforeId);
   const after = candidates.find((record) => record.id === afterId);
   const rows = useMemo(() => comparisonRows(before, after), [before, after]);

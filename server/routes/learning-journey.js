@@ -27,15 +27,17 @@ function publicDay(day){
  const a=day.assignments,grammar=findContent('grammar',a.grammar),listening=findContent('listening',a.listening);
  return {...day,lessons:{
   word:findContent('word',a.word),revisionWord:a.revisionWord?findContent('word',a.revisionWord):null,
+  revisionWords:(a.revisionWords||(a.revisionWord?[a.revisionWord]:[])).map(id=>findContent('word',id)).filter(Boolean),
   grammar:grammar?{id:grammar.id,category:grammar.category,options:grammar.correctIndex===0?[grammar.correct,grammar.incorrect]:[grammar.incorrect,grammar.correct]}:null,
   phrase:findContent('expression',a.phrase),
   listening:listening?{...publicQuestion(listening)}:null,
   skill:findContent('communication',a.skill),
  }};
 }
-function response(profile,day){return {profile:profileOutput(profile),day:publicDay(day),canAdvance:Boolean(day&&readyToAdvance(day)&&localDate(profile.timezone)>day.openedDay),date:profile?localDate(profile.timezone):null};}
-function newDay(profile,number,previous=null,now=new Date()){
- return {...buildDay(profile,number,LEARNING_CATALOG,previous),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
+function canAdvance(profile,day){return Boolean(day?.completedAt&&readyToAdvance(day)&&localDate(profile.timezone)>localDate(profile.timezone,new Date(day.completedAt)));}
+function response(profile,day){return {profile:profileOutput(profile),day:publicDay(day),canAdvance:canAdvance(profile,day),date:profile?localDate(profile.timezone):null};}
+function newDay(profile,number,previous=null,now=new Date(),history=[]){
+ return {...buildDay(profile,number,LEARNING_CATALOG,previous,history),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
 }
 function grade(item,answer,old,extra={}){
  if(!item||!Number.isInteger(answer)||answer<0||answer>=item.options.length)throw bad('Choose a valid answer.');
@@ -95,8 +97,8 @@ export function registerJourneyRoutes(app,guard,origin){
     const record=await readRecord(tx,r,input.recordingId);
     const min=kind==='retry'&&day.number>1?55:295;
     if(!validRecording(record,day,min))throw bad('Choose a video saved after this assignment began, with a transcript and the required duration.');
-    if(kind==='retry'&&(!TASKS.filter(k=>k!=='retry').every(k=>p[k]?.done)||p.record.recordingId===record.id||Date.parse(record.createdAt)<Date.parse(p.review.completedAt)||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)))throw bad('Complete the review first, then save a new corrective recording.');
-    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:'saved video with transcript'};
+    if(kind==='retry'&&(!TASKS.filter(k=>k!=='retry').every(k=>p[k]?.done)||p.record.recordingId===record.id||Date.parse(record.createdAt)<Math.max(...TASKS.filter(k=>k!=='retry').map(k=>Date.parse(p[k].completedAt)))||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)||!validNote(input.reflection)))throw bad('Complete the other activities, record a fresh corrective take and describe what changed.');
+    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:'saved video with transcript',...(kind==='retry'?{reflection:note(input.reflection)}:{})};
    }else if(kind==='review'){
     const prior=day.reviewRecordingId;
     // Prefer the previous day's recording. If it was deleted, permit review of today's own recording.
@@ -133,6 +135,10 @@ export function registerJourneyRoutes(app,guard,origin){
   });
   res.json(data);
  }));
+ app.get('/api/journey/history',guard,wrap(async(req,res)=>{
+  const r=refs(req),snap=await r.days.orderBy('number','desc').limit(84).get();
+  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,priority:x.progress?.review?.priority||null,reflection:x.progress?.retry?.reflection||null};})});
+ }));
  app.post('/api/journey/advance',guard,write,wrap(async(req,res)=>{
   const r=refs(req);
   const data=await database().runTransaction(async tx=>{
@@ -140,10 +146,12 @@ export function registerJourneyRoutes(app,guard,origin){
    if(!p||req.body?.day!==p.currentDay)throw bad('Refresh your current journey.',409);
    const old=snapshotValue(await tx.get(dayRef(r,p.currentDay)));
    if(!old||!readyToAdvance(old))throw bad('Complete all required activities before advancing.',409);
-   if(localDate(p.timezone)<=old.openedDay)throw bad('Your next training day opens tomorrow in your saved time zone.',409);
+   if(!canAdvance(p,old))throw bad('Your next training day opens on the day after completing this assignment in your saved time zone.',409);
    if(p.currentDay>=10000)throw bad('Journey limit reached. Contact support.',409);
    const profile={...p,currentDay:p.currentDay+1,updatedAt:new Date().toISOString()};
-   const day=newDay(profile,profile.currentDay,old);
+   const dueNumbers=[3,7,14,30].map(offset=>profile.currentDay-offset).filter(n=>n>=1);
+   const history=await Promise.all(dueNumbers.map(n=>tx.get(dayRef(r,n))));
+   const day=newDay(profile,profile.currentDay,old,new Date(),history.map(snapshotValue).filter(Boolean));
    tx.create(dayRef(r,profile.currentDay),day);tx.set(r.profile,profile);
    return response(profile,day);
   });
@@ -167,7 +175,7 @@ export function registerJourneyRoutes(app,guard,origin){
    const old=snapshotValue(await tx.get(ref));
    if(old?.done)return old;
    let entry;
-   if(kind==='listening')entry=grade(item,input.answer,old,{evidence:'graded comprehension; browser reference speech'});
+   if(kind==='listening'){const mode=input.mode==='reading'||old?.mode==='reading'?'reading':'listening';entry=grade(item,input.answer,old,{mode,evidence:mode==='reading'?'graded reading alternative':'graded comprehension; browser reference speech'});}
    else{if(!validNote(input.reflection))throw bad('Complete the practice and write a reflection.');entry={done:true,reflection:note(input.reflection),evidence:'learner self-report'};}
    const value={...entry,lessonId:item.id,date,updatedAt:new Date().toISOString()};
    tx.set(ref,value);return value;

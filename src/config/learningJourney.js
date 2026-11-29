@@ -23,15 +23,17 @@ const weeks=['Self-awareness','Articulation','Language accuracy','Vocal delivery
 export const taskMinutes=minutes=>Object.fromEntries(TASKS.map((key,i)=>[key,({45:[5,15,5,5,5,5,5],60:[5,15,5,10,10,10,5],90:[5,15,5,20,20,20,5]})[minutes][i]]));
 function pick(items,n){return items.length?items[((n%items.length)+items.length)%items.length]:null;}
 const bands=['Beginner','Intermediate','Advanced'];
-export function buildDay(profile,number,catalog,previous=null){
+export function buildDay(profile,number,catalog,previous=null,history=[]){
  const b=bandFor(profile.level),week=Math.floor(((number-1)%CYCLE_DAYS)/7),skillBand=profile.communication==='beginning'?0:profile.communication==='developing'?Math.min(1,b):profile.communication==='comfortable'?1:2;
  const adaptive=previous?.nextFocus&&FOCUS.includes(previous.nextFocus)?previous.nextFocus:profile.focus;
  const isCheckpoint=number%7===0||number%CYCLE_DAYS===0;
- const kinds=['delivery','delivery','conversation','delivery','conversation','conversation','presentation','presentation','body','presentation','conversation','presentation'];
+ const kinds=['delivery','body','conversation','delivery','conversation','conversation','presentation','presentation','body','presentation','conversation','presentation'];
  const kind=number===1?(adaptive==='body'?'body':adaptive==='presentation'?'presentation':'delivery'):number%3===0?(profile.goal==='presentation'||profile.goal==='professional'?'presentation':profile.goal==='social'?'conversation':kinds[week]):['body','presentation','conversation','delivery'].includes(adaptive)&&number%3===1?adaptive:kinds[week];
  const skill=pick(COMMUNICATION_DRILLS.filter(x=>x.kind===kind&&x.band===skillBand),number-1)||pick(COMMUNICATION_DRILLS.filter(x=>x.kind===kind),number-1);
  const word=pick(JOURNEY_WORDS.filter(x=>x.band===b),number-1);
- const due=previous?.assignments?.word&&number%3===0?previous.assignments.word:null;
+ const dueDays=[1,3,7,14,30].map(offset=>history.find(d=>d.number===number-offset)||(previous?.number===number-offset?previous:null)).filter(Boolean);
+ const revisionWords=[...new Set(dueDays.map(d=>d.assignments?.word).filter(id=>id&&id!==word.id))].slice(0,3);
+ const due=revisionWords[0]||null;
  const grammarPool=catalog.filter(x=>x.type==='grammar'&&x.band===b);
  const oldGrammar=previous?.assignments?.grammar&&previous?.progress?.language?.firstCorrect===false?previous.assignments.grammar:null;
  const grammar=oldGrammar||pick(grammarPool,number-1)?.id;
@@ -39,7 +41,7 @@ export function buildDay(profile,number,catalog,previous=null){
  const topic=pick(catalog.filter(x=>x.type==='topic'&&x.band===b),number-1);
  const listening=pick(LISTENING_LESSONS.filter(x=>x.band===b),number-1);
  const speakingPrompt=b===0?'Use short sentences. Answer: '+topic.title+' Then describe an example and a reason. Aim for five minutes total, taking pauses as needed.':b===1?topic.title+' Give your main point, a reason, an example and a conclusion.':'Respond to: '+topic.title+' Address an alternative viewpoint and adapt your explanation to a particular audience.';
- return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes:taskMinutes(profile.minutes),focus:adaptive,assignments:{word:word.id,revisionWord:due,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
+ return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes:taskMinutes(profile.minutes),focus:adaptive,assignments:{word:word.id,revisionWord:due,revisionWords,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
 }
 export function readyToAdvance(day){return TASKS.every(key=>Boolean(day?.progress?.[key]?.done));}
 export const isVideoWithTranscript=r=>Boolean(r&&(r.kind==='video'||r.mime?.startsWith('video/'))&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
