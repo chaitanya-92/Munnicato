@@ -1,5 +1,5 @@
 /* Single, phase-specific primary action. Overrides legacy one-screen clipping. */
-.workspace-shell:has(#studio.studio-clear-flow),.workspace-shell:has(#studio.studio-clear-flow) #home{height:auto!important;max-height:none!important;overflow:visible!important}
+/* Shell geometry is owned by the shared workspace layout. */
 .workspace-shell #studio.studio-clear-flow{display:grid!important;gap:10px;height:auto!important;min-height:0!important;padding-block:12px 24px!important}
 .workspace-shell #studio.studio-clear-flow .studio-workspace-grid{height:auto!important;min-height:0!important;align-items:start}
 .workspace-shell #studio.studio-clear-flow .studio-capture-column{height:auto!important;min-height:0!important;display:grid;gap:9px}
