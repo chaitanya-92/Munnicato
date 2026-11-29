@@ -16,13 +16,13 @@ export function recommendedGoogleVoice(voices) {
 }
 
 export const GOOGLE_VOICE_ERROR='Google English voice unavailable. Open Settings → Voice to check availability. No other voice will be used.';
-export function googleUtterance(text){
+export function googleUtterance(text, preferences = {}){
  const voices=window.speechSynthesis.getVoices().filter(isGoogleEnglishVoice);
- const uri=readPreference('munnicato-pronunciation-voice','auto');
+ const uri=preferences.uri ?? readPreference('munnicato-pronunciation-voice','auto');
  const voice=voices.find(v=>v.voiceURI===uri)||recommendedGoogleVoice(voices);
  if(!voice)throw new Error(GOOGLE_VOICE_ERROR);
  const utterance=new window.SpeechSynthesisUtterance(text);
- const profile=DELIVERY[readPreference('munnicato-pronunciation-delivery','natural')]||DELIVERY.natural;
+ const profile=DELIVERY[preferences.delivery ?? readPreference('munnicato-pronunciation-delivery','natural')]||DELIVERY.natural;
  Object.assign(utterance,{voice,lang:voice.lang,rate:profile.rate,pitch:profile.pitch,volume:1});
  return utterance;
 }
