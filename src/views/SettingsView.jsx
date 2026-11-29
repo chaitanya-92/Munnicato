@@ -51,6 +51,8 @@ export default function SettingsView({
   savedTooltipEnabled,
   browserPrefsDirty = false,
   onTooltipChange,
+  assistantWidgetEnabled = true,
+  onAssistantWidgetChange,
   settingsShortcut,
   onSettingsShortcutHandled,
   focusTooltips = false,
@@ -264,6 +266,7 @@ export default function SettingsView({
         </div>
 </>}
 {category === "practice" && <>
+        <SettingToggle label="Practice with AI floating widget" description="Show the conversation partner shortcut in your workspace. Changes apply immediately on this browser." checked={assistantWidgetEnabled} onChange={onAssistantWidgetChange} icon={Mic2}/>
         <SettingToggle
           label="Pause during recordings"
           description="Keep practice distraction-free while recording, reviewing a take or uploading media."
