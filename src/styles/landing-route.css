@@ -206,3 +206,23 @@
  .ml-page .ml-feature-row.is-reverse{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 }
 @media(max-width:560px){.ml-page .ml-visual-two{grid-template-columns:minmax(0,1fr)}}
+
+/* Compact workflow illustrations without scaling text or adding scrollports. */
+@media(min-width:981px){
+ .ml-page :is(.ml-pipeline-inner,.ml-transform-frame){max-width:960px}
+ .ml-page :is(.ml-pipeline-intro,.ml-transform-heading){margin-bottom:20px}
+ .ml-page :is(.ml-pipeline-intro,.ml-transform-heading) h2{font-size:clamp(28px,3vw,40px);line-height:1.15;margin-block:10px}
+ .ml-page :is(.ml-pipeline-intro,.ml-transform-heading) p{font-size:14px;line-height:1.5}
+ .ml-page .ml-pipeline-canvas{height:260px;min-height:0}
+ .ml-page .ml-pipeline-node{min-height:80px;padding:12px}
+ .ml-page .ml-pipeline-topline.muni-panel-row,.ml-page .ml-pipeline-footer.muni-panel-row{padding-block:9px}
+ .ml-page .ml-pipeline-detail.muni-panel-row{min-height:0;padding-block:10px}
+ .ml-page .ml-transform-sequence{min-height:0;grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr)}
+ .ml-page :is(.ml-transform-source,.ml-transform-output){padding:20px 24px;gap:12px}
+ .ml-page :is(.ml-transform-paper,.ml-transform-result){min-height:190px;padding:18px;gap:10px}
+ .ml-page :is(.ml-transform-paper strong,.ml-transform-result>strong){font-size:20px}
+ .ml-page .ml-transform-result-icon{width:36px;height:36px}
+ .ml-page .ml-transform-engine{width:64px;height:64px;border-radius:16px}
+ .ml-page .ml-transform-stage{min-height:75px;padding:12px;gap:8px}
+ .ml-page .ml-transform-toolbar.muni-panel-row,.ml-page .ml-transform-bottom.muni-panel-row{padding-block:10px;min-height:0}
+}
