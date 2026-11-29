@@ -1,3 +1,4 @@
+import {googleUtterance} from '../../lib/googleVoices.js';
 import DemoPanelHeader from './DemoPanelHeader.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -272,14 +273,8 @@ export function WaveformPlayer() {
       return;
     }
     window.speechSynthesis.cancel();
-    const utterance = new window.SpeechSynthesisUtterance(DEMO_UTTERANCE);
-    const google = window.speechSynthesis
-      .getVoices()
-      .find((v) => /^en[-_]/i.test(v.lang) && /google/i.test(v.name));
-    if (google) utterance.voice = google;
-    utterance.lang = google?.lang || 'en-US';
-    utterance.rate = 0.94;
-    utterance.pitch = 1;
+    let utterance;
+    try {utterance=googleUtterance(DEMO_UTTERANCE);} catch(error){setError(error.message);setMode('idle');return;}
     utterance.onend = () => setMode('idle');
     utterance.onerror = (event) => {
       if (!['interrupted', 'canceled'].includes(event.error))
