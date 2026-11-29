@@ -110,8 +110,10 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
         </ShowcaseFeature>
         <ShowcaseFeature reverse overline="04 / BODY LANGUAGE & PRESENTATION" title={<>Learn the movement. <em>Make it natural.</em></>} text="Observe a guided illustration, rehearse for five minutes and review your own delivery. Learn comfortable gestures, posture and structured presentations." features={['24 body-language and presentation lesson guides','Learn, practice and review in a consistent workspace','Google English reference speech in supported browsers, with preferences in Settings']} illustrationLabel="Illustrative animated open-hand gesture lesson">
           <MovementGuide lessonId="body-hands" />
+          <div className="muni-action-group ml-showcase-actions">
           <button type="button" className="btn btn-outline btn-sm" onClick={()=>openDestination('body-language')}>Explore Body Language <ArrowRight size={15}/></button>
           <button type="button" className="btn btn-outline btn-sm" onClick={()=>openDestination('presentations')}>Explore Presentation Skills <ArrowRight size={15}/></button>
+          </div>
         </ShowcaseFeature>
       </div>
 
