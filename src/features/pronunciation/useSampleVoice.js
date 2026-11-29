@@ -1,3 +1,4 @@
+import {googleUtterance} from '../../lib/googleVoices.js';
 import { useEffect, useRef, useState } from 'react';
 
 export default function useSampleVoice() {
@@ -31,14 +32,8 @@ export default function useSampleVoice() {
     let remaining=Math.max(1,Math.min(3,Number(repeat)||1));
     function play(){
     if(id!==generation.current)return;
-    const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
-    const voice =
-      voices.find((item) => item.lang === 'en-US' && item.localService) ||
-      voices.find((item) => item.lang === 'en-US');
-    if (voice) utterance.voice = voice;
-    utterance.lang = 'en-US';
-    utterance.rate = rate;
+    let utterance;
+    try { utterance=googleUtterance(text); } catch(error) {setError(error.message);setPlaying(false);return;}
     utterance.onstart = () => {if(id===generation.current)setPlaying(true);};
     utterance.onend = () => {if(id!==generation.current)return;if(--remaining>0)play();else setPlaying(false);};
     utterance.onerror = (event) => {
