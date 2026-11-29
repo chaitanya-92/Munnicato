@@ -28,3 +28,20 @@
 .sidebar-preview-caption{font-size:9px;line-height:1.2;color:var(--muni-muted);margin:0 3px;margin-top:auto}
 body:has(#root[inert]) .sidebar-feature-preview,body:has(.workspace-spotlight-tour) .sidebar-feature-preview{display:none!important}
 @media(max-width:767px),(max-height:261px){.sidebar-feature-preview{display:none!important}}
+
+.interactive-demo-player{min-width:0;flex:0 0 auto}
+.interactive-demo-stage{position:relative;isolation:isolate}
+.interactive-demo-cursor{position:absolute;z-index:2;color:var(--muni-accent);pointer-events:none;filter:drop-shadow(1px 2px 2px #0004)}
+.interactive-demo-cursor svg{stroke:var(--muni-surface,#fff);stroke-width:1.4}
+.interactive-demo-cursor i{position:absolute;left:-9px;top:-9px;width:24px;height:24px;border:2px solid var(--muni-accent);border-radius:50%}
+.interactive-demo-footer{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:19px;font-size:10px;color:var(--muni-muted);padding:2px 3px}
+.interactive-demo-player .sidebar-preview-sample{height:123px;padding:7px 10px;gap:3px}
+.interactive-demo-player .sidebar-preview-sample strong{font-size:15px}
+.interactive-demo-player .sidebar-preview-detail,.interactive-demo-player .sidebar-preview-example,.interactive-demo-player .sidebar-preview-correction,.interactive-demo-player .sidebar-preview-reply{transition:opacity .25s,background-color .25s}
+.demo-phase-0 .sidebar-preview-example,.demo-phase-0 .sidebar-preview-correction,.demo-phase-0 .sidebar-preview-reply{opacity:.35}
+.demo-phase-1 .sidebar-preview-detail,.demo-phase-1 .sidebar-preview-correction,.demo-phase-1 .sidebar-preview-reply{background:var(--muni-selected);border-radius:4px}
+.demo-phase-1 .sidebar-preview-wave i{animation:interactive-demo-wave .65s ease-in-out infinite alternate}
+.demo-phase-1 .sidebar-preview-wave i:nth-child(2n){animation-delay:-.3s}
+.demo-phase-2 .sidebar-preview-example{background:var(--muni-selected);color:var(--muni-text);border-radius:4px}
+@keyframes interactive-demo-wave{from{transform:scaleY(.55)}to{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.interactive-demo-player *{animation:none!important;transition:none!important}}
