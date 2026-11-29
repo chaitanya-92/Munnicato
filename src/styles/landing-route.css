@@ -116,3 +116,7 @@
 }
 @media(max-width:999px){.ml-page .ml-carousel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:639px){.ml-page .ml-carousel-grid{grid-template-columns:minmax(0,1fr)}}
+
+.ml-page .ml-showcase-actions{margin-top:14px;gap:10px;row-gap:8px}
+.ml-page .ml-showcase-actions>.btn{min-height:38px;height:auto;padding:8px 12px;justify-content:center}
+@media(max-width:480px){.ml-page .ml-showcase-actions>.btn{flex:1 1 100%}}
