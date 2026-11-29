@@ -1,6 +1,6 @@
 import {vocabularyRoute} from '../config/workspaceSubroutes.js';
 import React,{useDeferredValue,useEffect,useMemo,useState} from 'react';
-import {ArrowLeft,ArrowRight,BookOpen,Check,ExternalLink,Mic,Volume2,Settings2} from 'lucide-react';
+import {ArrowLeft,ArrowRight,BookOpen,Check,ExternalLink,Mic,Volume2} from 'lucide-react';
 import useDailyPractice from '../hooks/useDailyPractice.js';
 import useVocabularySpeech from '../features/vocabulary/useVocabularySpeech.js';
 import WordDetails from '../features/vocabulary/WordDetails.jsx';
@@ -10,16 +10,13 @@ import SearchField from '../components/ui/SearchField.jsx';
 import {WORD_COMBINATIONS} from '../config/wordCombinations.js';
 import PageHint from '../components/ui/PageHint.jsx';
 import { VOCABULARY_LIBRARY,DAILY_VOCABULARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
-import SelectControl from '../components/ui/SelectControl.jsx';
-import { DELIVERY_OPTIONS } from '../config/speechDelivery.js';
-import { storePreference } from '../lib/browserStorage.js';
 import '../styles/clear-learning.css';
 
 export default function VocabularyView({connected,onPractice,onOpenPlan,routeSelection,onRouteChange}){
  const plan=useDailyPractice(connected);
  const {date,goals,progress,loading,saving,error,mark}=plan;
  const voice=useVocabularySpeech();
- const [localTab,setTab]=useState('today'),[selected,setSelected]=useState(null),[search,setSearch]=useState(''),[page,setPage]=useState(0),[settings,setSettings]=useState(false);
+ const [localTab,setTab]=useState('today'),[selected,setSelected]=useState(null),[search,setSearch]=useState(''),[page,setPage]=useState(0);
  const tab=routeSelection?routeSelection.tab||'today':localTab;
  const query=useDeferredValue(search.trim().toLowerCase());
  const daily=useMemo(()=>vocabularyForDay(date,goals.words),[date,goals.words]);
@@ -41,8 +38,7 @@ export default function VocabularyView({connected,onPractice,onOpenPlan,routeSel
   {['today','library'].includes(tab)&&<><p className="vocab-clear-source">{DAILY_VOCABULARY.length.toLocaleString()} complete daily lessons · <a href="/vocabulary-coverage.json" target="_blank" rel="noopener noreferrer">Dictionary coverage</a></p>
   <section className="vocab-clear-progress"><div><strong>{loading?'Loading progress…':learned.size+' / '+goals.words+' words practiced today'}</strong><small>{date} · Your daily goal</small></div><progress className="progress progress-primary" value={loading?0:Math.min(learned.size,goals.words)} max={goals.words} aria-label="Saved practice progress"/></section></>}
   {error&&<div className="alert alert-warning" role="alert"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
-  <div className="vocab-clear-toolbar"><div role="group" aria-label="Vocabulary view" className="vocab-clear-tabs">{[['today',"Today's words"],['library','Full library ('+VOCABULARY_LIBRARY.length.toLocaleString()+')'],['combinations','Word combinations ('+WORD_COMBINATIONS.length+')'],['toolkit','Conversation Toolkit']].map(([value,label])=><button key={value} className={'btn btn-sm '+(tab===value?'btn-primary':'btn-outline')} aria-pressed={tab===value} onClick={()=>chooseTab(value)}>{label}</button>)}</div><button type="button" className="btn btn-ghost btn-sm" aria-expanded={settings} onClick={()=>setSettings(v=>!v)}><Settings2 size={16}/> Voice settings</button></div>
-  {settings&&<section className="vocab-voice-options"><label>Pronunciation voice<SelectControl label="Pronunciation voice" value={voice.voices.some(v=>v.voiceURI===voice.voiceUri)?voice.voiceUri:'auto'} onChange={v=>{voice.setVoiceUri(v);storePreference('munnicato-pronunciation-voice',v);}} options={[{value:'auto',label:'Recommended English voice'},...voice.voices.map(v=>({value:v.voiceURI,label:v.name+' · '+v.lang}))]}/></label><label>Speaking speed<SelectControl label="Pronunciation delivery" value={voice.delivery} options={DELIVERY_OPTIONS} onChange={v=>{voice.setDelivery(v);storePreference('munnicato-pronunciation-delivery',v);}}/></label></section>}
+  <div className="vocab-clear-toolbar"><div role="group" aria-label="Vocabulary view" className="vocab-clear-tabs">{[['today',"Today's words"],['library','Full library ('+VOCABULARY_LIBRARY.length.toLocaleString()+')'],['combinations','Word combinations ('+WORD_COMBINATIONS.length+')'],['toolkit','Conversation Toolkit']].map(([value,label])=><button key={value} className={'btn btn-sm '+(tab===value?'btn-primary':'btn-outline')} aria-pressed={tab===value} onClick={()=>chooseTab(value)}>{label}</button>)}</div></div>
   {tab==='toolkit'?<ConversationToolkit routeSelection={routeSelection} onRouteChange={onRouteChange} plan={plan} connected={connected} voice={voice} onPractice={onPractice}/>:tab==='combinations'?<WordCombinations voice={voice} onPractice={onPractice}/>:<>{tab==='library'&&<SearchField label="Search vocabulary" placeholder="Search a word…" value={search} onChange={value=>{setSearch(value);setPage(0);setSelected(null);}}/>}
   <div className="vocab-clear-grid">
    <aside className="vocab-word-list" aria-label={tab==='today'?"Today's word list":'Vocabulary results'}><h2>{tab==='today'?'Your word list':matches.length+' matches'}</h2>{list.map((word,i)=><button type="button" key={word.id} aria-current={current?.id===word.id?'true':undefined} className={current?.id===word.id?'is-current':''} onClick={()=>setSelected(word.id)}><span className="vocab-word-number">{(tab==='library'?safePage*20:0)+i+1}</span><strong>{word.text}</strong>{learned.has(word.id)&&<Check size={15}/>}</button>)}{tab==='library'&&<div className="vocab-pagination"><button className="btn btn-ghost btn-sm" disabled={safePage===0} onClick={()=>{setPage(safePage-1);setSelected(null);}} aria-label="Previous page"><ArrowLeft size={16}/></button><span>{safePage+1}/{count}</span><button className="btn btn-ghost btn-sm" disabled={safePage===count-1} onClick={()=>{setPage(safePage+1);setSelected(null);}} aria-label="Next page"><ArrowRight size={16}/></button></div>}</aside>
