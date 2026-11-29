@@ -7,13 +7,18 @@ export const TIME_OPTIONS=[45,60,90];
 export const TASKS=['record','review','articulation','language','listening','skill','retry'];
 export const bandFor=level=>Math.floor(LEVELS.indexOf(level)/2);
 export const publicQuestion=({correct,explanation,...item})=>item;
-export const placementItems=()=>PLACEMENT_QUESTIONS.map(publicQuestion);
+export const PLACEMENT_LISTENING=LISTENING_LESSONS.filter((x,i)=>i%4<2).map(x=>({...x,id:'placement-'+x.id,skill:'listening'}));
+export const placementItems=()=>[...PLACEMENT_QUESTIONS,...PLACEMENT_LISTENING].map(publicQuestion);
 export function placementResult(answers){
- if(!answers||typeof answers!=='object'||Array.isArray(answers)||Object.keys(answers).length!==PLACEMENT_QUESTIONS.length||!PLACEMENT_QUESTIONS.every(q=>Number.isInteger(answers[q.id])&&answers[q.id]>=0&&answers[q.id]<q.options.length))return null;
+ if(!answers||typeof answers!=='object'||Array.isArray(answers))return null;
+ const valid=q=>Number.isInteger(answers[q.id])&&answers[q.id]>=0&&answers[q.id]<q.options.length;
+ const withListening=Object.keys(answers).length===PLACEMENT_QUESTIONS.length+PLACEMENT_LISTENING.length;
+ if((!withListening&&Object.keys(answers).length!==PLACEMENT_QUESTIONS.length)||!PLACEMENT_QUESTIONS.every(valid)||(withListening&&!PLACEMENT_LISTENING.every(valid)))return null;
  const bands=[0,1,2].map(b=>{const list=PLACEMENT_QUESTIONS.filter(q=>q.band===b);return {correct:list.filter(q=>answers[q.id]===q.correct).length,total:list.length};});
  // Conservative screening; do not infer spoken proficiency or an exact CEFR level.
  let band=0;if(bands[0].correct>=5&&bands[1].correct>=4)band=1;if(band===1&&bands[1].correct>=5&&bands[2].correct>=4)band=2;
- return {band,level:['A1','B1','C1'][band],range:['A1–A2','B1–B2','C1–C2'][band],bands,scope:'Vocabulary, grammar and short reading only. Provisional learning placement; spoken and listening skills are not assessed.'};
+ const listening=withListening?[0,1,2].map(b=>{const list=PLACEMENT_LISTENING.filter(q=>q.band===b);return {correct:list.filter(q=>answers[q.id]===q.correct).length,total:list.length};}):null;
+ return {band,level:['A1','B1','C1'][band],range:['A1–A2','B1–B2','C1–C2'][band],bands,listening,scope:withListening?'Provisional written learning band, with separate browser-reference listening results. Speaking ability is not scored.':'Vocabulary, grammar and short reading only. Provisional learning placement; spoken and listening skills are not assessed.'};
 }
 export function normalizeProfile(input){
  if(!input||!LEVELS.includes(input.level)||!COMMUNICATION_LEVELS.includes(input.communication)||!GOALS.includes(input.goal)||!TIME_OPTIONS.includes(input.minutes))return null;

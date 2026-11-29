@@ -20,7 +20,7 @@ export default function EvidenceList({ findings = [], onSeek }) {
               <button
                 type="button"
                 className="btn btn-ghost btn-xs"
-                onClick={() => onSeek(finding.timestamp)}
+                onClick={() => onSeek?.(finding.timestamp)}
                 aria-label={'Play evidence from ' + clock(Math.floor(finding.timestamp))}
               >
                 <Clock3 size={13} /> {clock(Math.floor(finding.timestamp))}

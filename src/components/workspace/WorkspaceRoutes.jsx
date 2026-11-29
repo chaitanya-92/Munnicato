@@ -122,8 +122,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
   } = library;
   return (
     <>
-      {view==='journey'&&<LearningJourneyView key={status?.user?.id||'guest'} connected={status?.connected} records={records} recordsLoading={loadingRecords} refreshRecords={refreshRecords} onReview={setSelected} onPractice={setPracticeChoice} navigate={navigate}/>}
-      {['body-language','presentations','listening','conversation-practice','vocal-delivery'].includes(view)&&<CommunicationAcademyView key={view+':'+(status?.user?.id||'guest')} view={view} connected={status?.connected} onPractice={setPracticeChoice} navigate={navigate}/>}
+      {view==='journey'&&<LearningJourneyView key={status?.user?.id||'guest'} connected={status?.connected} records={records} recordsLoading={loadingRecords} refreshRecords={refreshRecords} onReview={setSelected} onPractice={exercise=>launchPracticeMedia(exercise,'video')} navigate={navigate}/>}
+      {['body-language','presentations','listening','conversation-practice','vocal-delivery'].includes(view)&&<CommunicationAcademyView key={view+':'+(status?.user?.id||'guest')} view={view} connected={status?.connected} onPractice={setPracticeChoice} onVideoPractice={exercise=>launchPracticeMedia(exercise,'video')} navigate={navigate}/>}
       {view === 'daily-plan' && <DailyPracticeView key={status?.user?.id || 'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} libraryError={libraryError} refreshRecords={refreshRecords} initialKind={dailyLibraryEntry} navigate={navigate} onPractice={setPracticeChoice}/>}
       {view === 'studio' && (
         <LiveStudio

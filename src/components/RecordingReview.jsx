@@ -62,7 +62,8 @@ function Transcript({ record, onSeek }) {
             <button
               type="button"
               key={segment.id ?? index}
-              onClick={() => onSeek(segment.start)}
+              onClick={() => onSeek?.(segment.start)}
+              disabled={!onSeek}
               className="flex gap-3 text-left p-2 rounded-lg hover:bg-base-200 w-full text-sm"
             >
               <span className="font-mono text-xs text-primary shrink-0 pt-0.5">
@@ -106,6 +107,7 @@ export default function RecordingReview({ record }) {
   const [seekRequest, setSeekRequest] = useState(0);
   const mediaRef = useRef(null);
   const audioOnly = isAudio(record);
+  const textOnly=record.guidedReview===true&&mode==='transcript';
 
   function seek(seconds) {
     if (!Number.isFinite(Number(seconds))) return;
@@ -126,7 +128,7 @@ export default function RecordingReview({ record }) {
         value={mode}
         onChange={setMode}
       />
-      <RecordingMedia
+      {textOnly?<p className="text-xs text-base-content/60">Verbal review: read the transcript independently of playback. Switch to Original to verify a timestamp.</p>:<RecordingMedia
         record={record}
         audioOnly={audioOnly}
         muted={mode === 'muted'}
@@ -138,7 +140,7 @@ export default function RecordingReview({ record }) {
         onMediaElement={(element) => {
           mediaRef.current = element;
         }}
-      />
+      />}
       {mode === 'listen' && (
         <div className="rounded-lg border border-base-300 bg-base-200 p-4 space-y-4">
           <div>
@@ -206,7 +208,7 @@ export default function RecordingReview({ record }) {
       )}
       {mode === 'transcript' && (
         <>
-          <Transcript record={record} onSeek={seek} />
+          <Transcript record={record} onSeek={textOnly?undefined:seek} />
           {seekTo != null && (
             <div className="text-xs text-base-content/60">
               Selected timestamp: {clock(Math.floor(seekTo))}.
