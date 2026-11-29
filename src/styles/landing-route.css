@@ -141,3 +141,20 @@
 .ml-page .ml-ring-detail small{color:var(--muni-accent);font-size:11px}.ml-page .ml-ring-detail h3{font-size:20px;font-weight:600}.ml-page .ml-ring-detail p{font-size:13px;color:var(--muni-muted);line-height:1.5}
 .ml-page .ml-ring-open{min-height:38px}
 @media(max-width:640px){.ml-page .ml-ring-stage{height:235px}.ml-page .ml-ring-detail{gap:8px}}
+
+/* Actual React Bits ring; live DOM demo is separate from the image-only ring. */
+.ml-page .ml-original-carousel{display:grid;gap:8px;min-width:0;width:100%;justify-items:center}
+.ml-page .ml-original-ring{width:100%;height:clamp(170px,32svh,290px);min-height:0}
+.ml-page .ml-ring-selection{width:min(100%,650px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,240px);align-items:center;gap:18px;text-align:left}
+.ml-page .ml-ring-selection h3{font-size:18px;font-weight:600;margin:3px 0}
+.ml-page .ml-ring-selection p{font-size:12px;line-height:1.5;color:var(--muni-muted);margin:0 0 8px}
+.ml-page .ml-ring-selection small,.ml-page .ml-ring-hint{font-size:11px;color:var(--muni-muted)}
+@media(min-width:1000px) and (min-height:650px){
+ .ml-page :is(.ml-overview,.ml-pipeline-section,.ml-transform-section,.ml-feature-row,.ml-faq,.ml-final-call){height:100svh;min-height:0;max-height:100svh;padding-block:90px 20px;overflow-y:auto;overscroll-behavior-y:auto;justify-content:safe center;align-content:safe center}
+ .ml-page .ml-overview{gap:12px}
+ .ml-page .ml-overview .ml-section-intro h2{font-size:clamp(25px,3vw,42px);margin-block:8px}
+ .ml-page .ml-overview .ml-section-intro p{font-size:14px;line-height:1.5}
+ .ml-page .ml-hero{height:100svh;min-height:0;max-height:100svh;overflow-y:auto}
+ .ml-page .ml-faq-items{flex:1 1 auto;min-height:0}
+}
+@media(max-width:639px){.ml-page .ml-ring-selection{grid-template-columns:minmax(0,1fr);text-align:center;gap:8px}.ml-page .ml-ring-selection>.interactive-demo-player{width:min(100%,280px);margin-inline:auto}}
