@@ -7,7 +7,7 @@ export default function SectionHeading({
   descriptionClassName = '', ...props
 }) {
   const HeadingTag = level;
-  return <Tag {...props} className={className}>
+  return <Tag {...props} className={'muni-section-heading '+className}>
     {eyebrow && <div className={eyebrowClassName}>{eyebrow}</div>}
     <HeadingTag id={id} className={titleClassName || undefined}>{title}</HeadingTag>
     {description && <p className={descriptionClassName || undefined}>{description}</p>}
