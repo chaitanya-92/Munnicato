@@ -5,22 +5,9 @@ import {ArrowUpRight,Check,Video,Mic,BookOpen,Volume2} from 'lucide-react';
 import {navigationItem} from '../config/navigation.js';
 import {NAVIGATION_PREVIEWS,PREVIEW_DELAY,previewPosition,hasNavigationPreview} from '../config/navigationPreviews.js';
 import {CONTENT_EASE,PREMIUM_SPRING} from './motion/PremiumMotion.jsx';
+import InteractiveDemoPlayer from './InteractiveDemoPlayer.jsx';
 import '../styles/sidebar-preview.css';
 
-function PreviewSample({sample}){
- const {kind,kicker,headline,detail,example}=sample;
- return <div className={'sidebar-preview-sample preview-'+kind}>
-  <span className="sidebar-preview-kicker">{kicker}</span>
-  {kind==='video'?<div className="sidebar-preview-video"><Video size={22}/><strong>{headline}</strong></div>:
-   kind==='wave'?<><strong>{headline}</strong><div className="sidebar-preview-wave"><Mic size={15}/>{[12,20,9,29,17,35,23,12,28,36,18,10,26,15,21,9].map((height,i)=><i key={i} style={{height}}/>)}</div></>:
-   kind==='chart'?<><strong>{headline}</strong><div className="sidebar-preview-chart">{[22,36,28,46,39,58,49].map((height,i)=><i key={i} style={{height}}/>)}</div></>:
-   kind==='grammar'?<><div className="sidebar-preview-before">{headline}</div><div className="sidebar-preview-correction"><Check size={14}/>{detail}</div></>:
-   kind==='chat'?<><div className="sidebar-preview-bubble">{headline}</div><div className="sidebar-preview-reply">{detail}</div></>:
-   <strong className="sidebar-preview-headline">{headline}{kind==='sound'&&<Volume2 size={16}/>}</strong>}
-  {!['grammar','chat'].includes(kind)&&<div className="sidebar-preview-detail">{kind==='plan'&&<Check size={13}/>} {detail}</div>}
-  <div className="sidebar-preview-example">{example}</div>
- </div>;
-}
 export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFilter,openNodes}){
  const [preview,setPreview]=useState(null);
  const current=useRef(null),candidate=useRef(null),timer=useRef(0),hideTimer=useRef(0);
@@ -76,7 +63,7 @@ export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFi
   transition={reduce?{duration:0}:{...PREMIUM_SPRING,opacity:{duration:.14},scale:{duration:.16}}}
   style={{width:preview.width,height:preview.height}}>
   <motion.div key={preview.id} className="sidebar-preview-content" initial={reduce?false:{opacity:0,y:4}} animate={{opacity:1,y:0}} transition={reduce?{duration:0}:CONTENT_EASE}>
-   <PreviewSample sample={sample}/>
+   <InteractiveDemoPlayer sample={sample}/>
    <div className="sidebar-preview-heading"><Icon size={16}/><strong>{item.label}</strong><ArrowUpRight size={14}/></div>
    <p>{sample.description}</p><small className="sidebar-preview-caption">Feature preview · Example only</small>
   </motion.div>
