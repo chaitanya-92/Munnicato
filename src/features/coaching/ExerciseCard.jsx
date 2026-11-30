@@ -29,7 +29,7 @@ function ExerciseCard({ exercise, reduced, onOpen }) {
       <button
         type="button"
         aria-label={'Explore ' + exercise.label}
-        className="coaching-exercise-open"
+        className="btn btn-outline coaching-exercise-open"
         onClick={() => onOpen(exercise)}
       >
         Explore exercise <ArrowRight size={16} />
