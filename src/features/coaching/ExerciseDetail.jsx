@@ -136,7 +136,7 @@ function ExerciseDetail({ exercise, onClose, onRecord, reduced }) {
               </button>
             </div>
           </div>
-          <button type="button" className="coaching-back-link" onClick={onClose}>
+          <button type="button" className="btn btn-outline coaching-back-link" onClick={onClose}>
             <ArrowLeft size={16} /> Back to training catalog
           </button>
         </div>
