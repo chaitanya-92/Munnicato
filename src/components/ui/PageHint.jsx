@@ -1,7 +1,7 @@
 import React,{useEffect,useState,useRef,useId,createContext,useContext} from 'react';
 import {createPortal} from 'react-dom';
 import {AnimatePresence,motion,useReducedMotion} from 'motion/react';
-import {BookOpen,Headphones,Mic2,Lightbulb,ChevronLeft,ChevronRight,X,CheckCircle2,Pause,Play,Settings2} from 'lucide-react';
+import {BookOpen,Headphones,Mic2,Lightbulb,ChevronLeft,ChevronRight,X,CheckCircle2,Pause,Play} from 'lucide-react';
 import './PageHint.css';
 
 export const QuickGuideContext=createContext({enabled:true,onSettings:null});
@@ -36,6 +36,6 @@ function Guide({id,title,steps,autoOpen,onSettings}){
  <div className="muni-guide-dots">{slides.map((_,i)=><button key={i} type="button" aria-label={'Go to step '+(i+1)} aria-current={i===index?'step':undefined} onClick={()=>move(i)}><span/></button>)}</div>
  <footer className="muni-guide-footer"><button type="button" className="btn btn-ghost btn-sm" onClick={()=>close(true)}>Skip</button><span>{index+1} / {slides.length}</span><button type="button" className="btn btn-outline btn-sm muni-guide-back" aria-label="Previous step" disabled={index===0} onClick={()=>move(index-1)}><ChevronLeft size={15}/></button><button type="button" className="btn btn-primary btn-sm" onClick={()=>index===slides.length-1?close(true):move(index+1)}>{index===slides.length-1?<>Got it <CheckCircle2 size={14}/></>:<>Next <ChevronRight size={14}/></>}</button></footer>
  </motion.section>}</AnimatePresence>
- <div className="muni-guide-trigger-row">{onSettings&&<button type="button" className="muni-guide-settings" aria-label="Quick guide settings" title="Quick guide settings" onClick={onSettings}><Settings2 size={16}/></button>}<button ref={trigger} type="button" className="btn btn-outline btn-sm muni-guide-trigger" aria-expanded={open} onClick={()=>{if(open)close();else{setIndex(0);setPaused(false);setHovered(false);setFocused(false);setOpen(true)}}}><Lightbulb size={15}/> Quick guide</button></div>
+ <div className="muni-guide-trigger-row">{onSettings&&<button type="button" className="muni-guide-settings" aria-label="Turn off Quick guide in settings" title="Turn off Quick guide" onClick={()=>{close();onSettings()}}><X size={15}/><span>Turn off</span></button>}<button ref={trigger} type="button" className="btn btn-outline btn-sm muni-guide-trigger" aria-expanded={open} onClick={()=>{if(open)close();else{setIndex(0);setPaused(false);setHovered(false);setFocused(false);setOpen(true)}}}><Lightbulb size={15}/> Quick guide</button></div>
  </aside>,document.body);
 }
