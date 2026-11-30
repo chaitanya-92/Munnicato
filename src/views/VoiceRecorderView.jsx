@@ -22,7 +22,7 @@ import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import '../styles/studio-clear-flow.css';
-import VoiceStudioHeader from '../features/voice/VoiceStudioHeader.jsx';
+import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader} from '../components/ui/RecordingStudioLayout.jsx';
 import {
   LiveVoiceWave,
   StatusMark,
@@ -203,9 +203,9 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
   };
 
   return (
-    <section className="voice-capsule-page w-full" aria-labelledby="voice-studio-title">
-      <VoiceStudioHeader {...{recording,busy,review,maxSeconds}}/>
-      <div className="voice-studio-column"><div className="voice-capsule-shell">
+    <section className="voice-capsule-page muni-recording-studio w-full" aria-labelledby="voice-studio-title">
+      <StudioHeader id="voice-studio-title" title="Audio Studio" duration={maxSeconds} description={review?'Review your recording before saving.':recording?'Speak naturally. You can stop whenever you are ready.':busy?'Preparing your recording.':'A private five-minute speaking session.'}/>
+      <StudioColumn><StudioPreviewCard className="voice-capsule-shell">
 
         {topicTitle || practice?.prompt ? (
           <div className="voice-capsule-prompt" role="note">
@@ -214,7 +214,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
           </div>
         ) : null}
 
-        <div className="voice-studio-topline"><span><Mic2 size={14}/> {review?"Recorded audio":recording?"Live recording":"Microphone preview"}</span><span className="voice-studio-status" role="status">{busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}</span></div>
+        <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}/>
         <div className="voice-capsule-console" data-phase={phase}>
           <AnimatePresence mode="wait" initial={false}>
             {!review ? (
@@ -445,7 +445,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
             </span>
           </div>
         )}
-      </div></div>
+      </StudioPreviewCard></StudioColumn>
     </section>
   );
 }
