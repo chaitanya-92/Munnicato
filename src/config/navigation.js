@@ -89,17 +89,29 @@ export const NAV_GROUPS = [
 // Keep NAV_ITEMS and NAV_GROUPS stable for the existing dock and consumers.
 // A separate hierarchy describes expandable desktop/mobile navigation.
 const root=(id,children=[],label)=>({id,children,...(label?{label}:{})});
+export const LEARNING_WORKSPACES=[
+ {id:'journey',label:'Learning Dashboard',tabs:[['journey','My learning journey'],['daily-plan','Daily training']]},
+ {id:'coach',label:'Guided Practice',tabs:[['coach','Coaching exercises'],['topics','Speaking topics']]},
+ {id:'pronunciation',label:'Voice & Speech',tabs:[['pronunciation','Pronunciation'],['speech-training','Speech training'],['vocal-delivery','Vocal delivery']]},
+ {id:'questions',label:'Conversation Academy',tabs:[['questions','Better questions'],['conversation-practice','Conversation practice']]},
+ {id:'body-language',label:'Communication & Presence',tabs:[['body-language','Body language'],['presentations','Presentation skills']]},
+ {id:'settings',label:'Settings',tabs:[['settings','Preferences'],['feedback','Feedback']]}
+];
+export function learningWorkspaceFor(route){
+ return LEARNING_WORKSPACES.find(g=>g.tabs.some(([id])=>id===route||id===parentView(route)||(id==='speech-training'&&route.startsWith('speech-'))));
+}
 export const SIDEBAR_GROUPS=[
- {label:'My learning',items:[root('journey'),root('daily-plan')]},
- {label:'Recording & practice',items:[root('studio'),root('voice'),root('topics'),root('coach')]},
- {label:'Vocabulary & language',items:[
-  root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),
-  root('conversation-toolkit',[root('conversation-library'),root('conversation-starters'),root('conversation-connectors'),root('conversation-responses'),root('conversation-natural'),root('conversation-thinking'),root('conversation-professional'),root('conversation-storytelling'),root('conversation-idioms'),root('conversation-phrasal-verbs'),root('conversation-quiz'),root('conversation-alternatives')]),
-  root('grammar',[root('grammar-mistakes')]),root('questions'),root('listening')]},
- {label:'Pronunciation & speech',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')])]},
- {label:'Communication skills',items:[root('body-language'),root('presentations'),root('conversation-practice'),root('vocal-delivery')]},
+ {label:'My learning',items:[root('journey',[root('daily-plan')],'Learning Dashboard')]},
+ {label:'Recording & practice',items:[root('studio'),root('voice'),root('coach',[root('topics')],'Guided Practice')]},
+ {label:'Learning academy',items:[
+  root('vocabulary',[root('vocabulary-library'),root('word-combinations'),root('conversation-toolkit'),root('conversation-library'),root('conversation-quiz'),root('conversation-alternatives')],'Vocabulary & Expressions'),
+  root('grammar',[root('grammar-mistakes')]),
+  root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror'),root('speech-training'),root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor'),root('vocal-delivery')],'Voice & Speech'),
+  root('questions',[root('conversation-practice')],'Conversation Academy'),
+  root('listening'),
+  root('body-language',[root('presentations')],'Communication & Presence')]},
  {label:'Your activity',items:[root('insights'),root('recordings'),root('audio-recordings')]},
- {label:'Account',items:[root('feedback'),root('settings')]}
+ {label:'Account',items:[root('settings',[root('feedback')])]}
 ];
 export function navigationItem(id){
  const main=NAV_ITEMS.find(x=>x.id===id);if(main)return main;
@@ -112,9 +124,9 @@ export function filterSidebar(query){
  const terms=String(query||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
  if(!terms.length)return SIDEBAR_GROUPS;
  function match(node,group,ancestor=''){
-  const item=navigationItem(node.id),haystack=[group,ancestor,item.label,item.description].join(' ').toLowerCase();
+  const item=navigationItem(node.id),haystack=[group,ancestor,node.label,item.label,item.description].join(' ').toLowerCase();
   if(terms.every(term=>haystack.includes(term)))return node;
-  const children=node.children.map(child=>match(child,group,ancestor+' '+item.label)).filter(Boolean);
+  const children=node.children.map(child=>match(child,group,ancestor+' '+(node.label||item.label))).filter(Boolean);
   return children.length?{...node,children}:null;
  }
  return SIDEBAR_GROUPS.map(group=>({...group,items:group.items.map(node=>match(node,group.label)).filter(Boolean)})).filter(group=>group.items.length);
