@@ -1,5 +1,4 @@
 import LandingShell from '../landing/LandingShell.jsx';
-import ProductLoader from '../ui/ProductLoader.jsx';
 import React from 'react';
 import { isView } from '../../config/navigation.js';
 const LandingPage = React.lazy(() => import('../../views/LandingPage.jsx'));
@@ -8,9 +7,7 @@ export default function PublicLanding({ status, navigate }) {
   return (
     <LandingShell>
       <React.Suspense
-        fallback={
-          <ProductLoader variant="screen" label="Preparing Munnicato" />
-        }
+        fallback={null}
       >
         <LandingPage
           connected={Boolean(status?.connected)}
