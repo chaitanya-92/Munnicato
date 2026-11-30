@@ -1,4 +1,4 @@
-import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader} from '../components/ui/RecordingStudioLayout.jsx';
+import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress} from '../components/ui/RecordingStudioLayout.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
@@ -142,7 +142,7 @@ export default function StudioView({
             <div
               ref={previewRef}
               className={
-                'studio-preview relative mx-auto flex w-full items-center justify-center overflow-hidden' +
+                'muni-studio-surface studio-preview relative mx-auto flex w-full items-center justify-center overflow-hidden' +
                 (isLive ? ' is-recording' : '') +
                 (!hasCamera && !inReview && phase !== 'processing' ? ' is-camera-off' : '')
               }
@@ -254,19 +254,7 @@ export default function StudioView({
               )}
             </div>
 
-            <div
-              className="studio-record-progress"
-              role="progressbar"
-              aria-label="Session duration"
-              aria-valuemin={0}
-              aria-valuemax={duration}
-              aria-valuenow={Math.min(seconds, duration)}
-            >
-              <motion.span
-                animate={{ width: Math.min(100, (seconds / Math.max(duration, 1)) * 100) + '%' }}
-                transition={{ duration: reduced ? 0 : 0.22 }}
-              />
-            </div>
+            <StudioProgress value={seconds} max={duration}/>
           </StudioPreviewCard>
 
           {inReview && status?.connected && (
