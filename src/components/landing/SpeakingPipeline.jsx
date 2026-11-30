@@ -1,4 +1,5 @@
 import { SectionIntro, useReveal } from './LandingSections.jsx';
+import {ScaleReveal} from './LandingMotion.jsx';
 import { Panel, PanelRow, PanelLabel } from '../ui/Panel.jsx';
 import { SPEAKING_PIPELINE_NODES as nodes, SPEAKING_PIPELINE_PATHS as paths } from '../../config/speakingPipeline.js';
 import React, { useRef, useState } from 'react';
@@ -30,12 +31,12 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
       ref={ref}
     >
       <div className="ml-pipeline-inner">
-        <motion.div {...reveal}>
+        <div>
           <SectionIntro className="ml-pipeline-intro" id="ml-pipeline-heading" overline="THE MUNNICATO WORKFLOW" icon={GitBranch}
             title={<>Small steps. <em>A stronger voice.</em></>}
             text="Watch your practice turn into progress. Select any stage to see how the journey works."/>
-        </motion.div>
-        <Panel
+        </div>
+        <ScaleReveal delay={.22}><Panel
           className={'ml-pipeline-surface' + (visible && !reduced ? ' ml-pipeline-running' : '')}
         >
           <PanelRow part="header" className="ml-pipeline-topline">
@@ -87,7 +88,7 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
                 viewport={{ once: true, amount: 0.25 }}
                 transition={{
                   duration: reduced ? 0 : 0.46,
-                  delay: reduced ? 0 : 0.1 + index * 0.1,
+                  delay: reduced ? 0 : 0.28 + index * 0.085,
                 }}
                 whileHover={reduced ? undefined : { y: -5, transition: { duration: 0.18 } }}
                 whileTap={reduced ? undefined : { scale: 0.985 }}
@@ -149,7 +150,7 @@ export default function SpeakingPipeline({ onOpenWorkspace }) {
               <RotateCcw size={15} aria-hidden="true" /> Repeat at your own pace
             </span>
           </PanelRow>
-        </Panel>
+        </Panel></ScaleReveal>
       </div>
     </section>
   );
