@@ -17,7 +17,7 @@ import useToastTimeout from './hooks/useToastTimeout.js';
 import { AUTH_ERRORS } from './config/authErrors.js';
 import { request } from './lib/api.js';
 import Header from './components/Header.jsx';
-import { PracticeAssistantTrigger } from './components/PracticeAssistantTrigger.jsx';
+import { QuickGuideContext } from './components/ui/PageHint.jsx';
 import { MobileProductOverview } from './components/MobileProductOverview.jsx';
 const PracticeWithAI = React.lazy(() => import('./components/PracticeWithAI.jsx'));
 const WorkspaceSpotlightTour = React.lazy(() => import('./components/WorkspaceSpotlightTour.jsx'));
@@ -72,9 +72,8 @@ export default function App() {
     setMotionIntensity,
   });
   const [assistantOpen,setAssistantOpen] = useState(false);
-  const [assistantWidgetEnabled,setAssistantWidgetEnabled]=useState(()=>{try{return localStorage.getItem('munnicato-ai-widget')!=='off'}catch{return true}});
-  function updateAssistantWidget(enabled){setAssistantWidgetEnabled(enabled);try{localStorage.setItem('munnicato-ai-widget',enabled?'on':'off')}catch{}}
-  function dismissAssistantWidget(){updateAssistantWidget(false);setError('');setMessage('Practice with AI hidden. You can turn it back on in Settings → Practice preferences.');}
+  const [quickGuideEnabled,setQuickGuideEnabled]=useState(()=>{try{return localStorage.getItem('munnicato-quick-guide')!=='off'}catch{return true}});
+  function updateQuickGuide(enabled){setQuickGuideEnabled(enabled);try{localStorage.setItem('munnicato-quick-guide',enabled?'on':'off')}catch{}}
   const [tourOpen,setTourOpen] = useState(false);
   const [tourStep,setTourStep] = useState(0);
   const [routeRecoveryVersion,setRouteRecoveryVersion]=useState(0);
@@ -440,6 +439,7 @@ export default function App() {
             intensity={motionIntensity}
             disabled={tourOpen || practiceBlocked || ['studio','voice','pronunciation','recordings','audio-recordings'].includes(parentView(view))}
           >
+            <QuickGuideContext.Provider value={{enabled:quickGuideEnabled,onSettings:()=>{if(navigate("settings")!==false)setSettingsShortcut({category:"practice"});}}}>
             <WorkspaceRoutes
               navigation={{ view, navigate, logout, dailyLibraryEntry, openLearningLibrary:kind=>{if(navigate('daily-plan')!==false)setDailyLibraryEntry(kind);} }}
               session={{
@@ -504,8 +504,8 @@ export default function App() {
                 tooltipEnabled,
                 browserPrefsDirty,
                 setTooltipDraft,
-                assistantWidgetEnabled,
-                updateAssistantWidget,
+                quickGuideEnabled,
+                updateQuickGuide,
                 settingsShortcut,
                 setSettingsShortcut,
                 focusTooltipSettings,
@@ -538,11 +538,11 @@ export default function App() {
                 confirmDelete,
               }}
             />
+            </QuickGuideContext.Provider>
           </WorkspaceEntrance>
         </React.Suspense>
         </WorkspaceRouteBoundary>
       </main>
-      {assistantWidgetEnabled && !practiceBlocked && phase!=='ready' && view!=='studio' && !assistantOpen && <PracticeAssistantTrigger onClick={()=>setAssistantOpen(true)} onDismiss={dismissAssistantWidget}/>}
       <React.Suspense fallback={null}>
         {assistantOpen && !practiceBlocked && <PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
         {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
