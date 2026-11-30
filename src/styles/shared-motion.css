@@ -124,3 +124,8 @@
   outline: 2px solid var(--muni-focus);
   outline-offset: 2px;
 }
+
+.muni-workspace-progress{height:7px;background:var(--muni-surface-secondary);border-radius:999px;overflow:hidden}
+.muni-workspace-progress>span{display:block;height:100%;width:100%;background:var(--muni-accent);transform-origin:left;border-radius:inherit}
+.workspace-page-frame :where(.btn,.muni-select-trigger,.muni-search-field,.input,.textarea,.select){transition:background-color var(--muni-motion-duration),border-color var(--muni-motion-duration),color var(--muni-motion-duration)}
+@media(prefers-reduced-motion:reduce){.workspace-page-frame :where(.btn,.muni-select-trigger,.muni-search-field,.input,.textarea,.select){transition:none}}
