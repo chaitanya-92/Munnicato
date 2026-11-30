@@ -202,16 +202,16 @@
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-option {
   color: var(--muni-text) !important;
-  background: transparent !important;
+  background: var(--muni-hover-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-option:is(:hover, :focus-visible),
 .workspace-shell[data-theme='munnicato-light'] .device-picker-option:is(:hover, :focus-visible) {
   color: var(--muni-accent) !important;
-  background: var(--muni-selected) !important;
+  background: var(--muni-hover-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .daisy-select-option.is-selected {
   color: var(--muni-accent) !important;
-  background: var(--muni-surface) !important;
+  background: var(--muni-interaction-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light']
   :where(.badge-ghost, .badge-outline):not(.badge-success) {
@@ -221,17 +221,17 @@
 }
 .workspace-shell[data-theme='munnicato-light']
   .recording-library-tab:is(:hover, :focus-visible):not(.is-active) {
-  background: var(--muni-surface) !important;
+  background: var(--muni-hover-surface) !important;
   color: var(--muni-accent) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .settings-toggle-row:hover:not(.is-disabled),
 .workspace-shell[data-theme='munnicato-light'] .settings-style-choice:hover {
   border-color: var(--muni-accent) !important;
-  background: var(--muni-surface) !important;
+  background: var(--muni-hover-surface) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-stack-card:hover,
 .workspace-shell[data-theme='munnicato-light'] .topics-browse-card:hover {
-  background: var(--muni-surface) !important;
+  background: var(--muni-hover-surface) !important;
   border-color: var(--muni-accent) !important;
 }
 .workspace-shell[data-theme='munnicato-light'] .vocabulary-example {
@@ -320,3 +320,22 @@ body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
 }
 .workspace-shell .btn.btn-ghost.muni-text-action:not(:disabled){--border:1px;border:1px solid transparent!important;background:transparent!important;box-shadow:none!important;color:var(--muni-accent)!important}
 .workspace-shell .btn.btn-ghost.muni-text-action:hover:not(:disabled){background:var(--muni-hover-surface)!important}
+
+/* Canonical interaction states. Animated items paint only their indicator, never a second background. */
+.workspace-shell :is(.tab,.nav-link,.device-picker-option,.crop-picker-option,.daisy-select-option,.recording-library-tab,.settings-style-choice,.theme-choice,.topics-browse-card,.grammar-queue-item,.grammar-option,.academy-choice,.pron-sound-row,.pron-stage,.atlas-saved-filter,.voice-library-row,.video-filter-card):not(.motion-pill-item):not(.motion-card-option):not(:disabled):not([aria-disabled="true"]):hover:not(:is(.is-active,.is-current,.is-selected,.active,.tab-active,[aria-selected="true"],[aria-pressed="true"],[aria-current="page"])) {
+ background:var(--muni-hover-surface)!important;
+}
+.workspace-shell :is(.tab,.nav-link,.device-picker-option,.crop-picker-option,.daisy-select-option,.recording-library-tab,.settings-style-choice,.theme-choice,.topics-browse-card,.grammar-queue-item,.grammar-option,.academy-choice,.pron-sound-row,.pron-stage,.atlas-saved-filter,.voice-library-row,.video-filter-card):not(.motion-pill-item):not(.motion-card-option):is(.is-active,.is-current,.is-selected,.active,.tab-active,[aria-selected="true"],[aria-pressed="true"],[aria-current="page"]) {
+ background:var(--muni-interaction-surface)!important;
+}
+.workspace-shell :is(.motion-pill-item,.motion-card-option):is(:hover,.is-current,.is-active,.is-selected,[aria-selected="true"],[aria-pressed="true"]){background:transparent!important}
+.workspace-shell :is(.motion-pill-item,.motion-card-option)>.motion-pill-hover:not(.video-filter-moving):not(.vocabulary-moving-outline),
+.muni-modal-layer .motion-pill-item>.motion-pill-hover {
+ background:var(--muni-hover-surface)!important;border-color:var(--muni-hover-border)!important;
+}
+.workspace-shell :is(.motion-pill-item,.motion-card-option)>.motion-pill-active:not(.video-filter-moving):not(.vocabulary-moving-outline),
+.muni-modal-layer .motion-pill-item>.motion-pill-active {
+ background:var(--muni-interaction-surface)!important;border-color:var(--muni-interaction-border)!important;
+}
+.muni-select-list .muni-popover-option>.motion-pill-hover{background:var(--muni-hover-surface);border-color:var(--muni-hover-border)}
+.muni-select-list .muni-popover-option>.motion-pill-active{background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border)}
