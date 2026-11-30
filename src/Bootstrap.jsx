@@ -12,7 +12,7 @@ const Landing = lazy(loadLanding);
 const Workspace = lazy(() => import('./App.jsx'));
 const initialHash = () => window.location.hash.slice(1);
 const initialMode = () =>
-  initialHash() === 'welcome'
+  (!initialHash() || initialHash() === 'welcome')
     ? 'public'
     : import.meta.env.PROD && !initialHash()
       ? 'checking'
@@ -72,7 +72,7 @@ export default function Bootstrap() {
   const openWorkspace = useCallback(() => open('studio'), [open]);
   const openVoice = useCallback(() => open('voice'), [open]);
   return (
-    <Suspense fallback={mode === 'workspace' ? <StartupFallback /> : <LandingShell><StartupFallback /></LandingShell>}>
+    <Suspense fallback={mode === 'workspace' ? <StartupFallback /> : null}>
       {mode === 'workspace' ? (
         <Workspace />
       ) : mode === 'checking' ? (
