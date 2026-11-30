@@ -104,7 +104,7 @@ export const SIDEBAR_GROUPS=[
  {label:'My learning',items:[root('journey',[root('daily-plan')],'Learning Dashboard')]},
  {label:'Recording & practice',items:[root('studio'),root('voice'),root('coach',[root('topics')],'Guided Practice')]},
  {label:'Learning academy',items:[
-  root('vocabulary',[root('vocabulary-library'),root('word-combinations'),root('conversation-toolkit'),root('conversation-library'),root('conversation-quiz'),root('conversation-alternatives')],'Vocabulary & Expressions'),
+  root('vocabulary',[root('vocabulary-library'),root('word-combinations'),root('conversation-toolkit'),root('conversation-library'),root('conversation-starters'),root('conversation-connectors'),root('conversation-responses'),root('conversation-natural'),root('conversation-thinking'),root('conversation-professional'),root('conversation-storytelling'),root('conversation-idioms'),root('conversation-phrasal-verbs'),root('conversation-quiz'),root('conversation-alternatives')],'Vocabulary & Expressions'),
   root('grammar',[root('grammar-mistakes')]),
   root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror'),root('speech-training'),root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor'),root('vocal-delivery')],'Voice & Speech'),
   root('questions',[root('conversation-practice')],'Conversation Academy'),
