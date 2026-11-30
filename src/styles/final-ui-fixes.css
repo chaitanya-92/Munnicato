@@ -339,3 +339,24 @@ body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
 }
 .muni-select-list .muni-popover-option>.motion-pill-hover{background:var(--muni-hover-surface);border-color:var(--muni-hover-border)}
 .muni-select-list .muni-popover-option>.motion-pill-active{background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border)}
+
+/* Workspace action contract: filled primary or outlined secondary.
+   Navigation, segmented selections, icon-only utilities and destructive actions retain their semantics. */
+:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn:not(.motion-pill-item,.motion-card-option,.profile-trigger,.btn-circle,.btn-square,.btn-error,.delete-confirm-action,[role="tab"],[role="switch"],[aria-pressed],[aria-haspopup]):not(.btn-primary) {
+ background:var(--muni-surface)!important;color:var(--muni-accent)!important;
+ border:1px solid var(--muni-accent)!important;box-shadow:none!important;
+}
+:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn:not(.motion-pill-item,.motion-card-option,.profile-trigger,.btn-circle,.btn-square,.btn-error,.delete-confirm-action,[role="tab"],[role="switch"],[aria-pressed],[aria-haspopup]):not(.btn-primary):is(:hover,:focus-visible):not(:disabled):not([aria-disabled="true"]) {
+ background:var(--muni-hover-surface)!important;color:var(--muni-accent)!important;border-color:var(--muni-accent)!important;
+}
+:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn.btn-primary:not(.motion-pill-item,.motion-card-option,[role="tab"],[aria-pressed],.btn-error,.delete-confirm-action) {
+ background:var(--muni-accent)!important;color:var(--muni-on-accent)!important;border:1px solid var(--muni-accent)!important;box-shadow:none!important;
+}
+:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn.btn-primary:not(.motion-pill-item,.motion-card-option,[role="tab"],[aria-pressed],.btn-error,.delete-confirm-action):hover:not(:disabled):not([aria-disabled="true"]) {
+ background:var(--muni-hover)!important;border-color:var(--muni-hover)!important;
+}
+:is(.workspace-shell,.muni-modal-layer) .btn:focus-visible{outline:2px solid var(--muni-accent);outline-offset:2px}
+:is(.workspace-shell,.muni-modal-layer) .btn:is(:disabled,[aria-disabled="true"]){opacity:.5;cursor:not-allowed}
+@media(prefers-reduced-motion:no-preference){
+ :is(.workspace-shell,.muni-modal-layer) .btn:not(.motion-pill-item,.motion-card-option){transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}
+}
