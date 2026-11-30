@@ -924,3 +924,16 @@ body:has(.muni-modal-layer) #home {
 .transcript-corrections article { border:1px solid var(--color-base-300); border-radius:8px; padding:9px; }
 .transcript-corrections p + p { margin-top:4px; }
 @media(max-width:420px){.transcript-feedback-metrics {grid-template-columns:1fr;}}
+
+/* One stable control region for audio and video recording libraries. */
+.workspace-shell .recordings-page .recording-shared-heading{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.workspace-shell .recordings-page .recording-shared-heading>.mb-4{margin:0;min-width:0}
+.workspace-shell .recordings-page .recording-library-tabbar{margin:0 0 16px}
+.workspace-shell .recordings-page .recording-shared-stats{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:0;min-height:38px}
+.workspace-shell .recordings-page .recording-shared-stats>span{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--muni-border);border-radius:8px;padding:8px 12px;font-size:12px;min-height:38px}
+.workspace-shell .recordings-page .recording-shared-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) minmax(120px,210px) minmax(120px,210px) auto auto;align-items:end;gap:12px;margin:0 0 14px}
+.workspace-shell .recordings-page .recording-shared-toolbar>*{min-width:0}
+.workspace-shell .recordings-page .recording-shared-toolbar .btn{min-height:36px;align-self:end}
+.workspace-shell .recordings-page .voice-library{margin:0;padding-top:0}
+@media(max-width:900px){.workspace-shell .recordings-page .recording-shared-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.workspace-shell .recordings-page .recording-shared-toolbar>*:first-child{grid-column:1/-1}}
+@media(max-width:480px){.workspace-shell .recordings-page .recording-shared-stats{gap:6px}.workspace-shell .recordings-page .recording-shared-stats>span{padding:6px 8px;font-size:11px}}
