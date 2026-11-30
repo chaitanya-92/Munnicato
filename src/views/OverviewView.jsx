@@ -3,8 +3,7 @@ import {ArrowRight,Video,Mic,BookOpen,Lightbulb,Clock,Library,CalendarCheck} fro
 import {Panel} from '../components/ui/Panel.jsx';
 import {WorkspacePage,WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
-import {videoProgress} from '../config/dailyPractice.js';
-import {grammarSummary} from '../config/grammar.js';
+import {dailyRoutine} from '../config/dailyRoutine.js';
 import {request} from '../lib/api.js';
 import '../styles/overview.css';
 
@@ -21,10 +20,8 @@ function useJourneySummary(connected){
 export default function OverviewView({connected,records=[],loadingRecords,libraryError,refreshRecords,navigate}){
  const plan=useDailyPractice(connected),journey=useJourneySummary(connected);
  const {date,goals,progress}=plan;
- const video=videoProgress(records,date),grammar=grammarSummary(date,goals.grammar,progress.grammarAnswers);
- const tasks=[['Warm up','pronunciation-gym',progress.mouthMinutes,goals.mouthMinutes],['Learn vocabulary','vocabulary',progress.words.length,goals.words],['Practice grammar','grammar',grammar.completed,goals.grammar],['Practice phrases','conversation-toolkit',progress.phrases.length,goals.phrases],['Ask better questions','questions',progress.questions.length,goals.questions],['Record a video','studio',video.complete,goals.videos]];
+ const {tasks,video,completed,next}=dailyRoutine({date,goals,progress,records,recordingsAvailable:!loadingRecords&&!libraryError});
  const ready=connected&&!plan.loading&&!plan.error&&!loadingRecords&&!libraryError;
- const completed=tasks.filter(t=>t[2]>=t[3]).length,next=tasks.find(t=>t[2]<t[3]);
  const day=journey.data?.day;
  const firstTask=day&&['record','review','articulation','language','listening','skill','retry'].find(key=>!day.progress?.[key]?.done);
  const journeyLabels={record:'Record a baseline',review:'Review your recording',articulation:'Practice articulation',language:'Build language skills',listening:'Practice listening',skill:'Train a communication skill',retry:'Record a corrective take'};
@@ -40,8 +37,8 @@ export default function OverviewView({connected,records=[],loadingRecords,librar
  <div className="overview-heading"><div><h2>Daily practice</h2><p>Independent daily targets · {date}</p></div><button className="btn btn-outline" onClick={()=>navigate('daily-plan')}>Open daily practice <ArrowRight size={15}/></button></div>
  {plan.error?<p role="alert">{plan.error} <button className="btn btn-outline btn-sm" onClick={plan.retry}>Retry</button></p>:!connected?<p>Connect your account to view daily progress.</p>:plan.loading||loadingRecords?<p role="status">Loading daily progress…</p>:libraryError?<p role="alert">Recording progress is unavailable. <button className="btn btn-outline btn-sm" onClick={refreshRecords}>Retry</button></p>:<>
  <div className="overview-progress"><strong>{completed} of 6 daily goals completed</strong><progress className="progress progress-primary" max={6} value={completed} aria-label="Daily goals completed"/></div>
- <div className="overview-goals">{tasks.map(([label,route,count,target])=><div key={route}><span>{label}</span><strong>{count} / {target}</strong></div>)}</div>
- {ready&&next&&<button className="btn btn-primary btn-sm" onClick={()=>navigate(next[1])}>Next: {next[0]}<ArrowRight size={14}/></button>}
+ <div className="overview-goals">{tasks.map(({label,route,count,target})=><div key={route}><span>{label}</span><strong>{count} / {target}</strong></div>)}</div>
+ {ready&&next&&<button className="btn btn-primary btn-sm" onClick={()=>navigate(next.route)}>Next: {next.label}<ArrowRight size={14}/></button>}
  {ready&&!next&&<p>All daily targets are complete.</p>}
  </>}
  </Panel>

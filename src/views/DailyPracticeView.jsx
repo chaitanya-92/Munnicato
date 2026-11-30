@@ -5,8 +5,8 @@ import WordDetails from '../features/vocabulary/WordDetails.jsx';
 import PageHint from '../components/ui/PageHint.jsx';
 import SelectControl from '../components/ui/SelectControl.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
-import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection,videoProgress } from '../config/dailyPractice.js';
-import {grammarSummary} from '../config/grammar.js';
+import { DEFAULT_GOALS,GOAL_LIMITS,dailySelection } from '../config/dailyPractice.js';
+import {dailyRoutine} from '../config/dailyRoutine.js';
 import { VOCABULARY_LIBRARY,vocabularyForDay } from '../config/vocabularyLibrary.js';
 import questions from '../data/conversation-questions.json';
 import {CONVERSATION_EXPRESSIONS as phrases,dailyExpressions} from '../config/conversationToolkit.js';
@@ -22,8 +22,8 @@ function GoalsDialog({goals,saving,onClose,onSave}){
  {Object.entries(GOAL_LIMITS).map(([key,[min,max]])=><label key={key} className="daily-goal-field"><span>{GOAL_LABELS[key]}</span><input type="number" className="input input-bordered" min={min} max={max} value={draft[key]} onChange={e=>setDraft(old=>({...old,[key]:e.target.value===''?'':Number(e.target.value)}))}/></label>)}
  <footer><button className="btn btn-ghost" disabled={saving} onClick={()=>setDraft({...DEFAULT_GOALS})}>Restore defaults</button><button className="btn btn-primary" disabled={saving||Object.entries(GOAL_LIMITS).some(([k,[min,max]])=>!Number.isInteger(draft[k])||draft[k]<min||draft[k]>max)} onClick={async()=>{if(await onSave(draft))onClose();}}>{saving?'Saving…':'Save goals'}</button></footer><button className="btn btn-ghost btn-sm" disabled={saving} onClick={onClose}>Cancel</button></AppModal>;
 }
-function ProgressCard({icon:Icon,label,value,target,detail,onClick,action}){
- return <article className="daily-progress-card"><div><Icon size={19}/><span>{label}</span></div><strong>{value}<small> / {target}</small></strong><progress className="progress progress-primary" max={target} value={typeof value==='number'?Math.min(value,target):0} aria-label={label+' progress'}/><p>{detail}</p>{action&&<button className="btn btn-outline btn-sm" onClick={onClick}>{action}<ArrowRight size={14}/></button>}</article>;
+function ProgressCard({step,icon:Icon,label,value,target,detail,onClick,action}){
+ return <article className="daily-progress-card"><div><span className="daily-step-number">{step}</span><Icon size={19}/><span>{label}</span></div><strong>{value}<small> / {target}</small></strong><progress className="progress progress-primary" max={target} value={typeof value==='number'?Math.min(value,target):0} aria-label={label+' progress'}/><p>{detail}</p>{action&&<button className="btn btn-outline btn-sm" onClick={onClick}>{action}<ArrowRight size={14}/></button>}</article>;
 }
 function speak(text){if(typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replaceAll('…',''));u.lang='en';window.speechSynthesis.speak(u);}}
 function LearningList({kind,items,progress,mark,saving,onPractice}){
@@ -34,7 +34,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const {date,goals,progress,loading,saving,error,mark}=plan;
  const [tab,setTab]=useState(initialKind?'library':'today'),[kind,setKind]=useState(initialKind&&LIBRARY[initialKind]?initialKind:'questions'),[query,setQuery]=useState(''),[category,setCategory]=useState('all'),[page,setPage]=useState(0),[edit,setEdit]=useState(false);
  const deferred=useDeferredValue(query.trim().toLowerCase());
- const video=videoProgress(records,date);
+
  const categories=useMemo(()=>[...new Set(LIBRARY[kind].map(item=>item.category))],[kind]);
  const matches=useMemo(()=>LIBRARY[kind].filter(item=>(category==='all'||item.category===category)&&(item.text+' '+item.category+' '+(item.example||'')).toLowerCase().includes(deferred)),[kind,category,deferred]);
  const index=Math.min(page,Math.max(0,Math.ceil(matches.length/20)-1));
@@ -43,22 +43,23 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const chooseKind=value=>{setKind(value);setQuery('');setCategory('all');setPage(0);};
  const chooseLearning=value=>{chooseKind(value);setTab('today');document.getElementById('daily-learning-content')?.scrollIntoView({block:'start'});};
  const ready=connected&&!loading&&!saving;
- const grammar=grammarSummary(date,goals.grammar,progress.grammarAnswers);
- const completed=[!loadingRecords&&!libraryError&&video.complete>=goals.videos,progress.questions.length>=goals.questions,progress.words.length>=goals.words,progress.phrases.length>=goals.phrases,progress.mouthMinutes>=goals.mouthMinutes,grammar.completed>=goals.grammar].filter(Boolean).length;
+ const {video,grammar,completed,next}=dailyRoutine({date,goals,progress,records,recordingsAvailable:!loadingRecords&&!libraryError});
+ const startNext=()=>{if(!next)return;if(['words','questions','phrases'].includes(next.id))chooseLearning(next.id);else navigate(next.route);};
  return <section className="daily-practice-page" aria-label="Daily practice plan">
  <header className="daily-practice-heading"><div><span>YOUR DAILY COMMUNICATION ROUTINE</span><h1>Daily Practice</h1><p>{date} · Small, consistent steps toward clearer speech.</p></div><button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button></header>
- <div className="daily-journey-link"><button type="button" className="btn btn-primary btn-sm" onClick={()=>navigate('journey')}>Open personalized learning journey →</button><p>Follow a structured plan based on your level, or use these independent daily targets.</p></div>
+ <div className="daily-journey-link"><button type="button" className="btn btn-outline btn-sm" onClick={()=>navigate('journey')}>Open personalized learning journey →</button><p>Your learning journey is the guided program. Use these daily targets for extra practice at your own pace.</p></div>
  <PageHint id="daily-plan" title="How to use your daily plan" steps={['Set your daily targets','Complete the suggested speaking and learning tasks','Track your progress as you save recordings or mark learning complete']}/>
  {error&&<div role="alert" className="alert alert-warning"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
  {libraryError&&<div role="alert" className="alert alert-warning"><span>Recording progress could not be refreshed.</span><button className="btn btn-outline btn-sm" onClick={refreshRecords}>Retry recordings</button></div>}
+ {ready&&!error&&!loadingRecords&&!libraryError&&<div className="daily-next-task"><div><h2>{next?'Next suggested activity':'Daily goals complete'}</h2><p>{next?next.label+' · '+next.count+' of '+next.target+' completed':'You have completed all six daily targets.'}</p></div>{next&&<button className="btn btn-primary" onClick={startNext}>Continue practice <ArrowRight size={16}/></button>}</div>}
  {!loading&&<div className="daily-overall"><strong>{completed} of 6 daily goals completed</strong><progress className="progress progress-primary" max={6} value={completed} aria-label="Daily goals completed"/></div>}
  {loading?<p role="status">Loading daily progress…</p>:<div className="daily-progress-grid">
- <ProgressCard icon={Video} label="Five-minute videos" value={loadingRecords?'…':libraryError?'—':video.complete} target={goals.videos} detail={loadingRecords?'Loading saved recordings…':libraryError?'Recording count unavailable':Math.floor(video.seconds/60)+' min recorded · '+video.total+' videos saved'} action="Record video" onClick={()=>navigate('studio')}/>
- <ProgressCard icon={MessageCircleQuestion} label="Questions" value={progress.questions.length} target={goals.questions} detail="Read aloud and practice asking." action="Start questions" onClick={()=>chooseLearning('questions')}/>
- <ProgressCard icon={BookOpen} label="Vocabulary" value={progress.words.length} target={goals.words} detail="Understand, say and use new words." action="Start vocabulary" onClick={()=>chooseLearning('words')}/>
- <ProgressCard icon={Quote} label="Conversation phrases" value={progress.phrases.length} target={goals.phrases} detail="Start, connect and respond naturally." action="Practice phrases" onClick={()=>chooseLearning('phrases')}/>
- <ProgressCard icon={SpellCheck} label="Grammar" value={grammar.completed} target={goals.grammar} detail={grammar.correct+' correct on first attempt · learn from mistakes'} action="Practice grammar" onClick={()=>navigate('grammar')}/>
- <ProgressCard icon={AudioLines} label="Mouth gym" value={progress.mouthMinutes} target={goals.mouthMinutes} detail="Guided training and manually logged minutes" action="Open pronunciation" onClick={()=>navigate('pronunciation')}/>
+ <ProgressCard step={1} icon={AudioLines} label="Mouth gym" value={progress.mouthMinutes} target={goals.mouthMinutes} detail="Guided training and manually logged minutes" action="Open pronunciation" onClick={()=>navigate('pronunciation-gym')}/>
+ <ProgressCard step={2} icon={BookOpen} label="Vocabulary" value={progress.words.length} target={goals.words} detail="Understand, say and use new words." action="Start vocabulary" onClick={()=>chooseLearning('words')}/>
+ <ProgressCard step={3} icon={SpellCheck} label="Grammar" value={grammar.completed} target={goals.grammar} detail={grammar.correct+' correct on first attempt · learn from mistakes'} action="Practice grammar" onClick={()=>navigate('grammar')}/>
+ <ProgressCard step={4} icon={Quote} label="Conversation phrases" value={progress.phrases.length} target={goals.phrases} detail="Start, connect and respond naturally." action="Practice phrases" onClick={()=>chooseLearning('phrases')}/>
+ <ProgressCard step={5} icon={MessageCircleQuestion} label="Questions" value={progress.questions.length} target={goals.questions} detail="Read aloud and practice asking." action="Start questions" onClick={()=>chooseLearning('questions')}/>
+ <ProgressCard step={6} icon={Video} label="Five-minute videos" value={loadingRecords?'…':libraryError?'—':video.complete} target={goals.videos} detail={loadingRecords?'Loading saved recordings…':libraryError?'Recording count unavailable':Math.floor(video.seconds/60)+' min recorded · '+video.total+' videos saved'} action="Record video" onClick={()=>navigate('studio')}/>
  </div>}
  <section className="daily-mouth-log"><div><h2>Mouth movement &amp; vocal projection</h2><p>Practice clear articulation at a comfortable volume. Guided routine stages log minutes automatically when you confirm completion. Only manually log additional practice.</p></div><div className="daily-mouth-actions"><button className="btn btn-outline btn-sm" disabled={!ready} onClick={()=>plan.setMouth(Math.min(120,progress.mouthMinutes+5))}>Log 5 min</button><button className="btn btn-outline btn-sm" disabled={!ready} onClick={()=>plan.setMouth(Math.min(120,progress.mouthMinutes+10))}>Log 10 min</button><button className="btn btn-ghost btn-sm" disabled={!ready||!progress.mouthMinutes} onClick={()=>plan.setMouth(0)}>Reset log</button></div></section>
  <section id="daily-learning-content" className="daily-learning-panel">
