@@ -45,28 +45,6 @@ export default function RecordingsView({
   const [feedback, setFeedback] = React.useState('all');
   const displayed = React.useMemo(() => sortRecordings(filteredRecords.filter(r => feedback === 'all' || (feedback === 'available' ? totalScore(r.analysis) != null : totalScore(r.analysis) == null)),sort),[filteredRecords,sort,feedback]);
   const audioPage = mediaType === 'audio';
-  if (audioPage)
-    return (
-      <VoiceLibrary
-        {...{
-          records,
-          filteredRecords,
-          search,
-          setSearch,
-          visibleCount,
-          setVisibleCount,
-          status,
-          load,
-          loadingRecords,
-          setSelected,
-          navigate,
-          onCreate,
-          onEdit,
-          onDelete,
-          activeReviewId,
-        }}
-      />
-    );
   const title = audioPage ? 'Audio Recordings' : 'Video Recordings';
   const EmptyIcon = audioPage ? Mic2 : Video;
   return (
@@ -77,7 +55,7 @@ export default function RecordingsView({
       }
       aria-busy={loadingRecords}
     >
-      <PanelRow as="header" inset={false} className="recording-library-heading mb-4">
+      <PanelRow as="header" inset={false} className="recording-library-heading recording-shared-heading">
         <Heading
           small={null}
           title={title}
@@ -90,21 +68,21 @@ export default function RecordingsView({
         <div className="flex flex-wrap gap-2 items-center">
           {status?.connected && (
             <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}>
-              <Plus size={15} /> {audioPage ? 'Record audio' : 'New recording'}
+              <Plus size={15} /> New recording
             </button>
           )}
-          <RecordingSearch className="w-full sm:w-60" {...{search,setSearch,setVisibleCount}}/>
-          {(status?.connected || loadingRecords) && <RecordingRefresh load={load} loading={loadingRecords}/>}
         </div>
       </PanelRow>
       <RecordingLibraryTabs value={audioPage?'audio-recordings':'recordings'} onChange={navigate}/>
       <RecordingLibraryStats records={records} loading={loadingRecords}/>
-      <div className="video-library-filters">
+      <div className="video-library-filters recording-shared-toolbar">
+        <FormField label="Search"><RecordingSearch {...{search,setSearch,setVisibleCount}}/></FormField>
         <FormField label="Sort"><RecordingSort {...{sort,setSort,setVisibleCount}}/></FormField>
         <FormField label="Feedback"><SelectControl size="small" label="Filter by feedback" value={feedback} options={RECORDING_FEEDBACK_OPTIONS} onChange={value=>{setFeedback(value);setVisibleCount(RECORDING_PAGE_SIZE);}}/></FormField>
+        <RecordingRefresh load={load} loading={loadingRecords} disabled={!status?.connected}/>
         {(search || feedback!=='all' || sort!=='newest') && <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{setSearch('');setFeedback('all');setSort('newest');setVisibleCount(RECORDING_PAGE_SIZE);}}>Reset filters</button>}
       </div>
-      {loadingRecords ? (
+      {audioPage ? <VoiceLibrary {...{records,filteredRecords:displayed,search,feedback,visibleCount,setVisibleCount,status,loadingRecords,setSelected,onEdit,onDelete,activeReviewId}}/> : loadingRecords ? (
         <RecordingsSkeleton mediaType={mediaType} />
       ) : displayed.length ? (
         <>
