@@ -19,7 +19,6 @@ import { request } from './lib/api.js';
 import Header from './components/Header.jsx';
 import { QuickGuideContext } from './components/ui/PageHint.jsx';
 import { MobileProductOverview } from './components/MobileProductOverview.jsx';
-const PracticeWithAI = React.lazy(() => import('./components/PracticeWithAI.jsx'));
 const WorkspaceSpotlightTour = React.lazy(() => import('./components/WorkspaceSpotlightTour.jsx'));
 import Sidebar from './components/Sidebar.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
@@ -71,14 +70,13 @@ export default function App() {
     setNavigationMode,
     setMotionIntensity,
   });
-  const [assistantOpen,setAssistantOpen] = useState(false);
   const [quickGuideEnabled,setQuickGuideEnabled]=useState(()=>{try{return localStorage.getItem('munnicato-quick-guide')!=='off'}catch{return true}});
   function updateQuickGuide(enabled){setQuickGuideEnabled(enabled);try{localStorage.setItem('munnicato-quick-guide',enabled?'on':'off')}catch{}}
   const [tourOpen,setTourOpen] = useState(false);
   const [tourStep,setTourStep] = useState(0);
   const [routeRecoveryVersion,setRouteRecoveryVersion]=useState(0);
   const [tourInProgress,setTourInProgress] = useState(false);
-  const openTour=()=>{setAssistantOpen(false);setTourInProgress(true);setTourOpen(true);};
+  const openTour=()=>{setTourInProgress(true);setTourOpen(true);};
   const finishTour=()=>{setTourOpen(false);setTourInProgress(false);setTourStep(0);dismissOverview();};
   const [overviewDismissed,setOverviewDismissed] = useState(()=>{try{return localStorage.getItem('munnicato-overview-v1')==='seen';}catch{return false;}});
   const dismissOverview = () => {setOverviewDismissed(true);try{localStorage.setItem('munnicato-overview-v1','seen');}catch{}};
@@ -388,7 +386,6 @@ export default function App() {
         onOpenSettingsCategory={(category) => { if (navigate('settings') !== false) setSettingsShortcut({category}); }}
         status={status}
         onOpenTour={openTour}
-        onOpenAssistant={()=>setAssistantOpen(true)}
         tourDisabled={practiceBlocked || phase==='ready'}
         logout={logout}
         navigate={navigate}
@@ -416,7 +413,7 @@ export default function App() {
         </React.Suspense>
       )}
       <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
-        {tourInProgress && !tourOpen && !assistantOpen && !practiceBlocked && <div className="workspace-tour-resume"><span>Continue exploring Munnicato</span><button type="button" className="btn btn-outline btn-sm" onClick={openTour}>Resume guide</button><button type="button" className="btn btn-ghost btn-sm" onClick={finishTour}>End guide</button></div>}
+        {tourInProgress && !tourOpen && !practiceBlocked && <div className="workspace-tour-resume"><span>Continue exploring Munnicato</span><button type="button" className="btn btn-outline btn-sm" onClick={openTour}>Resume guide</button><button type="button" className="btn btn-ghost btn-sm" onClick={finishTour}>End guide</button></div>}
         {['studio','daily-plan'].includes(view) && !overviewDismissed && !tourInProgress && !practiceBlocked && phase==='idle' && <MobileProductOverview onTour={openTour} onDismiss={dismissOverview}/>}
         {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
           <div className="alert alert-warning library-warning mt-4" role="alert">
@@ -544,11 +541,10 @@ export default function App() {
         </WorkspaceRouteBoundary>
       </main>
       <React.Suspense fallback={null}>
-        {assistantOpen && !practiceBlocked && <PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
         {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
       </React.Suspense>
       <TooltipHelpNudge
-        enabled={tooltipEnabled && !assistantOpen && !tourOpen && !practiceBlocked}
+        enabled={tooltipEnabled && !tourOpen && !practiceBlocked}
         onOpenSettings={() => {
           const result = navigate('settings');
           if (result !== false) setFocusTooltipSettings(true);
@@ -561,7 +557,7 @@ export default function App() {
           parentView(view) === 'pronunciation' ||
           learningSettingsLoading ||
           Boolean(
-            assistantOpen || tourOpen || practiceChoice ||
+            tourOpen || practiceChoice ||
             selected ||
             pendingDelete ||
             editingRecord ||
