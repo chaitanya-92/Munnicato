@@ -244,4 +244,12 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
  .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar{width:2px}
  .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muni-accent) 22%,transparent);border:0;border-radius:99px}
 }
-.workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover{background:var(--muni-motion-surface);border:1px solid var(--muni-motion-border);box-sizing:border-box}
+.workspace-shell .sidebar-tree-navigation{
+ --sidebar-hover-tint:color-mix(in srgb,var(--muni-accent) 7%,var(--muni-navigation-surface,var(--muni-surface-secondary)));
+ --sidebar-active-tint:color-mix(in srgb,var(--muni-accent) 14%,var(--muni-navigation-surface,var(--muni-surface-secondary)));
+}
+.workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover{background:var(--sidebar-hover-tint);border:1px solid color-mix(in srgb,var(--muni-accent) 12%,transparent);box-sizing:border-box}
+.workspace-shell .sidebar-tree-navigation .sidebar-tree-row.has-current-route>.sidebar-nav-item.is-active>.motion-pill-active{background:var(--sidebar-active-tint)}
+.workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item:hover{color:var(--muni-accent)}
+.workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item>.motion-pill-hover{background:var(--sidebar-hover-tint)}
+
