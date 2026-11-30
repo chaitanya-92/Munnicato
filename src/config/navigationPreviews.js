@@ -12,8 +12,8 @@ export const NAVIGATION_PREVIEWS={
     "kind": "video",
     "kicker": "Speaking session",
     "headline": "05:00",
-    "detail": "Choose a topic",
-    "example": "Review & save",
+    "detail": "Enable camera",
+    "example": "Record, review & save",
     "description": "Record video and review your delivery."
   },
   "voice": {
@@ -324,7 +324,7 @@ export function previewPosition(row,sidebar,viewport){
 }
 
 // Reserve rich previews for destinations that benefit from an example, not utility routes.
-const RICH_PREVIEWS=new Set(['studio','voice','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
+const RICH_PREVIEWS=new Set(['studio','voice','recordings','audio-recordings','journey','coach','topics','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
 Object.assign(NAVIGATION_PREVIEWS,{
  journey:{kind:'plan',kicker:'Daily training',headline:'Your learning journey',detail:'Personalized practice',example:'Record, review and improve',description:'Follow your daily learning plan.'},
  'body-language':{kind:'video',kicker:'Body language drill',headline:'Purposeful gestures',detail:'Silent video review',example:'Use movement to support meaning',description:'Practice posture, gestures and camera presence.'},
