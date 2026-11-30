@@ -18,15 +18,15 @@ function PreviewSample({sample,phase}){
 }
 
 const actions={video:['Open session','Review recording','Inspect feedback'],wave:['Open audio','Play sample','Review delivery'],chart:['Open progress','Inspect trend','Review metrics'],grammar:['Read sentence','Reveal correction','Study rule'],chat:['Read prompt','Reveal response','Practice follow-up'],word:['Open example','Study meaning','Use in context'],sound:['Select sound','Observe pronunciation','Repeat example'],plan:['Open routine','Review task','Practice next step'],text:['Open exercise','Explore technique','Apply example']};
-export default function InteractiveDemoPlayer({sample,controls=false}){
+export default function InteractiveDemoPlayer({sample,controls=false,autoPlay=true}){
  const reduce=useReducedMotion(),root=useRef(null);
- const [phase,setPhase]=useState(0),[playing,setPlaying]=useState(!reduce),[visible,setVisible]=useState(true);
- useEffect(()=>{if(reduce)setPlaying(false)},[reduce]);
+ const [phase,setPhase]=useState(0),[playing,setPlaying]=useState(autoPlay&&!reduce),[visible,setVisible]=useState(true);
+ useEffect(()=>{setPlaying(autoPlay&&!reduce)},[reduce,autoPlay]);
  useEffect(()=>{const el=root.current;if(!el||typeof IntersectionObserver==='undefined')return;const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));observer.observe(el);return()=>observer.disconnect()},[]);
  useEffect(()=>{if(!playing||!visible)return;let timer;const schedule=()=>{clearInterval(timer);if(!document.hidden)timer=setInterval(()=>setPhase(p=>(p+1)%3),2200)};schedule();document.addEventListener('visibilitychange',schedule);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',schedule)}},[playing,visible]);
  const labels=actions[sample.kind]||actions.text;
  return <div ref={root} className="interactive-demo-player" data-demo-phase={phase} data-animation-paused={!playing||!visible?true:undefined}>
  <div className="interactive-demo-stage"><PreviewSample sample={sample} phase={phase}/>
- {!reduce&&visible&&<motion.span className="interactive-demo-cursor" initial={false} animate={{left:['19%','68%','44%'][phase],top:['25%','51%','77%'][phase]}} transition={{duration:playing?.55:0}} aria-hidden="true"><MousePointer2 size={20} fill="currentColor"/><motion.i key={phase} initial={{scale:.3,opacity:0}} animate={{scale:[.3,1.4],opacity:[.7,0]}} transition={{delay:playing?.55:0,duration:.45}}/></motion.span>}</div>
+ {!reduce&&visible&&playing&&<motion.span className="interactive-demo-cursor" initial={false} animate={{left:['19%','68%','44%'][phase],top:['25%','51%','77%'][phase]}} transition={{duration:playing?.55:0}} aria-hidden="true"><MousePointer2 size={20} fill="currentColor"/><motion.i key={phase} initial={{scale:.3,opacity:0}} animate={{scale:[.3,1.4],opacity:[.7,0]}} transition={{delay:playing?.55:0,duration:.45}}/></motion.span>}</div>
  <div className="interactive-demo-footer"><span>{phase+1}/3 · {labels[phase]}</span>{controls&&<div className="join"><button type="button" className="btn btn-ghost btn-xs join-item" aria-label={playing?'Pause demo':'Play demo'} onClick={()=>setPlaying(p=>!p)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button><button type="button" className="btn btn-ghost btn-xs join-item" aria-label="Replay demo" onClick={()=>{setPhase(0);setPlaying(!reduce)}}><RotateCcw size={13}/></button><button type="button" className="btn btn-ghost btn-xs join-item" onClick={()=>setPhase(p=>(p+1)%3)}>Next</button></div>}</div></div>
 }
