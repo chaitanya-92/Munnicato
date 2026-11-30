@@ -36,14 +36,15 @@ export function NavigationLinks({view,navigate,collapsed=false,onNavigated,previ
  const searching=!collapsed&&Boolean(query.trim()),groups=(searching?filterSidebar(query):SIDEBAR_GROUPS).filter(group=>collapsed||groupFilter==='all'||group.label===groupFilter);
  const navRef=useRef(null);
  const pointer=useRef(null);
- function clearHover(){setHoverTarget(old=>old?.visible?{...old,visible:false}:old);}
+ const lastRow=useRef(null);
+ function clearHover(){lastRow.current=null;setHoverTarget(old=>old?.visible?{...old,visible:false}:old);}
  function measureHover(row){
   const nav=navRef.current;if(!nav||!row||!nav.contains(row))return;
   const bounds=nav.getBoundingClientRect(),rect=row.getBoundingClientRect();
   const next={id:row.dataset.navRow,x:rect.left-bounds.left-nav.clientLeft+nav.scrollLeft,y:rect.top-bounds.top-nav.clientTop+nav.scrollTop+1,width:rect.width,height:Math.max(0,rect.height-2),visible:!row.querySelector('[aria-current="page"]')};
   setHoverTarget(old=>old&&Object.keys(next).every(key=>old[key]===next[key])?old:next);
  }
- function moveHover(event){if(event.pointerType==='touch')return;pointer.current={x:event.clientX,y:event.clientY};const row=event.target.closest?.('[data-nav-row]');if(row)measureHover(row);}
+ function moveHover(event){if(event.pointerType==='touch')return;pointer.current={x:event.clientX,y:event.clientY};const row=event.target.closest?.('[data-nav-row]');if(row&&row!==lastRow.current){lastRow.current=row;measureHover(row);}else if(!row)clearHover();}
  function leaveHover(){pointer.current=null;clearHover();}
  function focusHover(event){if(!event.target.matches(':focus-visible'))return;const row=event.target.closest('[data-nav-row]');if(row)measureHover(row);}
  function refreshHover(){const nav=navRef.current,pos=pointer.current;if(!nav)return;const row=pos?document.elementFromPoint(pos.x,pos.y)?.closest('[data-nav-row]'):nav.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')?document.activeElement.closest('[data-nav-row]'):null;if(row&&nav.contains(row))measureHover(row);else clearHover();}
