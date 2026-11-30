@@ -41,7 +41,7 @@
   justify-content: space-between;
   gap: 32px;
   align-items: flex-end;
-  padding: 0 2px 29px;
+  padding: 0 0 12px;
 }
 .workspace-shell .conversation-atlas .atlas-page-eyebrow {
   display: flex;
@@ -55,11 +55,11 @@
   background: var(--color-primary);
 }
 .workspace-shell .conversation-atlas h1 {
-  font-size: clamp(35px, 3.7vw, 57px);
+  font-size: var(--muni-font-page-size);
   line-height: 1.08;
   letter-spacing: -0.055em;
   font-weight: 600;
-  margin: 17px 0 12px;
+  margin: 4px 0 6px;
 }
 .workspace-shell .conversation-atlas h1 em {
   font-style: normal;
@@ -1008,7 +1008,7 @@
     align-items: flex-start;
   }
   .workspace-shell .conversation-atlas h1 {
-    font-size: 39px;
+    font-size: var(--muni-font-page-size);
   }
   .workspace-shell .conversation-atlas .atlas-filterbar {
     padding: 9px;
