@@ -59,11 +59,11 @@
   align-items: end;
   justify-content: space-between;
   gap: 22px;
-  padding: 0 2px 20px;
+  padding: 0 0 12px;
 }
 .workspace-shell .academy-page-heading h1,
 .workspace-shell .coaching-page-heading h1 {
-  font-size: clamp(36px, 4.15vw, 58px);
+  font-size: var(--muni-font-page-size);
   line-height: 1.06;
   letter-spacing: -0.055em;
   font-weight: 600;
@@ -1899,7 +1899,7 @@
   }
   .workspace-shell .academy-page-heading h1,
   .workspace-shell .coaching-page-heading h1 {
-    font-size: 37px;
+    font-size: var(--muni-font-page-size);
   }
   .workspace-shell .academy-heading-progress,
   .workspace-shell .coaching-heading-count {
