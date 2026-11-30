@@ -17,7 +17,7 @@ import {
 } from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import {parentView} from '../../config/workspaceSubroutes.js';
-import { NAV_ITEMS } from '../../config/navigation.js';
+import { NAV_ITEMS, learningWorkspaceFor, LEARNING_WORKSPACES } from '../../config/navigation.js';
 import { prefetchWorkspaceRoute } from '../../config/workspaceRoutes.js';
 
 function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, hovered, onHover }) {
@@ -62,6 +62,9 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
 }
 
 export default function DockNavigation({ view, navigate, intensity = 70, showLabels = true }) {
+  const family=learningWorkspaceFor(view);
+  const hidden=new Set(LEARNING_WORKSPACES.flatMap(g=>g.tabs.map(([id])=>id).filter(id=>id!==g.id)));
+  const entries=NAV_ITEMS.filter(entry=>!hidden.has(entry.id)).map(entry=>({...entry,label:LEARNING_WORKSPACES.find(g=>g.id===entry.id)?.label||(entry.id==='vocabulary'?'Vocabulary & Expressions':entry.label)}));
   const pointer = useMotionValue(Number.POSITIVE_INFINITY);
   const groupId = useId();
   const [hovered, setHovered] = useState(null);
@@ -88,12 +91,12 @@ export default function DockNavigation({ view, navigate, intensity = 70, showLab
               pointer.set(Number.POSITIVE_INFINITY);
           }}
         >
-          {NAV_ITEMS.map((entry) => (
+          {entries.map((entry) => (
             <DockItem
               key={entry.id}
               entry={entry}
               pointer={pointer}
-              selected={parentView(view) === entry.id}
+              selected={(family?.id||parentView(view)) === entry.id}
               navigate={navigate}
               intensity={intensity}
               showLabels={showLabels}
