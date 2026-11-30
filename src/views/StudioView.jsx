@@ -1,4 +1,4 @@
-import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress} from '../components/ui/RecordingStudioLayout.jsx';
+import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress,studioPreviewMotion} from '../components/ui/RecordingStudioLayout.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
@@ -189,9 +189,7 @@ export default function StudioView({
               ) : (
                 <motion.div
                   className="studio-preview-message studio-camera-off"
-                  initial={reduced ? false : { opacity: 0, y: 9 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: reduced ? 0 : 0.25 }}
+                  {...studioPreviewMotion(reduced)}
                 >
                   <div className="studio-camera-icon" aria-hidden="true">
                     <VideoOff size={31} strokeWidth={1.5} />
