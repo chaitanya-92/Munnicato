@@ -1,4 +1,6 @@
 import {parentView,selectionFor} from '../../config/workspaceSubroutes.js';
+import {learningWorkspaceFor} from '../../config/navigation.js';
+import {AnimatedTabs} from '../motion/PremiumMotion.jsx';
 import React, { useSyncExternalStore } from 'react';
 import {
   StudioView,
@@ -122,8 +124,11 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     editSavedRecording,
     confirmDelete,
   } = library;
+  const family=learningWorkspaceFor(route);
+  const selectedTab=family?.tabs.find(([id])=>id===route)?.[0] || (route.startsWith('speech-')?'speech-training':view);
   return (
     <>
+      {family&&<nav aria-label={family.label} className="muni-learning-workspace-tabs" style={{marginBottom:16,minWidth:0}}><AnimatedTabs namespace={'learning-'+family.id} className="recording-library-tabbar" itemClassName="recording-library-tab" ariaLabel={family.label+' sections'} items={family.tabs.map(([value,label])=>({value,label}))} value={selectedTab} onChange={navigate} rounded={false}/></nav>}
       {view==='journey'&&<LearningJourneyView key={status?.user?.id||'guest'} connected={status?.connected} records={records} recordsLoading={loadingRecords} refreshRecords={refreshRecords} onReview={setSelected} onPractice={exercise=>launchPracticeMedia(exercise,'video')} navigate={navigate}/>}
       {['body-language','presentations','listening','conversation-practice','vocal-delivery'].includes(view)&&<CommunicationAcademyView key={view+':'+(status?.user?.id||'guest')} view={view} connected={status?.connected} onPractice={setPracticeChoice} onVideoPractice={exercise=>launchPracticeMedia(exercise,'video')} navigate={navigate}/>}
       {view === 'daily-plan' && <DailyPracticeView key={status?.user?.id || 'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} libraryError={libraryError} refreshRecords={refreshRecords} initialKind={dailyLibraryEntry} navigate={navigate} onPractice={setPracticeChoice}/>}
