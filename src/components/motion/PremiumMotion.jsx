@@ -82,8 +82,6 @@ export function AnimatedNavGroup({
   const instance = useId();
   const [hovered, setHovered] = useState(null);
   const Tag = role === 'navigation' ? motion.nav : motion.div;
-  const singleHighlight = role !== 'navigation';
-  const highlight = singleHighlight ? (hovered ?? value) : value;
   return (
     <LayoutGroup id={namespace || 'navgroup-' + instance}>
       <Tag
@@ -115,7 +113,7 @@ export function AnimatedNavGroup({
               onBlur={() => setHovered(null)}
               onClick={() => onChange(key)}
             >
-              <SlidingIndicator active={highlight === key && !disabled} hovered={!singleHighlight && hovered === key && !disabled} rounded={rounded} radius={singleHighlight ? 7 : undefined} />
+              <SlidingIndicator active={selected} hovered={hovered === key && !disabled} rounded={rounded} radius={role !== 'navigation' ? 7 : undefined} />
               <span className="motion-pill-content">
                 {Icon && <Icon size={15} strokeWidth={1.8} aria-hidden="true" />}
                 {label}
