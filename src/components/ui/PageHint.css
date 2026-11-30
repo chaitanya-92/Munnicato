@@ -1,5 +1,5 @@
 
-.muni-bottom-guide{position:fixed;bottom:24px;left:calc(var(--muni-sidebar-width,240px) + 24px);z-index:33;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100vw - 32px);color:var(--muni-text,#203b30);font:inherit}
+.muni-bottom-guide{position:fixed;bottom:24px;right:20px;z-index:33;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:calc(100vw - 32px);color:var(--muni-text,#203b30);font:inherit}
 .muni-guide-card{width:min(310px,calc(100vw - 32px));box-sizing:border-box;background:var(--muni-surface,#fff);border:1px solid var(--muni-border,#d5e1d7);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgb(24 55 42/.12);display:grid;gap:10px}
 .muni-guide-header,.muni-guide-footer{display:flex;align-items:center;gap:8px}.muni-guide-header>svg{color:var(--muni-accent,#286d58);flex:none}.muni-guide-header strong{flex:1;font-size:13px;font-weight:600}
 .muni-guide-icon{display:grid;place-items:center;width:28px;height:28px;border:0;background:transparent;border-radius:8px;cursor:pointer;color:inherit;flex:none}.muni-guide-icon:hover{background:#e9efe7}
@@ -10,5 +10,13 @@
 .muni-bottom-guide button:focus-visible{outline:2px solid #286d58;outline-offset:2px}
 body:has(.shell-dock) .muni-bottom-guide{bottom:90px}
 body:has(.studio-floating-root,.muni-modal-layer,[aria-modal="true"]) .muni-bottom-guide{visibility:hidden}
-@media(max-width:1023px){.muni-bottom-guide{left:16px;bottom:18px}}
+@media(max-width:767px){.muni-bottom-guide{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){.muni-guide-dots button span{transition:none}}
+
+body:has(.practice-ai-floater) .muni-bottom-guide{bottom:94px}
+body:has(.shell-dock):has(.practice-ai-floater) .muni-bottom-guide{bottom:160px}
+@media(max-width:767px){
+ body:has(.practice-ai-floater) .muni-bottom-guide{bottom:calc(82px + env(safe-area-inset-bottom))}
+ body:has(.shell-dock):has(.practice-ai-floater) .muni-bottom-guide{bottom:calc(152px + env(safe-area-inset-bottom))}
+}
+.muni-guide-card{max-height:calc(100dvh - 190px);overflow-y:auto}
