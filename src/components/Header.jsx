@@ -28,7 +28,6 @@ export default function Header({
   view,
   onOpenSettingsCategory,
   onOpenTour,
-  onOpenAssistant,
   tourDisabled = false,
 }) {
   const currentPage = navigationItem(view);
@@ -110,7 +109,6 @@ export default function Header({
             <ActionMenu label="Open profile" menuLabel="Profile" semanticMenu resetKey={view} minWidth={248} triggerClassName="profile-trigger" trigger={()=><ProfileAvatar person={person}/>} header={<><div className="profile-identity"><ProfileAvatar person={person} className="profile-identity-avatar"/><div className="min-w-0"><p className="truncate font-semibold text-sm">{person?.name||'Signed in'}</p><p className="truncate text-xs text-base-content/60">{person?.email||'Google account'}</p></div></div><div className="profile-account-status"><span className="h-2 w-2 rounded-full bg-success"/>Google Drive connected</div></>} items={[
               ...(status.admin===true?[{icon:ShieldCheck,label:'Admin dashboard',onClick:()=>navigate('admin')}]:[]),
               {icon:BookOpen,label:'Product walkthrough',disabled:tourDisabled,onClick:onOpenTour},
-              {icon:MessageCircle,label:'Practice with AI',disabled:tourDisabled,onClick:onOpenAssistant},
               {icon:MessageCircle,label:'Send feedback',onClick:()=>navigate('feedback')},
               {icon:Settings2,label:'Settings',onClick:openSettings},
               {icon:Bell,label:'Learning pop-ups',onClick:()=>onOpenSettingsCategory?.('companion')},
