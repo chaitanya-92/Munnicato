@@ -4,7 +4,7 @@ import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
 import VideoPlayer from '../components/ui/VideoPlayer.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   Camera,
@@ -13,8 +13,6 @@ import {
   Headphones,
   Mic2,
   Minimize2,
-  PanelRightOpen,
-  RefreshCw,
   ShieldCheck,
   Video,
   VideoOff,
@@ -24,7 +22,6 @@ import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import { clock } from '../lib/format.js';
 
 import useMicrophoneLevel from '../hooks/useMicrophoneLevel.js';
-import StudioSessionGuide from '../features/studio/StudioSessionGuide.jsx';
 import StudioCaptureDock from '../features/studio/StudioCaptureDock.jsx';
 
 export default function StudioView({
@@ -66,31 +63,10 @@ export default function StudioView({
   const reduced = useReducedMotion();
   const previewRef = useRef(null);
   const meterRef = useRef(null);
-  const guideReopenRef = useRef(null);
   const consentButtonRef = useRef(null);
   const devicesButtonRef = useRef(null);
-  const restoreGuideFocusRef = useRef(false);
   // Only one anchored Studio preference surface may be open at any time.
   const [panelKind, setPanelKind] = useState(null);
-  // Closing the guide is a layout preference, not a change to practice/recording state.
-  // Session storage retains it when navigating away and returning during this browser session.
-  const [guideOpen, setGuideOpen] = useState(() => {
-    try {
-      const saved=window.sessionStorage.getItem('munnicato-studio-guide');
-      return saved ? saved==='open' : window.innerWidth>=1024;
-    } catch {
-      return true;
-    }
-  });
-  const changeGuide = useCallback((open) => {
-    if (!open) restoreGuideFocusRef.current = true;
-    setGuideOpen(open);
-    try {
-      window.sessionStorage.setItem('munnicato-studio-guide', open ? 'open' : 'closed');
-    } catch {
-      /* Browsers with storage restrictions still allow in-memory dismissal. */
-    }
-  }, []);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
   const [fullscreenError, setFullscreenError] = useState('');
@@ -98,12 +74,6 @@ export default function StudioView({
   const [readyStream,setReadyStream]=useState(null);
   const previewReady=Boolean(stream && readyStream===stream);
 
-  useEffect(() => {
-    if (!guideOpen && restoreGuideFocusRef.current) {
-      guideReopenRef.current?.focus();
-      restoreGuideFocusRef.current = false;
-    }
-  }, [guideOpen]);
 
   const hasCamera = Boolean(stream);
   const isLive = phase === 'recording';
@@ -127,9 +97,7 @@ export default function StudioView({
   const guidePrompt = speakingTopic?.title
     ? 'Use this topic as your starting point. Speak in your own words.'
     : topic || practiceMode?.prompt || 'Choose any topic that matters to you.';
-  const stageIndex = inReview || phase === 'processing' ? 2 : isLive ? 1 : 0;
   const showDevices = ['idle', 'ready'].includes(phase);
-  const guideVisible=guideOpen&&!inReview&&phase!=='processing';
   const showCameraAction = phase==='ready';
   const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || status?.aiConfigured===false || !aiConsent || saving;
 
@@ -170,7 +138,7 @@ export default function StudioView({
     >
       <header className="studio-flow-heading"><div><h1 id="studio-page-title">Video Studio</h1><p>{inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}</p></div><span className="studio-flow-duration">{clock(duration)} target</span></header>
       <IntroStepper steps={["Prepare","Record","Review & save"]} enabled={phase==="idle"&&!cameraBusy}/>
-      {!inReview&&phase!=='processing'&&<div className="studio-flow-focus"><div><span>Speaking focus</span><strong>{guideTitle}</strong><p>{guidePrompt}</p></div>{!guideOpen&&<button type="button" className="btn btn-outline btn-sm" ref={guideReopenRef} onClick={()=>changeGuide(true)} aria-label="Show session guide" aria-expanded={false}>Session guide</button>}</div>}
+      {!inReview&&phase!=='processing'&&<div className="studio-flow-focus"><div><span>Speaking focus</span><strong>{guideTitle}</strong><p>{guidePrompt}</p></div>{onChooseQuestion&&<button type="button" className="btn btn-outline btn-sm" onClick={onChooseQuestion}>Choose a practice question</button>}</div>}
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -183,8 +151,8 @@ export default function StudioView({
       )}
 
       <div
-        className={'studio-workspace-grid' + (guideVisible ? '' : ' is-guide-closed')}
-        data-guide-open={guideVisible}
+        className="studio-workspace-grid is-guide-closed"
+        data-guide-open={false}
       >
         <div className="studio-capture-column">
           <div className="studio-preview-shell">
@@ -432,19 +400,6 @@ export default function StudioView({
           )}
         </div>
 
-        <StudioSessionGuide
-          guideOpen={guideVisible}
-          reduced={reduced}
-          changeGuide={changeGuide}
-          speakingTopic={speakingTopic}
-          topic={topic}
-          practiceMode={practiceMode}
-          guideTitle={guideTitle}
-          guidePrompt={guidePrompt}
-          duration={duration}
-          stageIndex={stageIndex}
-          onChooseQuestion={onChooseQuestion}
-        />
       </div>
     </section>
   );
