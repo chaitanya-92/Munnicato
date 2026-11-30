@@ -43,7 +43,7 @@
 }
 .motion-pill-hover {
   background: var(--muni-hover-surface);
-  border-color: var(--muni-interaction-border);
+  border-color: var(--muni-hover-border);
 }
 .motion-pill-item:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -112,12 +112,12 @@
   box-shadow: none;
 }
 .muni-segmented > .motion-pill-item > .motion-pill-active {
-  background: var(--muni-surface);
+  background: var(--muni-interaction-surface);
   border-color: var(--muni-motion-border);
 }
 .muni-segmented > .motion-pill-item > .motion-pill-hover {
   background: var(--muni-hover-surface);
-  border-color: transparent;
+  border-color: var(--muni-hover-border);
 }
 .muni-segmented > .motion-pill-item.is-current { color: var(--muni-accent); }
 .muni-segmented > .motion-pill-item:focus-visible {
