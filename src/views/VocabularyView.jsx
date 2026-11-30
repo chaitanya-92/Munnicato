@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import {vocabularyRoute} from '../config/workspaceSubroutes.js';
 import React,{useDeferredValue,useEffect,useMemo,useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,Check,ExternalLink,Mic,Volume2} from 'lucide-react';
@@ -33,7 +34,7 @@ export default function VocabularyView({connected,onPractice,onOpenPlan,routeSel
  const done=current&&learned.has(current.id);
  async function complete(){if(!current)return;const ok=await mark('words',current.id,!done);if(ok&&!done&&position<list.length-1)setSelected(list[position+1].id);}
  return <section className="vocab-clear" aria-label="Daily vocabulary">
-  <header className="vocab-clear-heading"><div><h1>Vocabulary</h1><p>Learn words, natural combinations and conversational expressions.</p></div><button className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals<ArrowRight size={15}/></button></header>
+  <WorkspacePageHeader className="vocab-clear-heading" title="Vocabulary" description="Learn words, natural combinations and conversational expressions." actions={<button className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals<ArrowRight size={15}/></button>}/>
   {tab==='toolkit'?<PageHint id="conversation-toolkit" title="How to practice expressions" steps={['Choose a situation or today’s phrases','Listen and repeat the expression','Use it in context and mark practiced']}/>:tab==='combinations'?<PageHint id="vocabulary-combinations" title="How to use words together" steps={['Learn the whole expression and its meaning','Listen and repeat the phrase in a sentence','Use it in your own spoken response']}/>:<PageHint id="vocabulary" title="How to learn a word" steps={['Read its meaning and examples','Listen to the pronunciation, then repeat','Use it in a sentence and mark practiced']}/>}
   {['today','library'].includes(tab)&&<><p className="vocab-clear-source">{DAILY_VOCABULARY.length.toLocaleString()} complete daily lessons · <a href="/vocabulary-coverage.json" target="_blank" rel="noopener noreferrer">Dictionary coverage</a></p>
   <section className="vocab-clear-progress"><div><strong>{loading?'Loading progress…':learned.size+' / '+goals.words+' words practiced today'}</strong><small>{date} · Your daily goal</small></div><progress className="progress progress-primary" value={loading?0:Math.min(learned.size,goals.words)} max={goals.words} aria-label="Saved practice progress"/></section></>}
