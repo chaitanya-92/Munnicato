@@ -1,3 +1,4 @@
+import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader} from '../components/ui/RecordingStudioLayout.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
@@ -118,10 +119,10 @@ export default function StudioView({
   return (
     <section
       id="studio"
-      className="studio-workspace studio-premium studio-clear-flow w-full" data-phase={phase}
+      className="studio-workspace studio-premium studio-clear-flow muni-recording-studio w-full" data-phase={phase}
       aria-labelledby="studio-page-title"
     >
-      <header className="studio-flow-heading"><div><h1 id="studio-page-title">Video Studio</h1><p>{inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}</p></div><span className="studio-flow-duration">{clock(duration)} target</span></header>
+      <StudioHeader id="studio-page-title" title="Video Studio" duration={duration} description={inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}/>
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -133,29 +134,10 @@ export default function StudioView({
         </div>
       )}
 
-      <div
-        className="studio-workspace-grid is-guide-closed"
-        data-guide-open={false}
-      >
+      <StudioColumn className="studio-workspace-grid is-guide-closed" data-guide-open={false}>
         <div className="studio-capture-column">
-          <div className="studio-preview-shell">
-            <div className="studio-preview-topline">
-              <span className="studio-preview-label">
-                <Video size={14} /> {inReview?'Recorded video':isLive?'Live recording':'Camera preview'}
-              </span>
-              <span className={'studio-preview-local' + (isLive ? ' is-live' : '')}>
-                {inReview
-                  ? 'LOCAL RECORDING · NOT YET SAVED'
-                  : phase === 'ready'
-                    ? 'CAMERA CONNECTED'
-                    : isLive
-                      ? 'RECORDING IN PROGRESS'
-                      : phase === 'processing'
-                        ? 'FINALIZING SESSION'
-                        : 'PRIVATE PREVIEW'}
-              </span>
-
-            </div>
+          <StudioPreviewCard className="studio-preview-shell">
+            <StudioPreviewHeader icon={Video} label={inReview?'Recorded video':isLive?'Live recording':'Camera preview'} live={isLive} status={inReview?'Local recording · not yet saved':phase==='ready'?'Camera connected':isLive?'Recording in progress':phase==='processing'?'Finalizing session':'Private preview'}/>
 
             <div
               ref={previewRef}
@@ -285,7 +267,7 @@ export default function StudioView({
                 transition={{ duration: reduced ? 0 : 0.22 }}
               />
             </div>
-          </div>
+          </StudioPreviewCard>
 
           {inReview && status?.connected && (
             <div className="studio-transcript-option">
@@ -383,7 +365,7 @@ export default function StudioView({
           )}
         </div>
 
-      </div>
+      </StudioColumn>
     </section>
   );
 }
