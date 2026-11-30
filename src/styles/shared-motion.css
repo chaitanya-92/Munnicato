@@ -42,7 +42,7 @@
   box-shadow: inset 0 1px 0 rgb(0 0 0 / 0.04);
 }
 .motion-pill-hover {
-  background: var(--muni-interaction-surface);
+  background: var(--muni-hover-surface);
   border-color: var(--muni-interaction-border);
 }
 .motion-pill-item:focus-visible {
@@ -59,7 +59,7 @@
 
 /* Legacy feature-specific containers retain their layout; the surfaces share one primitive. */
 .workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-content{position:relative;inset:auto;background: none;border: 0;z-index:2;font-weight: 600}
-.workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-hover,.workspace-shell .coaching-resource-tabs .motion-pill-item>.motion-pill-hover{background: var(--muni-interaction-surface);border-color: transparent}
+.workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-hover,.workspace-shell .coaching-resource-tabs .motion-pill-item>.motion-pill-hover{background: var(--muni-hover-surface);border-color: transparent}
 .workspace-shell .academy-difficulties .motion-pill-item>.motion-pill-active,.workspace-shell .coaching-resource-tabs .motion-pill-item>.motion-pill-active{background: var(--muni-motion-surface);border-color: var(--muni-motion-border)}
 .workspace-shell .academy-collections.motion-pill-group{align-items:stretch;justify-content:flex-start}
 .workspace-shell .academy-collections .motion-pill-item{justify-content:flex-start}
@@ -116,7 +116,7 @@
   border-color: var(--muni-motion-border);
 }
 .muni-segmented > .motion-pill-item > .motion-pill-hover {
-  background: var(--muni-interaction-surface);
+  background: var(--muni-hover-surface);
   border-color: transparent;
 }
 .muni-segmented > .motion-pill-item.is-current { color: var(--muni-accent); }
