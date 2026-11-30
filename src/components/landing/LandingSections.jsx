@@ -1,19 +1,11 @@
-import SectionHeading from '../ui/SectionHeading.jsx';
+import {Reveal,MaskedText,ScaleReveal,useLandingReveal} from './LandingMotion.jsx';
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+
 import { CheckCircle2 } from 'lucide-react';
 
-export function useReveal(reduced) {
-  return {
-    initial: reduced ? false : { opacity: 0, y: 24 },
-    whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, amount: 0.16 },
-    transition: { duration: reduced ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] },
-  };
-}
+export function useReveal() { return useLandingReveal('up'); }
 export function SectionIntro({ overline, title, text, icon: Icon, className = 'ml-section-intro', id, ...props }) {
-  return <SectionHeading {...props} id={id} className={className} eyebrowClassName="ml-kicker"
-    eyebrow={<>{Icon && <Icon size={15} aria-hidden="true"/>}{overline}</>} title={title} description={text}/>;
+  return <div {...props} className={'muni-section-heading '+className}><Reveal className="ml-kicker">{Icon&&<Icon size={15} aria-hidden="true"/>}{overline}</Reveal><MaskedText as="h2" id={id} delay={.08}>{title}</MaskedText><Reveal as="p" delay={.16}>{text}</Reveal></div>;
 }
 export function ShowcaseFeature({
   overline,
@@ -25,33 +17,31 @@ export function ShowcaseFeature({
   id,
   illustrationLabel,
 }) {
-  const reduced = useReducedMotion();
-  const reveal = useReveal(reduced);
   return (
     <section
       id={id}
       className={'ml-feature-row' + (reverse ? ' is-reverse' : '')}
       aria-label={overline}
     >
-      <motion.div {...reveal} className="ml-feature-copy">
-        <span className="ml-kicker">
+      <div className="ml-feature-copy">
+        <Reveal as="span" className="ml-kicker">
           <span className="ml-kicker-line" />
           {overline}
-        </span>
-        <h2>{title}</h2>
-        <p>{text}</p>
+        </Reveal>
+        <MaskedText as="h2" delay={.08}>{title}</MaskedText>
+        <Reveal as="p" delay={.16}>{text}</Reveal>
         <ul className="ml-feature-list">
-          {features.map((point) => (
-            <li key={point}>
+          {features.map((point,i) => (
+            <Reveal as="li" key={point} delay={.22+i*.07}>
               <CheckCircle2 size={16} aria-hidden="true" />
               {point}
-            </li>
+            </Reveal>
           ))}
         </ul>
-      </motion.div>
-      <motion.div {...reveal} className="ml-feature-visual" aria-label={illustrationLabel}>
+      </div>
+      <Reveal kind={reverse?"left":"right"} delay={.22} className="ml-feature-visual" aria-label={illustrationLabel}>
         {children}
-      </motion.div>
+      </Reveal>
     </section>
   );
 }
