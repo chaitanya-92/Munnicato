@@ -4,7 +4,7 @@ import { placePopover } from '../lib/popoverPlacement.js';
 
 let activePopover = null;
 export function isOwnedPopoverTarget(owner, target) {
-  const popup = target instanceof Element ? target.closest('[data-muni-popover-owner]') : null;
+  const popup = typeof Element !== 'undefined' && target instanceof Element ? target.closest('[data-muni-popover-owner]') : null;
   return Boolean(popup && owner?.contains(document.getElementById(popup.dataset.muniPopoverOwner)));
 }
 export default function useAnchoredPopover({ disabled = false, preferAbove = false, align = 'start', minWidth = 0, maxHeight = 280 } = {}) {
@@ -52,7 +52,7 @@ export default function useAnchoredPopover({ disabled = false, preferAbove = fal
       document.removeEventListener('keydown', escape, true);
     };
   }, [open, close]);
-  const theme = triggerRef.current?.closest('[data-theme]')?.getAttribute('data-theme') || document.documentElement.getAttribute('data-theme') || 'munnicato';
-  const portalHost = triggerRef.current?.closest('.muni-modal-layer') || document.body;
+  const theme = triggerRef.current?.closest('[data-theme]')?.getAttribute('data-theme') || (typeof document !== 'undefined' ? document.documentElement.getAttribute('data-theme') : null) || 'munnicato';
+  const portalHost = triggerRef.current?.closest('.muni-modal-layer') || (typeof document !== 'undefined' ? document.body : null);
   return { id, open: open && !disabled, show, close, triggerRef, popupRef, placement, theme, portalHost };
 }
