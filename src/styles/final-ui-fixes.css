@@ -342,17 +342,17 @@ body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
 
 /* Workspace action contract: filled primary or outlined secondary.
    Navigation, segmented selections, icon-only utilities and destructive actions retain their semantics. */
-:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn:not(.motion-pill-item,.motion-card-option,.profile-trigger,.btn-circle,.btn-square,.btn-error,.delete-confirm-action,[role="tab"],[role="switch"],[aria-pressed],[aria-haspopup]):not(.btn-primary) {
+:is(.workspace-shell,.muni-modal-layer,.coaching-focus-workspace,.academy-focus-panel) :is(button,a).btn:not(.motion-pill-item,.motion-card-option,.profile-trigger,.btn-circle,.btn-square,.btn-error,.delete-confirm-action,[role="tab"],[role="switch"],[aria-pressed],[aria-haspopup]):not(.btn-primary) {
  background:var(--muni-surface)!important;color:var(--muni-accent)!important;
  border:1px solid var(--muni-accent)!important;box-shadow:none!important;
 }
-:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn:not(.motion-pill-item,.motion-card-option,.profile-trigger,.btn-circle,.btn-square,.btn-error,.delete-confirm-action,[role="tab"],[role="switch"],[aria-pressed],[aria-haspopup]):not(.btn-primary):is(:hover,:focus-visible):not(:disabled):not([aria-disabled="true"]) {
+:is(.workspace-shell,.muni-modal-layer,.coaching-focus-workspace,.academy-focus-panel) :is(button,a).btn:not(.motion-pill-item,.motion-card-option,.profile-trigger,.btn-circle,.btn-square,.btn-error,.delete-confirm-action,[role="tab"],[role="switch"],[aria-pressed],[aria-haspopup]):not(.btn-primary):is(:hover,:focus-visible):not(:disabled):not([aria-disabled="true"]) {
  background:var(--muni-hover-surface)!important;color:var(--muni-accent)!important;border-color:var(--muni-accent)!important;
 }
-:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn.btn-primary:not(.motion-pill-item,.motion-card-option,[role="tab"],[aria-pressed],.btn-error,.delete-confirm-action) {
+:is(.workspace-shell,.muni-modal-layer,.coaching-focus-workspace,.academy-focus-panel) :is(button,a).btn.btn-primary:not(.motion-pill-item,.motion-card-option,[role="tab"],[aria-pressed],.btn-error,.delete-confirm-action) {
  background:var(--muni-accent)!important;color:var(--muni-on-accent)!important;border:1px solid var(--muni-accent)!important;box-shadow:none!important;
 }
-:is(.workspace-shell,.muni-modal-layer) :is(button,a).btn.btn-primary:not(.motion-pill-item,.motion-card-option,[role="tab"],[aria-pressed],.btn-error,.delete-confirm-action):hover:not(:disabled):not([aria-disabled="true"]) {
+:is(.workspace-shell,.muni-modal-layer,.coaching-focus-workspace,.academy-focus-panel) :is(button,a).btn.btn-primary:not(.motion-pill-item,.motion-card-option,[role="tab"],[aria-pressed],.btn-error,.delete-confirm-action):hover:not(:disabled):not([aria-disabled="true"]) {
  background:var(--muni-hover)!important;border-color:var(--muni-hover)!important;
 }
 :is(.workspace-shell,.muni-modal-layer) .btn:focus-visible{outline:2px solid var(--muni-accent);outline-offset:2px}
@@ -360,3 +360,7 @@ body:has(.workspace-shell[data-theme='munnicato-light']) .muni-tooltip-layer {
 @media(prefers-reduced-motion:no-preference){
  :is(.workspace-shell,.muni-modal-layer) .btn:not(.motion-pill-item,.motion-card-option){transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}
 }
+
+/* Legacy named text actions share the secondary action appearance, including portalled practice panels. */
+:is(.workspace-shell,.coaching-focus-workspace,.academy-focus-panel) :is(button,a):is(.coaching-plain-action,.coaching-exercise-open,.coaching-back-link,.academy-text-button,.academy-tool-button):not([aria-pressed],[role="tab"]){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;padding:8px 14px;border:1px solid var(--muni-accent);border-radius:9px;background:var(--muni-surface);color:var(--muni-accent);box-shadow:none}
+:is(.workspace-shell,.coaching-focus-workspace,.academy-focus-panel) :is(button,a):is(.coaching-plain-action,.coaching-exercise-open,.coaching-back-link,.academy-text-button,.academy-tool-button):hover:not(:disabled){background:var(--muni-hover-surface);border-color:var(--muni-accent);color:var(--muni-accent)}
