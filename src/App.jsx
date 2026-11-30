@@ -1,7 +1,7 @@
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { WorkspaceEntrance } from './components/motion/PremiumMotion.jsx';
 import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
 import WorkspaceRoutes from './components/workspace/WorkspaceRoutes.jsx';
@@ -203,7 +203,6 @@ export default function App() {
     setError('');
     setMessage('');
   }, []);
-  const prefersReduced = useReducedMotion();
 
   useToastTimeout(error, message, setError, setMessage);
   useEffect(()=>{
@@ -434,12 +433,11 @@ export default function App() {
             <ProductLoader label="Preparing this workspace" />
           }
         >
-          <motion.div
+          <WorkspaceEntrance
             key={parentView(view)}
             className="workspace-page-frame" data-workspace-route={view}
-            initial={prefersReduced || tourOpen ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: prefersReduced ? 0 : 0.14, ease: 'easeOut' }}
+            intensity={motionIntensity}
+            disabled={tourOpen || practiceBlocked || ['studio','voice','pronunciation','recordings','audio-recordings'].includes(parentView(view))}
           >
             <WorkspaceRoutes
               navigation={{ view, navigate, logout, dailyLibraryEntry, openLearningLibrary:kind=>{if(navigate('daily-plan')!==false)setDailyLibraryEntry(kind);} }}
@@ -539,7 +537,7 @@ export default function App() {
                 confirmDelete,
               }}
             />
-          </motion.div>
+          </WorkspaceEntrance>
         </React.Suspense>
         </WorkspaceRouteBoundary>
       </main>
