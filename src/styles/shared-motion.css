@@ -129,3 +129,7 @@
 .muni-workspace-progress>span{display:block;height:100%;width:100%;background:var(--muni-accent);transform-origin:left;border-radius:inherit}
 .workspace-page-frame :where(.btn,.muni-select-trigger,.muni-search-field,.input,.textarea,.select){transition:background-color var(--muni-motion-duration),border-color var(--muni-motion-duration),color var(--muni-motion-duration)}
 @media(prefers-reduced-motion:reduce){.workspace-page-frame :where(.btn,.muni-select-trigger,.muni-search-field,.input,.textarea,.select){transition:none}}
+
+/* Match the dropdown's travelling highlight in shared tab/segmented groups. */
+.motion-pill-group:is([role="tablist"],[role="group"]) > .motion-pill-item:is(:hover,.is-current,[aria-selected="true"],[aria-pressed="true"]){background:transparent;box-shadow:none}
+.motion-pill-group:is([role="tablist"],[role="group"]) > .motion-pill-item > .motion-pill-active{background:var(--muni-motion-surface);border-color:var(--muni-motion-border);box-shadow:none}
