@@ -22,7 +22,7 @@ import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import '../styles/studio-clear-flow.css';
-import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress} from '../components/ui/RecordingStudioLayout.jsx';
+import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress,studioPreviewMotion} from '../components/ui/RecordingStudioLayout.jsx';
 import {
   LiveVoiceWave,
   StatusMark,
@@ -216,15 +216,13 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
 
         <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}/>
         <div className={"voice-capsule-console"+(review?"":" muni-studio-surface")} data-phase={phase}>
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="wait" initial={!reduced}>
             {!review ? (
               <motion.div
                 key="recorder"
                 className="voice-capsule-record-view"
-                initial={reduced ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -7 }}
-                transition={{ duration: reduced ? 0 : 0.22 }}
+                {...studioPreviewMotion(reduced)}
+                exit={reduced ? { opacity: 1 } : { opacity: 0, y: -7 }}
               >
                 <div
                   className="voice-capsule-meter"
