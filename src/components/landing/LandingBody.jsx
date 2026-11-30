@@ -1,6 +1,6 @@
 import MovementGuide from '../../features/coaching/MovementGuide.jsx';
 import React, { memo, useEffect } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import {Reveal,MaskedText,ScaleReveal} from './LandingMotion.jsx';
 import { ArrowRight, AudioLines, Mic2, PanelTop, ChevronDown } from 'lucide-react';
 import MagicBentoGrid from './MagicBentoGrid.jsx';
 import CommunicationFlow from './CommunicationFlow.jsx';
@@ -15,8 +15,6 @@ import { highlights, questions } from '../../config/landingContent.js';
 import { useReveal, SectionIntro, ShowcaseFeature } from './LandingSections.jsx';
 
 function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination, onReady }) {
-  const reduced = useReducedMotion();
-  const reveal = useReveal(reduced);
   useEffect(() => {
     onReady();
   }, [onReady]);
@@ -26,7 +24,7 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
       <CommunicationLogoLoop />
 
       <section id="landing-features" className="ml-overview">
-        <motion.div {...reveal}>
+        <div>
           <SectionIntro
             overline="THE PLATFORM"
             icon={AudioLines}
@@ -37,8 +35,8 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
             }
             text="A personalized learning journey connects daily practice, language skills, listening, pronunciation, physical presence, presentations and private recording review."
           />
-        </motion.div>
-        <MagicBentoGrid items={highlights} onOpenDestination={openDestination} />
+        </div>
+        <ScaleReveal delay={.24}><MagicBentoGrid items={highlights} onOpenDestination={openDestination} /></ScaleReveal>
       </section>
 
       <SpeakingPipeline onOpenWorkspace={onOpenWorkspace} />
@@ -118,38 +116,38 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
       </div>
 
       <section id="landing-faq" className="ml-faq" aria-labelledby="ml-faq-title">
-        <motion.div {...reveal}>
-          <span className="ml-kicker">
+        <div>
+          <Reveal as="span" className="ml-kicker">
             <PanelTop size={15} /> GOOD TO KNOW
-          </span>
-          <h2 id="ml-faq-title">
+          </Reveal>
+          <MaskedText as="h2" id="ml-faq-title" delay={.08}>
             Questions before <em>you begin?</em>
-          </h2>
-          <p>Here's what using Munnicato looks like.</p>
-        </motion.div>
-        <div className="ml-faq-items">
-          {questions.map(({ q, a }) => (
-            <details key={q} name="munnicato-faq" className="ml-faq-item">
+          </MaskedText>
+          <Reveal as="p" delay={.16}>Here's what using Munnicato looks like.</Reveal>
+        </div>
+        <div className="ml-faq-reserved"><div className="ml-faq-measure" aria-hidden="true" inert>{questions.map(({q})=><div key={q} className="ml-faq-item"><div className="ml-faq-question">{q}<ChevronDown size={17}/></div></div>)}<div className="ml-faq-answer-budget">{questions.map(({q,a})=><div className="ml-faq-answer" key={q}>{a}</div>)}</div></div><div className="ml-faq-items">
+          {questions.map(({ q, a },i) => (
+            <Reveal key={q} as="details" delay={.2+i*.04} name="munnicato-faq" className="ml-faq-item">
               <summary className="ml-faq-question">{q}<ChevronDown size={17} aria-hidden="true"/></summary>
               <div className="ml-faq-answer">{a}</div>
-            </details>
+            </Reveal>
           ))}
-        </div>
+        </div></div>
       </section>
 
       <section className="ml-final-call">
-        <motion.div {...reveal}>
-          <span className="ml-kicker">
+        <div>
+          <Reveal as="span" className="ml-kicker">
             <Mic2 size={15} /> THE NEXT CONVERSATION IS YOURS
-          </span>
-          <h2>
+          </Reveal>
+          <MaskedText as="h2" delay={.08}>
             Ready to make your <em>voice count?</em>
-          </h2>
-          <p>Your first session doesn't need to be perfect. It just needs to begin.</p>
-          <button type="button" className="btn btn-primary ml-btn-main" onClick={onOpenWorkspace}>
+          </MaskedText>
+          <Reveal as="p" delay={.16}>Your first session doesn't need to be perfect. It just needs to begin.</Reveal>
+          <Reveal as="button" delay={.24} type="button" className="btn btn-primary ml-btn-main" onClick={onOpenWorkspace}>
             {connected ? 'Go to your studio' : 'Enter Munnicato'} <ArrowRight size={18} />
-          </button>
-        </motion.div>
+          </Reveal>
+        </div>
       </section>
     </>
   );
