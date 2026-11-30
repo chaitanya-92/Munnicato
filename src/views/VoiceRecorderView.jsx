@@ -21,9 +21,9 @@ import { uploadRecordingDirect } from '../lib/directUpload.js';
 import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
+import '../styles/studio-clear-flow.css';
 import VoiceStudioHeader from '../features/voice/VoiceStudioHeader.jsx';
 import {
-  FadeContent,
   LiveVoiceWave,
   StatusMark,
   useRecordedPeaks,
@@ -203,11 +203,9 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
   };
 
   return (
-    <section className="voice-capsule-page w-full" aria-label="Voice Recorder">
-      <FadeContent className="voice-capsule-shell">
-        <VoiceStudioHeader
-          {...{ recording, busy, uploadIssue, uploadSucceeded, workflowStatus, statusText }}
-        />
+    <section className="voice-capsule-page w-full" aria-labelledby="voice-studio-title">
+      <VoiceStudioHeader {...{recording,busy,review,maxSeconds}}/>
+      <div className="voice-studio-column"><div className="voice-capsule-shell">
 
         {topicTitle || practice?.prompt ? (
           <div className="voice-capsule-prompt" role="note">
@@ -216,6 +214,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
           </div>
         ) : null}
 
+        <div className="voice-studio-topline"><span><Mic2 size={14}/> {review?"Recorded audio":recording?"Live recording":"Microphone preview"}</span><span className="voice-studio-status" role="status">{busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}</span></div>
         <div className="voice-capsule-console" data-phase={phase}>
           <AnimatePresence mode="wait" initial={false}>
             {!review ? (
@@ -446,7 +445,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
             </span>
           </div>
         )}
-      </FadeContent>
+      </div></div>
     </section>
   );
 }
