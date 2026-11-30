@@ -25,7 +25,4 @@
 .workspace-shell #studio.studio-clear-flow .studio-dock-right :is(.studio-dock-settings,.studio-dock-consent)::after{content:'';position:absolute;inset:auto 10px 3px;height:2px;border-radius:2px;background:var(--color-primary);transform:scaleX(0);transition:transform .2s ease;pointer-events:none}
 .workspace-shell #studio.studio-clear-flow .studio-dock-right [aria-expanded=true]::after{transform:scaleX(1)}
 .workspace-shell #studio.studio-clear-flow .studio-dock-right [aria-expanded=true]{color:var(--color-primary)}
-.studio-floating-switcher>button{position:relative}
-.studio-floating-switcher>button::after{content:'';position:absolute;inset:auto 12px 3px;height:2px;border-radius:2px;background:var(--color-primary);transform:scaleX(0);transition:transform .2s ease;pointer-events:none}
-.studio-floating-switcher>button[aria-pressed=true]::after{transform:scaleX(1)}
-@media(prefers-reduced-motion:reduce){.studio-floating-switcher>button::after,.workspace-shell #studio.studio-clear-flow .studio-dock-right button::after{transition:none}}
+@media(prefers-reduced-motion:reduce){#studio.studio-clear-flow .studio-dock-right button::after,.workspace-shell #studio.studio-clear-flow .studio-dock-right button::after{transition:none}}
