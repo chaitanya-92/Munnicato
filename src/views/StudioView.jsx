@@ -1,4 +1,3 @@
-import QuestionWall from '../features/question-academy/QuestionWall.jsx';
 import IntroStepper from '../components/ui/IntroStepper.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
@@ -29,9 +28,6 @@ export default function StudioView({
   status,
   cameraBusy,
   cameraError = '',
-  topic,
-  speakingTopic,
-  practiceMode,
   phase,
   videoBlob,
   videoUrl,
@@ -59,7 +55,6 @@ export default function StudioView({
   micId,
   setMicId,
   mics,
-  onChooseQuestion,
 }) {
   const reduced = useReducedMotion();
   const previewRef = useRef(null);
@@ -67,7 +62,6 @@ export default function StudioView({
   const consentButtonRef = useRef(null);
   const devicesButtonRef = useRef(null);
   // Only one anchored Studio preference surface may be open at any time.
-  const [showQuestions,setShowQuestions]=useState(false);
   const [panelKind, setPanelKind] = useState(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [fullscreenSupported, setFullscreenSupported] = useState(false);
@@ -89,16 +83,6 @@ export default function StudioView({
     if (cameraError) setDeviceIssue(cameraError);
     else if (cameraBusy || hasCamera) setDeviceIssue('');
   }, [cameraError, cameraBusy, hasCamera]);
-  const guideTitle =
-    speakingTopic?.title ||
-    (topic
-      ? practiceMode?.id === 'free'
-        ? 'Coaching practice'
-        : practiceMode?.name || 'Coaching practice'
-      : practiceMode?.name || 'Free practice');
-  const guidePrompt = speakingTopic?.title
-    ? 'Use this topic as your starting point. Speak in your own words.'
-    : topic || practiceMode?.prompt || 'Choose any topic that matters to you.';
   const showDevices = ['idle', 'ready'].includes(phase);
   const showCameraAction = phase==='ready';
   const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || status?.aiConfigured===false || !aiConsent || saving;
@@ -140,9 +124,7 @@ export default function StudioView({
     >
       <header className="studio-flow-heading"><div><h1 id="studio-page-title">Video Studio</h1><p>{inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}</p></div><span className="studio-flow-duration">{clock(duration)} target</span></header>
       <IntroStepper steps={["Prepare","Record","Review & save"]} enabled={phase==="idle"&&!cameraBusy}/>
-      {!inReview&&phase!=='processing'&&<div className="studio-flow-focus"><div><span>Speaking focus</span><strong>{guideTitle}</strong><p>{guidePrompt}</p></div>{phase==="idle"&&onChooseQuestion&&<button type="button" className="btn btn-outline btn-sm" aria-expanded={showQuestions} onClick={()=>setShowQuestions(v=>!v)}>{showQuestions?"Hide questions":"Choose a practice question"}</button>}</div>}
 
-      {phase==="idle"&&showQuestions&&onChooseQuestion&&<QuestionWall compact onSelect={q=>{setShowQuestions(false);onChooseQuestion(q)}}/>}
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
           <ShieldCheck size={19} />
