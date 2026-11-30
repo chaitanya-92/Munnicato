@@ -33,7 +33,7 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
                 A complete academy for <em>better conversations.</em>
               </>
             }
-            text="A personalized learning journey connects daily practice, language skills, listening, pronunciation, physical presence, presentations and private recording review."
+            text="Start in Overview, follow your personalized journey, explore language and delivery skills, and practise techniques from inspiring speakers. Your saved recordings and insights connect the experience."
           />
         </div>
         <ScaleReveal delay={.24}><MagicBentoGrid items={highlights} onOpenDestination={openDestination} /></ScaleReveal>
@@ -79,6 +79,7 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
             'Customizable daily goals for speaking and learning',
             'Progress from your own saved recordings',
             'Focused coaching for your next practice',
+            '20 curated speaking inspirations with original practice drills',
           ]}
           illustrationLabel="Interactive example graph and constellation of skills"
         >

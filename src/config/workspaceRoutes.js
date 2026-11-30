@@ -1,6 +1,7 @@
 import {parentView} from './workspaceSubroutes.js';
 import { lazy } from 'react';
 const loaders = {
+  inspirations:()=>import('../views/SpeakingInspirationsView.jsx'),
   overview:()=>import('../views/OverviewView.jsx'),
   journey:()=>import('../views/LearningJourneyView.jsx'),
   'body-language':()=>import('../views/CommunicationAcademyView.jsx'),
@@ -45,6 +46,7 @@ export function prefetchWorkspaceRoute(id) {
     return;
   void loadWorkspaceRoute(id).catch(() => {});
 }
+export const SpeakingInspirationsView=lazy(()=>loadWorkspaceRoute('inspirations'));
 export const OverviewView=lazy(()=>loadWorkspaceRoute('overview'));
 export const StudioView = lazy(() => loadWorkspaceRoute('studio'));
 export const VoiceRecorderView = lazy(() => loadWorkspaceRoute('voice'));

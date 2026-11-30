@@ -23,9 +23,11 @@ import {
   Route,
   MessageCircle,
   LayoutDashboard,
+  Sparkles,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
+  {id:'inspirations',label:'Speaking Inspirations',icon:Sparkles,description:'Study speaker techniques and practise your own delivery'},
   {id:'overview',label:'Overview',icon:LayoutDashboard,description:'Today’s training, next steps and saved practice activity'},
   {id:'journey',label:'My Learning Journey',icon:Route,description:'Personalized program, daily training and placement assessment'},
   {id:'body-language',label:'Body Language',icon:PersonStanding,description:'Posture, gestures, camera presence and visual review'},
@@ -88,7 +90,7 @@ export const SIDEBAR_GROUPS=[
  {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes')]),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
  {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
- {label:'Personal development',items:[root('coach')]},
+ {label:'Personal development',items:[root('coach'),root('inspirations')]},
  {label:'Your activity',items:[root('insights'),root('recordings'),root('audio-recordings')]},
  {label:'Account',items:[root('settings')]}
 ];

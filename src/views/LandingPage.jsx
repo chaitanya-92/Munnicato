@@ -91,7 +91,7 @@ export default function LandingPage({
                 </span>
               </MaskedText>
               <Reveal as="p" delay={.16}>
-                Build a personalized communication routine. Learn vocabulary, pronunciation, listening, body language and presentation skills, then record, review and improve through guided practice.
+                Start with your personalized learning plan, practise language and communication skills, learn techniques from inspiring speakers, and record, review and improve at your own pace.
               </Reveal>
               <Reveal className="ml-hero-actions" delay={.32}>
                 <Magnet
@@ -105,7 +105,7 @@ export default function LandingPage({
                     className="btn btn-primary ml-btn-main"
                     onClick={onOpenWorkspace}
                   >
-                    <Mic2 size={18} aria-hidden="true" /> Start your learning journey{' '}
+                    <Mic2 size={18} aria-hidden="true" /> Open your workspace{' '}
                     <ArrowRight size={18} aria-hidden="true" />
                   </button>
                 </Magnet>

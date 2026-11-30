@@ -324,8 +324,9 @@ export function previewPosition(row,sidebar,viewport){
 }
 
 // Reserve rich previews for destinations that benefit from an example, not utility routes.
-const RICH_PREVIEWS=new Set(['overview','studio','voice','recordings','audio-recordings','journey','coach','topics','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
+const RICH_PREVIEWS=new Set(['inspirations','overview','studio','voice','recordings','audio-recordings','journey','coach','topics','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
 Object.assign(NAVIGATION_PREVIEWS,{
+ inspirations:{kind:'text',kicker:'Speaking inspirations',headline:'Observe · Practise · Review',detail:'Choose a speaker technique',example:'Record your own response',description:'Learn from public talks and interviews.'},
  overview:{kind:'plan',kicker:'Your workspace',headline:'Today’s practice',detail:'See your next step',example:'Continue your training',description:'Find your daily routine and practice activity.'},
  journey:{kind:'plan',kicker:'Daily training',headline:'Your learning journey',detail:'Personalized practice',example:'Record, review and improve',description:'Follow your daily learning plan.'},
  'body-language':{kind:'video',kicker:'Body language drill',headline:'Purposeful gestures',detail:'Silent video review',example:'Use movement to support meaning',description:'Practice posture, gestures and camera presence.'},

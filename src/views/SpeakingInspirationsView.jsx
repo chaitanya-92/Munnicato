@@ -1,0 +1,34 @@
+import React,{useMemo,useState} from 'react';
+import {ArrowRight,Check,ExternalLink,Mic,Video,Star,BookOpen} from 'lucide-react';
+import {Panel} from '../components/ui/Panel.jsx';
+import {WorkspacePage,WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
+import {AnimatedSegmentedControl} from '../components/motion/PremiumMotion.jsx';
+import SelectControl from '../components/ui/SelectControl.jsx';
+import SearchField from '../components/ui/SearchField.jsx';
+import PageHint from '../components/ui/PageHint.jsx';
+import {SPEAKING_INSPIRATIONS,readInspiration,saveInspiration,inspirationExercise} from '../config/speakingInspirations.js';
+import '../styles/speaking-inspirations.css';
+const skills=['All',...new Set(SPEAKING_INSPIRATIONS.map(p=>p.skill))];
+export default function SpeakingInspirationsView({userId,onPracticeMedia,navigate}){
+ const [favorite,setFavorite]=useState(()=>readInspiration(userId)?.id||null);
+ const [selected,setSelected]=useState(()=>favorite||SPEAKING_INSPIRATIONS[0].id);
+ const [region,setRegion]=useState('All'),[skill,setSkill]=useState('All'),[query,setQuery]=useState(''),[notice,setNotice]=useState('');
+ const filtered=useMemo(()=>SPEAKING_INSPIRATIONS.filter(p=>(region==='All'||p.region===region)&&(skill==='All'||p.skill===skill)&&(p.name+' '+p.skill).toLowerCase().includes(query.trim().toLowerCase())),[region,skill,query]);
+ const person=filtered.find(p=>p.id===selected)||filtered[0];
+ const chooseFavorite=()=>{if(!person)return;const next=favorite===person.id?null:person.id;if(saveInspiration(userId,next)){setFavorite(next);setNotice(next?'Saved on this browser. Your Overview now links to this inspiration.':'Inspiration preference removed.');}else setNotice('Browser storage is unavailable; your preference could not be saved.');};
+ return <WorkspacePage family="library" className="inspiration-page">
+ <WorkspacePageHeader title="Speaking Inspirations" description="Study great communication techniques, then practise them in your own voice."/>
+ <PageHint id="inspirations" title="Learn from a speaker" steps={['Pick a speaker and open the reference talk or interview','Observe one technique, then practise the original exercise','Record your response and review it using the reflection question']}/>
+ <div className="inspiration-controls"><AnimatedSegmentedControl ariaLabel="Speaker region" value={region} onChange={setRegion} items={['All','Global','India'].map(value=>({value,label:value==='All'?'All speakers':value}))}/><SearchField label="Search speakers" placeholder="Find a speaker" value={query} onChange={setQuery}/><SelectControl label="Communication skill" value={skill} onChange={setSkill} options={skills.map(value=>({value,label:value==='All'?'All skills':value}))}/></div>
+ <div className="inspiration-layout">
+ <Panel as="aside" className="inspiration-index" aria-label="Speaker library"><h2>Speaker library <span>{filtered.length}</span></h2>{filtered.map(p=><button key={p.id} type="button" className="inspiration-person" aria-pressed={person?.id===p.id} onClick={()=>setSelected(p.id)}><span className="inspiration-initials" aria-hidden="true">{p.name.split(' ').slice(0,2).map(n=>n[0]).join('')}</span><span><strong>{p.name}</strong><small>{p.skill} · {p.region}</small></span>{favorite===p.id?<Star size={15} fill="currentColor"/>:<ArrowRight size={15}/>}</button>)}{!filtered.length&&<p>No matching speakers. Try another search or filter.</p>}</Panel>
+ {person&&<Panel as="section" className="inspiration-detail" key={person.id}>
+ <div className="inspiration-heading"><div><span className="muni-page-kicker">{person.skill} · {person.region}</span><h2>{person.name}</h2></div><button className="btn btn-outline btn-sm" onClick={chooseFavorite}>{favorite===person.id?<Check size={15}/>:<Star size={15}/>} {favorite===person.id?'Remove inspiration':'Choose as inspiration'}</button></div>
+ <section><h3>01 · Observe</h3><p>{person.observe}</p><a className="btn btn-outline btn-sm" href={person.url} target="_blank" rel="noopener noreferrer"><BookOpen size={15}/> {person.title}<ExternalLink size={14}/></a></section>
+ <section><h3>02 · Practise for five minutes</h3><p>{person.exercise}</p><div className="muni-workspace-toolbar"><button className="btn btn-primary" onClick={()=>onPracticeMedia(inspirationExercise(person),'video')}><Video size={16}/> Record video</button><button className="btn btn-outline" onClick={()=>onPracticeMedia(inspirationExercise(person),'audio')}><Mic size={16}/> Record audio</button></div></section>
+ <section><h3>03 · Review and improve</h3><p>{person.review}</p><button className="btn btn-outline btn-sm" onClick={()=>navigate('recordings')}>Review saved videos <ArrowRight size={15}/></button> <button className="btn btn-outline btn-sm" onClick={()=>navigate('audio-recordings')}>Review saved audio <ArrowRight size={15}/></button></section>
+ <p className="inspiration-note">Independent study guide. These are original exercises, not an endorsed course or a promise of matching another person's voice. Reference media opens on its original host.</p>
+ </Panel>}
+ </div>{notice&&<p role="status" className="inspiration-note">{notice}</p>}
+ </WorkspacePage>;
+}
