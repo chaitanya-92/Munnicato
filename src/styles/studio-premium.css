@@ -167,7 +167,7 @@
   color: var(--color-base-content);
   border: 1px solid var(--studio-line);
 }
-.workspace-shell #studio .studio-workspace-grid {
+.workspace-shell #studio .studio-workspace-grid:not(.muni-studio-column) {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(250px, 290px);
   gap: 18px;
@@ -855,7 +855,7 @@
 }
 
 @media (max-width: 1190px) {
-  .workspace-shell #studio .studio-workspace-grid {
+  .workspace-shell #studio .studio-workspace-grid:not(.muni-studio-column) {
     grid-template-columns: minmax(0, 1fr) minmax(245px, 270px);
     gap: 13px;
   }
@@ -881,7 +881,7 @@
   }
 }
 @media (max-width: 940px) {
-  .workspace-shell #studio .studio-workspace-grid {
+  .workspace-shell #studio .studio-workspace-grid:not(.muni-studio-column) {
     grid-template-columns: 1fr;
     gap: 15px;
   }
