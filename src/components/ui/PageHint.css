@@ -1,0 +1,14 @@
+
+.muni-bottom-guide{position:fixed;bottom:24px;left:calc(var(--muni-sidebar-width,240px) + 24px);z-index:33;display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:calc(100vw - 32px);color:var(--muni-text,#203b30);font:inherit}
+.muni-guide-card{width:min(310px,calc(100vw - 32px));box-sizing:border-box;background:var(--muni-surface,#fff);border:1px solid var(--muni-border,#d5e1d7);border-radius:16px;padding:14px;box-shadow:0 8px 30px rgb(24 55 42/.12);display:grid;gap:10px}
+.muni-guide-header,.muni-guide-footer{display:flex;align-items:center;gap:8px}.muni-guide-header>svg{color:var(--muni-accent,#286d58);flex:none}.muni-guide-header strong{flex:1;font-size:13px;font-weight:600}
+.muni-guide-icon{display:grid;place-items:center;width:28px;height:28px;border:0;background:transparent;border-radius:8px;cursor:pointer;color:inherit;flex:none}.muni-guide-icon:hover{background:#e9efe7}
+.muni-guide-slide{overflow:hidden;min-height:150px;touch-action:pan-y}.muni-guide-slide-inner{display:grid;gap:8px}.muni-guide-illustration{height:66px;border-radius:10px;background:var(--muni-surface-secondary,#e9efe7);color:var(--muni-accent,#286d58);display:flex;align-items:center;justify-content:center;gap:12px}.muni-guide-illustration span{font-size:12px;border:1px solid currentColor;border-radius:50%;width:24px;height:24px;display:grid;place-items:center}
+.muni-guide-slide-inner>strong{font-size:14px;font-weight:600}.muni-guide-slide-inner p{font-size:12px;line-height:1.55;margin:0;overflow-wrap:anywhere}
+.muni-guide-dots{display:flex;justify-content:center;gap:4px}.muni-guide-dots button{width:24px;height:24px;display:grid;place-items:center;background:transparent;border:0;cursor:pointer}.muni-guide-dots button span{width:6px;height:6px;border-radius:5px;background:#bccdc2;transition:width .2s}.muni-guide-dots button[aria-current] span{width:17px;background:#286d58}
+.muni-guide-footer>span{font-size:11px;color:#62766c;margin-right:auto}.muni-guide-footer .btn{min-height:32px;height:32px;padding:0 9px;border-radius:8px;font-size:12px}.muni-guide-footer .btn-primary{background:#286d58;color:white;border-color:#286d58}.muni-guide-footer .btn-outline,.muni-guide-trigger.btn{border:1px solid #286d58;color:#286d58;background:#fff}.muni-guide-trigger.btn{border-radius:9px;min-height:34px;padding:0 12px;box-shadow:0 2px 8px rgb(24 55 42/.08);gap:6px}
+.muni-bottom-guide button:focus-visible{outline:2px solid #286d58;outline-offset:2px}
+body:has(.shell-dock) .muni-bottom-guide{bottom:90px}
+body:has(.studio-floating-root,.muni-modal-layer,[aria-modal="true"]) .muni-bottom-guide{visibility:hidden}
+@media(max-width:1023px){.muni-bottom-guide{left:16px;bottom:18px}}
+@media(prefers-reduced-motion:reduce){.muni-guide-dots button span{transition:none}}
