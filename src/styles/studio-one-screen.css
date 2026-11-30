@@ -207,7 +207,7 @@
   grid-template-columns: minmax(0, 1fr);
   margin-inline: auto;
 }
-.workspace-shell #studio .studio-preview-shell {
+.workspace-shell #studio .studio-preview-shell:not(.muni-studio-preview-card) {
   padding: 9px;
 }
 .workspace-shell #studio .studio-preview-topline {
