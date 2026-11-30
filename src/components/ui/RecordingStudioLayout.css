@@ -9,12 +9,23 @@
 .muni-studio-status.is-live{color:var(--color-error);border-color:currentColor}
 .workspace-shell .muni-recording-studio{--muni-capture-width:min(680px,calc(177.78dvh - 545px))}
 .workspace-shell.shell-dock .muni-recording-studio{--muni-capture-width:min(680px,calc(177.78dvh - 645px))}
-.workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]){aspect-ratio:16/9;min-height:230px;display:grid;align-items:center}
+
 .workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]) .voice-capsule-record-view{min-height:0}
 @media(max-width:1023px),(max-height:689px){.workspace-shell .muni-recording-studio,.workspace-shell.shell-dock .muni-recording-studio{--muni-capture-width:680px}}
 
 /* Both capture surfaces use the same available width; legacy studio viewport rules must not constrain the parent differently. */
 .workspace-shell #studio.studio-premium.studio-clear-flow.muni-recording-studio,.workspace-shell.shell-dock #studio.studio-premium.studio-clear-flow.muni-recording-studio{max-width:100%;width:100%;margin-inline:0}
 .workspace-shell #studio.studio-clear-flow.muni-recording-studio .studio-preview:not(:fullscreen){aspect-ratio:16/9;height:auto!important;min-height:0!important;max-height:none!important}
-.workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]){min-height:0}
-@media(max-width:580px){.workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]){aspect-ratio:auto;min-height:230px}}
+
+@media(max-width:580px){}
+
+/* Shared geometry owns both media surfaces; review and errors may expand naturally. */
+.workspace-shell .muni-recording-studio .muni-studio-column.muni-studio-column{max-width:var(--muni-capture-width);grid-template-columns:minmax(0,1fr);transition:none}
+.workspace-shell .muni-recording-studio .muni-studio-preview-card.muni-studio-preview-card{padding:9px;border:1px solid var(--muni-border);border-radius:18px;background:var(--muni-surface);box-shadow:0 4px 18px rgb(20 45 35 / .06)}
+.workspace-shell .muni-recording-studio .muni-studio-surface:not(:fullscreen){width:100%;box-sizing:border-box;aspect-ratio:16/9;min-height:0!important;height:auto!important;max-height:none!important;border:1px solid var(--muni-border);border-radius:12px}
+.workspace-shell .muni-recording-studio .voice-capsule-console:not([data-phase=review]){display:grid;align-items:center}
+.workspace-shell .muni-recording-studio .voice-capsule-console[data-phase=review]{aspect-ratio:auto}
+.workspace-shell .muni-recording-studio .muni-studio-rail{height:3px;margin:8px 0 1px;border-radius:6px;overflow:hidden;background:var(--muni-border);width:100%}
+.muni-studio-rail>span{display:block;width:100%;height:100%;background:var(--muni-accent);transform-origin:left;transition:transform 180ms cubic-bezier(.22,1,.36,1)}
+@media(max-width:580px){.workspace-shell .muni-recording-studio .muni-studio-surface:not(:fullscreen){aspect-ratio:auto;min-height:300px!important}}
+@media(prefers-reduced-motion:reduce){.muni-studio-rail>span{transition:none}}
