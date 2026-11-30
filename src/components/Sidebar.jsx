@@ -44,7 +44,7 @@ export function NavigationLinks({view,navigate,collapsed=false,onNavigated,previ
  function measureHover(row){
   const nav=navRef.current;if(!nav||!row||!nav.contains(row))return;
   const bounds=nav.getBoundingClientRect(),rect=row.getBoundingClientRect();
-  const next={id:row.dataset.navRow,x:rect.left-bounds.left-nav.clientLeft+nav.scrollLeft,y:rect.top-bounds.top-nav.clientTop+nav.scrollTop+1,width:rect.width,height:Math.max(0,rect.height-2),visible:true};
+  const next={id:row.dataset.navRow,x:rect.left-bounds.left-nav.clientLeft+nav.scrollLeft,y:rect.top-bounds.top-nav.clientTop+nav.scrollTop+1,width:rect.width,height:Math.max(0,rect.height-2),visible:!row.querySelector('[aria-current="page"]')};
   setHoverTarget(old=>old&&Object.keys(next).every(key=>old[key]===next[key])?old:next);
  }
  function moveHover(event){if(event.pointerType==='touch')return;pointer.current={x:event.clientX,y:event.clientY};const row=event.target.closest?.('[data-nav-row]');if(row){cancelGap();if(row!==lastRow.current){lastRow.current=row;measureHover(row);}}else if(gapTimer.current===null){gapTimer.current=setTimeout(clearHover,90);}}
