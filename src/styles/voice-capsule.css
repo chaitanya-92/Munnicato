@@ -721,3 +721,26 @@
     transition: none !important;
   }
 }
+
+/* Audio and video share the same centered capture column, title and surface. */
+.workspace-shell .voice-capsule-page{width:100%;max-width:100%;display:grid;gap:10px;padding-block:12px 24px}
+.workspace-shell .voice-capsule-page .voice-capsule-shell{padding:9px;gap:0;border:1px solid var(--muni-border);border-radius:18px;background:var(--muni-surface);box-shadow:var(--muni-shadow)}
+.workspace-shell .voice-studio-topline{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:29px;padding:0 3px 7px;flex-wrap:wrap}
+.workspace-shell .voice-studio-topline>span:first-child{display:inline-flex;align-items:center;gap:8px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--vc-muted)}
+.workspace-shell .voice-studio-topline svg{color:var(--muni-accent)}
+.workspace-shell .voice-studio-status{border:1px solid var(--muni-border);border-radius:6px;padding:4px 9px;font-size:9px;line-height:1.4;letter-spacing:.04em;color:var(--vc-muted)}
+.workspace-shell .voice-capsule-console{border:1px solid var(--muni-border);border-radius:12px;background:linear-gradient(155deg,var(--muni-surface),var(--muni-surface-secondary))}
+.workspace-shell .voice-capsule-record-view{min-height:clamp(260px,42dvh,420px);justify-content:center;padding:14px 12px;gap:8px}
+.workspace-shell .voice-capsule-meter{width:100%;min-height:100px;padding:4px 0}
+.workspace-shell .voice-capsule-control-center{min-height:90px;width:116px;background:none}
+.workspace-shell .voice-capsule-pill{box-shadow:none;background:var(--muni-selected);border-color:var(--muni-border)}
+.workspace-shell .voice-capsule-pill:hover:not(:disabled){box-shadow:none}
+.workspace-shell .voice-capsule-timer{font-size:28px;letter-spacing:.03em}
+.workspace-shell .voice-capsule-timing p{margin-top:5px}
+.workspace-shell .voice-capsule-progress{width:min(100%,400px);margin-top:6px;height:3px}
+.workspace-shell .voice-capsule-actions{min-height:42px;margin:4px 0}
+.workspace-shell .voice-capsule-main-button.btn{min-width:0;height:42px;min-height:42px;padding-inline:19px;border-radius:10px!important;font-size:12px;box-shadow:none}
+.workspace-shell .voice-capsule-review{width:100%;min-height:0;padding:20px 16px;gap:8px}
+.workspace-shell .voice-capsule-footer{border:0;padding:10px 3px 2px;margin:0;justify-content:center}
+.workspace-shell .voice-capsule-prompt{margin:0 0 8px;flex-wrap:wrap}
+@media(max-width:767px){.workspace-shell .voice-capsule-page{padding-bottom:70px}.workspace-shell .voice-capsule-record-view{min-height:260px}.workspace-shell .voice-capsule-review{padding:12px}}
