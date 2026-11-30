@@ -83,6 +83,7 @@ export default function App() {
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
   const [settingsShortcut, setSettingsShortcut] = useState(null);
   const [dailyLibraryEntry,setDailyLibraryEntry]=useState(null);
+  const [trainingReturn,setTrainingReturn]=useState(false);
   const [practiceChoice, setPracticeChoice] = useState(null),
     [speakingTopic, setSpeakingTopic] = useState(null),
     [voicePractice, setVoicePractice] = useState(null),
@@ -259,7 +260,9 @@ export default function App() {
       release();
     }
     setMobileNavOpen(false);
-    if(next==='daily-plan')setDailyLibraryEntry(null);
+    if(next==='daily-plan'||next==='journey'||next==='overview'||next==='welcome')setTrainingReturn(false);
+    else if(view==='daily-plan')setTrainingReturn(true);
+    if(next==='daily-extras')setDailyLibraryEntry(null);
     setView(next);
     window.history.pushState(null, '', '#' + next);
     return true;
@@ -267,7 +270,7 @@ export default function App() {
   useEffect(() => {
     const change = () => {
       const value = window.location.hash.slice(1);
-      const next = isView(value) ? value : 'overview';
+      const next = isView(value) ? value : 'daily-plan';
       const {
         view: currentView,
         settingsSaving,
@@ -304,7 +307,7 @@ export default function App() {
         release();
       }
       setMobileNavOpen(false);
-      if(next==='daily-plan')setDailyLibraryEntry(null);
+      if(next==='daily-extras')setDailyLibraryEntry(null);
       setView(next);
     };
     window.addEventListener('hashchange', change);
@@ -320,8 +323,8 @@ export default function App() {
     if (code) {
       setError(AUTH_ERRORS[code] || 'Sign-in failed. Please retry.');
       if (!window.location.hash || window.location.hash === '#welcome') {
-        url.hash = 'overview';
-        setView('overview');
+        url.hash = 'daily-plan';
+        setView('daily-plan');
       }
       url.searchParams.delete('auth_error');
       window.history.replaceState({}, '', url.pathname + url.search + url.hash);
@@ -437,8 +440,9 @@ export default function App() {
             disabled={tourOpen || practiceBlocked || ['studio','voice','pronunciation','recordings','audio-recordings'].includes(parentView(view))}
           >
             <QuickGuideContext.Provider value={{enabled:quickGuideEnabled,onSettings:()=>{if(navigate("settings")!==false)setSettingsShortcut({category:"practice"});}}}>
+            {trainingReturn&&!['daily-plan','journey','overview','welcome'].includes(view)&&!practiceBlocked&&<div className="muni-training-return"><button className="btn btn-outline btn-sm" onClick={()=>navigate('daily-plan')}>← Return to today's practice</button></div>}
             <WorkspaceRoutes
-              navigation={{ view, navigate, logout, dailyLibraryEntry, openLearningLibrary:kind=>{if(navigate('daily-plan')!==false)setDailyLibraryEntry(kind);} }}
+              navigation={{ view, navigate, logout, dailyLibraryEntry, openLearningLibrary:kind=>{if(navigate('daily-extras')!==false)setDailyLibraryEntry(kind);} }}
               session={{
                 status,
                 voicePractice,

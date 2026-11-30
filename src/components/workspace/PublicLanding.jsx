@@ -12,8 +12,8 @@ export default function PublicLanding({ status, navigate }) {
         <LandingPage
           connected={Boolean(status?.connected)}
           onOpenWorkspace={() => {
-            if (status?.connected) navigate('overview');
-            else window.location.assign('/#overview');
+            if (status?.connected) navigate('daily-plan');
+            else window.location.assign('/#daily-plan');
           }}
           onOpenVoice={() => {
             if (status?.connected) navigate('voice');

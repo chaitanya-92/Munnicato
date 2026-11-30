@@ -33,10 +33,10 @@ export default function OverviewView({userId,connected,records=[],loadingRecords
  <Panel as="section" className="overview-next">
  <div><p className="muni-page-kicker">YOUR NEXT STEP</p><h2>{journey.loading?'Loading your learning plan…':journey.error?'Your learning plan is unavailable':!connected?'Connect your account to get started':!journey.data?.profile?'Personalize your learning journey':firstTask?journeyLabels[firstTask]:'Review your training day'}</h2>
  <p>{day?'Day '+day.number+' · '+day.theme:journey.error?'Retry to load your current training assignment.':'Choose your level and goals to get a personalized training plan.'}</p></div>
- <button className="btn btn-primary" disabled={journey.loading||!connected} onClick={()=>journey.error?journey.retry():navigate('journey')}>{journey.error?'Retry':journey.data?.profile?'Continue journey':'Set up my plan'}<ArrowRight size={16}/></button>
+ <button className="btn btn-primary" disabled={journey.loading||!connected} onClick={()=>journey.error?journey.retry():navigate('daily-plan')}>{journey.error?'Retry':journey.data?.profile?'Continue daily practice':'Set up my plan'}<ArrowRight size={16}/></button>
  </Panel>
  <Panel as="section" className="overview-panel">
- <div className="overview-heading"><div><h2>Daily practice</h2><p>Independent daily targets · {date}</p></div><button className="btn btn-outline" onClick={()=>navigate('daily-plan')}>Open daily practice <ArrowRight size={15}/></button></div>
+ <div className="overview-heading"><div><h2>Extra practice</h2><p>Optional daily targets · {date}</p></div><button className="btn btn-outline" onClick={()=>navigate('daily-extras')}>Open extra practice <ArrowRight size={15}/></button></div>
  {plan.error?<p role="alert">{plan.error} <button className="btn btn-outline btn-sm" onClick={plan.retry}>Retry</button></p>:!connected?<p>Connect your account to view daily progress.</p>:plan.loading||loadingRecords?<p role="status">Loading daily progress…</p>:libraryError?<p role="alert">Recording progress is unavailable. <button className="btn btn-outline btn-sm" onClick={refreshRecords}>Retry</button></p>:<>
  <div className="overview-progress"><strong>{completed} of 6 daily goals completed</strong><progress className="progress progress-primary" max={6} value={completed} aria-label="Daily goals completed"/></div>
  <div className="overview-goals">{tasks.map(({label,route,count,target})=><div key={route}><span>{label}</span><strong>{count} / {target}</strong></div>)}</div>

@@ -14,7 +14,7 @@ export const highlights = [
   { icon: PersonStanding, heading: "Body Language", text: "Observe animated movement references, rehearse gestures and review your delivery.", destination: "body-language", label: "PHYSICAL PRESENCE" },
   { icon: Presentation, heading: "Presentation Skills", text: "Learn structured openings, purposeful gestures, slide delivery and audience questions.", destination: "presentations", label: "PRESENTATIONS" },
   { icon: SpellCheck, heading: "Grammar", text: "Correct common speaking mistakes and understand the rule behind each correction.", destination: "grammar", label: "LANGUAGE ACCURACY" },
-  { icon: CalendarCheck, heading: "Daily Practice", text: "Organize recording goals and daily learning tasks in one routine.", destination: "daily-plan", label: "DAILY TRAINING" },
+  { icon: CalendarCheck, heading: "Daily Practice", text: "Follow your personalized daily training, then explore optional practice targets.", destination: "daily-plan", label: "DAILY TRAINING" },
   { icon: MessagesSquare, heading: "Conversation Practice", text: "Practice active listening, clarification and respectful responses.", destination: "conversation-practice", label: "INTERACTION" },
   { icon: AudioLines, heading: "Vocal Delivery", text: "Develop natural emphasis, comfortable vocal variety and purposeful pauses.", destination: "vocal-delivery", label: "EXPRESSION" },
   { icon: Target, heading: "Communication Coach", text: "Choose one improvement target and follow an actionable speaking drill.", destination: "coach", label: "COACHING" },
@@ -30,7 +30,7 @@ export const landingLinks = [
 ];
 
 export const questions = [
-  { q: 'Where should I start?', a: 'Open Overview to find your next recommended activity. My Learning Journey is your personalized program; Daily Practice contains optional, customizable daily goals.' },
+  { q: 'Where should I start?', a: 'Start in Daily Practice. Create a personalized plan after signing in, then return each day to complete your assigned activities. My Learning Journey lets you edit your plan; Extra Practice is optional.' },
   { q: 'Can I learn from great speakers?', a: 'Speaking Inspirations contains 20 curated profiles from India and around the world, reference talks or interviews, and original recording exercises. Develop your own style rather than copying someone’s voice.' },
   { q: 'How does personalized learning work?', a: 'Choose a level, communication goal and daily commitment in My Learning Journey. Follow assigned activities and review your own progress.' },
   { q: 'Can I practice gestures and presentations?', a: 'Yes. Body Language and Presentation Skills include simplified animated movement references, guided five-minute rehearsals and self-review.' },

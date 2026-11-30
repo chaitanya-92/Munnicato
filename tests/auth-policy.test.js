@@ -4,7 +4,7 @@ import { safeDestination, emailAllowed, newOAuthAttempt, validOAuthAttempt, hasD
 
 test('redirects only to known workspace routes', () => {
   assert.equal(safeDestination('voice'), 'voice');
-  for (const invalid of ['https://evil.example', '//evil.example', '../settings', 'welcome', ['voice'], undefined]) assert.equal(safeDestination(invalid), 'studio');
+  for (const invalid of ['https://evil.example', '//evil.example', '../settings', 'welcome', ['voice'], undefined]) assert.equal(safeDestination(invalid), 'daily-plan');
 });
 test('public registration and invite mode remain distinct', () => {
   const list = new Set(['a@example.com']);

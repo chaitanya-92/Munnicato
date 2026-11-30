@@ -5,7 +5,7 @@ export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const ACCESS_MODE = process.env.ACCESS_MODE === 'public' ? 'public' : 'invite';
 const WORKSPACE_ROUTES = new Set(['admin','inspirations','overview','journey','body-language','presentations','listening','conversation-practice','vocal-delivery','daily-plan','daily-extras','studio','voice','coach','pronunciation','topics','vocabulary','grammar','questions','insights','recordings','audio-recordings','feedback','settings',...WORKSPACE_SUBROUTES.map(x=>x.id)]);
 export function safeDestination(value) {
-  return typeof value === 'string' && WORKSPACE_ROUTES.has(value) ? value : 'studio';
+  return typeof value === 'string' && WORKSPACE_ROUTES.has(value) ? value : 'daily-plan';
 }
 export function emailAllowed(email, mode, allowlist) {
   return typeof email === 'string' && email.trim().length > 0 &&
