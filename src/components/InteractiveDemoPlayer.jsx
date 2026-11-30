@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {motion,useReducedMotion} from 'motion/react';
 import {Check,Video,Mic,Volume2,MousePointer2,Pause,Play,RotateCcw} from 'lucide-react';
 import '../styles/sidebar-preview.css';
+import {useReplayViewport} from './landing/LandingMotion.jsx';
 function PreviewSample({sample,phase}){
  const {kind,kicker,headline,detail,example}=sample;
  return <div className={'sidebar-preview-sample preview-'+kind+' demo-phase-'+phase}>
@@ -20,9 +21,10 @@ function PreviewSample({sample,phase}){
 const actions={video:['Open session','Review recording','Inspect feedback'],wave:['Open audio','Play sample','Review delivery'],chart:['Open progress','Inspect trend','Review metrics'],grammar:['Read sentence','Reveal correction','Study rule'],chat:['Read prompt','Reveal response','Practice follow-up'],word:['Open example','Study meaning','Use in context'],sound:['Select sound','Observe pronunciation','Repeat example'],plan:['Open routine','Review task','Practice next step'],text:['Open exercise','Explore technique','Apply example']};
 export default function InteractiveDemoPlayer({sample,controls=false,autoPlay=true}){
  const reduce=useReducedMotion(),root=useRef(null);
- const [phase,setPhase]=useState(0),[playing,setPlaying]=useState(autoPlay&&!reduce),[visible,setVisible]=useState(true);
+ const [phase,setPhase]=useState(0),[playing,setPlaying]=useState(autoPlay&&!reduce);
+ const {visible,cycle}=useReplayViewport(root,playing);
  useEffect(()=>{setPlaying(autoPlay&&!reduce)},[reduce,autoPlay]);
- useEffect(()=>{const el=root.current;if(!el||typeof IntersectionObserver==='undefined')return;const observer=new IntersectionObserver(([entry])=>setVisible(entry.isIntersecting));observer.observe(el);return()=>observer.disconnect()},[]);
+ useEffect(()=>{if(cycle>0)setPhase(0)},[cycle]);
  useEffect(()=>{if(!playing||!visible)return;let timer;const schedule=()=>{clearInterval(timer);if(!document.hidden)timer=setInterval(()=>setPhase(p=>(p+1)%3),2200)};schedule();document.addEventListener('visibilitychange',schedule);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',schedule)}},[playing,visible]);
  const labels=actions[sample.kind]||actions.text;
  return <div ref={root} className="interactive-demo-player" data-demo-phase={phase} data-animation-paused={!playing||!visible?true:undefined}>
