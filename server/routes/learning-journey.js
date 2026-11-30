@@ -21,7 +21,7 @@ const dayRef=(r,n)=>r.days.doc(String(n));
 const snapshotValue=s=>s.exists?s.data():null;
 const wrap=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(error){if(error.status===400||error.status===409||error.status===404)return res.status(error.status).json({error:error.message});next(error);}};
 function requireWrite(origin){return (req,res,next)=>req.get('Origin')===origin&&req.get('X-Munnicato-Journey')==='1'?next():res.status(403).json({error:'Invalid learning journey request origin.'});}
-function profileOutput(profile){return profile?{level:profile.level,communication:profile.communication,goal:profile.goal,minutes:profile.minutes,focus:profile.focus,timezone:profile.timezone,currentDay:profile.currentDay,placement:profile.placement||null}:null;}
+function profileOutput(profile){return profile?{level:profile.level,communication:profile.communication,goal:profile.goal,goals:profile.goals||[profile.goal],minutes:profile.minutes,focus:profile.focus,focuses:profile.focuses||[profile.focus],timezone:profile.timezone,currentDay:profile.currentDay,placement:profile.placement||null}:null;}
 function publicDay(day){
  if(!day)return null;
  const a=day.assignments,grammar=findContent('grammar',a.grammar),listening=findContent('listening',a.listening);

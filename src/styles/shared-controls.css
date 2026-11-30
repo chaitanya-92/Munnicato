@@ -37,3 +37,6 @@
 :where(.workspace-shell,.ml-page,.muni-modal-layer) :is(input,textarea)::placeholder{color:var(--muni-muted);opacity:1}
 :where(.workspace-shell,.ml-page,.muni-modal-layer) :is(.btn,.input,.select,.textarea,.muni-select-trigger):focus-visible{outline:2px solid var(--muni-accent);outline-offset:2px}
 :where(.workspace-shell,.ml-page,.muni-modal-layer) .btn:disabled{opacity:.65}
+
+.muni-popover .muni-multi-option.is-multi-selected{background:var(--muni-interaction-surface);border-radius:7px;color:var(--muni-accent)}
+.muni-select-trigger>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

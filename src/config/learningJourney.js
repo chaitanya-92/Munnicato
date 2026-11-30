@@ -20,9 +20,17 @@ export function placementResult(answers){
  const listening=withListening?[0,1,2].map(b=>{const list=PLACEMENT_LISTENING.filter(q=>q.band===b);return {correct:list.filter(q=>answers[q.id]===q.correct).length,total:list.length};}):null;
  return {band,level:['A1','B1','C1'][band],range:['A1–A2','B1–B2','C1–C2'][band],bands,listening,scope:withListening?'Provisional written learning band, with separate browser-reference listening results. Speaking ability is not scored.':'Vocabulary, grammar and short reading only. Provisional learning placement; spoken and listening skills are not assessed.'};
 }
+export function selectedValues(values,legacy,allowed,fallback){
+ const source=Array.isArray(values)?values:[legacy];
+ const result=[...new Set(source.filter(v=>allowed.includes(v)))];
+ return result.length?result:[fallback];
+}
 export function normalizeProfile(input){
- if(!input||!LEVELS.includes(input.level)||!COMMUNICATION_LEVELS.includes(input.communication)||!GOALS.includes(input.goal)||!TIME_OPTIONS.includes(input.minutes))return null;
- return {level:input.level,communication:input.communication,goal:input.goal,minutes:input.minutes,focus:FOCUS.includes(input.focus)?input.focus:'language'};
+ if(!input||!LEVELS.includes(input.level)||!COMMUNICATION_LEVELS.includes(input.communication)||(!Array.isArray(input.goals)&&!GOALS.includes(input.goal))||!TIME_OPTIONS.includes(input.minutes))return null;
+ if(Array.isArray(input.goals)&&(!input.goals.length||input.goals.some(v=>!GOALS.includes(v))))return null;
+ if(Array.isArray(input.focuses)&&(!input.focuses.length||input.focuses.some(v=>!FOCUS.includes(v))))return null;
+ const goals=selectedValues(input.goals,input.goal,GOALS,'general'),focuses=selectedValues(input.focuses,input.focus,FOCUS,'language');
+ return {level:input.level,communication:input.communication,goal:goals[0],goals,minutes:input.minutes,focus:focuses[0],focuses};
 }
 const weeks=['Self-awareness','Articulation','Language accuracy','Vocal delivery','Natural conversation','Active listening','Thought organization','Storytelling','Body language','Professional presentations','Reasoning and persuasion','Transfer and consolidation'];
 export const taskMinutes=minutes=>Object.fromEntries(TASKS.map((key,i)=>[key,({45:[5,15,5,5,5,5,5],60:[5,15,5,10,10,10,5],90:[5,15,5,20,20,20,5]})[minutes][i]]));
@@ -30,10 +38,14 @@ function pick(items,n){return items.length?items[((n%items.length)+items.length)
 const bands=['Beginner','Intermediate','Advanced'];
 export function buildDay(profile,number,catalog,previous=null,history=[]){
  const b=bandFor(profile.level),week=Math.floor(((number-1)%CYCLE_DAYS)/7),skillBand=profile.communication==='beginning'?0:profile.communication==='developing'?Math.min(1,b):profile.communication==='comfortable'?1:2;
- const adaptive=previous?.nextFocus&&FOCUS.includes(previous.nextFocus)?previous.nextFocus:profile.focus;
+ const focuses=selectedValues(profile.focuses,profile.focus,FOCUS,'language');
+ const goals=selectedValues(profile.goals,profile.goal,GOALS,'general');
+ const plannedFocus=focuses[(number-1)%focuses.length],goal=goals[(number-1)%goals.length];
+ const adaptive=number>1&&number%3===0&&FOCUS.includes(previous?.nextFocus)?previous.nextFocus:plannedFocus;
  const isCheckpoint=number%7===0||number%CYCLE_DAYS===0;
  const kinds=['delivery','body','conversation','delivery','conversation','conversation','presentation','presentation','body','presentation','conversation','presentation'];
- const kind=number===1?(adaptive==='body'?'body':adaptive==='presentation'?'presentation':'delivery'):number%3===0?(profile.goal==='presentation'||profile.goal==='professional'?'presentation':profile.goal==='social'?'conversation':kinds[week]):['body','presentation','conversation','delivery'].includes(adaptive)&&number%3===1?adaptive:kinds[week];
+ const skillForFocus={body:'body',presentation:'presentation',conversation:'conversation',delivery:'delivery'};
+ const kind=skillForFocus[adaptive]||(goal==='presentation'||goal==='professional'?'presentation':goal==='social'?'conversation':kinds[week]);
  const skill=pick(COMMUNICATION_DRILLS.filter(x=>x.kind===kind&&x.band===skillBand),number-1)||pick(COMMUNICATION_DRILLS.filter(x=>x.kind===kind),number-1);
  const word=pick(JOURNEY_WORDS.filter(x=>x.band===b),number-1);
  const dueDays=[1,3,7,14,30].map(offset=>history.find(d=>d.number===number-offset)||(previous?.number===number-offset?previous:null)).filter(Boolean);
@@ -45,8 +57,13 @@ export function buildDay(profile,number,catalog,previous=null,history=[]){
  const phrase=pick(catalog.filter(x=>x.type==='expression'&&x.band===b),number*7)?.id;
  const topic=pick(catalog.filter(x=>x.type==='topic'&&x.band===b),number-1);
  const listening=pick(LISTENING_LESSONS.filter(x=>x.band===b),number-1);
- const speakingPrompt=b===0?'Use short sentences. Answer: '+topic.title+' Then describe an example and a reason. Aim for five minutes total, taking pauses as needed.':b===1?topic.title+' Give your main point, a reason, an example and a conclusion.':'Respond to: '+topic.title+' Address an alternative viewpoint and adapt your explanation to a particular audience.';
- return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes:taskMinutes(profile.minutes),focus:adaptive,assignments:{word:word.id,revisionWord:due,revisionWords,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
+ const basePrompt=b===0?'Use short sentences. Answer: '+topic.title+' Then describe an example and a reason. Aim for five minutes total, taking pauses as needed.':b===1?topic.title+' Give your main point, a reason, an example and a conclusion.':'Respond to: '+topic.title+' Address an alternative viewpoint and adapt your explanation to a particular audience.';
+ const contexts={professional:'Frame your answer as a professional discussion or interview response.',presentation:'Address a small audience with a clear opening and conclusion.',social:'Explain it as you would in a natural conversation.',general:''};
+ const speakingPrompt=[basePrompt,contexts[goal]].filter(Boolean).join(' ');
+ const minutes=taskMinutes(profile.minutes);
+ const target=adaptive==='language'?'language':adaptive==='listening'?'listening':'skill';
+ if(profile.minutes>=60){const donor=target==='language'?'skill':'language';minutes[donor]-=3;minutes[target]+=3;}
+ return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes,focus:adaptive,goal,assignments:{word:word.id,revisionWord:due,revisionWords,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
 }
 export function readyToAdvance(day){return TASKS.every(key=>Boolean(day?.progress?.[key]?.done));}
 export const isVideoWithTranscript=r=>Boolean(r&&(r.kind==='video'||r.mime?.startsWith('video/'))&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
