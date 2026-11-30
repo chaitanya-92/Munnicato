@@ -90,7 +90,7 @@
 
 /* Continuous navigation chrome, separated from the content canvas by tone rather than borders. */
 .workspace-shell[data-theme] {
-  --muni-navigation-surface: color-mix(in srgb, var(--muni-surface-secondary) 72%, var(--muni-surface));
+  --muni-navigation-surface: var(--muni-page);
   --muni-workspace-canvas: var(--muni-surface);
   background: var(--muni-navigation-surface) !important;
 }
@@ -245,8 +245,8 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
  .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muni-accent) 22%,transparent);border:0;border-radius:99px}
 }
 .workspace-shell .sidebar-tree-navigation{
- --sidebar-hover-tint:color-mix(in srgb,var(--muni-accent) 7%,var(--muni-navigation-surface,var(--muni-surface-secondary)));
- --sidebar-active-tint:color-mix(in srgb,var(--muni-accent) 14%,var(--muni-navigation-surface,var(--muni-surface-secondary)));
+ --sidebar-hover-tint:var(--muni-interaction-surface);
+ --sidebar-active-tint:var(--muni-selected);
 }
 .workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover{background:var(--sidebar-hover-tint);border:1px solid color-mix(in srgb,var(--muni-accent) 12%,transparent);box-sizing:border-box}
 .workspace-shell .sidebar-tree-navigation .sidebar-tree-row.has-current-route>.sidebar-nav-item.is-active>.motion-pill-active{background:var(--sidebar-active-tint)}
