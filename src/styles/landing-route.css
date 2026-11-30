@@ -263,3 +263,16 @@
 @keyframes ml-answer-in{from{opacity:.5;transform:translateY(-3px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.ml-page .ml-faq-reserved>.ml-faq-items,.ml-page .ml-faq-reserved>.ml-faq-measure,.ml-page .ml-faq-answer-budget{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.ml-page .ml-faq-reserved .ml-faq-item[open] .ml-faq-answer{animation:none}.landing-shell .ml-page .btn{transition:none}}
+
+.ml-page .ml-faq-reserved{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.ml-page .ml-faq-column{display:grid;min-width:0;align-items:start}
+.ml-page .ml-faq-column>:is(.ml-faq-items,.ml-faq-measure){grid-area:1/1;display:flex;flex-direction:column;gap:8px;min-width:0;padding:2px}
+.ml-page .ml-faq-column .ml-faq-answer-budget{display:grid;grid-template-columns:minmax(0,1fr)}
+.ml-page .ml-faq-column .ml-faq-answer-budget>.ml-faq-answer{grid-area:1/1}
+.ml-page .ml-native-card{position:relative;isolation:isolate}
+.ml-page .ml-native-card:hover{border-color:var(--muni-border)}
+.ml-page .ml-native-card>.ml-carousel-indicator{position:absolute;inset:-1px;z-index:2;pointer-events:none;background:transparent!important;border:1px solid var(--muni-accent)!important;box-shadow:none}
+.ml-page .ml-carousel-toolbar>.muni-action-group,.ml-page .journey-example .muni-action-group,.ml-page .ml-showcase-actions{display:flex;gap:10px!important;align-items:center;flex-wrap:wrap}
+.ml-page .ml-carousel-toolbar .btn,.ml-page .journey-example .muni-icon-action{box-sizing:border-box;width:40px!important;height:40px!important;min-height:40px!important;max-height:40px!important;min-width:40px;padding:0!important;flex:0 0 40px;align-self:center}
+.ml-page .ml-feature-visual .journey-example .muni-icon-action svg{width:15px!important;height:15px!important;max-height:15px!important;flex:none}
+@media(max-width:700px){.ml-page .ml-faq-reserved{grid-template-columns:minmax(0,1fr)}}
