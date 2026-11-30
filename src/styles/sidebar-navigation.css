@@ -228,3 +228,11 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
 .workspace-shell[data-theme] :is(.btn.btn-outline,.btn.btn-ghost):not(:disabled){color:var(--muni-text);opacity:1}
 .workspace-shell[data-theme] .btn.btn-outline:not(:disabled){border-color:var(--muni-control-border);background:var(--muni-surface)}
 .workspace-shell[data-theme] :is(.btn.btn-outline,.btn.btn-ghost):not(:disabled):hover{color:var(--muni-accent);background:var(--muni-surface-secondary)}
+
+/* Shared brand action variants, matching the public navigation CTA. */
+.workspace-shell[data-theme] .btn.btn-primary:not(:disabled),.muni-modal-layer .btn.btn-primary:not(:disabled){background:var(--muni-accent);border-color:var(--muni-accent);color:var(--muni-on-accent)}
+.workspace-shell[data-theme] .btn.btn-outline:not(:disabled),.muni-modal-layer .btn.btn-outline:not(:disabled){background:transparent;border-color:var(--muni-accent);color:var(--muni-accent)}
+.workspace-shell[data-theme] .btn.btn-outline:hover:not(:disabled),.muni-modal-layer .btn.btn-outline:hover:not(:disabled){background:var(--muni-surface-secondary);color:var(--muni-accent)}
+.workspace-shell[data-theme] :is(.btn-primary,.btn-outline):not(.btn-circle),.muni-modal-layer :is(.btn-primary,.btn-outline):not(.btn-circle){border-radius:9px!important}
+.workspace-shell[data-theme] .muni-icon-action{width:36px;height:36px;min-height:36px;max-height:36px;padding:0;flex:0 0 36px}
+.workspace-shell[data-theme] .muni-icon-action svg{width:15px;height:15px;flex:none}
