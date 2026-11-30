@@ -1,5 +1,4 @@
 import '../styles/landing-route.css';
-import ProductLoader from '../components/ui/ProductLoader.jsx';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
 import { useReducedMotion } from 'motion/react';
@@ -18,9 +17,9 @@ import {
 } from 'lucide-react';
 import Magnet from '../components/reactbits/Magnet.jsx';
 import Logo from '../components/Logo.jsx';
-import { MobileProductOverview } from '../components/ProductWalkthrough.jsx';
-import ProductWalkthrough from '../components/ProductWalkthrough.jsx';
-import PracticeWithAI from '../components/PracticeWithAI.jsx';
+import { MobileProductOverview } from '../components/MobileProductOverview.jsx';
+const ProductWalkthrough = React.lazy(() => import('../components/ProductWalkthrough.jsx'));
+const PracticeWithAI = React.lazy(() => import('../components/PracticeWithAI.jsx'));
 const LandingBody = React.lazy(() => import('../components/landing/LandingBody.jsx'));
 
 export default function LandingPage({
@@ -192,7 +191,7 @@ export default function LandingPage({
           </div>
         </section>
 
-        <React.Suspense fallback={<div className="ml-body-loading"><ProductLoader label="Preparing interactive features" /></div>}>
+        <React.Suspense fallback={null}>
           <LandingBody
             connected={connected}
             onOpenWorkspace={onOpenWorkspace}
@@ -202,8 +201,8 @@ export default function LandingPage({
           />
         </React.Suspense>
       </main>
-      {tourOpen&&<ProductWalkthrough onClose={()=>setTourOpen(false)} onFinish={()=>setTourOpen(false)} onNavigate={target=>{setTourOpen(false);openDestination(target);}} onPractice={()=>{setTourOpen(false);setAssistantOpen(true);}}/>}
-      {assistantOpen&&<PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}
+      <React.Suspense fallback={null}>{tourOpen&&<ProductWalkthrough onClose={()=>setTourOpen(false)} onFinish={()=>setTourOpen(false)} onNavigate={target=>{setTourOpen(false);openDestination(target);}} onPractice={()=>{setTourOpen(false);setAssistantOpen(true);}}/>}
+      {assistantOpen&&<PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}</React.Suspense>
       <footer className="ml-footer">
         <div>
           <Logo />
