@@ -21,8 +21,9 @@ export const highlights = [
 
 export const landingLinks = [
   { value: 'landing-features', label: 'Platform' },
-  { value: 'landing-experience', label: 'Experience' },
   { value: 'landing-pipeline', label: 'How it works' },
+  { value: 'landing-transform', label: 'Practice' },
+  { value: 'landing-experience', label: 'Experience' },
   { value: 'landing-faq', label: 'FAQ' },
 ];
 
