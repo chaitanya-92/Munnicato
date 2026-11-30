@@ -1,5 +1,5 @@
-import React from 'react';
-import {LazyMotion,domAnimation,m,useReducedMotion,useScroll,useSpring,useTransform} from 'motion/react';
+import React,{useEffect,useRef,useState} from 'react';
+import {LazyMotion,domAnimation,m,useReducedMotion,useScroll,useTransform} from 'motion/react';
 export const landingMotion={duration:.48,ease:[.22,1,.36,1],stagger:.085,distance:14,viewport:{once:true,amount:.15}};
 export function LandingMotion({children}){return <LazyMotion features={domAnimation}>{children}</LazyMotion>}
 export function useLandingReveal(kind='up',delay=0){
@@ -14,5 +14,28 @@ export function MaskedText(props){return <Reveal kind="mask" {...props}/>}
 export function ScaleReveal(props){return <Reveal kind="scale" {...props}/>}
 export function ImageReveal(props){return <Reveal kind="mask" {...props}/>}
 export function Stagger({children,as='div',delay=0,...props}){const Tag=as;return <Tag {...props}>{React.Children.map(children,(child,i)=><Reveal delay={delay+Math.min(i,5)*landingMotion.stagger}>{child}</Reveal>)}</Tag>}
-export function ScrollProgress(){const reduced=useReducedMotion();const {scrollYProgress}=useScroll();const scaleX=useSpring(scrollYProgress,{stiffness:180,damping:32,restDelta:.001});return reduced?null:<m.div aria-hidden="true" className="ml-scroll-progress" style={{scaleX}}/>}
 export function AnimatedStatistic({children,...props}){return <ScaleReveal {...props}>{children}</ScaleReveal>}
+
+/** Modes: once = permanent entrance; reversible = decorative scroll progress;
+ * replay = demo lifecycle with a full-exit/partial-entry hysteresis threshold. */
+export const ANIMATION_MODES=Object.freeze({once:'once',reversible:'reversible',replay:'replay'});
+export function useReplayViewport(ref,enabled=true){
+ const reduced=useReducedMotion(),[state,setState]=useState({visible:false,cycle:0});
+ useEffect(()=>{
+  const el=ref.current;if(!el||!enabled||reduced)return;
+  if(typeof IntersectionObserver==='undefined'){setState(s=>({...s,visible:true}));return}
+  let armed=true;
+  const observer=new IntersectionObserver(([entry])=>{
+   if(!entry.isIntersecting||entry.intersectionRatio===0){armed=true;setState(s=>s.visible?{...s,visible:false}:s);return}
+   if(armed&&entry.intersectionRatio>=.2){armed=false;setState(s=>({visible:true,cycle:s.cycle+1}))}
+  },{threshold:[0,.2]});
+  observer.observe(el);return()=>observer.disconnect();
+ },[ref,enabled,reduced]);
+ return {visible:enabled&&!reduced&&state.visible,cycle:state.cycle};
+}
+export function ReversibleReveal({children,className='',...props}){
+ const ref=useRef(null),reduced=useReducedMotion();
+ const {scrollYProgress}=useScroll({target:ref,offset:['start end','end start']});
+ const scale=useTransform(scrollYProgress,[0,.25,.75,1],[.985,1,1,.985]);
+ return <m.div ref={ref} className={className} {...props} style={{scale:reduced?1:scale}}>{children}</m.div>
+}
