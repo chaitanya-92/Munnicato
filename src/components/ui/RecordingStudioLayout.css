@@ -12,3 +12,9 @@
 .workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]){aspect-ratio:16/9;min-height:230px;display:grid;align-items:center}
 .workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]) .voice-capsule-record-view{min-height:0}
 @media(max-width:1023px),(max-height:689px){.workspace-shell .muni-recording-studio,.workspace-shell.shell-dock .muni-recording-studio{--muni-capture-width:680px}}
+
+/* Both capture surfaces use the same available width; legacy studio viewport rules must not constrain the parent differently. */
+.workspace-shell #studio.studio-premium.studio-clear-flow.muni-recording-studio,.workspace-shell.shell-dock #studio.studio-premium.studio-clear-flow.muni-recording-studio{max-width:100%;width:100%;margin-inline:0}
+.workspace-shell #studio.studio-clear-flow.muni-recording-studio .studio-preview:not(:fullscreen){aspect-ratio:16/9;height:auto!important;min-height:0!important;max-height:none!important}
+.workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]){min-height:0}
+@media(max-width:580px){.workspace-shell .muni-recording-studio .voice-capsule-console[data-phase]:not([data-phase=review]){aspect-ratio:auto;min-height:230px}}
