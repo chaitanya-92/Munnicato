@@ -26,3 +26,9 @@ Validation: npm test, npm run build, npm run test:e2e. Browser tests should cove
 ## Shared panel layout and headings
 
 Use `Panel`, `PanelRow` and `PanelLabel` in components/ui/Panel.jsx for contained surfaces, headers, detail/action rows and footers. They inherit responsive spacing tokens from design-tokens.css. Use `SectionHeading` for heading structure and Heading for workspace titles. Landing SectionIntro delegates to the same primitive. DemoPanelHeader composes the shared row and label to identify illustrative visuals. The speaking workflow, transformation, skills panel, demo headers, recording libraries and dialog chrome consume these components; feature-specific canvas geometry and playback remain local. Use inset={false} only when the parent already supplies padding. Avoid blanket overrides that remove inset or border from all panels.
+
+## Workspace content conventions
+
+Use WorkspaceLayout.jsx for new page compositions and migrate existing feature headers incrementally. The existing workspace-page-frame owns route identity and layout family; do not change sidebar, top bar, dock or shell geometry. Use the semantic typography and radius tokens in design-tokens.css. Keep media capture and playback mounted; do not wrap them in keyed MotionContent or animate their dimensions. WorkspaceEntrance is for parent-route changes only, respects motion intensity and reduced motion, and is disabled on media routes. WORKSPACE_MOTION defines shared content timing; existing navigation springs are unchanged. WorkspaceProgress is an opt-in transform-based progress primitive. PageHint is the contextual bottom-right guide; Video Studio deliberately has no introductory guide. Do not add duplicate guidance.
+
+Validation status: incremental migration, not a completed redesign. Verify all desktop/mobile routes, media states, navigation geometry and screenshots before release. Existing unit failures must be investigated rather than suppressed.
