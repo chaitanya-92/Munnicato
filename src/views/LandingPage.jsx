@@ -1,4 +1,5 @@
 import '../styles/landing-route.css';
+import {LandingMotion,Reveal,MaskedText,ScaleReveal,ScrollProgress} from '../components/landing/LandingMotion.jsx';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
 import { useReducedMotion } from 'motion/react';
@@ -72,27 +73,27 @@ export default function LandingPage({
     if (pendingScroll.current) scrollTo(pendingScroll.current);
   }, [scrollTo]);
   return (
-    <div ref={root} className="ml-page" data-testid="landing-page">
+    <LandingMotion><div ref={root} className="ml-page" data-testid="landing-page">
       <LandingHeader connected={connected} onOpenWorkspace={onOpenWorkspace} scrollTo={scrollTo} />
-      <main>
+      <ScrollProgress/><main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
           <div className="ml-hero-orb ml-orb-one" aria-hidden="true" />
           <div className="ml-hero-orb ml-orb-two" aria-hidden="true" />
           <div className="ml-hero-inner">
             <div className="ml-hero-text">
-              <div className="ml-eyebrow">
+              <Reveal className="ml-eyebrow">
                 <span className="ml-editorial-line" aria-hidden="true" /> YOUR COMMUNICATION TRAINING PLATFORM
-              </div>
-              <h1 id="landing-main-title">
+              </Reveal>
+              <MaskedText as="h1" id="landing-main-title" delay={.08}>
                 <span className="ml-hero-headline-line">Speak with clarity.</span>
                 <span className="ml-hero-headline-line">
                   <span className="ml-critical-gradient">Make it count.</span>
                 </span>
-              </h1>
-              <p>
+              </MaskedText>
+              <Reveal as="p" delay={.16}>
                 Build a personalized communication routine. Learn vocabulary, pronunciation, listening, body language and presentation skills, then record, review and improve through guided practice.
-              </p>
-              <div className="ml-hero-actions">
+              </Reveal>
+              <Reveal className="ml-hero-actions" delay={.32}>
                 <Magnet
                   padding={92}
                   magnetStrength={7}
@@ -115,14 +116,14 @@ export default function LandingPage({
                 >
                   See how it works <ChevronDown size={18} aria-hidden="true" />
                 </button>
-              </div>
-              <div className="ml-hero-trust">
+              </Reveal>
+              <Reveal className="ml-hero-trust" delay={.4}>
                 <ShieldCheck size={16} aria-hidden="true" /> Private by design <i />{' '}
                 <HardDrive size={16} aria-hidden="true" /> Recordings in your Google Drive
-              </div>
+              </Reveal>
               <MobileProductOverview onTour={()=>setTourOpen(true)}/>
             </div>
-            <div className="ml-hero-visual">
+            <ScaleReveal className="ml-hero-visual" delay={.22}>
               <div
                 className="ml-hero-preview ml-voice-canvas"
                 role="img"
@@ -175,7 +176,7 @@ export default function LandingPage({
                   </span>
                 </div>
               </div>
-            </div>
+            </ScaleReveal>
           </div>
           <div className="ml-hero-bottom">
             <span>YOUR VOICE IS WORTH WORKING ON</span>
@@ -210,6 +211,6 @@ export default function LandingPage({
         </div>
         <small>© Munnicato · Private communication studio · <a className="link" href="/privacy.html">Privacy notice</a></small>
       </footer>
-    </div>
+    </div></LandingMotion>
   );
 }
