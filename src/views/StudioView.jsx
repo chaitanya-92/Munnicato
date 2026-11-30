@@ -1,4 +1,3 @@
-import IntroStepper from '../components/ui/IntroStepper.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
@@ -123,7 +122,6 @@ export default function StudioView({
       aria-labelledby="studio-page-title"
     >
       <header className="studio-flow-heading"><div><h1 id="studio-page-title">Video Studio</h1><p>{inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}</p></div><span className="studio-flow-duration">{clock(duration)} target</span></header>
-      <IntroStepper steps={["Prepare","Record","Review & save"]} enabled={phase==="idle"&&!cameraBusy}/>
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
