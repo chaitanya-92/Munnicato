@@ -286,9 +286,9 @@ export function SimpleGraph() {
           <p>Make space for a small practice habit, then review what changes.</p>
         </div>
         <AnimatedSegmentedControl
-          className="join ml-graph-timeframe"
+          className="ml-graph-timeframe"
           ariaLabel="Graph demonstration timeframe"
-          itemClassName="btn btn-xs join-item"
+          itemClassName="muni-media-choice"
           items={[
             { value: '7', label: '7 days' },
             { value: '14', label: '14 days' },
