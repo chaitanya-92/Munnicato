@@ -19,3 +19,13 @@
 @media(max-width:767px){.studio-flow-heading h1{font-size:19px}.studio-flow-steps>span{font-size:10px;gap:4px;padding:6px}.studio-flow-steps i{width:18px;height:18px}.workspace-shell #studio.studio-clear-flow .studio-preview:not(:fullscreen){height:clamp(230px,38vh,340px)!important}.studio-flow-focus{align-items:flex-start}.studio-flow-focus .btn{font-size:11px;white-space:normal}.workspace-shell #studio.studio-clear-flow .studio-clear-dock .studio-dock-left .btn span,.workspace-shell #studio.studio-clear-flow .studio-clear-dock .studio-dock-right .btn span{display:inline!important}.workspace-shell #studio.studio-clear-flow .studio-clear-dock .btn{min-height:40px}.workspace-shell #studio.studio-clear-flow .studio-session-guide{max-height:420px}}
 
 .workspace-topbar .workspace-guide-help{flex:none;color:var(--color-primary);border-radius:9px}.workspace-topbar .workspace-guide-help:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+
+/* Active preference trigger is tied to the actual open panel. */
+.workspace-shell #studio.studio-clear-flow .studio-dock-right :is(.studio-dock-settings,.studio-dock-consent){position:relative;align-self:center}
+.workspace-shell #studio.studio-clear-flow .studio-dock-right :is(.studio-dock-settings,.studio-dock-consent)::after{content:'';position:absolute;inset:auto 10px 3px;height:2px;border-radius:2px;background:var(--color-primary);transform:scaleX(0);transition:transform .2s ease;pointer-events:none}
+.workspace-shell #studio.studio-clear-flow .studio-dock-right [aria-expanded=true]::after{transform:scaleX(1)}
+.workspace-shell #studio.studio-clear-flow .studio-dock-right [aria-expanded=true]{color:var(--color-primary)}
+.studio-floating-switcher>button{position:relative}
+.studio-floating-switcher>button::after{content:'';position:absolute;inset:auto 12px 3px;height:2px;border-radius:2px;background:var(--color-primary);transform:scaleX(0);transition:transform .2s ease;pointer-events:none}
+.studio-floating-switcher>button[aria-pressed=true]::after{transform:scaleX(1)}
+@media(prefers-reduced-motion:reduce){.studio-floating-switcher>button::after,.workspace-shell #studio.studio-clear-flow .studio-dock-right button::after{transition:none}}
