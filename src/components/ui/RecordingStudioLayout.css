@@ -15,14 +15,17 @@
 
 /* Both capture surfaces use the same available width; legacy studio viewport rules must not constrain the parent differently. */
 .workspace-shell #studio.studio-premium.studio-clear-flow.muni-recording-studio,.workspace-shell.shell-dock #studio.studio-premium.studio-clear-flow.muni-recording-studio{max-width:100%;width:100%;margin-inline:0}
-.workspace-shell #studio.studio-clear-flow.muni-recording-studio .studio-preview:not(:fullscreen){aspect-ratio:16/9;height:auto!important;min-height:0!important;max-height:none!important}
+.workspace-shell #studio.studio-clear-flow.muni-recording-studio .studio-preview:not(:fullscreen){aspect-ratio:16/9;height:auto!important;min-height:320px!important;max-height:none!important}
 
 @media(max-width:580px){}
 
 /* Shared geometry owns both media surfaces; review and errors may expand naturally. */
-.workspace-shell .muni-recording-studio .muni-studio-column.muni-studio-column{max-width:var(--muni-capture-width);grid-template-columns:minmax(0,1fr);transition:none}
+.workspace-shell .muni-recording-studio .muni-studio-column{max-width:var(--muni-capture-width);transition:none}
+.workspace-shell #studio.muni-recording-studio .muni-studio-column{grid-template-columns:minmax(0,1fr);gap:9px}
+.workspace-shell #studio.muni-recording-studio .studio-capture-column{width:100%;min-width:0}
+.workspace-shell #studio.muni-recording-studio .studio-preview-message{padding:12px;gap:8px}
 .workspace-shell .muni-recording-studio .muni-studio-preview-card.muni-studio-preview-card{padding:9px;border:1px solid var(--muni-border);border-radius:18px;background:var(--muni-surface);box-shadow:0 4px 18px rgb(20 45 35 / .06)}
-.workspace-shell .muni-recording-studio .muni-studio-surface:not(:fullscreen){width:100%;box-sizing:border-box;aspect-ratio:16/9;min-height:0!important;height:auto!important;max-height:none!important;border:1px solid var(--muni-border);border-radius:12px}
+.workspace-shell .muni-recording-studio .muni-studio-surface:not(:fullscreen){width:100%;box-sizing:border-box;aspect-ratio:16/9;min-height:320px!important;height:auto!important;max-height:none!important;border:1px solid var(--muni-border);border-radius:12px}
 .workspace-shell .muni-recording-studio .voice-capsule-console:not([data-phase=review]){display:grid;align-items:center}
 .workspace-shell .muni-recording-studio .voice-capsule-console[data-phase=review]{aspect-ratio:auto}
 .workspace-shell .muni-recording-studio .muni-studio-rail{height:3px;margin:8px 0 1px;border-radius:6px;overflow:hidden;background:var(--muni-border);width:100%}
