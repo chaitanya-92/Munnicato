@@ -179,7 +179,7 @@
   flex-direction: column;
   gap: 12px;
 }
-.workspace-shell #studio .studio-preview-shell {
+.workspace-shell #studio .studio-preview-shell:not(.muni-studio-preview-card) {
   min-width: 0;
   border: 1px solid var(--studio-line);
   border-radius: 18px;
@@ -924,7 +924,7 @@
   .workspace-shell #studio .studio-page-heading h1 {
     font-size: 26px;
   }
-  .workspace-shell #studio .studio-preview-shell {
+  .workspace-shell #studio .studio-preview-shell:not(.muni-studio-preview-card) {
     padding: 7px;
     border-radius: 14px;
   }
@@ -1086,7 +1086,7 @@
   color: var(--muni-accent);
   border-color: var(--muni-border);
 }
-.workspace-shell #studio .studio-preview-shell { box-shadow: var(--muni-shadow); }
+.workspace-shell #studio .studio-preview-shell:not(.muni-studio-preview-card) { box-shadow: var(--muni-shadow); }
 .workspace-shell #studio .studio-capture-dock .btn {
   --border: 1px;
   border-width: 1px;
