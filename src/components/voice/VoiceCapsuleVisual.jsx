@@ -25,9 +25,9 @@ export function VoiceCapsulePill({ phase, onStart, onStop }) {
       disabled={starting || processing || (phase !== 'idle' && !recording)}
       onClick={recording ? onStop : onStart}
       animate={{
-        width: recording ? 152 : 92,
-        height: recording ? 86 : 152,
-        borderRadius: recording ? 43 : 46,
+        width: recording ? 92 : 75,
+        height: recording ? 75 : 75,
+        borderRadius: 22,
       }}
       transition={
         reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 }
