@@ -6,8 +6,8 @@ export function useLandingReveal(kind='up',delay=0){
  const reduced=useReducedMotion();
  const compact=typeof window!=='undefined'&&(window.matchMedia('(pointer: coarse)').matches||navigator.connection?.saveData|| (navigator.hardwareConcurrency||8)<=4);
  const distance=compact?6:landingMotion.distance;
- const start=kind==='left'?{x:-distance}:kind==='right'?{x:distance}:kind==='scale'?{scale:.98}:kind==='mask'?{y:distance,clipPath:'inset(0 0 100% 0)'}:{y:distance};
- return {initial:reduced?false:{opacity:.65,...start},whileInView:{opacity:1,x:0,y:0,scale:1,...(kind==='mask'?{clipPath:'inset(0 0 0% 0)'}:{})},viewport:landingMotion.viewport,transition:{duration:reduced?0:compact?.25:landingMotion.duration,delay:reduced?0:compact?delay*.35:delay,ease:landingMotion.ease}};
+ const start=kind==='left'?{x:-distance}:kind==='right'?{x:distance}:kind==='scale'?{scale:.98}:kind==='mask'?{y:distance}:{y:distance};
+ return {initial:reduced?false:{opacity:1,...start},whileInView:{opacity:1,x:0,y:0,scale:1,},viewport:landingMotion.viewport,transition:{duration:reduced?0:compact ? .25 : landingMotion.duration,delay:reduced?0:compact?delay*.35:delay,ease:landingMotion.ease}};
 }
 export function Reveal({as='div',kind='up',delay=0,children,...props}){const Tag=m[as]||m.div;const reveal=useLandingReveal(kind,delay);return <Tag {...props} {...reveal}>{children}</Tag>}
 export function MaskedText(props){return <Reveal kind="mask" {...props}/>}
