@@ -22,7 +22,8 @@
   --muni-on-accent: var(--color-primary-content);
   --muni-selected: var(--color-secondary);
   --muni-focus: var(--color-primary);
-  --muni-hover-surface: var(--color-base-200);
+  --muni-hover-surface: #E0EAE2;
+  --muni-hover-border: #C8D9CE;
   --muni-interaction-surface: #CCDCD1;
   --muni-interaction-border: color-mix(in srgb, var(--muni-accent) 25%, var(--muni-border));
   --muni-control-border: color-mix(in srgb, var(--muni-muted) 45%, var(--muni-border));
