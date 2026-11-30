@@ -1,4 +1,4 @@
-import {Reveal,MaskedText,ScaleReveal,useLandingReveal} from './LandingMotion.jsx';
+import {Reveal,MaskedText,ScaleReveal,ReversibleReveal,useLandingReveal} from './LandingMotion.jsx';
 import React from 'react';
 
 import { CheckCircle2 } from 'lucide-react';
@@ -40,7 +40,7 @@ export function ShowcaseFeature({
         </ul>
       </div>
       <Reveal kind={reverse?"left":"right"} delay={.22} className="ml-feature-visual" aria-label={illustrationLabel}>
-        {children}
+        <ReversibleReveal>{children}</ReversibleReveal>
       </Reveal>
     </section>
   );
