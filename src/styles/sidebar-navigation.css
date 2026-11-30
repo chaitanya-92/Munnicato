@@ -245,8 +245,8 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
  .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muni-accent) 22%,transparent);border:0;border-radius:99px}
 }
 .workspace-shell .sidebar-tree-navigation{
- --sidebar-hover-tint:var(--muni-interaction-surface);
- --sidebar-active-tint:var(--muni-selected);
+ --sidebar-hover-tint:var(--muni-hover-surface);
+ --sidebar-active-tint:var(--muni-interaction-surface);
 }
 .workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover{background:var(--sidebar-hover-tint);border:1px solid color-mix(in srgb,var(--muni-accent) 12%,transparent);box-sizing:border-box}
 .workspace-shell .sidebar-tree-navigation .sidebar-tree-row.has-current-route>.sidebar-nav-item.is-active>.motion-pill-active{background:var(--sidebar-active-tint)}
