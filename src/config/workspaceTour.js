@@ -8,7 +8,7 @@ export const WORKSPACE_TOUR=[
  {id:'review',route:'recordings',title:'Review your delivery',selectors:['.recording-library-heading'],description:'Review saved video or audio sessions and available transcript feedback.'},
  {id:'inspirations',route:'inspirations',title:'Learn from great speakers',selectors:['.inspiration-detail','.inspiration-page .muni-workspace-header'],description:'Choose a reference, observe a technique and record your own response.'},
  {id:'insights',route:'insights',title:'Understand your progress',selectors:['#progress .muni-workspace-header','#progress h1'],description:'Use your actual practice history and available feedback to plan the next improvement.'},
- {id:'settings',route:'settings',title:'Make it yours',selectors:['.settings-page-header'],description:'Set your voice, learning and Quick Guide preferences. Open the top-bar book icon to replay the tour.'}
+ {id:'settings',route:'settings',title:'Make it yours',selectors:['.settings-page-header'],description:'Set your voice, learning and Quick Guide preferences. Open your profile menu and choose User guide & walkthrough to replay the tour.'}
 ];
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
 // Choose a non-overlapping placement where possible. All inputs are CSS viewport pixels.
