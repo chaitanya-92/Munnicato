@@ -58,7 +58,7 @@ function TrainingHero({
               {focus.source?.id && (
                 <button
                   type="button"
-                  className="coaching-plain-action"
+                  className="btn btn-outline coaching-plain-action"
                   onClick={() => onReview(focus.source)}
                 >
                   Review evidence <ChevronRight size={16} />
