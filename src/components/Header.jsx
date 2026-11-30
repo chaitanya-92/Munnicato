@@ -61,7 +61,7 @@ export default function Header({
           {navigationMode === 'sidebar' && (
             <button
               type="button"
-              className="topbar-sidebar-toggle"
+              className="topbar-sidebar-toggle" style={{background:"transparent",borderColor:"transparent",boxShadow:"none"}}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-expanded={!collapsed}
               aria-controls="desktop-workspace-navigation"
