@@ -1,4 +1,5 @@
 import { Panel, PanelRow } from '../ui/Panel.jsx';
+import {ScaleReveal} from './LandingMotion.jsx';
 import { SectionIntro } from './LandingSections.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import usePageVisibility from '../../hooks/usePageVisibility.js';
@@ -95,19 +96,13 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
       ref={ref}
       aria-labelledby="ml-transform-title"
     >
-      <motion.div
-        className="ml-transform-heading"
-        initial={reducedMotion ? false : { opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: reducedMotion ? 0 : 0.6 }}
-      >
+      <div className="ml-transform-heading">
         <SectionIntro className="" id="ml-transform-title" overline="PRACTICE BECOMES PROGRESS" icon={Mic2}
           title={<>A little practice. <em>A meaningful difference.</em></>}
           text="Small, intentional actions turn an ordinary conversation into a skill you can build."/>
-      </motion.div>
+      </div>
 
-      <Panel className="ml-transform-frame">
+      <ScaleReveal delay={.24}><Panel className="ml-transform-frame">
         <PanelRow part="header" className="ml-transform-toolbar">
           <span className="ml-transform-breadcrumb">
             <span className="ml-transform-activity-dot" />
@@ -249,7 +244,7 @@ export default function MagicPracticeTransform({ onOpenWorkspace }) {
             Start practicing <ChevronRight size={15} aria-hidden="true" />
           </button>
         </PanelRow>
-      </Panel>
+      </Panel></ScaleReveal>
     </section>
   );
 }
