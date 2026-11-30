@@ -1,6 +1,7 @@
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { workspaceFamily } from './components/workspace/WorkspaceLayout.jsx';
 import { WorkspaceEntrance } from './components/motion/PremiumMotion.jsx';
 import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
@@ -435,7 +436,7 @@ export default function App() {
         >
           <WorkspaceEntrance
             key={parentView(view)}
-            className="workspace-page-frame" data-workspace-route={view}
+            className="workspace-page-frame" data-workspace-route={view} data-layout-family={workspaceFamily(parentView(view))}
             intensity={motionIntensity}
             disabled={tourOpen || practiceBlocked || ['studio','voice','pronunciation','recordings','audio-recordings'].includes(parentView(view))}
           >
