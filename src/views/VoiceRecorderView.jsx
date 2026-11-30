@@ -22,7 +22,7 @@ import { clock } from '../lib/format.js';
 import { measureAudioBlob } from '../lib/audioAnalysis.js';
 import DriveUploadNotice from '../components/DriveUploadNotice.jsx';
 import '../styles/studio-clear-flow.css';
-import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader} from '../components/ui/RecordingStudioLayout.jsx';
+import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress} from '../components/ui/RecordingStudioLayout.jsx';
 import {
   LiveVoiceWave,
   StatusMark,
@@ -215,7 +215,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
         ) : null}
 
         <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}/>
-        <div className="voice-capsule-console" data-phase={phase}>
+        <div className={"voice-capsule-console"+(review?"":" muni-studio-surface")} data-phase={phase}>
           <AnimatePresence mode="wait" initial={false}>
             {!review ? (
               <motion.div
@@ -253,19 +253,6 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                           : 'Ready when you are · up to ' + clock(maxSeconds)}
                   </p>
                 </div>
-                <div
-                  className="voice-capsule-progress"
-                  role="progressbar"
-                  aria-label="Session elapsed"
-                  aria-valuenow={Math.min(elapsed, maxSeconds)}
-                  aria-valuemin={0}
-                  aria-valuemax={maxSeconds}
-                >
-                  <motion.span
-                    animate={{ width: (Math.min(elapsed, maxSeconds) / maxSeconds) * 100 + '%' }}
-                    transition={{ duration: reduced ? 0 : 0.2 }}
-                  />
-                </div>
                 <div className="voice-capsule-actions">
                   {phase === 'idle' && (
                     <button
@@ -294,6 +281,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                     </div>
                   )}
                 </div>
+                <span className="voice-capsule-privacy"><ShieldCheck size={13} aria-hidden="true"/> Private until you save</span>
               </motion.div>
             ) : (
               <motion.div
@@ -410,11 +398,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
           </AnimatePresence>
         </div>
 
-        <footer className="voice-capsule-footer">
-          <span className="voice-capsule-privacy">
-            <ShieldCheck size={15} aria-hidden="true" /> Private until you save
-          </span>
-        </footer>
+        <StudioProgress value={elapsed} max={maxSeconds}/>
 
         {error && (
           <div role="alert" className="alert alert-error voice-capsule-alert">
