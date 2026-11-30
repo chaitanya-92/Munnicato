@@ -37,17 +37,20 @@ export function NavigationLinks({view,navigate,collapsed=false,onNavigated,previ
  const navRef=useRef(null);
  const pointer=useRef(null);
  const lastRow=useRef(null);
- function clearHover(){lastRow.current=null;setHoverTarget(old=>old?.visible?{...old,visible:false}:old);}
+ const gapTimer=useRef(null);
+ function cancelGap(){if(gapTimer.current!==null){clearTimeout(gapTimer.current);gapTimer.current=null;}}
+ useEffect(()=>()=>cancelGap(),[]);
+ function clearHover(){cancelGap();lastRow.current=null;setHoverTarget(old=>old?.visible?{...old,visible:false}:old);}
  function measureHover(row){
   const nav=navRef.current;if(!nav||!row||!nav.contains(row))return;
   const bounds=nav.getBoundingClientRect(),rect=row.getBoundingClientRect();
-  const next={id:row.dataset.navRow,x:rect.left-bounds.left-nav.clientLeft+nav.scrollLeft,y:rect.top-bounds.top-nav.clientTop+nav.scrollTop+1,width:rect.width,height:Math.max(0,rect.height-2),visible:!row.querySelector('[aria-current="page"]')};
+  const next={id:row.dataset.navRow,x:rect.left-bounds.left-nav.clientLeft+nav.scrollLeft,y:rect.top-bounds.top-nav.clientTop+nav.scrollTop+1,width:rect.width,height:Math.max(0,rect.height-2),visible:true};
   setHoverTarget(old=>old&&Object.keys(next).every(key=>old[key]===next[key])?old:next);
  }
- function moveHover(event){if(event.pointerType==='touch')return;pointer.current={x:event.clientX,y:event.clientY};const row=event.target.closest?.('[data-nav-row]');if(row&&row!==lastRow.current){lastRow.current=row;measureHover(row);}else if(!row)clearHover();}
+ function moveHover(event){if(event.pointerType==='touch')return;pointer.current={x:event.clientX,y:event.clientY};const row=event.target.closest?.('[data-nav-row]');if(row){cancelGap();if(row!==lastRow.current){lastRow.current=row;measureHover(row);}}else if(gapTimer.current===null){gapTimer.current=setTimeout(clearHover,90);}}
  function leaveHover(){pointer.current=null;clearHover();}
  function focusHover(event){if(!event.target.matches(':focus-visible'))return;const row=event.target.closest('[data-nav-row]');if(row)measureHover(row);}
- function refreshHover(){const nav=navRef.current,pos=pointer.current;if(!nav)return;const row=pos?document.elementFromPoint(pos.x,pos.y)?.closest('[data-nav-row]'):nav.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')?document.activeElement.closest('[data-nav-row]'):null;if(row&&nav.contains(row))measureHover(row);else clearHover();}
+ function refreshHover(){const nav=navRef.current,pos=pointer.current;if(!nav)return;const row=pos?document.elementFromPoint(pos.x,pos.y)?.closest('[data-nav-row]'):nav.contains(document.activeElement)&&document.activeElement.matches(':focus-visible')?document.activeElement.closest('[data-nav-row]'):null;if(row&&nav.contains(row)){cancelGap();lastRow.current=row;measureHover(row);}else clearHover();}
  useLayoutEffect(()=>{refreshHover();},[view,collapsed,openNodes,query,groupFilter]);
  useEffect(()=>{const nav=navRef.current;if(!nav)return;const observer=typeof ResizeObserver==='function'?new ResizeObserver(refreshHover):null;observer?.observe(nav);return()=>observer?.disconnect();},[]);
  const afterNavigate=()=>{onNavigated?.();};
