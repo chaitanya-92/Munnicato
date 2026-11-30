@@ -1,20 +1,15 @@
 import { Panel, PanelRow, PanelLabel } from '../../components/ui/Panel.jsx';
-import RecordingLibraryTabs from './RecordingLibraryTabs.jsx';
-import RecordingLibraryStats from './RecordingLibraryStats.jsx';
-import { RecordingSearch, RecordingSort, RecordingRefresh } from './RecordingLibraryControls.jsx';
 import LoadMore from '../../components/ui/LoadMore.jsx';
 import EmptyState from '../../components/ui/EmptyState.jsx';
-import { RECORDING_PAGE_SIZE, sortRecordings } from '../../config/recordingFilters.js';
+import { RECORDING_PAGE_SIZE } from '../../config/recordingFilters.js';
 import VideoSessionMenu from './VideoSessionMenu.jsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   AudioLines,
   Mic2,
   Play,
-  Plus,
 } from 'lucide-react';
-import Heading from '../../components/Heading.jsx';
 import RecordingMedia from '../../components/RecordingMedia.jsx';
 import { SlidingIndicator } from '../../components/motion/PremiumMotion.jsx';
 import { clock } from '../../lib/format.js';
@@ -56,30 +51,25 @@ function RecordingRow({ record, active, select, play, onEdit, onDelete, indicato
 }
 
 export default function VoiceLibrary({
-  records,
   filteredRecords,
   search,
-  setSearch,
+  feedback,
   visibleCount,
   setVisibleCount,
   status,
-  load,
   loadingRecords,
   setSelected,
-  navigate,
-  onCreate,
   onEdit,
   onDelete,
   activeReviewId,
 }) {
   const [selectedId, setSelectedId] = useState(null);
   const listGroupId=React.useId();
-  const [sort, setSort] = useState('newest');
   const [playRequest, setPlayRequest] = useState({ id: null, nonce: 0 });
   const [expanded, setExpanded] = useState(false);
   const media = useRef(null);
-  const sorted = useMemo(() => sortRecordings(filteredRecords,sort),[filteredRecords,sort]);
-  const selected = records.find((item) => item.id === selectedId) || sorted[0] || null;
+  const sorted = filteredRecords;
+  const selected = sorted.slice(0,visibleCount).find((item) => item.id === selectedId) || sorted[0] || null;
   useEffect(() => {
     if (selected && selected.id !== selectedId) setSelectedId(selected.id);
   }, [selected?.id, selectedId]);
@@ -99,27 +89,9 @@ export default function VoiceLibrary({
     }
   }
   return (
-    <section className="voice-library mt-5" aria-busy={loadingRecords}>
-      <header className="voice-library-header">
-        <Heading
-          title="Audio Recordings"
-          detail="Voice library · Listen, reflect and revisit your speaking practice."
-        />
-        {status?.connected && (
-          <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}>
-            <Plus size={16} /> New recording
-          </button>
-        )}
-      </header>
-      <RecordingLibraryTabs value="audio-recordings" onChange={navigate}/>
-      <RecordingLibraryStats records={records} audio loading={loadingRecords}/>
+    <div className="voice-library" aria-busy={loadingRecords}>
       <div className="voice-library-grid">
         <Panel as="section" className="voice-library-collection">
-          <PanelRow part="header" className="voice-library-toolbar">
-            <RecordingSearch {...{search,setSearch,setVisibleCount}}/>
-            <RecordingSort className="voice-sort-control" {...{sort,setSort,setVisibleCount}}/>
-            <RecordingRefresh compact load={load} loading={loadingRecords} disabled={!status?.connected}/>
-          </PanelRow>
           {loadingRecords ? (
             <div className="voice-library-loading" role="status" aria-label="Loading recordings">
               {Array.from({ length: 5 }, (_, index) => (
@@ -142,7 +114,7 @@ export default function VoiceLibrary({
               ))}
             </motion.div>
           ) : (
-            <EmptyState className="voice-library-empty" icon={AudioLines} title={search?'No matching recordings':'No voice sessions yet'} description={search?'Try a different search.':status?.connected?'Create a voice recording to begin.':'Sign in to access your private recordings.'}/>
+            <EmptyState className="voice-library-empty" icon={AudioLines} title={(search||feedback!=='all')?'No matching recordings':'No voice sessions yet'} description={(search||feedback!=='all')?'Try a different search or feedback filter.':status?.connected?'Create a voice recording to begin.':'Sign in to access your private recordings.'}/>
           )}
           <LoadMore total={sorted.length} visible={visibleCount} onMore={()=>setVisibleCount(value=>value+RECORDING_PAGE_SIZE)} className="btn btn-outline btn-sm self-center m-3" label="Load more recordings"/>
         </Panel>
@@ -221,6 +193,6 @@ export default function VoiceLibrary({
           )}
         </aside>
       </div>
-    </section>
+    </div>
   );
 }
