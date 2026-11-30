@@ -3,7 +3,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { LayoutGroup, motion } from 'motion/react';
 import { SlidingIndicator, MovingHoverSurface } from './motion/PremiumMotion.jsx';
 import { X, Mic2, ChevronDown, Search } from 'lucide-react';
-import { SIDEBAR_GROUPS, navigationItem, containsRoute, filterSidebar } from '../config/navigation.js';
+import { SIDEBAR_GROUPS, navigationItem, containsRoute, filterSidebar, sidebarRoute } from '../config/navigation.js';
 import SearchField from './ui/SearchField.jsx';
 import SelectControl from './ui/SelectControl.jsx';
 import Logo from './Logo.jsx';
@@ -15,7 +15,7 @@ function SidebarNode({node,view,collapsed,searching,openNodes,setOpenNodes,navig
  const item=navigationItem(node.id),Icon=item.icon;
  const hasChildren=node.children.length>0,expanded=!collapsed&&hasChildren&&(searching||Boolean(openNodes[node.id]));
  const branchActive=containsRoute(node,view);
- const active=view===node.id||(!expanded&&branchActive);
+ const active=sidebarRoute(view)===node.id||(!expanded&&branchActive);
  const disclosureId=useId();
  return <li className={'sidebar-nav-entry sidebar-tree-node '+(depth?'sidebar-tree-child':'')}>
   <div data-nav-row={node.id} className={'sidebar-tree-row'+(branchActive?' has-current-route':'')}>

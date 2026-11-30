@@ -267,7 +267,7 @@ export default function App() {
   useEffect(() => {
     const change = () => {
       const value = window.location.hash.slice(1);
-      const next = isView(value) ? value : 'studio';
+      const next = isView(value) ? value : 'overview';
       const {
         view: currentView,
         settingsSaving,
@@ -320,8 +320,8 @@ export default function App() {
     if (code) {
       setError(AUTH_ERRORS[code] || 'Sign-in failed. Please retry.');
       if (!window.location.hash || window.location.hash === '#welcome') {
-        url.hash = 'studio';
-        setView('studio');
+        url.hash = 'overview';
+        setView('overview');
       }
       url.searchParams.delete('auth_error');
       window.history.replaceState({}, '', url.pathname + url.search + url.hash);

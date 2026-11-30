@@ -16,8 +16,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
-import {parentView} from '../../config/workspaceSubroutes.js';
-import { NAV_ITEMS, learningWorkspaceFor, LEARNING_WORKSPACES } from '../../config/navigation.js';
+import { SIDEBAR_GROUPS, navigationItem, containsRoute } from '../../config/navigation.js';
 import { prefetchWorkspaceRoute } from '../../config/workspaceRoutes.js';
 
 function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, hovered, onHover }) {
@@ -62,9 +61,9 @@ function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, h
 }
 
 export default function DockNavigation({ view, navigate, intensity = 70, showLabels = true }) {
-  const family=learningWorkspaceFor(view);
-  const hidden=new Set(LEARNING_WORKSPACES.flatMap(g=>g.tabs.map(([id])=>id).filter(id=>id!==g.id)));
-  const entries=NAV_ITEMS.filter(entry=>!hidden.has(entry.id)).map(entry=>({...entry,label:LEARNING_WORKSPACES.find(g=>g.id===entry.id)?.label||(entry.id==='vocabulary'?'Vocabulary & Expressions':entry.label)}));
+  const roots=SIDEBAR_GROUPS.flatMap(group=>group.items);
+  const entries=roots.map(node=>navigationItem(node.id));
+  const selectedRoot=roots.find(node=>containsRoute(node,view))?.id;
   const pointer = useMotionValue(Number.POSITIVE_INFINITY);
   const groupId = useId();
   const [hovered, setHovered] = useState(null);
@@ -96,7 +95,7 @@ export default function DockNavigation({ view, navigate, intensity = 70, showLab
               key={entry.id}
               entry={entry}
               pointer={pointer}
-              selected={(family?.id||parentView(view)) === entry.id}
+              selected={selectedRoot === entry.id}
               navigate={navigate}
               intensity={intensity}
               showLabels={showLabels}

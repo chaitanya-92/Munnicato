@@ -25,10 +25,10 @@ function initialState() {
     safeRead('localStorage', 'munnicato-motion-intensity') !== null
       ? rawMotion
       : 70;
-  const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'studio';
+  const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'overview';
   return {
     theme: LIGHT_THEME,
-    view: isView(hash) ? hash : 'studio',
+    view: isView(hash) ? hash : 'overview',
     sidebarCollapsed: sidebar === 'collapsed',
     mobileNavOpen: false,
     tooltipEnabled: tooltips !== 'off',
