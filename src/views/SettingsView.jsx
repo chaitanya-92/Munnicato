@@ -266,7 +266,7 @@ export default function SettingsView({
         </div>
 </>}
 {category === "practice" && <>
-        <SettingToggle label="Quick guide" description="Show contextual onboarding carousels and the Quick guide button. Turn off to hide them across the workspace. Changes apply immediately on this browser." checked={assistantWidgetEnabled} onChange={onAssistantWidgetChange} icon={Mic2}/>
+        <SettingToggle label="Quick guide" description="Show contextual onboarding carousels and the Quick guide button. Turn off to hide them across the workspace. Changes apply immediately on this browser." checked={quickGuideEnabled} onChange={onQuickGuideChange} icon={Mic2}/>
         <SettingToggle
           label="Pause during recordings"
           description="Keep practice distraction-free while recording, reviewing a take or uploading media."
