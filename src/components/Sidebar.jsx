@@ -19,13 +19,13 @@ function SidebarNode({node,view,collapsed,searching,openNodes,setOpenNodes,navig
  const disclosureId=useId();
  return <li className={'sidebar-nav-entry sidebar-tree-node '+(depth?'sidebar-tree-child':'')}>
   <div data-nav-row={node.id} className={'sidebar-tree-row'+(branchActive?' has-current-route':'')}>
-   <button type="button" className={'sidebar-nav-item motion-pill-item '+(active?'is-active':'')} aria-label={item.label} aria-current={active?'page':undefined} data-preview-id={node.id}
+   <button type="button" className={'sidebar-nav-item motion-pill-item '+(active?'is-active':'')} aria-label={node.label||item.label} aria-current={active?'page':undefined} data-preview-id={node.id}
     onPointerDown={()=>prefetchWorkspaceRoute(node.id)}
     onClick={()=>{if(navigate(node.id)!==false){if(hasChildren&&!collapsed)setOpenNodes({[node.id]:true});onNavigated?.();}}}>
     <SlidingIndicator active={active} hovered={false} rounded={collapsed} radius={9}/>
     <span className="motion-pill-content"><Icon size={depth?15:18} strokeWidth={1.8} className="sidebar-nav-icon" aria-hidden="true"/><span className="sidebar-nav-label" aria-hidden={collapsed}>{node.label||item.label}</span></span>
    </button>
-   {hasChildren&&!collapsed&&<button type="button" className="sidebar-disclosure" aria-label={(expanded?'Collapse ':'Expand ')+item.label} aria-expanded={expanded} aria-controls={expanded?disclosureId:undefined} title={(expanded?'Collapse ':'Expand ')+item.label} disabled={searching} onClick={()=>setOpenNodes(expanded?{}:{[node.id]:true})}><ChevronDown size={17} aria-hidden="true"/></button>}
+   {hasChildren&&!collapsed&&<button type="button" className="sidebar-disclosure" aria-label={(expanded?'Collapse ':'Expand ')+(node.label||item.label)} aria-expanded={expanded} aria-controls={expanded?disclosureId:undefined} title={(expanded?'Collapse ':'Expand ')+item.label} disabled={searching} onClick={()=>setOpenNodes(expanded?{}:{[node.id]:true})}><ChevronDown size={17} aria-hidden="true"/></button>}
   </div>
   {expanded&&<ul id={disclosureId} className="sidebar-tree-children sidebar-tree-list" aria-label={item.label+' sections'}>{node.children.map(child=><SidebarNode key={child.id} {...{node:child,view,collapsed,searching,openNodes,setOpenNodes,navigate,onNavigated,depth:depth+1}}/>)}</ul>}
  </li>;
