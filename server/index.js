@@ -13,7 +13,7 @@ import { MODES } from './coach.js';
 import { requireTranscription, validateSpeechAudio, transcribeAudio, evaluateStoredTranscript, sendTranscriptionError } from './transcription.js';
 import { aiConfigured, publicProviderNames } from './ai-provider.js';
 import { findOrCreateFolder } from './drive-library.js';
-import { firestoreLibrary, firebaseConfigured } from './firestore.js';
+import { firestoreLibrary, firebaseConfigured, database } from './firestore.js';
 import { normalizeAudioAnalysis } from './audio.js';
 import { detectRecordingMime, recordingExtension } from './media-validation.js';
 import { classifyFirestoreError } from './firestore-errors.js';
@@ -208,12 +208,16 @@ app.get('/auth/google/callback', async (req, res) => {
     if(!firebaseConfigured())return res.redirect(home('session_error',destination));
     const observation=await observeAccount(user,{login:true,authenticatedAt});
     if(observation.denied)return res.redirect(home('account_suspended',destination));
+    // First sign-in always establishes the plan before opening a tool.
+    // Preserve explicitly requested destinations for returning users and administrators.
+    const learningProfile=destination==='admin'?null:await database().collection('users').doc(user.id).collection('preferences').doc('learningJourney').get();
+    const workspaceDestination=destination==='admin'||learningProfile?.exists?destination:'daily-plan';
     req.session.regenerate((err) => {
       if (err) return res.redirect(home('session_error', destination));
       req.session.tokens = tokens;
       req.session.user=user;
       req.session.authenticatedAt=authenticatedAt;
-      req.session.save((saveErr) => res.redirect(saveErr ? home('session_error', destination) : frontend + '/#' + destination));
+      req.session.save((saveErr) => res.redirect(saveErr ? home('session_error', destination) : frontend + '/#' + workspaceDestination));
     });
   } catch (error) {
     console.error('Google login failed:', error?.code || error?.name || 'unknown');

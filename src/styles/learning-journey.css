@@ -3,3 +3,5 @@
 .journey-header.muni-section-heading>div{flex:none;width:auto}
 .journey-header.muni-section-heading>h1{margin:0;font-size:var(--muni-font-page-size);line-height:1.2;font-weight:600}
 .journey-header.muni-section-heading>p{margin:0;color:var(--muni-muted);line-height:1.55}
+
+.journey-task-button[aria-pressed=true],.academy-list button[aria-pressed=true]{background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border)}.journey-task-button[aria-pressed=false]:hover,.academy-list button[aria-pressed=false]:hover{background:var(--muni-hover-surface);border-color:var(--muni-hover-border)}

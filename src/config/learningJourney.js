@@ -40,7 +40,7 @@ export function buildDay(profile,number,catalog,previous=null,history=[]){
  const b=bandFor(profile.level),week=Math.floor(((number-1)%CYCLE_DAYS)/7),skillBand=profile.communication==='beginning'?0:profile.communication==='developing'?Math.min(1,b):profile.communication==='comfortable'?1:2;
  const focuses=selectedValues(profile.focuses,profile.focus,FOCUS,'language');
  const goals=selectedValues(profile.goals,profile.goal,GOALS,'general');
- const plannedFocus=focuses[(number-1)%focuses.length],goal=goals[(number-1)%goals.length];
+ const plannedFocus=focuses[(number-1-Math.floor((number-1)/3))%focuses.length],goal=goals[(number-1)%goals.length];
  const adaptive=number>1&&number%3===0&&FOCUS.includes(previous?.nextFocus)?previous.nextFocus:plannedFocus;
  const isCheckpoint=number%7===0||number%CYCLE_DAYS===0;
  const kinds=['delivery','body','conversation','delivery','conversation','conversation','presentation','presentation','body','presentation','conversation','presentation'];
@@ -62,7 +62,7 @@ export function buildDay(profile,number,catalog,previous=null,history=[]){
  const speakingPrompt=[basePrompt,contexts[goal]].filter(Boolean).join(' ');
  const minutes=taskMinutes(profile.minutes);
  const target=adaptive==='language'?'language':adaptive==='listening'?'listening':'skill';
- if(profile.minutes>=60){const donor=target==='language'?'skill':'language';minutes[donor]-=3;minutes[target]+=3;}
+ {const donor=target==='language'?'skill':'language',shift=profile.minutes>=60?3:1;minutes[donor]-=shift;minutes[target]+=shift;}
  return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes,focus:adaptive,goal,assignments:{word:word.id,revisionWord:due,revisionWords,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
 }
 export function readyToAdvance(day){return TASKS.every(key=>Boolean(day?.progress?.[key]?.done));}

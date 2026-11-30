@@ -6,9 +6,9 @@ import {NAVIGATION_PREVIEWS} from '../config/navigationPreviews.js';
 import '../styles/practice-assistant.css';
 
 const TOUR = [
- {icon:BookOpen,title:'Start in Overview',description:'See your next activity, daily progress and quick access to recording.',target:'overview',action:'Open Overview'},
+ {icon:BookOpen,title:'Start in Daily Practice',description:'Create your personalized training plan or resume your next assigned activity.',target:'daily-plan',action:'Open Daily Practice'},
  {icon:GraduationCap,title:'Personalize your learning',description:'Choose your level, communication goals and practice time.',target:'journey',action:'Open Learning Journey'},
- {icon:BookOpen,title:'Build daily habits',description:'Follow the suggested sequence of daily goals, at your own pace.',target:'daily-plan',action:'Open Daily Practice'},
+ {icon:BookOpen,title:'Explore extra practice',description:'Use optional exercises and daily goals after your assigned training.',target:'daily-extras',action:'Open Extra Practice'},
  {icon:Video,title:'Record yourself',description:'Use Video Studio or the separate Voice Recorder.',target:'studio',action:'Open Video Studio'},
  {icon:AudioLines,title:'Review how you speak',description:'Replay recordings and use your transcript to reflect on your delivery.',target:'recordings',action:'View recordings'},
  {icon:GraduationCap,title:'Study a speaker technique',description:'Explore 20 curated reference profiles and practise an original speaking exercise.',target:'inspirations',action:'Explore inspirations'},
