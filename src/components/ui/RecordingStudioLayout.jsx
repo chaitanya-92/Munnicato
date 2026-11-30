@@ -19,3 +19,7 @@ export function StudioProgress({value,max}){
  const ratio=Math.max(0,Math.min(1,value/Math.max(1,max)));
  return <div className="muni-studio-rail" role="progressbar" aria-label="Session elapsed" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value,max)}><span style={{transform:'scaleX('+ratio+')'}}/></div>;
 }
+
+export function studioPreviewMotion(reduced){
+ return {initial:reduced?false:{opacity:0,y:9},animate:{opacity:1,y:0},transition:{duration:reduced?0:.25}};
+}
