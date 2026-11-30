@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React from 'react';
 import { LayoutGroup } from 'motion/react';
@@ -89,16 +90,7 @@ export default function SettingsView({
       className="settings-page max-w-6xl mx-auto pt-0 pb-0 mb-0 space-y-3"
       aria-label="Settings"
     >
-      <header className="settings-page-header flex flex-wrap justify-between items-center gap-3">
-        <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2">
-            <Settings2 size={20} className="text-primary" /> Settings
-          </h1>
-          <p className="text-xs mt-1 text-base-content/60">
-            Control your learning experience, reminders and account.
-          </p>
-        </div>
-      </header>
+      <WorkspacePageHeader className="settings-page-header" title="Settings" description="Control your learning experience, reminders and account."/>
       {error && (
         <div className="settings-sync-error" role="alert">
           {error} Your changes are still local until you successfully save them.

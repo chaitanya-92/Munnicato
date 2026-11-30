@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useDeferredValue,useMemo,useState} from 'react';
 import { Video,BookOpen,MessageCircleQuestion,AudioLines,Check,ArrowRight,SlidersHorizontal,Quote,Volume2,ExternalLink,ChevronLeft,ChevronRight,SpellCheck } from 'lucide-react';
 import AppModal from '../components/AppModal.jsx';
@@ -46,7 +47,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const {video,grammar,completed,next}=dailyRoutine({date,goals,progress,records,recordingsAvailable:!loadingRecords&&!libraryError});
  const startNext=()=>{if(!next)return;if(['words','questions','phrases'].includes(next.id))chooseLearning(next.id);else navigate(next.route);};
  return <section className="daily-practice-page" aria-label="Daily practice plan">
- <header className="daily-practice-heading"><div><span>YOUR DAILY COMMUNICATION ROUTINE</span><h1>Daily Practice</h1><p>{date} · Small, consistent steps toward clearer speech.</p></div><button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button></header>
+ <WorkspacePageHeader className="daily-practice-heading" title="Daily Practice" description={date+' · Your optional daily training targets.'} actions={<button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button>}/>
  <div className="daily-journey-link"><button type="button" className="btn btn-outline btn-sm" onClick={()=>navigate('journey')}>Open personalized learning journey →</button><p>Your learning journey is the guided program. Use these daily targets for extra practice at your own pace.</p></div>
  <PageHint id="daily-plan" title="How to use your daily plan" steps={['Set your daily targets','Complete the suggested speaking and learning tasks','Track your progress as you save recordings or mark learning complete']}/>
  {error&&<div role="alert" className="alert alert-warning"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}

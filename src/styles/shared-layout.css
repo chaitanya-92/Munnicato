@@ -23,3 +23,11 @@
 .workspace-page-frame .muni-section-heading>p{font-size:14px;line-height:1.55;color:var(--muni-muted)}
 .workspace-page-frame .muni-section-heading>.muni-page-kicker{font-size:11px}
 @media(max-width:700px){.muni-workspace-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Shared heading contract, independent of feature-specific display typography. */
+.workspace-page-frame .muni-workspace-header{margin:0 0 12px;padding:0;gap:12px;align-items:center;width:100%;min-width:0}
+.workspace-page-frame .muni-workspace-header>.muni-section-heading{min-width:0;flex:1 1 240px;gap:5px}
+.workspace-page-frame .muni-workspace-header>.muni-section-heading>h1.muni-page-heading{font-size:var(--muni-font-page-size);font-weight:600;line-height:1.25;letter-spacing:-.025em;color:var(--muni-text);margin:0}
+.workspace-page-frame .muni-workspace-header>.muni-section-heading>p.muni-page-description{font-size:var(--muni-font-body-size);line-height:var(--muni-line-body);font-weight:400;margin:0;color:var(--muni-muted)}
+.workspace-page-frame .muni-workspace-header>.muni-workspace-toolbar{flex:0 1 auto;align-items:center;justify-content:flex-end;gap:8px}
+@media(max-width:650px){.workspace-page-frame .muni-workspace-header>.muni-workspace-toolbar{justify-content:flex-start;max-width:100%}.workspace-page-frame .muni-workspace-header>.muni-section-heading{flex-basis:100%}}

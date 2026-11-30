@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,Check,Video,Headphones,Eye,FileText,BookOpen,Mic,Repeat,ClipboardCheck} from 'lucide-react';
 import {Panel} from '../components/ui/Panel.jsx';
@@ -134,7 +135,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  const next=()=>{const position=TASKS.findIndex(([key])=>key===active);if(position<TASKS.length-1)setActive(TASKS[position+1][0]);};
  const save=input=>mutate('/task','PATCH',{day:day.number,kind:active,...input});
  return <section className="journey-page">
- <SectionHeading level="h1" eyebrow="PERSONALIZED COMMUNICATION TRAINING" title="My Learning Journey" description="Record, review, correct and practice deliberately. Start where you are and build the skills you need." className="journey-header"/>
+ <WorkspacePageHeader title="My Learning Journey" description="Follow your personalized program, practise deliberately and review your own progress." className="journey-header"/>
  {!connected&&<p className="journey-notice">Connect your account to save your journey and practice evidence.</p>}
  {error&&<div role="alert" className="journey-notice">{error}{!data&&<button className="btn btn-outline btn-sm" onClick={()=>setVersion(v=>v+1)}>Retry</button>}</div>}
  {loading?<ProductLoader variant="inline" label="Loading your learning journey"/>:data&&(!profile||edit)?<ProfileForm {...{profile,saving,connected}} onSave={input=>mutate('/profile','POST',input)} onCancel={profile?()=>setEdit(false):null}/>:day&&profile&&<>

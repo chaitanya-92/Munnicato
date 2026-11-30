@@ -20,7 +20,6 @@ import Magnet from '../components/reactbits/Magnet.jsx';
 import Logo from '../components/Logo.jsx';
 import { MobileProductOverview } from '../components/MobileProductOverview.jsx';
 const ProductWalkthrough = React.lazy(() => import('../components/ProductWalkthrough.jsx'));
-const PracticeWithAI = React.lazy(() => import('../components/PracticeWithAI.jsx'));
 const LandingBody = React.lazy(() => import('../components/landing/LandingBody.jsx'));
 
 export default function LandingPage({
@@ -32,7 +31,6 @@ export default function LandingPage({
   const root = useRef(null);
   const [bodyReady, setBodyReady] = useState(false);
   const [tourOpen,setTourOpen]=useState(false);
-  const [assistantOpen,setAssistantOpen]=useState(false);
   useLandingAnimationBudget(root, bodyReady);
   const pendingScroll = useRef(null);
   const reduced = useReducedMotion();
@@ -202,8 +200,7 @@ export default function LandingPage({
           />
         </React.Suspense>
       </main>
-      <React.Suspense fallback={null}>{tourOpen&&<ProductWalkthrough onClose={()=>setTourOpen(false)} onFinish={()=>setTourOpen(false)} onNavigate={target=>{setTourOpen(false);openDestination(target);}} onPractice={()=>{setTourOpen(false);setAssistantOpen(true);}}/>}
-      {assistantOpen&&<PracticeWithAI onClose={()=>setAssistantOpen(false)}/>}</React.Suspense>
+      <React.Suspense fallback={null}>{tourOpen&&<ProductWalkthrough onClose={()=>setTourOpen(false)} onFinish={()=>setTourOpen(false)} onNavigate={target=>{setTourOpen(false);openDestination(target);}}/>}</React.Suspense>
       <footer className="ml-footer">
         <div>
           <Logo />

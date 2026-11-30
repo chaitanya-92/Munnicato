@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useEffect,useState,useRef} from 'react';
 import {ArrowRight,Check,Mic,Eye,Presentation,BookOpen,Camera} from 'lucide-react';
 import {Panel} from '../components/ui/Panel.jsx';
@@ -27,7 +28,7 @@ export default function CommunicationAcademyView({view,connected,onPractice,onVi
  const current=items.find(x=>x.id===selected)||items[0],result=data?.progress?.[current?.id];
  async function save(input){if(busy.current)return;busy.current=true;setSaving(true);setError('');try{const r=await journeyRequest('/academy/'+kind,'POST',{id:current.id,...input});if(alive.current)setData(old=>({...old,progress:{...old.progress,[current.id]:r.result}}));}catch(e){if(alive.current)setError(e.message);}finally{busy.current=false;if(alive.current)setSaving(false);}}
  return <section className="communication-academy">
- <SectionHeading level="h1" eyebrow="COMMUNICATION ACADEMY" title={title} description={description} className="journey-header"/>
+ <WorkspacePageHeader title={title} description={description} className="journey-header"/>
  <PageHint id={'academy-'+kind} title="How to practice" steps={kind==='listening'?['Listen before reading the transcript','Choose the answer and review the explanation','Try summarizing the passage aloud']:['Choose a drill at your level','Rehearse and record using the existing Studio','Review your performance and save a reflection']}/>
  <div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('journey')}>My learning journey <ArrowRight size={15}/></button>{kind==='body'&&<button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation-mirror')}><Eye size={15}/> Open camera mirror</button>}</div>
  {error&&<div className="journey-notice" role="alert">{error} {!data&&<button className="btn btn-outline btn-sm" onClick={()=>setRevision(n=>n+1)}>Retry</button>}</div>}

@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 import EverydayQuestionLibrary from '../features/question-academy/EverydayQuestionLibrary.jsx';
 import { EVERYDAY_QUESTIONS } from '../config/everydayQuestions.js';
@@ -143,25 +144,7 @@ export default function QuestionsView({
   return (
     <LayoutGroup id="munnicato-question-academy">
       <section className={"question-academy" + (["Everyday Questions","Question Tenses"].includes(tab) ? " everyday-question-page" : "")} aria-label="Question Academy">
-        <header className="academy-page-heading">
-          <div>
-            <span className="academy-kicker">LEARN / PRACTICE / REFINE</span>
-            <h1>
-              Better <em>Questions.</em>
-            </h1>
-            <p>Learn the questions people actually use in everyday English.</p>
-          </div>
-          <div className="academy-heading-progress">
-            <span className="academy-stat-label">ACADEMY EXERCISE PROGRESS</span>
-            <strong>
-              {totalCompleted}
-              <span> / {questions.length} completed</span>
-            </strong>
-            <small>
-              {attempted} attempted · {savedCount} saved
-            </small>
-          </div>
-        </header>
+        <WorkspacePageHeader className="academy-page-heading" title="Better Questions" description="Learn thoughtful questions and natural follow-ups for everyday conversations." actions={<div className="academy-heading-progress"><span className="academy-stat-label">ACADEMY EXERCISE PROGRESS</span><strong>{totalCompleted}<span> / {questions.length} completed</span></strong><small>{attempted} attempted · {savedCount} saved</small></div>}/>
 
         <button type="button" className="btn btn-outline btn-sm" onClick={onOpenLibrary}><BookOpen size={15}/> Full question library & daily goals</button>
         <AnimatedNavGroup className="academy-tabs" ariaLabel="Question Academy views" items={TABS.map(value=>({value,label:value}))} value={tab} onChange={setTab} activeClassName="is-active" rounded={false} scroll/>

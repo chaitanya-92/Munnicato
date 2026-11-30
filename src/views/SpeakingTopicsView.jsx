@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import SearchField from '../components/ui/SearchField.jsx';
 import '../styles/conversation-atlas.css';
 import '../styles/atlas-viewport-scrollbars.css';
@@ -137,27 +138,7 @@ export default function SpeakingTopicsView({ userId = 'guest', onPractice }) {
   return (
     <LayoutGroup id="munnicato-conversation-atlas">
       <section className="conversation-atlas" aria-label="Speaking topics">
-        <header className="atlas-page-header">
-          <div>
-            <div className="atlas-eyebrow atlas-page-eyebrow">
-              <span aria-hidden="true" /> MUNNICATO / SPEAKING PRACTICE
-            </div>
-            <h1>
-              Conversation <em>Atlas.</em>
-            </h1>
-            <p>Explore ideas worth talking about. Find a question. Make it yours.</p>
-          </div>
-          <div className="atlas-header-right">
-            <button type="button" className="atlas-today-link" onClick={showDaily}>
-              <span>TODAY'S QUESTION</span>
-              <strong>Explore today’s pick</strong>
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
-            <span className="atlas-header-stat">
-              {SPEAKING_TOPICS.length} QUESTIONS <i aria-hidden="true" /> 5 MIN / SESSION
-            </span>
-          </div>
-        </header>
+        <WorkspacePageHeader className="atlas-page-header" title="Speaking Topics" description="Explore ideas worth talking about. Find a question and make it yours." actions={<div className="atlas-header-right"><button type="button" className="btn btn-outline" onClick={showDaily}>Today's question <ArrowRight size={17}/></button><span className="atlas-header-stat">{SPEAKING_TOPICS.length} questions · 5 min/session</span></div>}/>
 
         <div className="atlas-filterbar">
           <SearchField ref={searchRef} className="atlas-search" iconSize={17} label="Search speaking topics" placeholder="Search ideas, subjects, or perspectives" value={search} onChange={setSearch}/>

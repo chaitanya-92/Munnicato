@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import {grammarRoute} from '../config/workspaceSubroutes.js';
 import React,{useMemo,useState} from 'react';
 import {ArrowLeft,ArrowRight,BookOpen,CheckCircle2,Check,Mic,SpellCheck,XCircle,Volume2} from 'lucide-react';
@@ -59,7 +60,7 @@ export default function GrammarView({connected,onPractice,onOpenPlan,routeSelect
  const chooseTab=value=>onRouteChange?onRouteChange(grammarRoute(value)):setTab(value);
  const items=dailyGrammar(date,goals.grammar),answers=progress.grammarAnswers||{},summary=grammarSummary(date,goals.grammar,answers);
  return <section className="grammar-page" aria-label="Grammar practice">
-  <header className="grammar-header"><SectionHeading level="h1" eyebrow={<><SpellCheck size={17}/> LEARN &amp; SPEAK</>} eyebrowClassName="grammar-kicker" title="Daily Grammar" description="Build accurate sentences and avoid common mistakes when speaking."/><button type="button" className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals <ArrowRight size={15}/></button></header>
+  <WorkspacePageHeader className="grammar-header" title="Grammar" description="Build accurate sentences and avoid common mistakes when speaking." actions={<button type="button" className="btn btn-outline btn-sm" onClick={onOpenPlan}>Daily goals <ArrowRight size={15}/></button>}/>
   <PageHint id="grammar" title="How to practice grammar" steps={['Choose the correct sentence','Read the explanation and repeat the corrected sentence','Use the rule in your own spoken response']}/>
   <div className="grammar-summary"><Panel><small>Today's progress · {date}</small><strong>{loading?'…':summary.completed} / {goals.grammar}</strong><progress className="progress progress-primary" max={goals.grammar} value={loading?0:summary.completed} aria-label="Grammar exercises completed"/></Panel><Panel><small>First-attempt correct</small><strong>{loading?'…':summary.correct} / {loading?'…':summary.completed}</strong><p>Review every mistake; completion is not the same as accuracy.</p></Panel><Panel><small>Common mistake library</small><strong>{GRAMMAR_EXERCISES.length}</strong><p>{GRAMMAR_CATEGORIES.length} grammar categories</p></Panel></div>
   <nav className="grammar-tabs" aria-label="Grammar learning view"><button type="button" className={'btn btn-sm '+(tab==='daily'?'btn-primary':'btn-ghost')} aria-pressed={tab==='daily'} onClick={()=>chooseTab('daily')}><SpellCheck size={16}/> Daily practice</button><button type="button" className={'btn btn-sm '+(tab==='library'?'btn-primary':'btn-ghost')} aria-pressed={tab==='library'} onClick={()=>chooseTab('library')}><BookOpen size={16}/> Common mistakes</button></nav>

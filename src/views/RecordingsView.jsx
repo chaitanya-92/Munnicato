@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import { PanelRow } from '../components/ui/Panel.jsx';
 import RecordingLibraryTabs from '../features/recordings/RecordingLibraryTabs.jsx';
 import RecordingLibraryStats from '../features/recordings/RecordingLibraryStats.jsx';
@@ -55,24 +56,7 @@ export default function RecordingsView({
       }
       aria-busy={loadingRecords}
     >
-      <PanelRow as="header" inset={false} className="recording-library-heading recording-shared-heading">
-        <Heading
-          small={null}
-          title={title}
-          detail={
-            audioPage
-              ? 'Listen to your voice sessions and revisit your speaking feedback.'
-              : 'Watch your practice videos and review speaking feedback.'
-          }
-        />
-        <div className="flex flex-wrap gap-2 items-center">
-          {status?.connected && (
-            <button type="button" className="btn btn-primary btn-sm" onClick={onCreate}>
-              <Plus size={15} /> New recording
-            </button>
-          )}
-        </div>
-      </PanelRow>
+      <WorkspacePageHeader className="recording-library-heading recording-shared-heading" title={title} description={audioPage?'Listen to your voice sessions and revisit your speaking feedback.':'Watch your practice videos and review speaking feedback.'} actions={status?.connected?<button type="button" className="btn btn-primary btn-sm" onClick={onCreate}><Plus size={15}/> New recording</button>:null}/>
       <RecordingLibraryTabs value={audioPage?'audio-recordings':'recordings'} onChange={navigate}/>
       <RecordingLibraryStats records={records} loading={loadingRecords}/>
       <div className="video-library-filters recording-shared-toolbar">

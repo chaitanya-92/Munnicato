@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import React, { useMemo } from 'react';
 import { CheckCircle2, TrendingUp, Mic2, ArrowRight, Clock3, BarChart3 } from 'lucide-react';
 import Heading from '../components/Heading.jsx';
@@ -15,7 +16,7 @@ export default function InsightsView({ records, todays, avg, onPractice, loading
   const seconds=useMemo(()=>records.reduce((sum,r)=>sum+Math.max(0,Number(r.duration)||0),0),[records]);
   const recent=useMemo(()=>records.filter(r=>totalScore(r.analysis)!=null||r.metrics).slice(0,5),[records]);
   return <section id="progress" className="insights-page insight-observatory max-w-6xl mx-auto">
-    <Heading small={null} title="Progress overview" detail="Communication Performance Observatory · your real practice history."/>
+    <WorkspacePageHeader title="Insights" description="Review your real practice history, available feedback and consistency."/>
     {loading ? <ProductLoader label="Loading practice history"/> : <>
     <div className="insight-kpi-strip">{[['Total recordings',records.length],['Recorded today',todays.length],['Practice time',formatPracticeTime(seconds)],['AI score average',avg==null?'Not available':avg+'/100']].map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</div>
     {!hasBaseline?<section className="insight-baseline"><div><span className="premium-kicker">START WITH A BASELINE</span><h2>Understand how you communicate today.</h2><p>Record a five-minute speaking session, then review your delivery. Optional analysis can reveal transcript-based coaching and estimated pace or filler frequency when data is available.</p><button className="btn btn-primary" type="button" onClick={()=>onPractice(getCoachFocus([]).exercise)}><Mic2 size={16}/> Record first baseline <ArrowRight size={15}/></button></div><aside><h3>What you can track</h3>{[['Practice consistency','Saved sessions and time'],['Speaking pace','Estimated from real transcript and duration'],['Filler expressions','Detected in available transcripts'],['Communication feedback','Optional AI text-based coaching']].map(([a,b])=><div key={a}><CheckCircle2 size={16}/><span><strong>{a}</strong><small>{b}</small></span></div>)}</aside></section>:<PerformanceChart records={records}/>}

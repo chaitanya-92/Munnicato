@@ -1,3 +1,4 @@
+import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import '../styles/question-coaching-premium.css';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
@@ -55,20 +56,7 @@ export default function CoachView({
   return (
     <LayoutGroup id="munnicato-coaching-studio">
       <section className="coaching-studio" aria-label="Personal Coach">
-        <header className="coaching-page-heading">
-          <div>
-            <span className="coaching-kicker">TRAINING / INTENTIONAL COMMUNICATION</span>
-            <h1>
-              Coaching <em>Studio.</em>
-            </h1>
-            <p>Find a skill. Practise with purpose. Improve with evidence.</p>
-          </div>
-          <div className="coaching-heading-count">
-            <span>TRAINING LIBRARY</span>
-            <strong>{COACH_EXERCISES.length}</strong>
-            <small>focused exercises</small>
-          </div>
-        </header>
+        <WorkspacePageHeader className="coaching-page-heading" title="Communication Coach" description="Find a skill, practise with purpose and improve with evidence." actions={<div className="coaching-heading-count"><span>TRAINING LIBRARY</span><strong>{COACH_EXERCISES.length}</strong><small>focused exercises</small></div>}/>
         <div className="coaching-feature-grid">
           <TrainingHero
             baseline={analyzedRecords.length > 0}
