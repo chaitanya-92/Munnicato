@@ -14,3 +14,8 @@ export function StudioPreviewCard({children,className='',...props}){
 export function StudioPreviewHeader({icon:Icon,label,status,live=false}){
  return <div className="muni-studio-preview-header"><span><Icon size={14} aria-hidden="true"/> {label}</span><span className={'muni-studio-status'+(live?' is-live':'')} role="status">{status}</span></div>;
 }
+
+export function StudioProgress({value,max}){
+ const ratio=Math.max(0,Math.min(1,value/Math.max(1,max)));
+ return <div className="muni-studio-rail" role="progressbar" aria-label="Session elapsed" aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(value,max)}><span style={{transform:'scaleX('+ratio+')'}}/></div>;
+}
