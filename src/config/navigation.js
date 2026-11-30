@@ -29,13 +29,14 @@ import {
 export const NAV_ITEMS = [
   {id:'inspirations',label:'Speaking Inspirations',icon:Sparkles,description:'Study speaker techniques and practise your own delivery'},
   {id:'overview',label:'Overview',icon:LayoutDashboard,description:'Today’s training, next steps and saved practice activity'},
-  {id:'journey',label:'My Learning Journey',icon:Route,description:'Personalized program, daily training and placement assessment'},
+  {id:'journey',label:'My Learning Journey',icon:Route,description:'Manage your personalized training plan and placement assessment'},
   {id:'body-language',label:'Body Language',icon:PersonStanding,description:'Posture, gestures, camera presence and visual review'},
   {id:'presentations',label:'Presentation Skills',icon:Presentation,description:'Presentations, storytelling, structure and audience questions'},
   {id:'listening',label:'Listening Academy',icon:Headphones,description:'Listening comprehension and reference speech'},
   {id:'conversation-practice',label:'Conversation Practice',icon:MessageCircle,description:'Active listening, interaction and responses'},
   {id:'vocal-delivery',label:'Vocal Delivery',icon:AudioLines,description:'Pauses, emphasis and vocal variety'},
-  { id: 'daily-plan', label: 'Daily Practice', icon: CalendarCheck, description: 'Daily goals and learning library' },
+  { id: 'daily-plan', label: 'Daily Practice', icon: CalendarCheck, description: 'Your personalized daily training session' },
+  { id:'daily-extras',label:'Extra Practice',icon:BookOpen,description:'Optional daily goals and learning library' },
   { id: 'studio', label: 'Video Studio', icon: Video, description: 'Video practice' },
   { id: 'voice', label: 'Voice Recorder', icon: Mic, description: 'Audio-only practice' },
   { id: 'coach', label: 'Communication Coach', icon: GraduationCap, description: 'Exercises and guidance' },
@@ -85,7 +86,7 @@ export const isView = (name) => name === 'welcome' || name === 'admin' || NAV_IT
 
 const root=(id,children=[])=>({id,children});
 export const SIDEBAR_GROUPS=[
- {label:'Get started',items:[root('overview'),root('daily-plan'),root('journey')]},
+ {label:'My training',items:[root('daily-plan'),root('journey'),root('overview')]},
  {label:'Recording studio',items:[root('studio'),root('voice'),root('topics')]},
  {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes')]),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
@@ -96,7 +97,7 @@ export const SIDEBAR_GROUPS=[
 ];
 export const NAV_GROUPS=SIDEBAR_GROUPS.map(g=>({label:g.label,items:g.items.map(n=>n.id)}));
 const phraseCategories=new Set(['conversation-starters','conversation-connectors','conversation-responses','conversation-natural','conversation-thinking','conversation-professional','conversation-storytelling','conversation-idioms','conversation-phrasal-verbs']);
-export const sidebarRoute=id=>phraseCategories.has(id)?'conversation-library':id==='feedback'?'settings':id;
+export const sidebarRoute=id=>phraseCategories.has(id)?'conversation-library':id==='feedback'?'settings':id==='daily-extras'?'daily-plan':id;
 export const LEARNING_WORKSPACES=[{id:'settings',label:'Settings',tabs:[['settings','Preferences'],['feedback','Feedback']]}];
 export const learningWorkspaceFor=route=>LEARNING_WORKSPACES.find(g=>g.tabs.some(([id])=>id===route));
 export function navigationItem(id){

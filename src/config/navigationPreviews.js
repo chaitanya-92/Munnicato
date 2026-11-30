@@ -326,6 +326,7 @@ export function previewPosition(row,sidebar,viewport){
 // Reserve rich previews for destinations that benefit from an example, not utility routes.
 const RICH_PREVIEWS=new Set(['inspirations','overview','studio','voice','recordings','audio-recordings','journey','coach','topics','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
 Object.assign(NAVIGATION_PREVIEWS,{
+ 'daily-extras':{kind:'plan',kicker:'Extra practice',headline:'Optional daily goals',detail:'Choose extra activities',example:'Practice at your own pace',description:'Independent practice beyond your assigned training.'},
  inspirations:{kind:'text',kicker:'Speaking inspirations',headline:'Observe · Practise · Review',detail:'Choose a speaker technique',example:'Record your own response',description:'Learn from public talks and interviews.'},
  overview:{kind:'plan',kicker:'Your workspace',headline:'Today’s practice',detail:'See your next step',example:'Continue your training',description:'Find your daily routine and practice activity.'},
  journey:{kind:'plan',kicker:'Daily training',headline:'Your learning journey',detail:'Personalized practice',example:'Record, review and improve',description:'Follow your daily learning plan.'},

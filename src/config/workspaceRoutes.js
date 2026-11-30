@@ -9,7 +9,8 @@ const loaders = {
   listening:()=>import('../views/CommunicationAcademyView.jsx'),
   'conversation-practice':()=>import('../views/CommunicationAcademyView.jsx'),
   'vocal-delivery':()=>import('../views/CommunicationAcademyView.jsx'),
-  'daily-plan': () => import('../views/DailyPracticeView.jsx'),
+  'daily-plan': () => import('../views/LearningJourneyView.jsx'),
+  'daily-extras': () => import('../views/DailyPracticeView.jsx'),
   studio: () => import('../views/StudioView.jsx'),
   voice: () => import('../views/VoiceRecorderView.jsx'),
   insights: () => import('../views/InsightsView.jsx'),
@@ -59,7 +60,7 @@ export const PronunciationView = lazy(() => loadWorkspaceRoute('pronunciation'))
 export const QuestionsView = lazy(() => loadWorkspaceRoute('questions'));
 export const SpeakingTopicsView = lazy(() => loadWorkspaceRoute('topics'));
 
-export const DailyPracticeView = lazy(() => loadWorkspaceRoute('daily-plan'));
+export const DailyPracticeView = lazy(() => loadWorkspaceRoute('daily-extras'));
 
 export const GrammarView = lazy(() => loadWorkspaceRoute('grammar'));
 
