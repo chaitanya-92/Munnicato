@@ -1,6 +1,6 @@
 /* Semantic design system. DaisyUI owns core colors and existing theme IDs. */
 :root, [data-theme="munnicato-light"] {
-  --muni-page: #F3F6F0;
+  --muni-page: #F0F4EF;
   --muni-elevated: #FFFFFF;
   --muni-muted: #61736B;
   --muni-muted-on-tint: #52665C;
@@ -22,7 +22,9 @@
   --muni-on-accent: var(--color-primary-content);
   --muni-selected: var(--color-secondary);
   --muni-focus: var(--color-primary);
-  --muni-hover-surface: color-mix(in srgb, var(--color-primary) 8%, var(--color-base-100));
+  --muni-hover-surface: var(--color-base-200);
+  --muni-interaction-surface: #CCDCD1;
+  --muni-interaction-border: color-mix(in srgb, var(--muni-accent) 25%, var(--muni-border));
   --muni-control-border: color-mix(in srgb, var(--muni-muted) 45%, var(--muni-border));
   --muni-media-surface: #111D19;
   --muni-media-raised: #26382F;
