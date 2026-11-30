@@ -12,7 +12,7 @@
   overscroll-behavior:contain; scrollbar-width:thin;
   scrollbar-color:color-mix(in srgb,var(--color-primary) 28%,transparent) transparent;
 }
-.workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar {display:block;width:5px}
+.workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar {display:block;width:2px}
 .workspace-shell .sidebar-tree-navigation::-webkit-scrollbar-thumb {background:color-mix(in srgb,var(--color-primary) 27%,transparent);border-radius:20px}
 .workspace-shell .sidebar-tree-navigation .sidebar-group {flex-shrink:0;min-width:0}
 .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation .sidebar-static-heading {
@@ -173,7 +173,7 @@
  background:var(--muni-scroll-thumb);border-radius:99px;border:0;
 }
 .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar {
- width:3px;
+ width:2px;
 }
 
 /* Workspace viewport ownership: the document never scrolls behind the app.
@@ -236,3 +236,12 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
 .workspace-shell[data-theme] :is(.btn-primary,.btn-outline):not(.btn-circle),.muni-modal-layer :is(.btn-primary,.btn-outline):not(.btn-circle){border-radius:9px!important}
 .workspace-shell[data-theme] .muni-icon-action{width:36px;height:36px;min-height:36px;max-height:36px;padding:0;flex:0 0 36px}
 .workspace-shell[data-theme] .muni-icon-action svg{width:15px;height:15px;flex:none}
+
+/* Explicit WebKit width takes precedence over browser-defined thin width. */
+.workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muni-accent) 18%,transparent) transparent}
+@supports selector(::-webkit-scrollbar){
+ .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation{scrollbar-width:auto;scrollbar-color:auto}
+ .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar{width:2px}
+ .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--muni-accent) 22%,transparent);border:0;border-radius:99px}
+}
+.workspace-shell .sidebar-tree-navigation>.sidebar-moving-hover{background:var(--muni-motion-surface);border:1px solid var(--muni-motion-border);box-sizing:border-box}
