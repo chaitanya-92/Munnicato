@@ -152,3 +152,31 @@ export function MotionContent({ id, children, className = '' }) {
     </AnimatePresence>
   );
 }
+
+/** Content-only motion tokens. Navigation primitives above retain their existing behavior. */
+export const WORKSPACE_MOTION = Object.freeze({
+  entrance: {duration: .18, distance: 4},
+  selection: {duration: .18, distance: 0},
+  navigation: {duration: .16, distance: 4},
+  feedback: {duration: .14, distance: 0},
+  overlay: {duration: .18, distance: 6},
+  progress: {duration: .22, distance: 0},
+  demonstration: {duration: .25, distance: 8},
+  stagger: .035,
+  ease: CONTENT_EASE.ease,
+});
+export function workspaceMotionProps({mode='entrance',intensity=70,reduced=false,disabled=false,direction=1}={}) {
+ const token=WORKSPACE_MOTION[mode]||WORKSPACE_MOTION.entrance;
+ const amount=Math.max(0,Math.min(1,Number(intensity)/100||0));
+ if(reduced||disabled||amount===0)return {initial:false,animate:{opacity:1,y:0},transition:{duration:0}};
+ return {initial:{opacity:.85,y:token.distance*amount*direction},animate:{opacity:1,y:0},transition:{duration:token.duration,ease:WORKSPACE_MOTION.ease}};
+}
+export function WorkspaceEntrance({children,intensity=70,disabled=false,mode='entrance',...props}){
+ const reduced=useReducedMotion();
+ return <motion.div {...props} {...workspaceMotionProps({mode,intensity,reduced,disabled})}>{children}</motion.div>;
+}
+export function WorkspaceProgress({value,max=100,label,intensity=70}){
+ const reduced=useReducedMotion();
+ const ratio=max>0?Math.max(0,Math.min(1,value/max)):0;
+ return <div className="muni-workspace-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max>0?max:100} aria-valuenow={Math.max(0,Math.min(max>0?max:100,value))}><motion.span initial={false} animate={{scaleX:ratio}} transition={{duration:reduced||!intensity?0:WORKSPACE_MOTION.progress.duration,ease:WORKSPACE_MOTION.ease}}/></div>;
+}
