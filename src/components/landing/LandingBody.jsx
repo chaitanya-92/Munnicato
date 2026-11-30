@@ -125,14 +125,12 @@ function LandingBody({ connected, onOpenWorkspace, onOpenVoice, openDestination,
           </MaskedText>
           <Reveal as="p" delay={.16}>Here's what using Munnicato looks like.</Reveal>
         </div>
-        <div className="ml-faq-reserved"><div className="ml-faq-measure" aria-hidden="true" inert>{questions.map(({q})=><div key={q} className="ml-faq-item"><div className="ml-faq-question">{q}<ChevronDown size={17}/></div></div>)}<div className="ml-faq-answer-budget">{questions.map(({q,a})=><div className="ml-faq-answer" key={q}>{a}</div>)}</div></div><div className="ml-faq-items">
-          {questions.map(({ q, a },i) => (
-            <Reveal key={q} as="details" delay={.2+i*.04} name="munnicato-faq" className="ml-faq-item">
-              <summary className="ml-faq-question">{q}<ChevronDown size={17} aria-hidden="true"/></summary>
-              <div className="ml-faq-answer">{a}</div>
-            </Reveal>
-          ))}
-        </div></div>
+        <div className="ml-faq-reserved">
+          {[0,1].map(column=><div className="ml-faq-column" key={column}>
+            <div className="ml-faq-measure" aria-hidden="true" inert>{questions.filter((_,i)=>i%2===column).map(({q})=><div key={q} className="ml-faq-item"><div className="ml-faq-question">{q}<ChevronDown size={17}/></div></div>)}<div className="ml-faq-answer-budget">{questions.filter((_,i)=>i%2===column).map(({q,a})=><div className="ml-faq-answer" key={q}>{a}</div>)}</div></div>
+            <div className="ml-faq-items">{questions.filter((_,i)=>i%2===column).map(({q,a},i)=><Reveal key={q} as="details" delay={.12+i*.05} name="munnicato-faq" className="ml-faq-item"><summary className="ml-faq-question">{q}<ChevronDown size={17} aria-hidden="true"/></summary><div className="ml-faq-answer">{a}</div></Reveal>)}</div>
+          </div>)}
+        </div>
       </section>
 
       <section className="ml-final-call">
