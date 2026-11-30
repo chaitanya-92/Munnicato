@@ -1,5 +1,5 @@
 import '../styles/landing-route.css';
-import {LandingMotion,Reveal,MaskedText,ScaleReveal,ScrollProgress} from '../components/landing/LandingMotion.jsx';
+import {LandingMotion,Reveal,MaskedText,ScaleReveal} from '../components/landing/LandingMotion.jsx';
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import useLandingAnimationBudget from '../hooks/useLandingAnimationBudget.js';
 import { useReducedMotion } from 'motion/react';
@@ -75,7 +75,7 @@ export default function LandingPage({
   return (
     <LandingMotion><div ref={root} className="ml-page" data-testid="landing-page">
       <LandingHeader connected={connected} onOpenWorkspace={onOpenWorkspace} scrollTo={scrollTo} />
-      <ScrollProgress/><main>
+      <main>
         <section className="ml-hero" aria-labelledby="landing-main-title">
           <div className="ml-hero-orb ml-orb-one" aria-hidden="true" />
           <div className="ml-hero-orb ml-orb-two" aria-hidden="true" />
