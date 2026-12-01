@@ -1,3 +1,4 @@
+import {ScrollSelectionList,ScrollSelectionRow} from '../components/motion/ScrollSelectionList.jsx';
 import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useEffect,useState,useRef} from 'react';
 import {ArrowRight,Check,Mic,Eye,Presentation,BookOpen,Camera} from 'lucide-react';
@@ -33,7 +34,7 @@ export default function CommunicationAcademyView({view,connected,onPractice,onVi
  <div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('journey')}>My learning journey <ArrowRight size={15}/></button>{kind==='body'&&<button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation-mirror')}><Eye size={15}/> Open camera mirror</button>}</div>
  {error&&<div className="journey-notice" role="alert">{error} {!data&&<button className="btn btn-outline btn-sm" onClick={()=>setRevision(n=>n+1)}>Retry</button>}</div>}
  {!data&&!error?<ProductLoader variant="inline" label="Loading practice library"/>:data&&<div className="academy-layout">
- <Panel className="journey-panel"><h2>Practice library</h2><SearchField label="Search practice" value={query} onChange={setQuery} placeholder="Search drills…"/><FieldSelect label="Difficulty" value={band} options={choices([['all','All levels'],['0','Foundation'],['1','Intermediate'],['2','Advanced']])} onChange={setBand}/><p className="journey-meta">{items.length} lessons · {Object.values(data.progress||{}).filter(x=>x.done).length} completed today</p><div className="academy-list">{items.map(item=><button key={item.id} type="button" aria-pressed={current?.id===item.id} onClick={()=>setSelected(item.id)}><span>{item.title}</span>{data.progress?.[item.id]?.done&&<Check size={15}/>}</button>)}</div></Panel>
+ <Panel className="journey-panel"><h2>Practice library</h2><SearchField label="Search practice" value={query} onChange={setQuery} placeholder="Search drills…"/><FieldSelect label="Difficulty" value={band} options={choices([['all','All levels'],['0','Foundation'],['1','Intermediate'],['2','Advanced']])} onChange={setBand}/><p className="journey-meta">{items.length} lessons · {Object.values(data.progress||{}).filter(x=>x.done).length} completed today</p><ScrollSelectionList className="academy-list">{items.map(item=><ScrollSelectionRow key={item.id} selected={current?.id===item.id} aria-pressed={current?.id===item.id} onClick={()=>setSelected(item.id)}><span>{item.title}</span>{data.progress?.[item.id]?.done&&<Check size={15}/>}</ScrollSelectionRow>)}</ScrollSelectionList></Panel>
  {current?<AcademyLesson key={current.id} {...{kind,current,result,saving,connected,onPractice,onVideoPractice,save}}/>:<Panel className="journey-panel">No matching drills. Try another level or search.</Panel>}
  </div>}
  </section>;
