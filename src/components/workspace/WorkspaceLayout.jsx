@@ -5,7 +5,7 @@ import {Panel} from '../ui/Panel.jsx';
 const layouts = {
  studio:'studio', voice:'studio', pronunciation:'learning',
  overview:'dashboard', journey:'dashboard', 'daily-plan':'dashboard', 'daily-extras':'dashboard', insights:'dashboard',
- inspirations:'library', vocabulary:'library', recordings:'library', 'audio-recordings':'library',
+ references:'library', inspirations:'library', vocabulary:'library', recordings:'library', 'audio-recordings':'library',
  grammar:'learning', questions:'learning', topics:'learning', coach:'learning',
  'body-language':'learning', presentations:'learning', listening:'learning',
  'conversation-practice':'learning', 'vocal-delivery':'learning',
