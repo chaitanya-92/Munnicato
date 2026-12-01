@@ -1,7 +1,8 @@
+import {dailyLessonSet} from './dailyLessonLibrary.js';
 // Versioned training plan. Original editorial examples; no externally generated scores.
 export const TRAINING_VERSION=2;
-export const TRAINING_TASKS=['vocabulary','expressions','grammar','articulation','listening','guided','questions','record','review'];
-export const trainingMinutes=total=>Object.fromEntries(TRAINING_TASKS.map((key,i)=>[key,({45:[4,4,5,6,5,7,5,6,3],60:[5,5,8,8,7,10,7,6,4],90:[8,7,12,10,12,15,12,6,8]})[total][i]]));
+export const TRAINING_TASKS=['vocabulary','expressions','grammar','questions','articulation','listening','guided','record','review'];
+export const trainingMinutes=total=>Object.fromEntries(TRAINING_TASKS.map((key,i)=>[key,({45:[6,5,5,5,5,4,6,6,3],60:[8,7,7,6,7,6,8,6,5],90:[12,10,10,10,10,12,12,6,8]})[total][i]]));
 const rule=(id,title,explanation,incorrect,correct,challenge)=>({id,title,explanation,incorrect,correct,challenge});
 export const SPOKEN_GRAMMAR=[
  rule('did','Do, does & did','Use do/does in present questions and did in past questions; the main verb stays in its base form.','Did you went to the meeting?','Did you go to the meeting?','Ask and answer a question about yesterday.'),
@@ -48,7 +49,7 @@ export function grammarOptions(lesson,dayNumber){return dayNumber%2?[lesson.inco
 export function publicTraining(day){
  const u=trainingUnit(day.assignments.unit),g=grammarLesson(day.assignments.spokenGrammar),q=questionScenario(day.assignments.questionScenario);
  const {correct,...passage}=u;
- return {unit:passage,grammar:{...g,options:grammarOptions(g,day.number)},question:q};
+ return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number),grammar:{...g,options:grammarOptions(g,day.number)},question:q};
 }
 export function trainingAssignment(band,number,previous){
  const units=TRAINING_UNITS.filter(x=>x.band===band);
