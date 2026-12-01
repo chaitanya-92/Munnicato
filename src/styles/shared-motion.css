@@ -133,3 +133,13 @@
 /* Match the dropdown's travelling highlight in shared tab/segmented groups. */
 .motion-pill-group:is([role="tablist"],[role="group"]) > .motion-pill-item:is(:hover,.is-current,[aria-selected="true"],[aria-pressed="true"]){background:transparent;box-shadow:none}
 .motion-pill-group:is([role="tablist"],[role="group"]) > .motion-pill-item > .motion-pill-active{background:var(--muni-motion-surface);border-color:var(--muni-motion-border);box-shadow:none}
+
+/* The sidebar's travelling surface is also used in content selection lists. */
+.workspace-shell .muni-scroll-selection{position:relative;isolation:isolate;align-content:start}
+.workspace-shell .muni-scroll-selection>.muni-list-moving-hover{inset:auto;top:0;left:0;z-index:0;box-sizing:border-box;background:var(--muni-hover-surface);border-color:var(--muni-hover-border);box-shadow:none}
+.workspace-shell .muni-scroll-selection .muni-scroll-selection-row{position:relative;isolation:isolate;z-index:1;min-width:0;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.workspace-shell .muni-scroll-selection-row>.muni-list-moving-selection{z-index:-1;inset:0;box-shadow:none;background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border)}
+.workspace-shell .muni-scroll-selection-row:focus-visible{outline:2px solid var(--muni-focus,var(--muni-accent));outline-offset:-2px}
+.workspace-shell .muni-scroll-selection-row:disabled{cursor:not-allowed}
+.workspace-shell .muni-scroll-selection-row[data-selected=true]{color:var(--muni-accent)}
+@media(prefers-reduced-motion:reduce){.muni-scroll-selection-row,.muni-list-moving-hover,.muni-list-moving-selection{transition:none!important}}
