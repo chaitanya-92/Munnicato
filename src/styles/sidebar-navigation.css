@@ -391,3 +391,24 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
   .daily-progress-card,.insight-observatory-panel,.grammar-summary
  ) {min-height:0}
 }
+
+/* Keep the header and tabs at the top regardless of data/loading state.
+   A viewport-filling grid must not distribute spare height into implicit rows. */
+.workspace-shell[data-theme] #home>.workspace-page-frame>:is(
+ .grammar-page,.daily-practice-page,.insights-page,.insight-observatory,
+ .muni-workspace-page,.journey-page,.question-academy,.coaching-studio,
+ .recordings-page,.settings-page,.vocab-clear,.pron-clear,.communication-academy,
+ .feedback-page,.inspiration-page
+){align-content:start}
+.workspace-shell[data-theme] #home .workspace-page-frame>.grammar-page:not(.grammar-browser-page){
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+ width:100%;margin:0;gap:8px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame>.grammar-page:not(.grammar-browser-page)>*{
+ flex:0 0 auto;min-width:0;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame>.grammar-page:not(.grammar-browser-page)>.muni-loader--panel{
+ flex:1 1 auto;min-height:120px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame>.grammar-page .muni-workspace-header{margin:0 0 4px}
+.workspace-shell[data-theme] #home .pron-clear-main{align-content:start}
