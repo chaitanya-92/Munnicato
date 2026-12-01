@@ -2,6 +2,9 @@ import React,{useState} from 'react';
 import {Mic,Video,Check,ArrowRight} from 'lucide-react';
 import AsyncButton from '../../components/ui/AsyncButton.jsx';
 import {FieldSelect,Notes,Options,ListenButton,PracticeTimer} from './JourneyControls.jsx';
+import MouthGuide from '../pronunciation/MouthGuide.jsx';
+import '../../styles/pronunciation-studio.css';
+import DailyLessonCards from './DailyLessonCards.jsx';
 import {SOUND_LESSONS} from '../../config/pronunciation.js';
 
 const valid=value=>typeof value==='string'&&value.trim().length>=3;
@@ -14,11 +17,12 @@ function Launch({onPractice,prompt,label,disabled=false,mode='free'}){
 function WordPractice({day,kind,save,saving,navigate}){
  const entry=day.progress[kind],unit=day.training.unit,isWord=kind==='vocabulary';
  const [hidden,setHidden]=useState(false),[reflection,setReflection]=useState(entry?.reflection||'');
- const list=isWord?unit.words:unit.expressions;
+ const list=isWord?day.training.lessonSet?.words:day.training.lessonSet?.expressions;
+ const fallback=(isWord?unit.words:unit.expressions).map(([text,meaning])=>isWord?{word:text,meaning}:{text,meaning});
  const revision=day.lessons?.revisionWords||[];
- return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>These items are used in today’s comprehension. Listen, say each aloud and make a new sentence. Hide the meanings to recall them independently.</p>
+ return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>Learn ten daily items. Listen, repeat, read the example and use them in your own sentences. The comprehension passage reinforces related speaking skills.</p>
  <button className="btn btn-outline btn-sm" onClick={()=>setHidden(v=>!v)}>{hidden?'Reveal meanings':'Hide meanings for recall'}</button>
- <div className="training-content-grid">{list.map(([word,meaning])=><article className="journey-example" key={word}><strong>{word}</strong>{!hidden&&<p>{meaning}</p>}<ListenButton text={word}/></article>)}</div>
+ <DailyLessonCards items={list||fallback} kind={kind} hidden={hidden}/>
  {isWord&&revision.length>0&&<><h3>Spaced review</h3>{revision.map(w=><div className="journey-example" key={w.id}><strong>{w.word}</strong><details><summary>Recall and check meaning</summary><p>{w.meaning}</p></details></div>)}</>}
  <Notes label={isWord?'Recall at least two meanings and write one original example sentence.':'Write two original sentences with today’s expressions after saying them aloud.'} value={reflection} onChange={setReflection}/>
  <div className="journey-actions"><Submit saving={saving} disabled={entry?.done||!valid(reflection)} onClick={()=>save({reflection})}>Save practice</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate(isWord?'vocabulary':'conversation-toolkit')}>Explore library</button></div><p className="journey-meta">Written recall and spoken practice are learner-reported; not an automatic pronunciation or mastery assessment.</p></>;
@@ -38,7 +42,7 @@ function MouthPractice({day,save,saving,navigate}){
  const entry=day.progress.articulation,[reflection,setReflection]=useState(entry?.reflection||'');
  const sound=SOUND_LESSONS[(day.number-1)%SOUND_LESSONS.length];
  return <><h3>Speech-specific articulation and comfortable projection</h3><p>Relax your jaw, then practise the actual sounds. Use a mirror to compare tongue, lip and jaw positions.</p>
- <div className="journey-example"><strong>/{sound.ipa}/ · {sound.name}</strong><p>Jaw: {sound.jaw} · Lips: {sound.lips}</p><p>Tongue: {sound.tongue}</p><p>{sound.air}</p><p>{sound.words.join(' · ')}</p><ListenButton text={sound.sentence}/><p>{sound.sentence}</p>{sound.pairs?.map(pair=><p key={pair.join('-')}>{pair.join(' / ')}</p>)}</div>
+ <div className="journey-example daily-mouth-card"><strong>/{sound.ipa}/ · {sound.name}</strong><MouthGuide lesson={sound}/><p>Jaw: {sound.jaw} · Lips: {sound.lips}</p><p>Tongue: {sound.tongue}</p><p>{sound.air}</p><p>{sound.words.join(' · ')}</p><ListenButton text={sound.sentence}/><p>{sound.sentence}</p>{sound.pairs?.map(pair=><p key={pair.join('-')}>{pair.join(' / ')}</p>)}</div>
  <ol className="journey-steps"><li>Relax your jaw and lips, without force.</li><li>Say the target sound, words and contrasting minimal pairs slowly.</li><li>Read the sentence at a natural pace, emphasizing meaning.</li><li>Read today’s passage aloud as if addressing a listener a few metres away. Keep sentence endings audible without shouting.</li></ol>
  <PracticeTimer seconds={day.minutes.articulation*60}/><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation')}>Sound illustrations</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation-mirror')}>Mirror & mic</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('vocal-delivery')}>Vocal delivery</button></div>
  <Notes label="Which sound or projection cue did you practise?" value={reflection} onChange={setReflection}/><Submit saving={saving} disabled={entry?.done||!valid(reflection)} onClick={()=>save({minutes:day.minutes.articulation,reflection})}>Save mouth practice</Submit><p className="journey-meta">Stop if you experience pain or strain. Comfortable projection is not an automatic confidence score.</p></>;
@@ -68,7 +72,7 @@ function Questions({day,save,saving,navigate,onPractice}){
  const q=day.training.question,entry=day.progress.questions;
  const [question,setQuestion]=useState(entry?.question||''),[followup,setFollowup]=useState(entry?.followup||''),[response,setResponse]=useState(entry?.response||'');
  const [reveal,setReveal]=useState(false);
- return <><h3>Learn, deliver, listen and follow up</h3><div className="journey-example"><strong>Reference question</strong><p>{q.model}</p><p>{q.purpose}</p><ListenButton text={q.model}/></div>
+ return <><h3>Learn ten ways to ask better questions</h3><p>Study when to ask each question, then apply one technique in the conversation exercise below.</p><DailyLessonCards items={day.training.lessonSet?.questionTypes||[]} kind="questions"/><h3>Apply what you learned</h3><div className="journey-example"><strong>Reference question</strong><p>{q.model}</p><p>{q.purpose}</p><ListenButton text={q.model}/></div>
  <p>Repeat the question aloud twice, with warmth and genuine curiosity. Then form a different question appropriate to the situation.</p><Notes label={q.role+' What would you ask?'} value={question} onChange={setQuestion}/>
  <div className="journey-example"><strong>Conversation partner</strong><ListenButton text={q.statement}/><p>{q.statement}</p></div><Notes label="Ask a relevant follow-up question" value={followup} onChange={setFollowup}/>{valid(followup)&&<div className="journey-example"><strong>Example reply from the partner</strong><p>{q.reply}</p><ListenButton text={q.reply}/><p className="journey-meta">This is a scripted reply, not generated from your question.</p></div>}<Notes label="Acknowledge the example reply and add a natural response of your own" value={response} onChange={setResponse}/>
  <button className="btn btn-outline btn-sm" disabled={!valid(followup)} onClick={()=>setReveal(v=>!v)}>{reveal?'Hide example':'Compare with an example'}</button>{reveal&&<p className="journey-evidence">{q.followup} · One possible question, not a unique correct answer.</p>}

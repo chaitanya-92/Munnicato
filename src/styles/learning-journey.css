@@ -34,3 +34,41 @@
 .journey-day-notes{font-size:12px;color:var(--muni-muted);padding:0 3px}
 .journey-day-notes summary{cursor:pointer}
 @media(max-width:650px){.daily-training-summary.muni-panel{grid-template-columns:minmax(0,1fr);gap:10px;padding:12px}.daily-training-completion{gap:5px}}
+
+/* Compact daily practice workspace; no CSS zoom or tiny text. */
+.journey-page--daily .journey-layout{min-height:0;align-items:stretch;grid-template-columns:minmax(200px,245px) minmax(0,1fr);gap:12px}
+.journey-page--daily .daily-task-navigation,.journey-page--daily .daily-task-content{min-height:0;align-content:start;padding:12px;gap:9px}
+.journey-page--daily .journey-task-button{padding:7px 8px;font-size:12.5px;line-height:1.35}
+.journey-page--daily .journey-phase-label{padding:6px 8px 2px}
+.journey-page--daily .journey-task-list{gap:3px}
+.journey-page--daily .daily-training-summary.muni-panel{padding:8px 12px;gap:8px 16px}
+.journey-page--daily .daily-task-content p{line-height:1.5}
+.daily-lesson-bank{display:grid;gap:8px;min-width:0}
+.daily-lesson-bank-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
+.daily-lesson-bank-heading>.journey-meta{margin-left:auto}
+.daily-lesson-pager{display:flex;gap:5px}
+.daily-lesson-pager .btn{min-height:30px;height:30px;width:32px;padding:0}
+.daily-lesson-rows{display:grid;gap:6px}
+.daily-lesson-row{border:1px solid var(--muni-border);background:var(--muni-surface);border-radius:8px;padding:9px 11px;display:grid;gap:5px;min-width:0}
+.daily-lesson-row-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.daily-lesson-row-title strong{font-size:14px;color:var(--muni-accent)}
+.daily-lesson-ipa{font-size:12px;color:var(--muni-muted)}
+.daily-lesson-audio{margin-left:auto;min-height:30px;height:auto;padding:5px 9px;font-size:11px}
+.daily-lesson-row-body{display:grid;gap:2px}
+.daily-lesson-row-body p{margin:0;font-size:12px;line-height:1.45}
+.daily-lesson-row-body b{font-weight:600}
+.daily-mouth-card .pron-mouth-guide{gap:6px}
+.daily-mouth-card .pron-diagram{background:var(--muni-surface);padding:6px}
+.daily-mouth-card .pron-diagram svg{max-width:115px;max-height:95px}
+.daily-mouth-card .pron-diagram-note{color:var(--muni-muted)}
+@media(min-width:851px) and (min-height:580px){
+ .workspace-shell[data-theme] #home:has(.journey-page--daily .journey-layout){display:flex;flex-direction:column;overflow:hidden!important;padding-bottom:12px!important}
+ .workspace-shell[data-theme] #home:has(.journey-page--daily .journey-layout)>.workspace-page-frame{flex:1;display:flex;flex-direction:column;min-height:0!important}
+ .workspace-shell[data-theme] #home .journey-page--daily:has(.journey-layout){flex:1;display:flex;flex-direction:column;min-height:0}
+ .workspace-shell[data-theme] .journey-page--daily .journey-layout{flex:1;min-height:0}
+ .workspace-shell[data-theme] .journey-page--daily .journey-layout>.journey-panel{max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muni-hover-border) transparent}
+ .journey-page--daily>.journey-evidence,.journey-page--daily>.journey-day-notes{font-size:11px}
+ .journey-page--daily:has(>.journey-panel) .journey-layout{min-height:180px}
+ .workspace-shell[data-theme] #home:has(.journey-page--daily>.journey-panel){overflow-y:auto!important}
+}
+@media(max-width:850px){.journey-page--daily .journey-layout{grid-template-columns:minmax(0,1fr)}.daily-lesson-row-title{gap:5px}}
