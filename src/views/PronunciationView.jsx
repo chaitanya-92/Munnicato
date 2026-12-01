@@ -6,7 +6,7 @@ import {AnimatedSegmentedControl} from '../components/motion/PremiumMotion.jsx';
 import ProductLoader from '../components/ui/ProductLoader.jsx';
 const SpeechTraining=lazy(()=>import('../features/pronunciation/SpeechTraining.jsx'));
 import {AudioLines,BookOpen,Camera,ChevronDown,ChevronUp,Mic2} from 'lucide-react';
-import {SOUND_LESSONS,PRONUNCIATION_SOURCES} from '../config/pronunciation.js';
+import {SOUND_LESSONS} from '../config/pronunciation.js';
 import SoundIndex from '../features/pronunciation/SoundIndex.jsx';
 import SoundLesson from '../features/pronunciation/SoundLesson.jsx';
 import PracticeMirror from '../features/pronunciation/PracticeMirror.jsx';
@@ -41,7 +41,7 @@ function PronunciationWorkspace({userId,connected,onPracticeMedia,routeSelection
    </div>
   </div>
   </>:<Suspense fallback={<ProductLoader variant="inline" label="Preparing speech training"/>}><SpeechTraining routeSelection={routeSelection} onRouteChange={onRouteChange} connected={connected} onPracticeMedia={onPracticeMedia}/></Suspense>}
-  <footer className="pron-sources"><strong>Training references</strong>{PRONUNCIATION_SOURCES.map(source=><a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer">{source.label}</a>)}<p>Independent educational exercises, not an automated diagnosis or verified pronunciation score. Speak at a comfortable volume; never force your voice.</p></footer>
+  <p className="pron-sources">Speak at a comfortable volume; never force your voice. Exercises are not a diagnostic or verified pronunciation score.</p>
  </section>;
 }
 export default function PronunciationView(props){return <PronunciationWorkspace key={props.userId} {...props}/>;}
