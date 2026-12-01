@@ -1,7 +1,8 @@
+import {TRAINING_VERSION,publicTraining,trainingUnit,grammarLesson,grammarOptions} from '../../src/config/dailyTraining.js';
 import {database} from '../firestore.js';
 import {LEARNING_CATALOG,findContent} from '../learning-catalog.js';
 import {COMMUNICATION_DRILLS,LISTENING_LESSONS} from '../../src/data/communicationCurriculum.js';
-import {buildDay,normalizeProfile,placementItems,placementResult,readyToAdvance,isVideoWithTranscript,FOCUS,publicQuestion,TASKS} from '../../src/config/learningJourney.js';
+import {buildTrainingDay,tasksForDay,preparationComplete,normalizeProfile,placementItems,placementResult,readyToAdvance,isVideoWithTranscript,FOCUS,publicQuestion,TASKS} from '../../src/config/learningJourney.js';
 
 const bad=(message,status=400)=>Object.assign(new Error(message),{status});
 const note=value=>typeof value==='string'?value.trim().slice(0,600):'';
@@ -25,7 +26,7 @@ function profileOutput(profile){return profile?{level:profile.level,communicatio
 function publicDay(day){
  if(!day)return null;
  const a=day.assignments,grammar=findContent('grammar',a.grammar),listening=findContent('listening',a.listening);
- return {...day,lessons:{
+ return {...day,...(day.curriculumVersion===TRAINING_VERSION?{training:publicTraining(day)}:{}),lessons:{
   word:findContent('word',a.word),revisionWord:a.revisionWord?findContent('word',a.revisionWord):null,
   revisionWords:(a.revisionWords||(a.revisionWord?[a.revisionWord]:[])).map(id=>findContent('word',id)).filter(Boolean),
   grammar:grammar?{id:grammar.id,category:grammar.category,options:grammar.correctIndex===0?[grammar.correct,grammar.incorrect]:[grammar.incorrect,grammar.correct]}:null,
@@ -37,7 +38,7 @@ function publicDay(day){
 function canAdvance(profile,day){return Boolean(day?.completedAt&&readyToAdvance(day)&&localDate(profile.timezone)>localDate(profile.timezone,new Date(day.completedAt)));}
 function response(profile,day){return {profile:profileOutput(profile),day:publicDay(day),canAdvance:canAdvance(profile,day),date:profile?localDate(profile.timezone):null};}
 function newDay(profile,number,previous=null,now=new Date(),history=[]){
- return {...buildDay(profile,number,LEARNING_CATALOG,previous,history),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
+ return {...buildTrainingDay(profile,number,LEARNING_CATALOG,previous,history),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
 }
 function grade(item,answer,old,extra={}){
  if(!item||!Number.isInteger(answer)||answer<0||answer>=item.options.length)throw bad('Choose a valid answer.');
@@ -83,24 +84,27 @@ export function registerJourneyRoutes(app,guard,origin){
  }));
  app.patch('/api/journey/task',guard,write,wrap(async(req,res)=>{
   const input=req.body||{},kind=input.kind;
-  if(!TASKS.includes(kind)||!Number.isSafeInteger(input.day)||input.day<1)throw bad('Invalid practice task.');
+  if(typeof kind!=='string'||!Number.isSafeInteger(input.day)||input.day<1)throw bad('Invalid practice task.');
   const r=refs(req);
   const data=await database().runTransaction(async tx=>{
    const profile=snapshotValue(await tx.get(r.profile));
    if(!profile||profile.currentDay!==input.day)throw bad('Your current day changed. Refresh the journey.',409);
    const ref=dayRef(r,input.day),day=snapshotValue(await tx.get(ref));
    if(!day)throw bad('Assignment not found.',404);
+   if(!tasksForDay(day).includes(kind))throw bad('Invalid activity for this curriculum.');
+   const modern=day.curriculumVersion===TRAINING_VERSION;
    const p=day.progress||{},old=p[kind];
    if(old?.done)return response(profile,day);
    let entry;
    if(kind==='record'||kind==='retry'){
     const record=await readRecord(tx,r,input.recordingId);
     const min=kind==='retry'&&day.number>1?55:295;
+    if(modern&&kind==='record'&&(!preparationComplete(day)||record.id===p.guided?.recordingId||Date.parse(record.createdAt)<Math.max(...tasksForDay(day).slice(0,7).map(k=>Date.parse(p[k]?.completedAt)))))throw bad('Complete the preparation, then save a fresh five-minute final video.');
     if(!validRecording(record,day,min))throw bad('Choose a video saved after this assignment began, with a transcript and the required duration.');
     if(kind==='retry'&&(!TASKS.filter(k=>k!=='retry').every(k=>p[k]?.done)||p.record.recordingId===record.id||Date.parse(record.createdAt)<Math.max(...TASKS.filter(k=>k!=='retry').map(k=>Date.parse(p[k].completedAt)))||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)||!validNote(input.reflection)))throw bad('Complete the other activities, record a fresh corrective take and describe what changed.');
     entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:'saved video with transcript',...(kind==='retry'?{reflection:note(input.reflection)}:{})};
    }else if(kind==='review'){
-    const prior=day.reviewRecordingId;
+    const prior=modern?null:day.reviewRecordingId;
     // Prefer the previous day's recording. If it was deleted, permit review of today's own recording.
     const expected=prior||p.record?.recordingId;
     let reviewId=expected;
@@ -115,14 +119,29 @@ export function registerJourneyRoutes(app,guard,origin){
     entry={done:true,recordingId:reviewId,vocal:note(input.vocal),visual:note(input.visual),verbal:note(input.verbal),priority:note(input.priority),evidence:'learner self-review'};
     day.nextFocus=input.focus;
    }else if(kind==='articulation'){
-    if(input.minutes!==5||!validNote(input.reflection))throw bad('Complete five minutes of speech-focused articulation and describe what you practiced.');
-    entry={done:true,minutes:5,reflection:note(input.reflection),evidence:'learner self-report'};
+    const minutes=modern?day.minutes.articulation:5;
+    if(input.minutes!==minutes||!validNote(input.reflection))throw bad('Complete the assigned articulation practice and describe what you practiced.');
+    entry={done:true,minutes,reflection:note(input.reflection),evidence:'learner self-report'};
+   }else if(modern&&['vocabulary','expressions','questions'].includes(kind)){
+    const required=kind==='questions'?['question','followup','response']:['reflection'];
+    if(!required.every(key=>validNote(input[key])))throw bad('Complete every required practice response.');
+    entry={done:true,...Object.fromEntries(required.map(key=>[key,note(input[key])])),evidence:'learner practice response; not automatically scored'};
+   }else if(modern&&kind==='grammar'){
+    const g=grammarLesson(day.assignments.spokenGrammar),options=grammarOptions(g,day.number);
+    if(!validNote(input.sentence))throw bad('Write a new sentence applying the grammar rule.');
+    entry=grade({options,correct:options.indexOf(g.correct),explanation:g.explanation},input.answer,old,{sentence:note(input.sentence),evidence:'graded common mistake; learner sentence'});
+   }else if(modern&&kind==='guided'){
+    const record=await readRecord(tx,r,input.recordingId);
+    if(!['vocabulary','expressions','grammar','articulation','listening'].every(k=>p[k]?.done))throw bad('Complete the reading, language and mouth practice first.');
+    if(!record.transcript?.trim()||Number(record.duration)<55||Date.parse(record.createdAt)<Math.max(...['vocabulary','expressions','grammar','articulation','listening'].map(k=>Date.parse(p[k].completedAt)))||!validNote(input.reflection))throw bad('Save a fresh audio or video of at least one minute with a transcript, then reflect on delivery.');
+    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),reflection:note(input.reflection),evidence:'saved guided recording and learner reflection'};
    }else if(kind==='language'){
     const g=findContent('grammar',day.assignments.grammar);
     if(!g||!validNote(input.sentence)||!validNote(input.recall))throw bad('Write your recalled meaning and a sentence using the assigned expression.');
     entry=grade({options:g.correctIndex===0?[g.correct,g.incorrect]:[g.incorrect,g.correct],correct:g.correctIndex,explanation:g.explanation},input.answer,old,{sentence:note(input.sentence),recall:note(input.recall),evidence:'graded grammar; self-reported recall and usage'});
    }else if(kind==='listening'){
-    const l=findContent('listening',day.assignments.listening);
+    const u=modern?trainingUnit(day.assignments.unit):null;
+    const l=u?{...u,explanation:'Read the passage again and compare the central idea with your answer.'}:findContent('listening',day.assignments.listening);
     const mode=input.mode==='reading'||old?.mode==='reading'?'reading':'listening';
     entry=grade(l,input.answer,old,{mode,evidence:mode==='reading'?'graded reading alternative':'graded comprehension response; reference browser voice'});
    }else if(kind==='skill'){
@@ -137,7 +156,7 @@ export function registerJourneyRoutes(app,guard,origin){
  }));
  app.get('/api/journey/history',guard,wrap(async(req,res)=>{
   const r=refs(req),snap=await r.days.orderBy('number','desc').limit(84).get();
-  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,priority:x.progress?.review?.priority||null,reflection:x.progress?.retry?.reflection||null};})});
+  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,priority:x.progress?.review?.priority||null,reflection:x.progress?.retry?.reflection||null};})});
  }));
  app.post('/api/journey/advance',guard,write,wrap(async(req,res)=>{
   const r=refs(req);

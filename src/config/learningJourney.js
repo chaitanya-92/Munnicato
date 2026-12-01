@@ -1,3 +1,4 @@
+import {TRAINING_VERSION,TRAINING_TASKS,trainingMinutes,trainingAssignment,trainingUnit} from './dailyTraining.js';
 import {LEVELS,COMMUNICATION_DRILLS,LISTENING_LESSONS,PLACEMENT_QUESTIONS,JOURNEY_WORDS} from '../data/communicationCurriculum.js';
 export const CYCLE_DAYS=84;
 export const GOALS=['general','professional','presentation','social'];
@@ -6,8 +7,9 @@ export const FOCUS=['language','delivery','body','presentation','conversation','
 export const TIME_OPTIONS=[45,60,90];
 export const TASKS=['language','listening','articulation','skill','record','review','retry'];
 export const PREPARATION_TASKS=TASKS.slice(0,4);
-export const nextJourneyTask=day=>TASKS.find(key=>!day?.progress?.[key]?.done)||null;
-export const preparationComplete=day=>PREPARATION_TASKS.every(key=>day?.progress?.[key]?.done);
+export const tasksForDay=day=>day?.curriculumVersion===TRAINING_VERSION?TRAINING_TASKS:TASKS;
+export const nextJourneyTask=day=>tasksForDay(day).find(key=>!day?.progress?.[key]?.done)||null;
+export const preparationComplete=day=>(day?.curriculumVersion===TRAINING_VERSION?TRAINING_TASKS.slice(0,7):PREPARATION_TASKS).every(key=>day?.progress?.[key]?.done);
 export const bandFor=level=>Math.floor(LEVELS.indexOf(level)/2);
 export const publicQuestion=({correct,explanation,...item})=>item;
 export const PLACEMENT_LISTENING=LISTENING_LESSONS.filter((x,i)=>i%4<2).map(x=>({...x,id:'placement-'+x.id,skill:'listening'}));
@@ -72,6 +74,13 @@ export function buildDay(profile,number,catalog,previous=null,history=[]){
  {const donor=target==='language'?'skill':'language',shift=profile.minutes>=60?3:1;minutes[donor]-=shift;minutes[target]+=shift;}
  return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes,focus:adaptive,goal,assignments:{word:word.id,revisionWord:due,revisionWords,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
 }
-export function readyToAdvance(day){return TASKS.every(key=>Boolean(day?.progress?.[key]?.done));}
+export function buildTrainingDay(profile,number,catalog,previous=null,history=[]){
+ const day=buildDay(profile,number,catalog,previous,history),assignments={...day.assignments,...trainingAssignment(bandFor(profile.level),number,previous)};
+ const unit=trainingUnit(assignments.unit),minutes=trainingMinutes(profile.minutes);
+ const shift=profile.minutes>=60?2:1,target={language:'grammar',listening:'listening',body:'guided',delivery:'guided',presentation:'guided',conversation:'questions'}[day.focus]||'guided';
+ if(target!=='grammar'){minutes.grammar-=shift;minutes[target]+=shift;}else{minutes.expressions-=1;minutes.grammar+=1;}
+ return {...day,curriculumVersion:TRAINING_VERSION,assignments,minutes,theme:unit.title,reviewRecordingId:null};
+}
+export function readyToAdvance(day){return tasksForDay(day).every(key=>Boolean(day?.progress?.[key]?.done));}
 export const isVideoWithTranscript=r=>Boolean(r&&(r.kind==='video'||r.mime?.startsWith('video/'))&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
 export const dayDate=now=>new Date(now).toISOString().slice(0,10);
