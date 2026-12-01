@@ -12,7 +12,7 @@ export default function SelectControl({ label, value, options = [], onChange, di
   const isSelected = option => multiple ? values.includes(option.value) : option.value === value;
   const selected = options.findIndex(isSelected);
   const [active, setActive] = useState(-1);
-  const hoverTarget=useMovingHoverTarget(popupRef,JSON.stringify([open,active,value,options.map(o=>o.value)]));
+  const hoverTarget=useMovingHoverTarget(popupRef,JSON.stringify([open,Boolean(placement),active,value,options.map(o=>o.value)]));
   const search = useRef({ text: '', time: 0 });
   const enabled = options.map((o,i) => o.disabled ? -1 : i).filter(i => i >= 0);
   const listId = id + '-options';
