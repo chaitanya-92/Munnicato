@@ -1,0 +1,8 @@
+.muni-temporary-notice{position:relative;display:inline-flex;align-items:center;flex:none}
+.muni-temporary-notice>.btn{min-height:30px;height:auto;font-size:12px;padding:5px 7px;gap:5px}
+.muni-temporary-notice-card{position:absolute;z-index:40;right:0;top:calc(100% + 7px);display:flex;align-items:flex-start;gap:9px;width:min(320px,calc(100vw - 36px));padding:12px;background:var(--muni-surface,var(--color-base-100));border:1px solid var(--muni-border,var(--color-base-300));border-radius:10px;box-shadow:0 8px 24px rgb(0 0 0 / .12);text-align:left}
+.muni-temporary-notice-card>div{flex:1;min-width:0}
+.muni-temporary-notice-card strong{font-size:13px;color:var(--muni-text,var(--color-base-content))}
+.muni-temporary-notice-card p{font-size:12px;line-height:1.5;color:var(--muni-muted,var(--color-base-content));margin:4px 0 0}
+.muni-temporary-notice-card>.btn{min-height:28px;width:28px;height:28px;flex:none;padding:0}
+@media(max-width:650px){.muni-temporary-notice-card{left:0;right:auto}}
