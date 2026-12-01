@@ -88,28 +88,6 @@ export default function StudioCaptureDock({
       </div>
 
       <div className="studio-dock-main">
-        {phase === 'ready' && (
-          <button
-            type="button"
-            className="btn btn-primary studio-record-main"
-            aria-label="Start recording"
-            onClick={start}
-            disabled={!previewReady || cameraBusy || saving}
-          >
-            <span className="studio-record-dot" aria-hidden="true" />
-            {previewReady?'Start recording':'Preparing camera…'}
-          </button>
-        )}
-        {isLive && (
-          <button
-            type="button"
-            className="btn btn-error studio-record-main studio-stop-button"
-            aria-label="Stop recording"
-            onClick={finish}
-          >
-            <Square size={15} fill="currentColor" aria-hidden="true" /> Stop recording
-          </button>
-        )}
         {phase === 'processing' && (
           <span role="status" className="studio-processing-label">
             <span className="loading loading-spinner loading-sm" /> Finalizing…

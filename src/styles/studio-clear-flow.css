@@ -26,3 +26,6 @@
 .workspace-shell #studio.studio-clear-flow .studio-dock-right [aria-expanded=true]::after{transform:scaleX(1)}
 .workspace-shell #studio.studio-clear-flow .studio-dock-right [aria-expanded=true]{color:var(--color-primary)}
 @media(prefers-reduced-motion:reduce){#studio.studio-clear-flow .studio-dock-right button::after,.workspace-shell #studio.studio-clear-flow .studio-dock-right button::after{transition:none}}
+
+/* Capture controls now live above the preview in both studios. Keep only device/preferences in the dock until review. */
+.workspace-shell #studio.studio-clear-flow .studio-clear-dock:is([data-phase=idle],[data-phase=ready],[data-phase=recording]) .studio-dock-main{display:none!important}

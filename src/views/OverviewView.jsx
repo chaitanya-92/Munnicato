@@ -9,7 +9,7 @@ import {dailyRoutine} from '../config/dailyRoutine.js';
 import {request} from '../lib/api.js';
 import '../styles/overview.css';
 
-const shortcuts=[['studio','Record video',Video],['voice','Record audio',Mic],['topics','Find a speaking topic',Lightbulb],['vocabulary','Learn vocabulary',BookOpen]];
+const shortcuts=[['studio','Record video',Video],['voice','Record audio',Mic],['vocabulary','Learn vocabulary',BookOpen]];
 function useJourneySummary(connected){
  const [state,setState]=useState({loading:Boolean(connected),data:null,error:''});
  const [revision,retry]=useState(0);

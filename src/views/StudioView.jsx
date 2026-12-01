@@ -1,4 +1,5 @@
 import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress,studioPreviewMotion} from '../components/ui/RecordingStudioLayout.jsx';
+import {StudioTopicPrompt,StudioRecordControls} from '../components/ui/StudioPracticeControls.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import UploadProgress from '../components/ui/UploadProgress.jsx';
 import '../styles/studio-clear-flow.css';
@@ -26,6 +27,9 @@ import StudioCaptureDock from '../features/studio/StudioCaptureDock.jsx';
 
 export default function StudioView({
   status,
+  topic,
+  speakingTopic,
+  onTopicChange,
   cameraBusy,
   cameraError = '',
   phase,
@@ -136,8 +140,10 @@ export default function StudioView({
 
       <StudioColumn className="studio-workspace-grid is-guide-closed" data-guide-open={false}>
         <div className="studio-capture-column">
+          <StudioTopicPrompt topic={speakingTopic} assignedPrompt={topic} onTopicChange={onTopicChange} locked={busy||isLive||inReview}/>
           <StudioPreviewCard className="studio-preview-shell">
             <StudioPreviewHeader icon={Video} label={inReview?'Recorded video':isLive?'Live recording':'Camera preview'} live={isLive} status={inReview?'Local recording · not yet saved':phase==='ready'?'Camera connected':isLive?'Recording in progress':phase==='processing'?'Finalizing session':'Private preview'}/>
+            {!inReview&&<StudioRecordControls kind="video" phase={phase} canStart={phase==='ready'&&previewReady&&hasMic&&!busy} onStart={start} onStop={finish} hint={phase==='idle'?'Enable camera first':phase==='ready'&&!previewReady?'Preparing camera…':phase==='ready'&&!hasMic?'Connect a microphone':phase==='recording'?'Recording live':phase==='processing'?'Finalizing…':'Ready to record'}/> }
 
             <div
               ref={previewRef}

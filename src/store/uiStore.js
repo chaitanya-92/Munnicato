@@ -28,7 +28,7 @@ function initialState() {
   const hash = typeof window !== 'undefined' ? window.location.hash.slice(1) : 'daily-plan';
   return {
     theme: LIGHT_THEME,
-    view: isView(hash) ? hash : 'daily-plan',
+    view: hash==='topics'?'studio':isView(hash) ? hash : 'daily-plan',
     sidebarCollapsed: sidebar === 'collapsed',
     mobileNavOpen: false,
     tooltipEnabled: tooltips !== 'off',

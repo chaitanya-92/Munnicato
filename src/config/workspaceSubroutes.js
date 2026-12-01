@@ -260,7 +260,7 @@ export const WORKSPACE_SUBROUTES=[
 ];
 const routes=new Map(WORKSPACE_SUBROUTES.map(item=>[item.id,item]));
 export const subrouteFor=id=>routes.get(id);
-export const parentView=id=>routes.get(id)?.parent||id;
+export const parentView=id=>id==='topics'?'studio':routes.get(id)?.parent||id;
 export const selectionFor=id=>routes.get(id)?.selection||{};
 export const vocabularyRoute=tab=>({today:'vocabulary',library:'vocabulary-library',combinations:'word-combinations',toolkit:'conversation-toolkit'})[tab]||'vocabulary';
 export function toolkitRoute(mode,section='all'){if(mode==='today')return 'conversation-toolkit';if(mode==='quiz')return 'conversation-quiz';if(mode==='alternatives')return 'conversation-alternatives';return WORKSPACE_SUBROUTES.find(x=>x.selection.tab==='toolkit'&&x.selection.mode==='library'&&x.selection.section===section)?.id||'conversation-library';}

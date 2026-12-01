@@ -239,6 +239,7 @@ export default function App() {
     return()=>{window.history.scrollRestoration=previous;};
   },[]);
   const navigate = (next, force = false) => {
+    if(next==='topics')next='studio';
     if (!isView(next)) return false;
     if (next === view) return true;
     if (!force && view === 'settings' && (unsavedLearningSettings || learningSettingsSaving)) {
@@ -270,7 +271,7 @@ export default function App() {
   useEffect(() => {
     const change = () => {
       const value = window.location.hash.slice(1);
-      const next = isView(value) ? value : 'daily-plan';
+      const next = value==='topics'?'studio':isView(value) ? value : 'daily-plan';
       const {
         view: currentView,
         settingsSaving,
@@ -280,7 +281,7 @@ export default function App() {
         editing: currentEditing,
         unsavedLearningSettings: currentUnsavedSettings,
       } = pendingRef.current;
-      if (next === currentView) return;
+      if (next === currentView) {if(value==='topics')window.history.replaceState(null,'','#studio');return;}
       const hasUnsavedVideo =
         next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
       const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
@@ -309,6 +310,7 @@ export default function App() {
       setMobileNavOpen(false);
       if(next==='daily-extras')setDailyLibraryEntry(null);
       setView(next);
+      if(value==='topics')window.history.replaceState(null,'','#studio');
     };
     window.addEventListener('hashchange', change);
     window.addEventListener('popstate', change);
@@ -319,6 +321,7 @@ export default function App() {
   }, []);
   useEffect(() => {
     const url = new URL(window.location.href);
+    if(url.hash==='#topics'){url.hash='studio';window.history.replaceState(null,'',url);}
     const code = url.searchParams.get('auth_error');
     if (code) {
       setError(AUTH_ERRORS[code] || 'Sign-in failed. Please retry.');

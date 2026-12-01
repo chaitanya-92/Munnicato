@@ -22,7 +22,6 @@ const loaders = {
   coach: () => import('../views/CoachView.jsx'),
   pronunciation: () => import('../views/PronunciationView.jsx'),
   questions: () => import('../views/QuestionsView.jsx'),
-  topics: () => import('../views/SpeakingTopicsView.jsx'),
 };
 const promises = new Map();
 const prefetchedAcademyRoutes=new Set(['body-language','presentations','listening','conversation-practice','vocal-delivery']);
@@ -58,7 +57,6 @@ export const SettingsView = lazy(() => loadWorkspaceRoute('settings'));
 export const CoachView = lazy(() => loadWorkspaceRoute('coach'));
 export const PronunciationView = lazy(() => loadWorkspaceRoute('pronunciation'));
 export const QuestionsView = lazy(() => loadWorkspaceRoute('questions'));
-export const SpeakingTopicsView = lazy(() => loadWorkspaceRoute('topics'));
 
 export const DailyPracticeView = lazy(() => loadWorkspaceRoute('daily-extras'));
 

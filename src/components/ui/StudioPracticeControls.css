@@ -1,0 +1,12 @@
+.muni-studio-topic{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;background:var(--muni-surface);border:1px solid var(--muni-border);border-radius:10px;min-width:0}
+.muni-studio-topic-copy{display:grid;gap:3px;flex:1;min-width:0}
+.muni-studio-topic-label{display:flex;align-items:center;gap:5px;color:var(--muni-accent);font-size:11px;font-weight:600}
+.muni-studio-topic-copy p{font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.muni-studio-topic-copy small,.muni-studio-record-hint{font-size:11px;color:var(--muni-muted)}
+.muni-studio-topic-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.muni-studio-topic-actions .btn{white-space:nowrap}
+.muni-studio-record-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 3px 8px}
+.muni-studio-record-controls .btn{min-height:34px;height:auto;font-size:12px}
+.muni-studio-record-controls .btn:disabled{opacity:.48;cursor:not-allowed}
+.muni-studio-record-hint{flex:1;min-width:100px;text-align:right}
+@media(max-width:580px){.muni-studio-topic{align-items:flex-start;flex-wrap:wrap}.muni-studio-topic-copy{flex-basis:100%}.muni-studio-record-hint{text-align:left;flex-basis:100%}}

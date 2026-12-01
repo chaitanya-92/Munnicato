@@ -19,7 +19,6 @@ import {
   CoachView,
   PronunciationView,
   QuestionsView,
-  SpeakingTopicsView,
 } from '../../config/workspaceRoutes.js';
 
 function LiveStudio({ timer, seconds, phase, ...props }) {
@@ -152,6 +151,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
           practiceMode={chosen}
           topic={topic}
           speakingTopic={speakingTopic}
+          onTopicChange={setSpeakingTopic}
           phase={phase}
           videoBlob={videoBlob}
           videoUrl={videoUrl}
@@ -186,6 +186,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
           connected={status?.connected}
           aiConfigured={status?.aiConfigured}
           practice={voicePractice}
+          onTopicChange={picked=>setVoicePractice(picked?{mode:'free',speakingTopic:picked,label:picked.title}:null)}
           onPendingChange={setVoiceBusy}
           onSaved={(recording) => {
             setRecords(recording);
@@ -195,14 +196,6 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
             setVoicePractice(null);
             navigate('audio-recordings', true);
           }}
-        />
-      )}
-      {view === 'topics' && (
-        <SpeakingTopicsView
-          userId={status?.user?.id || 'guest'}
-          onPractice={(picked) =>
-            setPracticeChoice({ mode: 'free', speakingTopic: picked, label: picked.title })
-          }
         />
       )}
       {view === 'settings' && (

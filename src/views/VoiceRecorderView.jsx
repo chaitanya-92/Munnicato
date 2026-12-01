@@ -1,3 +1,4 @@
+import {StudioTopicPrompt,StudioRecordControls} from '../components/ui/StudioPracticeControls.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import React, { useEffect, useRef, useState } from 'react';
@@ -30,7 +31,7 @@ import {
   VoiceCapsulePill,
 } from '../components/voice/VoiceCapsuleVisual.jsx';
 
-export default function VoiceRecorderView({ connected, aiConfigured, onSaved, onPendingChange, practice }) {
+export default function VoiceRecorderView({ connected, aiConfigured, onSaved, onPendingChange, practice, onTopicChange }) {
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset, stream, maxSeconds } =
     useVoiceRecorder();
   const reduced = useReducedMotion();
@@ -204,17 +205,12 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
 
   return (
     <section className="voice-capsule-page muni-recording-studio w-full" aria-labelledby="voice-studio-title">
-      <StudioHeader id="voice-studio-title" title="Audio Studio" duration={maxSeconds} description={review?'Review your recording before saving.':recording?'Speak naturally. You can stop whenever you are ready.':busy?'Preparing your recording.':'A private five-minute speaking session.'}/>
-      <StudioColumn><StudioPreviewCard className="voice-capsule-shell">
-
-        {topicTitle || practice?.prompt ? (
-          <div className="voice-capsule-prompt" role="note">
-            <span>{topicTitle ? 'Your five-minute speaking topic:' : 'Practice focus:'}</span>
-            <strong>{topicTitle || practice?.prompt}</strong>
-          </div>
-        ) : null}
-
-        <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}/>
+      <StudioHeader id="voice-studio-title" title="Voice Recorder" duration={maxSeconds} description={review?'Review your recording before saving.':recording?'Speak naturally. You can stop whenever you are ready.':busy?'Preparing your recording.':'A private five-minute speaking session.'}/>
+      <StudioColumn>
+      <StudioTopicPrompt topic={practice?.speakingTopic} assignedPrompt={practice?.prompt||''} onTopicChange={onTopicChange} locked={phase!=='idle'||saving}/>
+      <StudioPreviewCard className="voice-capsule-shell">
+        <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>
+        {!review&&<StudioRecordControls kind="audio" phase={phase} canStart={phase==='idle'&&!busy} onStart={start} onStop={stop} hint={starting?'Waiting for microphone permission':processing?'Finalizing…':recording?'Recording live':'Ready to record'}/>}:statusText}/>
         <div className={"voice-capsule-console"+(review?"":" muni-studio-surface")} data-phase={phase}>
           <AnimatePresence mode="wait" initial={!reduced}>
             {!review ? (
@@ -252,24 +248,6 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                   </p>
                 </div>
                 <div className="voice-capsule-actions">
-                  {phase === 'idle' && (
-                    <button
-                      type="button"
-                      className="btn btn-primary voice-capsule-main-button"
-                      onClick={start}
-                    >
-                      <Mic2 size={18} aria-hidden="true" /> Start voice recording
-                    </button>
-                  )}
-                  {recording && (
-                    <button
-                      type="button"
-                      className="btn btn-error voice-capsule-main-button is-stop"
-                      onClick={stop}
-                    >
-                      <Square size={16} fill="currentColor" aria-hidden="true" /> Stop recording
-                    </button>
-                  )}
                   {(starting || processing) && (
                     <div className="voice-capsule-progress-label" role="status">
                       <StatusMark

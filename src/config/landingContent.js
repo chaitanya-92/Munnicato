@@ -18,7 +18,6 @@ export const highlights = [
   { icon: MessagesSquare, heading: "Conversation Practice", text: "Practice active listening, clarification and respectful responses.", destination: "conversation-practice", label: "INTERACTION" },
   { icon: AudioLines, heading: "Vocal Delivery", text: "Develop natural emphasis, comfortable vocal variety and purposeful pauses.", destination: "vocal-delivery", label: "EXPRESSION" },
   { icon: Target, heading: "Communication Coach", text: "Choose one improvement target and follow an actionable speaking drill.", destination: "coach", label: "COACHING" },
-  { icon: Lightbulb, heading: "Speaking Topics", text: "Explore prompts and practice expressing your ideas in five minutes.", destination: "topics", label: "SPEAKING" },
 ];
 
 export const landingLinks = [
