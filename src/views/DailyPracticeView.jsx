@@ -1,4 +1,4 @@
-import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
+import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useDeferredValue,useMemo,useState} from 'react';
 import { Video,BookOpen,MessageCircleQuestion,AudioLines,Check,ArrowRight,SlidersHorizontal,Quote,Volume2,ExternalLink,ChevronLeft,ChevronRight,SpellCheck } from 'lucide-react';
 import AppModal from '../components/AppModal.jsx';
@@ -24,7 +24,7 @@ function GoalsDialog({goals,saving,onClose,onSave}){
  <footer><button className="btn btn-ghost" disabled={saving} onClick={()=>setDraft({...DEFAULT_GOALS})}>Restore defaults</button><button className="btn btn-primary" disabled={saving||Object.entries(GOAL_LIMITS).some(([k,[min,max]])=>!Number.isInteger(draft[k])||draft[k]<min||draft[k]>max)} onClick={async()=>{if(await onSave(draft))onClose();}}>{saving?'Saving…':'Save goals'}</button></footer><button className="btn btn-ghost btn-sm" disabled={saving} onClick={onClose}>Cancel</button></AppModal>;
 }
 function ProgressCard({step,icon:Icon,label,value,target,detail,onClick,action}){
- return <article className="daily-progress-card"><div><span className="daily-step-number">{step}</span><Icon size={19}/><span>{label}</span></div><strong>{value}<small> / {target}</small></strong><progress className="progress progress-primary" max={target} value={typeof value==='number'?Math.min(value,target):0} aria-label={label+' progress'}/><p>{detail}</p>{action&&<button className="btn btn-outline btn-sm" onClick={onClick}>{action}<ArrowRight size={14}/></button>}</article>;
+ return <article className="daily-progress-card"><div><span className="daily-step-number">{step}</span><Icon size={19}/><span>{label}</span><WorkspaceCount label="" value={value+" / "+target}/></div><p>{detail}</p>{action&&<button className="btn btn-outline btn-sm" onClick={onClick}>{action}<ArrowRight size={14}/></button>}</article>;
 }
 function speak(text){if(typeof window!=='undefined'&&'speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined'){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replaceAll('…',''));u.lang='en';window.speechSynthesis.speak(u);}}
 function LearningList({kind,items,progress,mark,saving,onPractice}){
@@ -47,13 +47,12 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  const {video,grammar,completed,next}=dailyRoutine({date,goals,progress,records,recordingsAvailable:!loadingRecords&&!libraryError});
  const startNext=()=>{if(!next)return;if(['words','questions','phrases'].includes(next.id))chooseLearning(next.id);else navigate(next.route);};
  return <section className="daily-practice-page" aria-label="Daily practice plan">
- <WorkspacePageHeader className="daily-practice-heading" title="Extra Practice" description={date+' · Your optional daily training targets.'} actions={<button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button>}/>
+ <WorkspacePageHeader className="daily-practice-heading" title="Extra Practice" description={date+' · Your optional daily training targets.'} actions={<><WorkspaceCount label="daily goals completed" value={(loading?"…":completed)+" / 6"}/><button className="btn btn-outline" disabled={!connected||loading||saving} onClick={()=>setEdit(true)}><SlidersHorizontal size={16}/> Customize goals</button></>}/>
  <div className="daily-journey-link"><button type="button" className="btn btn-outline btn-sm" onClick={()=>navigate('daily-plan')}>Return to daily training →</button><p>These optional targets are separate from your personalized daily training.</p></div>
  <PageHint id="daily-plan" title="How to use your daily plan" steps={['Set your daily targets','Complete the suggested speaking and learning tasks','Track your progress as you save recordings or mark learning complete']}/>
  {error&&<div role="alert" className="alert alert-warning"><span>{error}</span><button className="btn btn-outline btn-sm" onClick={plan.retry} disabled={saving}>Retry</button></div>}
  {libraryError&&<div role="alert" className="alert alert-warning"><span>Recording progress could not be refreshed.</span><button className="btn btn-outline btn-sm" onClick={refreshRecords}>Retry recordings</button></div>}
  {ready&&!error&&!loadingRecords&&!libraryError&&<div className="daily-next-task"><div><h2>{next?'Next suggested activity':'Daily goals complete'}</h2><p>{next?next.label+' · '+next.count+' of '+next.target+' completed':'You have completed all six daily targets.'}</p></div>{next&&<button className="btn btn-primary" onClick={startNext}>Continue practice <ArrowRight size={16}/></button>}</div>}
- {!loading&&<div className="daily-overall"><strong>{completed} of 6 daily goals completed</strong><progress className="progress progress-primary" max={6} value={completed} aria-label="Daily goals completed"/></div>}
  {loading?<p role="status">Loading daily progress…</p>:<div className="daily-progress-grid">
  <ProgressCard step={1} icon={AudioLines} label="Mouth gym" value={progress.mouthMinutes} target={goals.mouthMinutes} detail="Guided training and manually logged minutes" action="Open pronunciation" onClick={()=>navigate('pronunciation-gym')}/>
  <ProgressCard step={2} icon={BookOpen} label="Vocabulary" value={progress.words.length} target={goals.words} detail="Understand, say and use new words." action="Start vocabulary" onClick={()=>chooseLearning('words')}/>
