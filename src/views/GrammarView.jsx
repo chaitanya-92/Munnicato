@@ -1,4 +1,5 @@
 import {SPOKEN_GRAMMAR} from '../config/dailyTraining.js';
+import {ScrollSelectionList,ScrollSelectionRow} from '../components/motion/ScrollSelectionList.jsx';
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import {grammarRoute} from '../config/workspaceSubroutes.js';
 import React,{useMemo,useState} from 'react';
@@ -35,7 +36,7 @@ function DailyQuiz({items,answers,ready,saving,onAnswer,onPractice}){
  const result=answers[item.id],options=grammarOptions(item);
  function move(next){setIndex(next);setChoice(null);}
  return <div className="grammar-quiz-layout">
-  <Panel as="aside" className="grammar-queue"><SectionHeading title="Today's exercises"/>{items.map((q,i)=><button type="button" key={q.id} className={'grammar-queue-item '+(i===currentIndex?'is-current':'')} aria-current={i===currentIndex?'step':undefined} onClick={()=>move(i)}><span>{i+1}</span><span>{q.category}</span>{answers[q.id]&&(answers[q.id].correct?<CheckCircle2 size={16} className="text-success"/>:<Check size={16}/>)}</button>)}</Panel>
+  <ScrollSelectionList as="aside" className="muni-panel grammar-queue"><SectionHeading title="Today's exercises"/>{items.map((q,i)=><ScrollSelectionRow selected={i===currentIndex} key={q.id} className={'grammar-queue-item '+(i===currentIndex?'is-current':'')} aria-current={i===currentIndex?'step':undefined} onClick={()=>move(i)}><span>{i+1}</span><span>{q.category}</span>{answers[q.id]&&(answers[q.id].correct?<CheckCircle2 size={16} className="text-success"/>:<Check size={16}/>)}</ScrollSelectionRow>)}</ScrollSelectionList>
   <Panel as="article" className="grammar-card">
    <div className="grammar-card-meta"><span>{item.category}</span><small>Exercise {currentIndex+1} of {items.length}</small></div>
    <SectionHeading title="Which sentence is correct for the intended meaning?" description="Choose the standard or internationally clear expression."/>
