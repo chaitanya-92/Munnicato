@@ -15,6 +15,10 @@ export function workspaceFamily(view){return layouts[view]||'learning'}
 export function WorkspacePageHeader({title,description,eyebrow,actions,className='',...props}){
  return <header className={'muni-workspace-header '+className} {...props}><SectionHeading level="h1" title={title} description={description} eyebrow={eyebrow} titleClassName="muni-page-heading" descriptionClassName="muni-page-description"/>{actions&&<div className="muni-workspace-toolbar">{actions}</div>}</header>;
 }
+/** Low-emphasis metadata that does not reserve a separate progress row. */
+export function WorkspaceCount({label,value,detail}){
+ return <span className="muni-workspace-count" title={detail||undefined}><strong>{value}</strong><span>{label}</span></span>;
+}
 export function WorkspaceSection({children,title,description,className='',...props}){
  return <section className={'muni-workspace-section '+className} {...props}>{title&&<SectionHeading title={title} description={description}/ >}{children}</section>;
 }
