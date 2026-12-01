@@ -40,7 +40,7 @@ for (const viewport of [
   { width: 1280, height: 720 },
 ]) {
   test(
-    'Video Studio fits a single desktop viewport at ' + viewport.width + '×' + viewport.height,
+    'Video Recorder fits a single desktop viewport at ' + viewport.width + '×' + viewport.height,
     async ({ page }) => {
       await mockAccount(page);
       await page.setViewportSize(viewport);
