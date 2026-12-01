@@ -6,7 +6,7 @@ import SectionHeading from '../components/ui/SectionHeading.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
 import ProductLoader from '../components/ui/ProductLoader.jsx';
 import PageHint from '../components/ui/PageHint.jsx';
-import {choices,FieldSelect,Notes,Options,ListenButton,PracticeTimer,journeyRequest,LEVEL_OPTIONS,FOCUS_OPTIONS} from '../features/journey/JourneyControls.jsx';
+import {choices,FieldSelect,Notes,Options,JourneySelectionList,ListenButton,PracticeTimer,journeyRequest,LEVEL_OPTIONS,FOCUS_OPTIONS} from '../features/journey/JourneyControls.jsx';
 import {TASKS as TASK_ORDER,tasksForDay,nextJourneyTask,preparationComplete} from '../config/learningJourney.js';
 import {DailyTrainingTask,DailyRecordingReport} from '../features/journey/DailyTrainingTasks.jsx';
 import {TRAINING_VERSION} from '../config/dailyTraining.js';

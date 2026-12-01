@@ -1,5 +1,7 @@
 import {googleUtterance} from '../../lib/googleVoices.js';
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useId,useState} from 'react';
+import {LayoutGroup} from 'motion/react';
+import {SlidingIndicator} from '../../components/motion/PremiumMotion.jsx';
 import {request} from '../../lib/api.js';
 import {Volume2,Square} from 'lucide-react';
 import SelectControl from '../../components/ui/SelectControl.jsx';
@@ -9,7 +11,27 @@ export const FOCUS_OPTIONS=choices([['language','Language accuracy'],['delivery'
 export const journeyRequest=(path,method,body)=>request('/api/journey'+path,{method,headers:{'Content-Type':'application/json','X-Munnicato-Journey':'1'},...(body===undefined?{}:{body:JSON.stringify(body)})});
 export function FieldSelect({label,value,options,onChange,disabled,multiple=false}){return <div className="journey-field"><span>{label}</span><SelectControl {...{label,value,options,onChange,disabled,multiple}} placeholder={multiple?'Choose one or more':'Select an option'}/>{multiple&&<small className="journey-meta">{value.length} selected · choose multiple options</small>}</div>;}
 export function Notes({label,value,onChange,placeholder}){return <label className="journey-field">{label}<textarea maxLength={600} value={value||''} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/></label>;}
-export function Options({options,value,onChange,disabled=false}){return <div className="journey-options" role="group" aria-label="Choose an answer">{options.map((label,i)=><button key={i} type="button" className="btn btn-outline" aria-pressed={value===i} disabled={disabled} onClick={()=>onChange(i)}>{String.fromCharCode(65+i)}. {label}</button>)}</div>;}
+/** Shared independent selection and hover indicators for vertical journey lists.
+ * Section headings remain in the grid, outside the interactive rows.
+ */
+export function JourneySelectionList({items,value,onChange,ariaLabel,className='',itemClassName='',disabled=false}){
+ const id=useId(),[hovered,setHovered]=useState(null),[focused,setFocused]=useState(null);
+ const highlight=hovered??focused;
+ return <LayoutGroup id={'journey-selection-'+id}>
+  <div className={className+' journey-animated-list'} role="group" aria-label={ariaLabel} onPointerLeave={()=>setHovered(null)} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setFocused(null);}}>
+   {items.map(item=><React.Fragment key={item.value}>
+    {item.heading&&<span className="journey-phase-label" onPointerEnter={()=>setHovered(null)}>{item.heading}</span>}
+    <button type="button" className={'motion-pill-item journey-selection-item '+itemClassName} aria-pressed={value===item.value} disabled={disabled||item.disabled} onPointerEnter={event=>{if(event.pointerType!=='touch')setHovered(item.value);}} onFocus={event=>setFocused(event.currentTarget.matches(':focus-visible')?item.value:null)} onClick={()=>onChange(item.value)}>
+     <SlidingIndicator active={value===item.value} hovered={!disabled&&!item.disabled&&highlight===item.value} rounded={false} radius={8}/>
+     <span className="journey-selection-content">{item.content}</span>
+    </button>
+   </React.Fragment>)}
+  </div>
+ </LayoutGroup>;
+}
+export function Options({options,value,onChange,disabled=false}){
+ return <JourneySelectionList className="journey-options" itemClassName="btn btn-outline" ariaLabel="Choose an answer" value={value} onChange={onChange} disabled={disabled} items={options.map((label,i)=>({value:i,content:String.fromCharCode(65+i)+'. '+label}))}/>;
+}
 export function ListenButton({text}){
  const [error,setError]=useState(''),supported=typeof window!=='undefined'&&'speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
  useEffect(()=>()=>{if(supported)window.speechSynthesis.cancel();},[text,supported]);
