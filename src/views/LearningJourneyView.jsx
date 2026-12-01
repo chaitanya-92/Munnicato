@@ -1,4 +1,4 @@
-import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
+import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,Check,Video,Headphones,Eye,FileText,BookOpen,Mic,Repeat,ClipboardCheck} from 'lucide-react';
 import {Panel} from '../components/ui/Panel.jsx';
@@ -160,8 +160,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  {loading?<ProductLoader variant="inline" label="Loading your learning journey"/>:data&&(!profile||edit)?<ProfileForm {...{profile,saving,connected}} onSave={input=>mutate('/profile','POST',input)} onCancel={profile?()=>setEdit(false):null}/>:day&&profile&&<>
  {daily?<><DailyTrainingSummary day={day} count={count} total={TASKS.length}/>{day.checkpoint&&<p className="journey-evidence">Weekly checkpoint: use today's unfamiliar speaking prompt and compare your latest recording with an earlier sample.</p>}{!modern&&day.number===1&&<details className="journey-day-notes"><summary>First-day practice guidance</summary><p>Learn, warm up and rehearse, then record, review and make a corrective take.</p></details>}</>:<div className="journey-plan-grid">
  <Panel className="journey-panel journey-plan-progress"><div className="journey-header"><div><span className="journey-kicker">Cycle {day.cycle} · Week {day.week} of {CYCLE_DAYS/7} · Day {day.number}</span><h2>{day.theme}</h2><p className="journey-meta">{day.bandLabel} · {Object.values(day.minutes).reduce((a,b)=>a+b,0)} planned minutes</p></div></div>
- <div className="journey-summary"><div><span className="journey-meta">Completed days</span><strong>{day.number-1+(complete?1:0)}</strong></div><div><span className="journey-meta">Today's activities</span><strong>{count} / {TASKS.length}</strong></div><div><span className="journey-meta">Current cycle</span><strong>{((day.number-1)%CYCLE_DAYS)+1} / {CYCLE_DAYS}</strong></div></div>
- <progress className="progress progress-primary journey-progress" max={TASKS.length} value={count} aria-label="Today's training completion"/>
+ <div className="muni-workspace-counts"><WorkspaceCount label="completed days" value={day.number-1+(complete?1:0)}/><WorkspaceCount label="activities today" value={count+" / "+TASKS.length}/><WorkspaceCount label="cycle day" value={((day.number-1)%CYCLE_DAYS)+1+" / "+CYCLE_DAYS}/></div>
  {day.checkpoint&&<p className="journey-evidence">Weekly checkpoint: compare your latest unfamiliar speaking task with an earlier sample.</p>}
  {!modern&&day.number===1&&<p className="journey-evidence">Day one: learn, rehearse, record, review and make a corrective take. Notice specific changes, rather than assuming improvement.</p>}
  </Panel>
