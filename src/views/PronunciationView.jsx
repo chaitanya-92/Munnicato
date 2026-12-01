@@ -1,4 +1,4 @@
-import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
+import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import '../styles/pronunciation-studio.css';
 import {pronunciationRoute} from '../config/workspaceSubroutes.js';
 import React,{useEffect,useState,lazy,Suspense} from 'react';
@@ -28,7 +28,7 @@ function PronunciationWorkspace({userId,connected,onPracticeMedia,routeSelection
  function changeTab(next){if(next===tab)return;voice.stop();if(next!=='mirror')capture.stop();if(onRouteChange)onRouteChange(pronunciationRoute('sounds',next));else setTab(next);}
  function select(id){voice.stop();capture.stop();setSelected(id);changeTab('learn');if(window.innerWidth<1000)setLibraryOpen(false);}
  return <section className="pron-studio pron-clear mt-5" aria-label="Pronunciation Studio">
-  <WorkspacePageHeader className="pron-header" title={workspace==='training'?'Speech Training Lab':'Pronunciation Studio'} description={workspace==='training'?'Build clarity, rhythm and articulation through guided speech drills.':'Speak clearly with guided mouth movements and comfortable vocal projection.'} actions={workspace==='sounds'?<div className="pron-progress"><AudioLines size={20}/><div><strong>{completed.length}/{SOUND_LESSONS.length} sounds practiced</strong><progress className="progress progress-primary" value={completed.length} max={SOUND_LESSONS.length} aria-label="Sounds practiced"/></div></div>:null}/>
+  <WorkspacePageHeader className="pron-header" title={workspace==='training'?'Speech Training Lab':'Pronunciation Studio'} description={workspace==='training'?'Build clarity, rhythm and articulation through guided speech drills.':'Speak clearly with guided mouth movements and comfortable vocal projection.'} actions={workspace==='sounds'?<WorkspaceCount label="sounds practiced" value={completed.length+" / "+SOUND_LESSONS.length}/>:null}/>
   <AnimatedSegmentedControl ariaLabel="Pronunciation training area" value={workspace} onChange={next=>{voice.stop();capture.stop();if(onRouteChange)onRouteChange(pronunciationRoute(next));else setWorkspace(next);}} items={[{value:'sounds',label:'Sound Academy',icon:BookOpen},{value:'training',label:'Speech Training Lab',icon:AudioLines}]}/>
   {workspace==='sounds'?<><PageHint id="pronunciation" title="How to use Pronunciation Studio" steps={['Choose a sound and listen to its examples','Copy the mouth position and repeat the practice sentence','Complete the five-minute mouth gym; use the mirror if helpful']}/>
   <div className="pron-clear-grid">
