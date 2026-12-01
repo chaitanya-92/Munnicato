@@ -82,6 +82,19 @@ export function registerJourneyRoutes(app,guard,origin){
   });
   res.json(data);
  }));
+ app.post('/api/journey/upgrade',guard,write,wrap(async(req,res)=>{
+  const r=refs(req);
+  const value=await database().runTransaction(async tx=>{
+   const profile=snapshotValue(await tx.get(r.profile));
+   if(!profile||req.body?.day!==profile.currentDay)throw bad('Refresh your current journey.',409);
+   const ref=dayRef(r,profile.currentDay),old=snapshotValue(await tx.get(ref));
+   if(!old||Object.keys(old.progress||{}).length)throw bad('Finish your existing day before switching to the new routine.',409);
+   if(old.curriculumVersion===TRAINING_VERSION)return response(profile,old);
+   const previous=profile.currentDay>1?snapshotValue(await tx.get(dayRef(r,profile.currentDay-1))):null;
+   const day=newDay(profile,profile.currentDay,previous);
+   tx.set(ref,day);return response(profile,day);
+  });res.json(value);
+ }));
  app.patch('/api/journey/task',guard,write,wrap(async(req,res)=>{
   const input=req.body||{},kind=input.kind;
   if(typeof kind!=='string'||!Number.isSafeInteger(input.day)||input.day<1)throw bad('Invalid practice task.');

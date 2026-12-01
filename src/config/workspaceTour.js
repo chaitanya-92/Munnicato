@@ -2,7 +2,7 @@
 export const WORKSPACE_TOUR=[
  {id:'overview',route:'daily-plan',title:'Start with your daily practice',selectors:['.journey-page .muni-workspace-header'],description:'Create your personal plan or continue your assigned daily training.'},
  {id:'journey',route:'journey',title:'Personalize your learning',selectors:['.journey-header'],description:'Choose your English level, goals and practice time. Follow your assigned training activities.'},
- {id:'daily',route:'daily-plan',title:'Build a daily habit',selectors:['.journey-task-list','.journey-page .muni-workspace-header'],description:'Start with reading and language, then listening, articulation and your assigned skill. Finish with recording and review. Extra practice is optional.'},
+ {id:'daily',route:'daily-plan',title:'Build a daily habit',selectors:['.journey-task-list','.journey-page .muni-workspace-header'],description:'Learn vocabulary, expressions and grammar, then mouth practice and comprehension. Practise questions before the final five-minute video and review. Extra practice is optional.'},
  {id:'studio',route:'studio',title:'Record yourself',selectors:['.studio-camera-off button','#studio-page-title'],description:'Enable the camera yourself, record a five-minute talk, then review before saving.'},
  {id:'voice',route:'voice',title:'Practice without a camera',selectors:['.voice-capsule-main-button','#voice-studio-title'],description:'Record audio, listen back and save your session with its transcript.'},
  {id:'review',route:'recordings',title:'Review your delivery',selectors:['.recording-library-heading'],description:'Review saved video or audio sessions and available transcript feedback.'},

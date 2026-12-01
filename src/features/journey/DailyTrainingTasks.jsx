@@ -1,0 +1,95 @@
+import React,{useState} from 'react';
+import {Mic,Video,Check,ArrowRight} from 'lucide-react';
+import AsyncButton from '../../components/ui/AsyncButton.jsx';
+import {FieldSelect,Notes,Options,ListenButton,PracticeTimer} from './JourneyControls.jsx';
+import {SOUND_LESSONS} from '../../config/pronunciation.js';
+
+const valid=value=>typeof value==='string'&&value.trim().length>=3;
+const preparation=['vocabulary','expressions','grammar','articulation','listening'];
+const recordTime=r=>Date.parse(r.createdAt);
+function Submit({saving,disabled,children,onClick}){return <AsyncButton className="btn btn-primary btn-sm" pending={saving} disabled={disabled} onClick={onClick}>{children}</AsyncButton>;}
+function Launch({onPractice,prompt,label,disabled=false,mode='free'}){
+ return <div className="journey-actions"><button className="btn btn-primary btn-sm" disabled={disabled} onClick={()=>onPractice({mode,label,prompt},'video')}><Video size={15}/> Record video</button><button className="btn btn-outline btn-sm" disabled={disabled} onClick={()=>onPractice({mode,label,prompt},'audio')}><Mic size={15}/> Record audio</button></div>;
+}
+function WordPractice({day,kind,save,saving,navigate}){
+ const entry=day.progress[kind],unit=day.training.unit,isWord=kind==='vocabulary';
+ const [hidden,setHidden]=useState(false),[reflection,setReflection]=useState(entry?.reflection||'');
+ const list=isWord?unit.words:unit.expressions;
+ const revision=day.lessons?.revisionWords||[];
+ return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>These items are used in today’s comprehension. Listen, say each aloud and make a new sentence. Hide the meanings to recall them independently.</p>
+ <button className="btn btn-outline btn-sm" onClick={()=>setHidden(v=>!v)}>{hidden?'Reveal meanings':'Hide meanings for recall'}</button>
+ <div className="training-content-grid">{list.map(([word,meaning])=><article className="journey-example" key={word}><strong>{word}</strong>{!hidden&&<p>{meaning}</p>}<ListenButton text={word}/></article>)}</div>
+ {isWord&&revision.length>0&&<><h3>Spaced review</h3>{revision.map(w=><div className="journey-example" key={w.id}><strong>{w.word}</strong><details><summary>Recall and check meaning</summary><p>{w.meaning}</p></details></div>)}</>}
+ <Notes label={isWord?'Recall at least two meanings and write one original example sentence.':'Write two original sentences with today’s expressions after saying them aloud.'} value={reflection} onChange={setReflection}/>
+ <div className="journey-actions"><Submit saving={saving} disabled={entry?.done||!valid(reflection)} onClick={()=>save({reflection})}>Save practice</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate(isWord?'vocabulary':'conversation-toolkit')}>Explore library</button></div><p className="journey-meta">Written recall and spoken practice are learner-reported; not an automatic pronunciation or mastery assessment.</p></>;
+}
+function GrammarPractice({day,save,saving,navigate,records,onPractice}){
+ const g=day.training.grammar,entry=day.progress.grammar;
+ const [answer,setAnswer]=useState(entry?.answer??null),[sentence,setSentence]=useState(entry?.sentence||'');
+ const previous=records.filter(r=>recordTime(r)<Date.parse(day.createdAt)&&r.analysis?.corrections?.length).sort((a,b)=>recordTime(b)-recordTime(a))[0];
+ return <><h3>{g.title}</h3><div className="journey-example"><strong>When to use it</strong><p>{g.explanation}</p></div>
+ <h3>Daily common mistake</h3><Options options={g.options} value={answer} onChange={setAnswer} disabled={entry?.done||saving}/>
+ {entry&&<div className="journey-evidence"><p>{entry.correct?'Correct.':'Review the rule and try again.'} {entry.explanation}</p>{entry.correct&&<ListenButton text={g.correct}/>}</div>}
+ <p>{g.challenge} Speak your answer before writing one new sentence.</p><Notes label="Your new sentence" value={sentence} onChange={setSentence}/>
+ {previous&&<><h3>My mistakes · previous transcript suggestions</h3><p className="journey-meta">Verify the transcription and the intended meaning first. These are AI suggestions, not confirmed errors.</p>{previous.analysis.corrections.slice(0,3).map((c,i)=><div key={i} className="journey-example"><p><strong>Original:</strong> {c.original}</p><p><strong>Try:</strong> {c.better}</p><p>{c.why}</p><ListenButton text={c.better}/></div>)}</>}
+ <div className="journey-actions"><Submit saving={saving} disabled={entry?.done||answer===null||!valid(sentence)} onClick={()=>save({answer,sentence})}>Check and save grammar</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate('grammar-mistakes')}>Common mistakes library</button></div></>;
+}
+function MouthPractice({day,save,saving,navigate}){
+ const entry=day.progress.articulation,[reflection,setReflection]=useState(entry?.reflection||'');
+ const sound=SOUND_LESSONS[(day.number-1)%SOUND_LESSONS.length];
+ return <><h3>Speech-specific articulation and comfortable projection</h3><p>Relax your jaw, then practise the actual sounds. Use a mirror to compare tongue, lip and jaw positions.</p>
+ <div className="journey-example"><strong>/{sound.ipa}/ · {sound.name}</strong><p>Jaw: {sound.jaw} · Lips: {sound.lips}</p><p>Tongue: {sound.tongue}</p><p>{sound.air}</p><p>{sound.words.join(' · ')}</p><ListenButton text={sound.sentence}/><p>{sound.sentence}</p>{sound.pairs?.map(pair=><p key={pair.join('-')}>{pair.join(' / ')}</p>)}</div>
+ <ol className="journey-steps"><li>Relax your jaw and lips, without force.</li><li>Say the target sound, words and contrasting minimal pairs slowly.</li><li>Read the sentence at a natural pace, emphasizing meaning.</li><li>Read today’s passage aloud as if addressing a listener a few metres away. Keep sentence endings audible without shouting.</li></ol>
+ <PracticeTimer seconds={day.minutes.articulation*60}/><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation')}>Sound illustrations</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation-mirror')}>Mirror & mic</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('vocal-delivery')}>Vocal delivery</button></div>
+ <Notes label="Which sound or projection cue did you practise?" value={reflection} onChange={setReflection}/><Submit saving={saving} disabled={entry?.done||!valid(reflection)} onClick={()=>save({minutes:day.minutes.articulation,reflection})}>Save mouth practice</Submit><p className="journey-meta">Stop if you experience pain or strain. Comfortable projection is not an automatic confidence score.</p></>;
+}
+function Comprehension({day,save,saving}){
+ const u=day.training.unit,entry=day.progress.listening,[answer,setAnswer]=useState(entry?.answer??null),[reading,setReading]=useState(entry?.mode==='reading');
+ return <><h3>{u.title}</h3><p>Listen first without reading if you want to practise listening. Otherwise choose reading practice. Then answer, read aloud and prepare to explain the passage.</p><ListenButton text={u.passage}/><button className="btn btn-outline btn-sm" onClick={()=>setReading(true)}>Read passage</button>
+ {(reading||entry?.done)&&<div className="journey-example"><p>{u.passage}</p></div>}
+ <h3>{u.question}</h3><Options options={u.options} value={answer} onChange={setAnswer} disabled={entry?.done||saving}/>{entry&&<p className="journey-evidence">{entry.correct?'Correct.':'Try again.'} {entry.explanation}</p>}
+ <Submit saving={saving} disabled={entry?.done||answer===null} onClick={()=>save({answer,mode:reading?'reading':'listening'})}>Check comprehension</Submit><p className="journey-meta">A reading alternative is recorded separately from listening.</p></>;
+}
+function Guided({day,records,recordsLoading,refreshRecords,onReview,onPractice,navigate,save,saving}){
+ const u=day.training.unit,entry=day.progress.guided,skill=day.lessons.skill;
+ const [visible,setVisible]=useState(true),[picked,setPicked]=useState(entry?.recordingId||''),[reflection,setReflection]=useState(entry?.reflection||'');
+ const ready=preparation.every(k=>day.progress[k]?.done);
+ const threshold=Math.max(...preparation.map(k=>Date.parse(day.progress[k]?.completedAt)));
+ const candidates=records.filter(r=>ready&&r.transcript?.trim()&&Number(r.duration)>=55&&recordTime(r)>=threshold&&r.id!==day.progress.record?.recordingId).sort((a,b)=>recordTime(b)-recordTime(a));
+ const selected=candidates.find(r=>r.id===picked)||candidates[0];
+ const prompt=u.passage+' Explain this passage in your own words: main idea, reason, example, conclusion. '+(skill?.action||'Speak clearly with purposeful pauses.');
+ return <><h3>Read aloud, then explain independently</h3><p>Read the passage aloud with comfortable projection. Hide the passage and explain it in your own words. Practise today’s assigned delivery technique, then review a short excerpt.</p><button className="btn btn-outline btn-sm" onClick={()=>setVisible(v=>!v)}>{visible?'Hide passage':'Show passage'}</button>{visible&&<div className="journey-example"><p>{u.passage}</p></div>}
+ <div className="journey-example"><strong>Today’s technique · {skill?.title||'Clear delivery'}</strong><p>{skill?.action||'Speak clearly, pause between ideas and use comfortable posture.'}</p><p>{skill?.review}</p><p>Use video to observe gestures and facial expression; audio is suitable for voice practice.</p></div>
+ {!ready&&<p className="journey-notice">Complete the five preparation activities first.</p>}
+ {!entry?.done&&<><Launch onPractice={onPractice} label={'Guided Day '+day.number} prompt={prompt} disabled={!ready}/><button className="btn btn-outline btn-sm" disabled={recordsLoading} onClick={refreshRecords}>Refresh recordings</button><FieldSelect label="Link guided recording (audio or video)" value={selected?.id||''} options={candidates.map(r=>({value:r.id,label:(r.title||'Recording')+' · '+Math.round(r.duration)+'s · '+new Date(r.createdAt).toLocaleTimeString()}))} onChange={setPicked} disabled={!ready||recordsLoading}/>{selected&&<button className="btn btn-outline btn-sm" onClick={()=>onReview(selected)}>Review selected recording</button>}</>}
+ <Notes label="What did you notice about clarity, projection or body language?" value={reflection} onChange={setReflection}/><Submit saving={saving} disabled={entry?.done||!ready||!selected||!valid(reflection)} onClick={()=>save({recordingId:selected.id,reflection})}>Save guided speaking</Submit>{entry?.done&&<p className="journey-evidence">Guided practice saved.</p>}</>;
+}
+function Questions({day,save,saving,navigate,onPractice}){
+ const q=day.training.question,entry=day.progress.questions;
+ const [question,setQuestion]=useState(entry?.question||''),[followup,setFollowup]=useState(entry?.followup||''),[response,setResponse]=useState(entry?.response||'');
+ const [reveal,setReveal]=useState(false);
+ return <><h3>Learn, deliver, listen and follow up</h3><div className="journey-example"><strong>Reference question</strong><p>{q.model}</p><p>{q.purpose}</p><ListenButton text={q.model}/></div>
+ <p>Repeat the question aloud twice, with warmth and genuine curiosity. Then form a different question appropriate to the situation.</p><Notes label={q.role+' What would you ask?'} value={question} onChange={setQuestion}/>
+ <div className="journey-example"><strong>Conversation partner</strong><ListenButton text={q.statement}/><p>{q.statement}</p></div><Notes label="Ask a relevant follow-up question" value={followup} onChange={setFollowup}/><Notes label="Acknowledge their answer and add a natural response of your own" value={response} onChange={setResponse}/>
+ <button className="btn btn-outline btn-sm" disabled={!valid(followup)} onClick={()=>setReveal(v=>!v)}>{reveal?'Hide example':'Compare with an example'}</button>{reveal&&<p className="journey-evidence">{q.followup} · One possible question, not a unique correct answer.</p>}
+ <Launch onPractice={onPractice} label={'Question practice Day '+day.number} prompt={'Practise asking: '+q.model+' Then imagine someone says: '+q.statement+' Ask a relevant follow-up and acknowledge their answer.'}/>
+ <div className="journey-actions"><Submit saving={saving} disabled={entry?.done||![question,followup,response].every(valid)} onClick={()=>save({question,followup,response})}>Save question practice</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate('questions')}>Explore Question Academy</button></div><p className="journey-meta">Scripted practice and self-reflection; not a live AI conversation or automatic conversational score.</p></>;
+}
+export function DailyTrainingTask({kind,...props}){
+ if(kind==='vocabulary'||kind==='expressions')return <WordPractice {...props} kind={kind}/>;
+ if(kind==='grammar')return <GrammarPractice {...props}/>;
+ if(kind==='articulation')return <MouthPractice {...props}/>;
+ if(kind==='listening')return <Comprehension {...props}/>;
+ if(kind==='guided')return <Guided {...props}/>;
+ if(kind==='questions')return <Questions {...props}/>;
+ return null;
+}
+export function DailyRecordingReport({record,day}){
+ if(!record)return null;
+ const a=record.analysis,m=record.metrics||{},audio=record.audioAnalysis||{};
+ return <div className="training-review-report"><h3>Today’s communication evidence</h3>
+ <div className="journey-summary">{[['Words',m.wordCount],['Words/min',m.wordsPerMinute],['Transcript fillers',m.fillerCount],['Estimated pauses',audio.estimatedPauseCount],['Approx. pause seconds',audio.estimatedPauseSeconds],['Relative level variation',audio.relativeLoudnessVariation]].map(([label,value])=><div key={label}><span className="journey-meta">{label}</span><strong>{Number.isFinite(value)?value:'—'}</strong></div>)}</div>
+ {a?<><h3>Transcript coaching</h3><p>{a.summary}</p>{(a.improvements||[]).map((tip,i)=><p key={i}>• {tip}</p>)}{(a.corrections||[]).map((c,i)=><div key={i} className="journey-example"><p><strong>Original:</strong> {c.original}</p><p><strong>Try:</strong> {c.better}</p><p>{c.why}</p></div>)}{a.nextExercise&&<p><strong>Suggested exercise:</strong> {a.nextExercise}</p>}<p className="journey-meta">AI feedback is transcript-based and may reflect transcription errors; verify suggestions.</p></>:<p className="journey-meta">Transcript coaching is unavailable. Use the recording review to retry existing analysis.</p>}
+ <div className="journey-example"><strong>Other daily evidence</strong><p>Grammar: {day.progress.grammar?.firstCorrect===true?'Correct on first attempt':day.progress.grammar?.done?'Corrected after practice':'Not completed'} · Comprehension: {day.progress.listening?.done?'Completed ('+day.progress.listening.mode+')':'Not completed'}</p><p>Question practice: {day.progress.questions?.done?'Learner responses saved':'Not completed'}. Guided speaking: {day.progress.guided?.done?'Recording and reflection saved':'Not completed'}.</p></div>
+ <p className="journey-meta">Pronunciation, pitch, visual presence and confidence are not inferred from a transcript. Review the audio and muted video yourself; audio level variation is an approximate uncalibrated measure.</p></div>;
+}

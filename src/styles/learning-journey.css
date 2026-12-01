@@ -7,3 +7,5 @@
 .journey-task-button[aria-pressed=true],.academy-list button[aria-pressed=true]{background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border)}.journey-task-button[aria-pressed=false]:hover,.academy-list button[aria-pressed=false]:hover{background:var(--muni-hover-surface);border-color:var(--muni-hover-border)}
 
 .journey-phase-label{font-size:10px;font-weight:650;letter-spacing:.045em;text-transform:uppercase;color:var(--muni-muted);padding:9px 9px 3px;grid-column:1/-1}.journey-phase-label:first-child{padding-top:0}
+
+.training-content-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}.training-review-report{display:grid;gap:10px;min-width:0}.training-content-grid .journey-example{align-content:start}.training-content-grid .journey-example strong{color:var(--muni-accent)}.training-review-report .journey-summary strong{font-size:18px}
