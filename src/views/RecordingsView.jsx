@@ -57,8 +57,7 @@ export default function RecordingsView({
       aria-busy={loadingRecords}
     >
       <WorkspacePageHeader className="recording-library-heading recording-shared-heading" title={title} description={audioPage?'Listen to your voice sessions and revisit your speaking feedback.':'Watch your practice videos and review speaking feedback.'} actions={status?.connected?<button type="button" className="btn btn-primary btn-sm" onClick={onCreate}><Plus size={15}/> New recording</button>:null}/>
-      <RecordingLibraryTabs value={audioPage?'audio-recordings':'recordings'} onChange={navigate}/>
-      <RecordingLibraryStats records={records} loading={loadingRecords}/>
+      <div className="muni-workspace-tab-row recording-tabs-with-counts"><RecordingLibraryTabs value={audioPage?'audio-recordings':'recordings'} onChange={navigate}/><RecordingLibraryStats records={records} loading={loadingRecords}/></div>
       <div className="video-library-filters recording-shared-toolbar">
         <FormField label="Search"><RecordingSearch {...{search,setSearch,setVisibleCount}}/></FormField>
         <FormField label="Sort"><RecordingSort {...{sort,setSort,setVisibleCount}}/></FormField>
