@@ -264,3 +264,63 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
 @media(min-width:851px) and (min-height:580px){
  .workspace-shell[data-theme] #home:has(.journey-page--daily .journey-layout)>.workspace-page-frame{flex:1 1 0}
 }
+
+/* Shared Studio viewport: reserve chrome in the existing shell grid, then
+   distribute the remaining height like Daily Practice / Learning Journey.
+   Long single-column pages keep #home as their accessible scroll fallback. */
+@media (min-width: 1000px) and (min-height: 580px) {
+ .workspace-shell[data-theme] #home>.workspace-page-frame {
+   flex: 1 0 auto;
+   display: flex;
+   flex-direction: column;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(
+   .muni-workspace-page,.vocab-clear,.grammar-page,.pron-clear,
+   .question-academy,.communication-academy,.coaching-studio,
+   .feedback-page,.daily-practice-page,.insights-page,.recordings-page,
+   .muni-recording-studio,.journey-page
+ ) {
+   flex: 1 0 auto;
+   min-width: 0;
+   box-sizing: border-box;
+ }
+ /* Split learning workspaces have a fixed header and independently scrollable
+    detail panes. Do not cap the content on mobile or short laptop screens. */
+ .workspace-shell[data-theme] #home:has(>.workspace-page-frame>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page))>.workspace-page-frame {
+   flex: 1 1 0;
+   min-height: 0!important;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page) {
+   display: flex;
+   flex-direction: column;
+   flex: 1 1 0;
+   min-height: 0;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page)>* {
+   flex-shrink: 0;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page)>:is(.vocab-clear-grid,.pron-clear-grid,.academy-layout,.inspiration-layout,.feedback-layout) {
+   flex: 1 1 0;
+   min-height: 160px;
+   align-items: stretch;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page)>:is(.vocab-clear-grid,.pron-clear-grid,.academy-layout,.inspiration-layout,.feedback-layout)>* {
+   min-height: 0;
+   min-width: 0;
+   max-height: none;
+   overflow-y: auto;
+   overscroll-behavior-y: contain;
+   align-content: start;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.pron-clear {
+   margin-top: 0;
+ }
+ /* Preserve the daily training and plan-specific shrinking contracts. */
+ .workspace-shell[data-theme] #home:has(.journey-page--daily .journey-layout)>.workspace-page-frame,
+ .workspace-shell[data-theme] #home:has(.journey-page--plan)>.workspace-page-frame {
+   flex: 1 1 0;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(.journey-page--daily,.journey-page--plan) {
+   flex: 1 1 0;
+ }
+}
