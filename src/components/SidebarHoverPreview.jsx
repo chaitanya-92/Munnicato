@@ -57,6 +57,7 @@ export default function SidebarHoverPreview({navRef,view,collapsed,query,groupFi
  },[navRef]);
  const sample=preview?NAVIGATION_PREVIEWS[preview.id]:null,item=preview?navigationItem(preview.id):null;
  const Icon=item?.icon||BookOpen;
+ if(typeof document==='undefined')return null;
  return createPortal(<AnimatePresence>{preview&&sample&&item&&<motion.aside key="sidebar-feature-preview" aria-hidden="true" data-preview-for={preview.id} className="sidebar-feature-preview"
   initial={{opacity:0,scale:reduce?1:.985,x:preview.x+(reduce?0:5),y:preview.y}}
   animate={{opacity:1,scale:1,x:preview.x,y:preview.y}}

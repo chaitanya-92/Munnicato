@@ -4,14 +4,15 @@ import { uiReducer, uiActions, THEMES } from '../src/store/uiStore.js';
 
 test('Redux owns validated shared navigation and appearance state', () => {
   const first = uiReducer(undefined, { type: '@@INIT' });
-  assert.equal(first.theme, 'munnicato');
-  assert.equal(first.view, 'studio');
+  assert.equal(first.theme, 'munnicato-light');
+  assert.equal(first.view, 'daily-plan');
   assert.equal(first.sidebarCollapsed, false);
-  assert.deepEqual(THEMES, ['munnicato', 'munnicato-light']);
+  assert.deepEqual(THEMES, ['munnicato-light']);
 
   const light = uiReducer(first, uiActions.setTheme('munnicato-light'));
   assert.equal(light.theme, 'munnicato-light');
-  assert.equal(first.theme, 'munnicato', 'reducer must be immutable');
+  assert.strictEqual(light,first,'already-selected theme is a no-op');
+  assert.strictEqual(uiReducer(first,uiActions.setTheme('munnicato')),first,'legacy dark theme is not selectable');
   assert.strictEqual(uiReducer(light, uiActions.setTheme('invalid-theme')), light);
   assert.equal(uiReducer(light, uiActions.setView('audio-recordings')).view, 'audio-recordings');
   assert.strictEqual(uiReducer(light, uiActions.setView('dangerous-route')), light);

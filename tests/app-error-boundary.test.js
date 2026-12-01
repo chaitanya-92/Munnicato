@@ -10,7 +10,7 @@ const boundary = readFileSync(
 
 test('entire application has last-resort recovery for unexpected React render errors', () => {
   assert.match(entry, /import AppErrorBoundary from/);
-  assert.match(entry, /<AppErrorBoundary>\s*<App\s*\/>\s*<\/AppErrorBoundary>/);
+  assert.match(entry, /<AppErrorBoundary>\s*<Bootstrap\s*\/>\s*<\/AppErrorBoundary>/);
   assert.match(boundary, /getDerivedStateFromError/);
   assert.match(boundary, /componentDidCatch/);
   assert.match(boundary, /Something went wrong/);
