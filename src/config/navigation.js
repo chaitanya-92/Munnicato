@@ -37,7 +37,7 @@ export const NAV_ITEMS = [
   {id:'vocal-delivery',label:'Vocal Delivery',icon:AudioLines,description:'Pauses, emphasis and vocal variety'},
   { id: 'daily-plan', label: 'Daily Practice', icon: CalendarCheck, description: 'Your personalized daily training session' },
   { id:'daily-extras',label:'Extra Practice',icon:BookOpen,description:'Optional daily goals and learning library' },
-  { id: 'studio', label: 'Video Studio', icon: Video, description: 'Video practice with optional speaking topic suggestions' },
+  { id: 'studio', label: 'Video Recorder', icon: Video, description: 'Video practice with optional speaking topic suggestions' },
   { id: 'voice', label: 'Voice Recorder', icon: Mic, description: 'Audio-only practice with optional speaking topic suggestions' },
   { id: 'coach', label: 'Communication Coach', icon: GraduationCap, description: 'Exercises and guidance' },
   {
