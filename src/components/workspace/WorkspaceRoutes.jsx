@@ -4,6 +4,7 @@ import {AnimatedTabs} from '../motion/PremiumMotion.jsx';
 import React, { useSyncExternalStore } from 'react';
 import {
   OverviewView,
+  ReferencesView,
   SpeakingInspirationsView,
   StudioView,
   DailyPracticeView,
@@ -131,6 +132,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
   return (
     <>
       {family&&<nav aria-label={family.label} className="muni-learning-workspace-tabs" style={{marginBottom:16,minWidth:0}}><AnimatedTabs namespace={'learning-'+family.id} className="recording-library-tabbar" itemClassName="recording-library-tab" ariaLabel={family.label+' sections'} items={family.tabs.map(([value,label])=>({value,label}))} value={selectedTab} onChange={navigate} rounded={false}/></nav>}
+      {view==='references'&&<ReferencesView/>}
       {view==='overview'&&<OverviewView key={status?.user?.id||'guest'} userId={status?.user?.id||'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} libraryError={libraryError} refreshRecords={refreshRecords} navigate={navigate}/>}
       {view==='inspirations'&&<SpeakingInspirationsView key={status?.user?.id||'guest'} userId={status?.user?.id||'guest'} onPracticeMedia={launchPracticeMedia} navigate={navigate}/>}
       {['journey','daily-plan'].includes(view)&&<LearningJourneyView mode={view==='journey'?'plan':'daily'} key={status?.user?.id||'guest'} connected={status?.connected} records={records} recordsLoading={loadingRecords} refreshRecords={refreshRecords} onReview={setSelected} onPractice={(exercise,media='video')=>launchPracticeMedia(exercise,media)} navigate={navigate}/>}
