@@ -21,6 +21,8 @@ const sections=[
  {title:'Communication & learning methodology',description:'Research and educational references informing the training design.',items:[
  ['Communication Mirror','https://www.youtube.com/watch?v=mXPIJosPsVU','Recording and self-review method.'],
  ['Speaking repetition','https://doi.org/10.1111/j.1467-9922.2010.00620.x','Research reference used in learning journey.'],
+ ['Dunlosky et al. — Effective learning techniques','https://doi.org/10.1177/1529100612453266','Research review supporting practice testing and distributed practice.'],
+ ['Distributed practice and second-language fluency','https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/effects-of-distributed-practice-on-second-language-fluency-development/4F6787916C198376CAD222934D3B37E4','Speaking task repetition research; optimal spacing and transfer depend on context.'],
  ['CEFR framework','https://www.coe.int/en/web/common-european-framework-reference-languages','Reference framework; Munnicato placement bands are provisional, not certified CEFR levels.']]},
  {title:'Questions & expressions',description:'Topic and discourse-marker references; exercises and usage examples are original editorial material.',items:[
  ['ESL Conversation Questions','https://www.eslconversationquestions.com/','Question topic design.'],

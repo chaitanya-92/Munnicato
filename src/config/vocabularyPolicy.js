@@ -12,3 +12,15 @@ export function prioritizePracticeWords(items){
  const order=new Map(COMMUNICATION_PRIORITY.map((word,i)=>[word,i]));
  return [...items].sort((a,b)=>(order.get(a.id??a.word)??Infinity)-(order.get(b.id??b.word)??Infinity));
 }
+
+/** Prioritize genuinely useful communication lessons in daily assignments. The full
+ * library remains available for exploration. Use consecutive blocks so all
+ * preferred items recur, rather than a stride that skips entire segments. */
+export function dailyCommunicationWords(items,date,count){
+ const priority=items.filter(item=>prioritySet.has(String(item.id??item.word).toLowerCase())||item.editorial===true);
+ const bank=priority.length>=count?priority:items;
+ const day=Math.floor(Date.parse(date+'T00:00:00Z')/86400000);
+ if(!bank.length||!Number.isFinite(day)||!Number.isInteger(count)||count<1)return [];
+ const start=((day*count)%bank.length+bank.length)%bank.length;
+ return Array.from({length:Math.min(count,bank.length)},(_,i)=>bank[(start+i)%bank.length]);
+}

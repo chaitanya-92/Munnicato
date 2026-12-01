@@ -115,6 +115,14 @@ export function AnimatedNavGroup({
         aria-label={ariaLabel}
         role={role === 'navigation' ? undefined : role}
         onPointerLeave={() => setHovered(null)}
+        onKeyDown={event=>{
+          if(role!=='tablist'||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+          const tabs=[...groupRef.current.querySelectorAll('[role="tab"]:not(:disabled)')];
+          const index=tabs.indexOf(event.target);if(index<0||!tabs.length)return;
+          event.preventDefault();
+          const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+          tabs[next]?.focus();
+        }}
       >
         <MovingHoverSurface target={hoverTarget} className="muni-tab-moving-hover"/>
         {heading}
@@ -129,6 +137,7 @@ export function AnimatedNavGroup({
               data-motion-hover={hovered===key&&!disabled&&!selected}
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
+              tabIndex={role==='tablist'?(selected||(!items.some(item=>item.value===value&&!item.disabled)&&items.find(item=>!item.disabled)?.value===key)?0:-1):undefined}
               aria-selected={role === 'tablist' ? selected : undefined}
               aria-pressed={
                 role !== 'tablist' && selectionMode === 'pressed' ? selected : undefined

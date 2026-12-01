@@ -2,13 +2,23 @@
 // in development and view transitions can overlap. This prevents duplicate GETs
 // without caching stale/private data after a request finishes.
 const pendingReads = new Map();
-const SHAREABLE_READS = new Set(['/api/status', '/api/settings', '/api/recordings']);
+const SHAREABLE_READS = new Set(['/api/status', '/api/settings', '/api/recordings', '/api/question-academy', '/api/learning-journey']);
+const isMetadataRead=path=>SHAREABLE_READS.has(path)||/^\/api\/(daily-practice|daily-learning)\/\d{4}-\d{2}-\d{2}$/.test(path)||/^\/api\/dictionary\/[^/]+$/.test(path);
 
 async function performRequest(path, options) {
   // Bound session checks without adding artificial loading delays. Preserve in-flight deduplication.
-  const sessionOptions=path==='/api/status'&&!options.signal?{signal:AbortSignal.timeout(15000),cache:'no-store'}:{};
-  const response = await fetch(path, { credentials: 'same-origin', ...sessionOptions, ...options });
-  const data = await response.json().catch(() => ({}));
+  const bounded=String(options.method||'GET').toUpperCase()==='GET'&&isMetadataRead(path)&&!options.signal;
+  // Never apply this short deadline to recordings, uploads or mutations.
+  const controller=bounded?new AbortController():null;
+  const timer=controller?setTimeout(()=>controller.abort(),path==='/api/status'?15000:25000):null;
+  try {
+  const response = await fetch(path, { credentials: 'same-origin', ...(controller?{signal:controller.signal,cache:'no-store'}:{}), ...options });
+  let data;
+  try{data=await response.json();}catch(cause){
+    if(controller?.signal.aborted)throw cause;
+    if(response.ok&&bounded)throw new Error('Unexpected service response. Please retry.');
+    data={};
+  }
   if (!response.ok) {
     const failure = new Error(data.error || 'Request unsuccessful');
     failure.code = typeof data.code === 'string' ? data.code : null;
@@ -18,6 +28,8 @@ async function performRequest(path, options) {
     throw failure;
   }
   return data;
+  }catch(cause){if(controller?.signal.aborted)throw new Error('The service took too long to respond. Please retry.');throw cause;}
+  finally{if(timer!==null)clearTimeout(timer);}
 }
 
 export function request(path, options = {}) {
@@ -26,7 +38,7 @@ export function request(path, options = {}) {
   // abort signals must never be silently merged.
   const canShare =
     method === 'GET' &&
-    SHAREABLE_READS.has(path) &&
+    isMetadataRead(path) &&
     !options.signal &&
     !options.body &&
     !options.headers &&

@@ -14,14 +14,17 @@ export default function WordDetails({item,speak,enabled=true,compact=false}){
  const primary=phonetics.find(p=>p.text&&p.audio)||phonetics.find(p=>p.text)||phonetics[0];
  useEffect(()=>()=>{audio.current?.pause();},[item.id]);
  function hear(){setAudioError('');speak?.(item.text);}
- const definitions=senses.length?senses:item.meaning?[{definition:item.meaning,example:item.example,part:''}]:[];
+ const preferred=item.meaning?[{definition:item.meaning,example:item.example,part:''}]:[];
+ const definitions=[...preferred,...senses].filter((s,i,all)=>all.findIndex(q=>q.definition.trim().toLowerCase()===s.definition.trim().toLowerCase())===i);
+ const [expanded,setExpanded]=useState(false);
  return <div className={'word-details'+(compact?' is-compact':'')}>
   <div className="word-pronunciations" aria-label="Word pronunciation">
    {phonetics.filter(p=>p.text).slice(0,compact?1:3).map((p,i)=><div key={p.text+'-'+i}><strong>{p.text}</strong>{p.accent&&<small>{p.accent}</small>}<button type="button" className="btn btn-outline btn-sm" onClick={()=>hear(p)} aria-label={'Hear pronunciation '+(i+1)+' of '+item.text}><Volume2 size={15}/> Google voice</button>{p.license&&<a href={p.license} target="_blank" rel="noopener noreferrer" className="word-audio-license">Audio license</a>}</div>)}
    {!phonetics.some(p=>p.text)&&<div><span>{details.loading?'Loading pronunciation…':'Written pronunciation unavailable'}</span><button type="button" className="btn btn-outline btn-sm" onClick={()=>hear(primary)}><Volume2 size={15}/> Google voice</button></div>}
    {audioError&&<small role="status">{audioError}</small>}
   </div>
-  {definitions.length>0?<div className="word-senses">{definitions.slice(0,compact?1:3).map((sense,i)=><div key={i}>{sense.part&&<span className="word-part">{sense.part}</span>}<p>{sense.definition}</p>{sense.example&&<p className="word-example">“{sense.example}”</p>}</div>)}</div>:details.loading?<p role="status">Loading meaning and examples…</p>:<p>{details.error?'Dictionary lookup unavailable.':'No dictionary definition returned for this word.'}</p>}
+  {definitions.length>0?<div className="word-senses">{definitions.slice(0,compact||!expanded?1:definitions.length).map((sense,i)=><div key={i}>{sense.part&&<span className="word-part">{sense.part}</span>}<p>{sense.definition}</p>{sense.example&&<p className="word-example">“{sense.example}”</p>}</div>)}</div>:details.loading?<p role="status">Loading meaning and examples…</p>:<p>{details.error?'Dictionary lookup unavailable.':'No dictionary definition returned for this word.'}</p>}
+  {!compact&&definitions.length>1&&<button type="button" className="btn btn-ghost btn-xs" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'Show primary meaning':'Show additional meanings ('+(definitions.length-1)+')'}</button>}
   {!compact&&phonetics.some(p=>!p.audio)&&<p className="word-voice-note">The selected Google voice may differ from the written pronunciation or accent.</p>}
   {!compact&&locallyComplete&&!requestLive&&<button type="button" className="btn btn-outline btn-xs" onClick={()=>setRequestLive(true)}>Find additional dictionary meanings</button>}
   {details.error&&<button type="button" className="btn btn-outline btn-xs" onClick={details.retry}>Retry dictionary</button>}
