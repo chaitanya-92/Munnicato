@@ -34,3 +34,13 @@
 @media(min-width:1000px) and (max-width:1199px){
  .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-toolbar{flex-wrap:wrap}
 }
+
+/* Keep word navigation available without making the learner scroll to page controls. */
+.vocab-word-list-shell{display:flex;flex-direction:column;gap:5px;overflow:visible}
+.vocab-word-rows{display:grid;align-content:start;gap:3px;min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain}
+.vocab-word-rows>button{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 9px;border-radius:8px;border:1px solid transparent;font-size:13px;min-height:34px;cursor:pointer}
+.vocab-word-rows>button strong{flex:1;font-weight:550;overflow-wrap:anywhere}
+.vocab-word-list-shell>.vocab-pagination{flex:none;border-top:1px solid var(--muni-border);padding-top:5px}
+.workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-list-shell{overflow:visible}
+.workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-rows{flex:1 1 0;min-height:0}
+@media(max-width:999px),(max-height:579px){.vocab-word-rows{max-height:240px;flex:1 1 auto!important}.vocab-word-list-shell{max-height:none}}
