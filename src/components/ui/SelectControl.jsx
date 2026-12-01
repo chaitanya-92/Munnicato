@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { LayoutGroup, motion } from 'motion/react';
-import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
+import { SlidingIndicator, MovingHoverSurface, useMovingHoverTarget } from '../motion/PremiumMotion.jsx';
 import { Check, ChevronDown } from 'lucide-react';
 import useAnchoredPopover from '../../hooks/useAnchoredPopover.js';
 import '../../styles/shared-controls.css';
@@ -12,6 +12,7 @@ export default function SelectControl({ label, value, options = [], onChange, di
   const isSelected = option => multiple ? values.includes(option.value) : option.value === value;
   const selected = options.findIndex(isSelected);
   const [active, setActive] = useState(-1);
+  const hoverTarget=useMovingHoverTarget(popupRef,JSON.stringify([open,active,value,options.map(o=>o.value)]));
   const search = useRef({ text: '', time: 0 });
   const enabled = options.map((o,i) => o.disabled ? -1 : i).filter(i => i >= 0);
   const listId = id + '-options';
@@ -25,7 +26,7 @@ export default function SelectControl({ label, value, options = [], onChange, di
   }
   useEffect(() => {
     if (!open || active < 0) return;
-    const list = popupRef.current, row = list?.children[active];
+    const list = popupRef.current, row = list?.querySelector('[data-option-index="'+active+'"]');
     if (row && (row.offsetTop < list.scrollTop || row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight)) {
       list.scrollTop = row.offsetTop < list.scrollTop ? row.offsetTop : row.offsetTop + row.offsetHeight - list.clientHeight;
     }
@@ -53,7 +54,8 @@ export default function SelectControl({ label, value, options = [], onChange, di
       <span>{multiple ? (values.length ? options.filter(isSelected).map(o=>o.label).join(', ') : placeholder) : (options[selected]?.label ?? placeholder)}</span><ChevronDown size={15} aria-hidden="true" className={open?'is-open':''}/>
     </button>
     {open && placement && createPortal(<LayoutGroup id={id+'-option-motion'}><motion.div layoutRoot layoutScroll ref={popupRef} id={listId} role="listbox" aria-multiselectable={multiple||undefined} aria-label={label} data-theme={theme} data-muni-popover-owner={id} className="muni-popover muni-select-list" onPointerLeave={e=>{if(e.pointerType!=='touch')setActive(selected)}} style={placement}>
-      {options.map((option,i)=><div key={String(option.value)} id={listId+'-'+i} role="option" aria-selected={isSelected(option)} aria-disabled={option.disabled || undefined} data-active={i===active} className={"muni-popover-option"+(multiple?" muni-multi-option":"")+(multiple&&isSelected(option)?" is-multi-selected":"")} onPointerDown={e=>{if(e.pointerType!=='touch')e.preventDefault();}} onPointerEnter={e=>{if(e.pointerType!=='touch'&&!option.disabled)setActive(i);}} onClick={()=>choose(i)}><SlidingIndicator active={!multiple&&i===selected} hovered={i===active && !option.disabled && !isSelected(option)} rounded={false} radius={7}/><span className="muni-option-content"><span>{option.label}</span>{isSelected(option)&&<Check size={15} aria-hidden="true"/>}</span></div>)}
+      {options.map((option,i)=><div key={String(option.value)} id={listId+'-'+i} role="option" aria-selected={isSelected(option)} aria-disabled={option.disabled || undefined} data-option-index={i} data-active={i===active} data-motion-hover={i===active&&!option.disabled&&!isSelected(option)} className={"muni-popover-option"+(multiple?" muni-multi-option":"")+(multiple&&isSelected(option)?" is-multi-selected":"")} onPointerDown={e=>{if(e.pointerType!=='touch')e.preventDefault();}} onPointerEnter={e=>{if(e.pointerType!=='touch'&&!option.disabled)setActive(i);}} onClick={()=>choose(i)}><SlidingIndicator active={!multiple&&i===selected} hovered={false} rounded={false} radius={7}/><span className="muni-option-content"><span>{option.label}</span>{isSelected(option)&&<Check size={15} aria-hidden="true"/>}</span></div>)}
+      <MovingHoverSurface target={hoverTarget} className="muni-dropdown-moving-hover"/>
     </motion.div></LayoutGroup>,portalHost)}
   </div>;
 }
