@@ -6,3 +6,31 @@
 .word-audio-license,.word-voice-note{font-size:10px;line-height:1.5;color:var(--color-base-content)}.word-audio-license{text-decoration:underline}.word-details .word-voice-note{font-size:11px}
 
 .combination-library{display:grid;gap:12px;padding:14px;background:var(--color-base-100);border:1px solid var(--color-base-300);border-radius:12px;min-width:0}.combination-library h2{font-size:18px;font-weight:650}.combination-library>div>p,.combination-card p{font-size:13px;line-height:1.6}.combination-tools{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:8px}.combination-card{display:grid;gap:8px;padding:12px;border:1px solid var(--color-base-300);border-radius:10px;min-width:0}.combination-card-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.combination-card-heading h3{font-size:18px;font-weight:650;overflow-wrap:anywhere}.combination-card small{font-size:11px;color:var(--color-primary)}.combination-example{display:grid;gap:5px;background:var(--color-base-200);border-radius:8px;padding:10px}.combination-card>.btn,.combination-example>.btn{justify-self:start}@media(max-width:700px){.combination-tools{grid-template-columns:1fr}.combination-library{padding:10px}.combination-card{padding:10px}}
+
+/* Give the learning surface the largest share of the viewport. */
+.vocab-detail-content{display:grid;gap:10px;min-width:0}
+.vocab-clear-progress a{color:var(--muni-accent);text-decoration:underline;text-underline-offset:2px}
+@media(min-width:1000px) and (min-height:580px){
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.vocab-learning-workspace{gap:7px;padding-block:2px 0}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-heading{margin:0;padding:0}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-progress{padding:6px 10px;gap:5px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-progress progress{height:5px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-toolbar{display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-toolbar>*:last-child:not(:first-child){flex:1 1 180px;min-width:130px;max-width:320px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-tabs{gap:5px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-tabs .btn{min-height:32px;height:auto;padding-block:5px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-grid{flex:1 1 0;min-height:220px;grid-template-columns:minmax(160px,220px) minmax(0,1fr)}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-list{align-content:start;gap:3px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-list>button{min-height:34px;padding:6px 9px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-detail{display:flex;flex-direction:column;gap:7px;overflow:visible;min-height:0}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-detail-content{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start;padding-right:3px;gap:7px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-title h2{font-size:28px;line-height:1.2}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-detail-block{padding:9px 11px;gap:6px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-detail-footer{flex:0 0 auto;border-top:1px solid var(--muni-border);padding-top:8px;background:var(--muni-surface)}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-detail-footer .btn{min-height:34px}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace>.vocab-clear-source{font-size:10px;line-height:1.35;margin:0}
+ .workspace-shell[data-theme] #home .vocab-learning-workspace>.vocab-clear-source a{font-size:inherit}
+}
+@media(min-width:1000px) and (max-width:1199px){
+ .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-clear-toolbar{flex-wrap:wrap}
+}
