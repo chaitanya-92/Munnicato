@@ -31,3 +31,20 @@
 }
 @media(max-width:999px),(max-height:579px){.lesson-browser-rows{max-height:240px}.lesson-browser-body{overflow:visible}.workspace-shell #home .toolkit-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.lesson-browser{grid-template-columns:minmax(0,1fr)}.lesson-browser-detail{order:-1}.workspace-shell #home .toolkit-filters{grid-template-columns:minmax(0,1fr)}}
+
+.workspace-shell #home .grammar-compact-library{border:0;background:transparent;padding:0;gap:8px}
+.workspace-shell #home .grammar-compact-library .grammar-pair>div{padding:8px 10px}
+.workspace-shell #home .grammar-compact-library .grammar-mistake h2{font-size:18px;font-weight:600}
+.workspace-shell #home .grammar-compact-library .grammar-muted{margin:0}
+@media(min-width:1000px) and (min-height:580px){
+ .workspace-shell[data-theme] #home:has(>.workspace-page-frame>.grammar-browser-page)>.workspace-page-frame{flex:1 1 0;min-height:0}
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.grammar-browser-page{display:flex;flex-direction:column;flex:1 1 0;min-height:0;width:100%;gap:8px}
+ .workspace-shell[data-theme] #home .grammar-browser-page>.grammar-compact-library{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+ .grammar-compact-library>*{flex-shrink:0}
+ .grammar-compact-library>.lesson-browser{flex:1 1 0;min-height:200px}
+}
+/* Compact common interactive cards, without changing media or navigation sizes. */
+.workspace-shell #home :is(.grammar-card,.grammar-explanation,.everyday-group,.coaching-resource-section){gap:9px}
+.workspace-shell #home :is(.grammar-rule,.grammar-correct,.everyday-tense-grid>article){padding:9px 11px}
+.workspace-shell #home .grammar-option{min-height:40px;padding:8px 10px;line-height:1.4}
+.workspace-shell #home .everyday-tense-grid{gap:8px}
