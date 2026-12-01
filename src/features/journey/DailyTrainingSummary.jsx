@@ -1,6 +1,6 @@
 import React from 'react';
 import {Panel} from '../../components/ui/Panel.jsx';
-import {WorkspaceProgress} from '../../components/motion/PremiumMotion.jsx';
+import {WorkspaceCount} from '../../components/workspace/WorkspaceLayout.jsx';
 import {CYCLE_DAYS} from '../../config/learningJourney.js';
 
 /** Daily view: only today's context and completion. Full history stays in My Learning Journey. */
