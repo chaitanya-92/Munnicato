@@ -126,7 +126,7 @@ export default function StudioView({
       className="studio-workspace studio-premium studio-clear-flow muni-recording-studio w-full" data-phase={phase}
       aria-labelledby="studio-page-title"
     >
-      <StudioHeader id="studio-page-title" title="Video Studio" duration={duration} description={inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}/>
+      <StudioHeader id="studio-page-title" title="Video Recorder" duration={duration} description={inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}/>
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -152,7 +152,7 @@ export default function StudioView({
                 (isLive ? ' is-recording' : '') +
                 (!hasCamera && !inReview && phase !== 'processing' ? ' is-camera-off' : '')
               }
-              aria-label="Video Studio preview"
+              aria-label="Video Recorder preview"
             >
               {inReview && exportKind === 'audio' && audioUrl ? (
                 <div className="studio-preview-message studio-audio-review">
