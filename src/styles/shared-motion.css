@@ -143,3 +143,20 @@
 .workspace-shell .muni-scroll-selection-row:disabled{cursor:not-allowed}
 .workspace-shell .muni-scroll-selection-row[data-selected=true]{color:var(--muni-accent)}
 @media(prefers-reduced-motion:reduce){.muni-scroll-selection-row,.muni-list-moving-hover,.muni-list-moving-selection{transition:none!important}}
+
+/* One travelling hover layer per control, including portal-hosted menus. */
+.muni-moving-tab-group{position:relative;isolation:isolate}
+.muni-moving-tab-group>.muni-tab-moving-hover,
+.muni-popover>.muni-dropdown-moving-hover{inset:auto;top:0;left:0;z-index:0;box-sizing:border-box;pointer-events:none;background:var(--muni-hover-surface);border-color:var(--muni-hover-border);box-shadow:none}
+.muni-moving-tab-group>.motion-pill-item,.muni-popover>.muni-popover-option{position:relative;z-index:1}
+.muni-moving-tab-group>.motion-pill-item>.motion-pill-active{inset:0;box-shadow:none}
+.muni-popover>.muni-popover-option .muni-option-content{position:relative;z-index:2}
+.muni-popover:has(.is-danger[data-motion-hover=true])>.muni-dropdown-moving-hover{background:color-mix(in srgb,var(--color-error) 9%,transparent);border-color:color-mix(in srgb,var(--color-error) 18%,transparent)}
+/* Lightweight tabs on white workspaces: no competing static button backgrounds. */
+.workspace-shell .muni-workspace-tabs{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:5px;min-width:0;max-width:100%;width:fit-content;padding:0}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item{font:inherit;font-size:12px;font-weight:550;min-height:34px;padding:6px 11px;line-height:1.35;border:1px solid var(--muni-border);border-radius:8px;background:transparent;color:var(--muni-text);box-shadow:none;transition:color .14s,border-color .14s;flex:none}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item:is(:hover,.is-current,[aria-pressed=true]){background:transparent;border-color:transparent;box-shadow:none}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item.is-current{color:var(--muni-accent)}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item>.motion-pill-active{background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border);border-radius:7px!important}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item>.motion-pill-content{white-space:normal;text-align:center}
+@media(prefers-reduced-motion:reduce){.muni-workspace-tabs>.motion-pill-item{transition:none!important}}
