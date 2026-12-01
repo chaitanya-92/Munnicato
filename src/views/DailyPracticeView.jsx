@@ -71,7 +71,7 @@ export default function DailyPracticeView({connected,records=[],loadingRecords,l
  <LearningList kind={kind} items={items} progress={progress[kind]} mark={mark} saving={!ready} onPractice={onPractice}/>
  {!items.length&&<p role="status">No matching items.</p>}
  {tab==='library'&&<footer className="daily-pagination"><button className="btn btn-outline btn-sm" disabled={index===0} onClick={()=>setPage(index-1)}><ChevronLeft size={15}/> Previous</button><span>Page {index+1} of {Math.max(1,Math.ceil(matches.length/20))}</span><button className="btn btn-outline btn-sm" disabled={(index+1)*20>=matches.length} onClick={()=>setPage(index+1)}>Next<ChevronRight size={15}/></button></footer>}
- <p className="daily-attribution">Vocabulary: <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noopener noreferrer">New General Service List</a>, Browne, Culligan &amp; Phillips, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> (adapted headword list). Questions and phrase examples are original practice material, informed by everyday conversation and discourse-marker teaching; not a measured frequency ranking.</p>
+ 
  </section>
  {edit&&<GoalsDialog goals={goals} saving={saving} onClose={()=>setEdit(false)} onSave={plan.saveGoals}/>}
  </section>;
