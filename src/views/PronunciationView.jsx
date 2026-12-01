@@ -16,6 +16,7 @@ import usePracticeCapture from '../features/pronunciation/usePracticeCapture.js'
 import useSampleVoice from '../features/pronunciation/useSampleVoice.js';
 import usePronunciationProgress from '../features/pronunciation/usePronunciationProgress.js';
 import PageHint from '../components/ui/PageHint.jsx';
+import TemporaryNotice from '../components/ui/TemporaryNotice.jsx';
 function PronunciationWorkspace({userId,connected,onPracticeMedia,routeSelection,onRouteChange}){
  const [selected,setSelected]=useState(SOUND_LESSONS[0].id);
  const [localTab,setTab]=useState('learn');
@@ -29,7 +30,7 @@ function PronunciationWorkspace({userId,connected,onPracticeMedia,routeSelection
  function changeTab(next){if(next===tab)return;voice.stop();if(next!=='mirror')capture.stop();if(onRouteChange)onRouteChange(pronunciationRoute('sounds',next));else setTab(next);}
  function select(id){voice.stop();capture.stop();setSelected(id);changeTab('learn');if(window.innerWidth<1000)setLibraryOpen(false);}
  return <section className="pron-studio pron-clear mt-5" aria-label="Pronunciation Studio">
-  <WorkspacePageHeader className="pron-header" title={workspace==='training'?'Speech Training Lab':'Pronunciation Studio'} description={workspace==='training'?'Build clarity, rhythm and articulation through guided speech drills.':'Speak clearly with guided mouth movements and comfortable vocal projection.'} actions={workspace==='sounds'?<WorkspaceCount label="sounds practiced" value={completed.length+" / "+SOUND_LESSONS.length}/>:null}/>
+  <WorkspacePageHeader className="pron-header" title={workspace==='training'?'Speech Training Lab':'Pronunciation Studio'} description={workspace==='training'?'Build clarity, rhythm and articulation through guided speech drills.':'Speak clearly with guided mouth movements and comfortable vocal projection.'} actions={<>{workspace==='sounds'&&<WorkspaceCount label="sounds practiced" value={completed.length+" / "+SOUND_LESSONS.length}/>}<TemporaryNotice id="pronunciation-safety" title="Practice note">Speak at a comfortable volume; never force your voice. Exercises are not a diagnostic or verified pronunciation score.</TemporaryNotice></>}/>
   <AnimatedSegmentedControl ariaLabel="Pronunciation training area" value={workspace} onChange={next=>{voice.stop();capture.stop();if(onRouteChange)onRouteChange(pronunciationRoute(next));else setWorkspace(next);}} items={[{value:'sounds',label:'Sound Academy',icon:BookOpen},{value:'training',label:'Speech Training Lab',icon:AudioLines}]}/>
   {workspace==='sounds'?<><PageHint id="pronunciation" title="How to use Pronunciation Studio" steps={['Choose a sound and listen to its examples','Copy the mouth position and repeat the practice sentence','Complete the five-minute mouth gym; use the mirror if helpful']}/>
   <div className="pron-clear-grid">
@@ -42,7 +43,6 @@ function PronunciationWorkspace({userId,connected,onPracticeMedia,routeSelection
    </div>
   </div>
   </>:<Suspense fallback={<ProductLoader variant="inline" label="Preparing speech training"/>}><SpeechTraining routeSelection={routeSelection} onRouteChange={onRouteChange} connected={connected} onPracticeMedia={onPracticeMedia}/></Suspense>}
-  <p className="pron-sources">Speak at a comfortable volume; never force your voice. Exercises are not a diagnostic or verified pronunciation score.</p>
  </section>;
 }
 export default function PronunciationView(props){return <PronunciationWorkspace key={props.userId} {...props}/>;}
