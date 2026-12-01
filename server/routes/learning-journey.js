@@ -1,5 +1,6 @@
 import {TRAINING_VERSION,publicTraining,trainingUnit,grammarLesson,grammarOptions} from '../../src/config/dailyTraining.js';
 import {database} from '../firestore.js';
+import {compiledDailyWords} from '../daily-lesson-vocabulary.js';
 import {LEARNING_CATALOG,findContent} from '../learning-catalog.js';
 import {COMMUNICATION_DRILLS,LISTENING_LESSONS} from '../../src/data/communicationCurriculum.js';
 import {buildTrainingDay,tasksForDay,preparationComplete,normalizeProfile,placementItems,placementResult,readyToAdvance,isVideoWithTranscript,FOCUS,publicQuestion,TASKS} from '../../src/config/learningJourney.js';
@@ -26,7 +27,7 @@ function profileOutput(profile){return profile?{level:profile.level,communicatio
 function publicDay(day){
  if(!day)return null;
  const a=day.assignments,grammar=findContent('grammar',a.grammar),listening=findContent('listening',a.listening);
- return {...day,...(day.curriculumVersion===TRAINING_VERSION?{training:publicTraining(day)}:{}),lessons:{
+ return {...day,...(day.curriculumVersion===TRAINING_VERSION?{training:publicTraining(day,compiledDailyWords())}:{}),lessons:{
   word:findContent('word',a.word),revisionWord:a.revisionWord?findContent('word',a.revisionWord):null,
   revisionWords:(a.revisionWords||(a.revisionWord?[a.revisionWord]:[])).map(id=>findContent('word',id)).filter(Boolean),
   grammar:grammar?{id:grammar.id,category:grammar.category,options:grammar.correctIndex===0?[grammar.correct,grammar.incorrect]:[grammar.incorrect,grammar.correct]}:null,

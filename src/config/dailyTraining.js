@@ -46,10 +46,10 @@ export const grammarLesson=id=>SPOKEN_GRAMMAR.find(x=>x.id===id);
 const replies={career:'Finding my first customers was difficult, but a friend introduced me to someone who needed my service.',learning:'I practise for ten minutes before breakfast. Having a small daily target helps.',change:'I was surprised by how friendly my new neighbors were, even though I knew nobody at first.',project:'The most urgent issue is that customers have to wait too long for a response.',challenge:'I rehearsed with a friend and noticed I felt better once I knew my opening.',opinion:'A recent project was delayed because people were not sharing updates with each other.'};
 export const questionScenario=id=>{const q=QUESTION_SCENARIOS.find(x=>x.id===id);return q?{...q,reply:replies[id]}:null;};
 export function grammarOptions(lesson,dayNumber){return dayNumber%2?[lesson.incorrect,lesson.correct]:[lesson.correct,lesson.incorrect];}
-export function publicTraining(day){
+export function publicTraining(day,dictionaryWords=[]){
  const u=trainingUnit(day.assignments.unit),g=grammarLesson(day.assignments.spokenGrammar),q=questionScenario(day.assignments.questionScenario);
  const {correct,...passage}=u;
- return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number),grammar:{...g,options:grammarOptions(g,day.number)},question:q};
+ return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number,dictionaryWords),grammar:{...g,options:grammarOptions(g,day.number)},question:q};
 }
 export function trainingAssignment(band,number,previous){
  const units=TRAINING_UNITS.filter(x=>x.band===band);

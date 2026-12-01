@@ -114,8 +114,12 @@ const when=[
  'When ending a meeting or conversation that requires an action.'
 ];
 const questions=QUESTION_SKILLS.map((q,i)=>({...q,id:'question-type-'+i,when:when[i]}));
-export function dailyLessonSet(band,day){
- const words=rotate(wordBank.filter(x=>x.band===band),day);
+export function dailyLessonSet(band,day,dictionaryWords=[]){
+ // The editorial bank comes first; use complete dictionary lessons afterwards.
+ // Keep curated examples when a dictionary headword overlaps.
+ const seen=new Set(wordBank.map(w=>normalize(w.word)));
+ const extended=dedupe([...wordBank,...dictionaryWords.filter(w=>!seen.has(normalize(w.word))&&w.meaning&&w.example&&w.ipa)],w=>w.band+':'+normalize(w.word));
+ const words=rotate(extended.filter(x=>x.band===band),day);
  const expressions=rotate(phraseBank.filter(x=>phraseBand(x)===band),day);
  const questionTypes=Array.from({length:10},(_,i)=>questions[((day-1)*5+i)%questions.length]);
  return {words,expressions,questionTypes};
