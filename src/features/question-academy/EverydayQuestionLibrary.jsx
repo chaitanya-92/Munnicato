@@ -16,10 +16,12 @@ export default function EverydayQuestionLibrary({onPractice,tenseOnly=false}) {
   const practice=(text,label)=>onPractice({mode:'impromptu',label,prompt:'Say this question aloud, then answer it naturally: '+text});
   return <div className="everyday-library">
     <header className="everyday-library-header"><div><h2>{tenseOnly?'Question formation using different tenses':'Commonly asked English questions'}</h2><p>{tenseOnly?'Compare how the same idea changes across tenses.':'Read the questions directly, say them aloud and use them in real conversations.'}</p></div><div className="everyday-library-tools"><SearchField className="input input-bordered" label="Search everyday questions" placeholder="Find a question…" value={query} onChange={setQuery} clearLabel="Clear question search"/>{!tenseOnly&&<SelectControl label="Question category" value={group} options={GROUP_OPTIONS} onChange={setGroup}/>}</div></header>
+    <div className="everyday-library-content">
     {!tenseOnly&&groups.filter(g=>g.id==='essential').map(g=><EverydayQuestionGroup key={g.id} group={g} practice={practice}/>)}
     {(tenseOnly||group==='all')&&tenses.length>0&&<section className="everyday-group everyday-tense"><div className="everyday-group-title"><h3>Question formation using different tenses</h3><p>Notice the auxiliary verb, subject and main verb in each pattern.</p></div><div className="everyday-tense-grid">{tenses.map(t=><article key={t.name}><span className="premium-kicker">{t.name}</span><h4>{t.example}</h4><p>{t.usage}</p><code>{t.pattern}</code><p className="everyday-extra">{t.more}</p><button type="button" className="btn btn-ghost btn-xs" onClick={()=>practice(t.example,t.name)} aria-label={'Practise: '+t.example}><Mic2 size={14}/> Practise <ArrowRight size={13}/></button></article>)}</div></section>}
     {!tenseOnly&&groups.filter(g=>g.id!=='essential').map(g=><EverydayQuestionGroup key={g.id} group={g} practice={practice}/>)}
     {!groups.length&&(!tenses.length||group!=='all')&&!tenseOnly&&<p role="status" className="everyday-empty">No questions match your search.</p>}
     {tenseOnly&&!tenses.length&&<p role="status" className="everyday-empty">No tense examples match your search.</p>}
+    </div>
   </div>;
 }
