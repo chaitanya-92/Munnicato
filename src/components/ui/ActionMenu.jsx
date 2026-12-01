@@ -8,7 +8,7 @@ import '../../styles/shared-controls.css';
 export default function ActionMenu({label, menuLabel=label, items, trigger, header, className='', triggerClassName='btn btn-ghost btn-square btn-sm', resetKey, minWidth=180, semanticMenu=false}) {
   const {id,open,show,close,triggerRef,popupRef,placement,theme,portalHost}=useAnchoredPopover({align:'end',minWidth,maxHeight:320});
   const [highlight,setHighlight]=useState(null);
-  const hoverTarget=useMovingHoverTarget(popupRef,JSON.stringify([open,highlight,items.map(item=>item.label)]));
+  const hoverTarget=useMovingHoverTarget(popupRef,JSON.stringify([open,Boolean(placement),highlight,items.map(item=>item.label)]));
   useEffect(()=>{if(!open)setHighlight(null);},[open]);
   useEffect(()=>{close();},[resetKey,close]);
   useEffect(()=>{if(open&&placement)popupRef.current?.querySelector('[data-menu-action]:not(:disabled)')?.focus({preventScroll:true});},[open,Boolean(placement)]);
