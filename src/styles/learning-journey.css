@@ -72,3 +72,5 @@
  .workspace-shell[data-theme] #home:has(.journey-page--daily>.journey-panel){overflow-y:auto!important}
 }
 @media(max-width:850px){.journey-page--daily .journey-layout{grid-template-columns:minmax(0,1fr)}.daily-lesson-row-title{gap:5px}}
+
+.daily-real-life{background:var(--muni-surface-secondary);border-radius:6px;padding:6px 8px;display:grid;gap:3px;min-width:0}.daily-real-life>.journey-meta{font-size:11px;color:var(--muni-accent);font-weight:600}.daily-real-life .btn{justify-self:start;min-height:28px;height:auto;padding:4px 8px;font-size:11px}

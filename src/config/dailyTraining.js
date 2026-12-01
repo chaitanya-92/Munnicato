@@ -1,3 +1,4 @@
+import {GRAMMAR_USAGE} from './realLifeLessons.js';
 import {dailyLessonSet} from './dailyLessonLibrary.js';
 // Versioned training plan. Original editorial examples; no externally generated scores.
 export const TRAINING_VERSION=2;
@@ -22,6 +23,12 @@ export const SPOKEN_GRAMMAR=[
 ];
 const scenario=(id,model,purpose,statement,followup,role)=>({id,model,purpose,statement,followup,role});
 export const QUESTION_SCENARIOS=[
+ scenario('travel','Excuse me, which platform does the train leave from?','Ask for specific travel information.','The train has been moved to a different platform.','How much time do I have to get there?','Ask a station employee about your train.'),
+ scenario('family','How have things been at home lately?','Show genuine interest and make space for a personal update.','Grandma has been learning how to use video calls.','What has she enjoyed most about learning?','Catch up with a relative you have not spoken to recently.'),
+ scenario('friend','How did you feel about your first performance?','Invite reflection and show empathy.','I forgot a line but managed to finish my song.','What helped you recover in the moment?','Talk to a friend after their music performance.'),
+ scenario('shopping','Could you tell me how the return policy works?','Clarify important details before buying.','You can return an unused item within seven days.','Do I need to bring the original receipt?','Ask a shop assistant about returning a jacket.'),
+ scenario('social','What do you enjoy doing on weekends?','Start a relaxed conversation around shared interests.','I usually go cycling with my friends.','Where do you usually go cycling?','Meet someone at a community event.'),
+ scenario('college','What helped you prepare for the exam?','Learn from another person’s experience.','I studied with a friend and used past papers.','Which part of that routine helped you most?','Talk to a classmate after an exam.'),
  scenario('career','What inspired you to make that decision?','Explore motivation without judgment.','I left my job to start a small business.','What has been the most challenging part so far?','Meet a new colleague and ask about their experience.'),
  scenario('learning','Could you tell me more about that?','Invite elaboration using a polite modal.','I have been learning a new language for six months.','What has helped you stay consistent?','Talk to someone learning a new skill.'),
  scenario('change','How did that experience change your perspective?','Ask about reflection and growth.','I moved to a new city last year.','What surprised you most when you arrived?','Get to know a new neighbor.'),
@@ -43,13 +50,13 @@ export const TRAINING_UNITS=[
 ];
 export const trainingUnit=id=>TRAINING_UNITS.find(x=>x.id===id);
 export const grammarLesson=id=>SPOKEN_GRAMMAR.find(x=>x.id===id);
-const replies={career:'Finding my first customers was difficult, but a friend introduced me to someone who needed my service.',learning:'I practise for ten minutes before breakfast. Having a small daily target helps.',change:'I was surprised by how friendly my new neighbors were, even though I knew nobody at first.',project:'The most urgent issue is that customers have to wait too long for a response.',challenge:'I rehearsed with a friend and noticed I felt better once I knew my opening.',opinion:'A recent project was delayed because people were not sharing updates with each other.'};
+const replies={travel:'You have about fifteen minutes. Follow the signs to platform four.',family:'She loves seeing the grandchildren, especially when they show her their drawings.',friend:'I took a short pause and remembered the next line.',shopping:'Yes, please bring your receipt and the original tags.',social:'We often cycle along the river early on Sundays.',college:'Explaining answers to my friend helped me remember them.',career:'Finding my first customers was difficult, but a friend introduced me to someone who needed my service.',learning:'I practise for ten minutes before breakfast. Having a small daily target helps.',change:'I was surprised by how friendly my new neighbors were, even though I knew nobody at first.',project:'The most urgent issue is that customers have to wait too long for a response.',challenge:'I rehearsed with a friend and noticed I felt better once I knew my opening.',opinion:'A recent project was delayed because people were not sharing updates with each other.'};
 export const questionScenario=id=>{const q=QUESTION_SCENARIOS.find(x=>x.id===id);return q?{...q,reply:replies[id]}:null;};
 export function grammarOptions(lesson,dayNumber){return dayNumber%2?[lesson.incorrect,lesson.correct]:[lesson.correct,lesson.incorrect];}
 export function publicTraining(day,dictionaryWords=[]){
  const u=trainingUnit(day.assignments.unit),g=grammarLesson(day.assignments.spokenGrammar),q=questionScenario(day.assignments.questionScenario);
  const {correct,...passage}=u;
- return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number,dictionaryWords),grammar:{...g,options:grammarOptions(g,day.number)},question:q};
+ return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number,dictionaryWords),grammar:{...g,usage:GRAMMAR_USAGE[g.id],options:grammarOptions(g,day.number)},question:q};
 }
 export function trainingAssignment(band,number,previous){
  const units=TRAINING_UNITS.filter(x=>x.band===band);

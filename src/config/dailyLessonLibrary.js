@@ -1,6 +1,5 @@
 import {JOURNEY_WORDS} from '../data/communicationCurriculum.js';
-import {CONVERSATION_EXPRESSIONS} from '../data/conversationToolkit.js';
-import {QUESTION_SKILLS} from './dailyLearning.js';
+import {LIFE_EXPRESSIONS,LIFE_QUESTIONS,WORD_USAGE} from './realLifeLessons.js';
 // Original editorial examples; proficiency bands are provisional, not certified CEFR ratings.
 const rows=(band,text)=>text.trim().split('\n').map(line=>{const [word,ipa,meaning,example]=line.split('|');return {word,ipa,meaning,example,band};});
 const extra=[
@@ -97,30 +96,13 @@ const dedupe=(items,key)=>[...new Map(items.map(x=>[key(x),x])).values()];
 const normalize=text=>text.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
 const rotate=(items,day,count=10)=>Array.from({length:Math.min(count,items.length)},(_,i)=>items[((day-1)*count+i)%items.length]);
 const wordBank=dedupe([...extra,...JOURNEY_WORDS.map(w=>({...w,ipa:ipa[w.word]}))],w=>w.band+':'+normalize(w.word));
-const phraseBand=x=>['Idioms','Professional phrases','Storytelling phrases'].includes(x.section)?2:x.section==='Quick responses'&&x.text.length<=25||x.section==='Sentence starters'&&x.id.startsWith('p-')?0:1;
-const phraseBank=dedupe(CONVERSATION_EXPRESSIONS.filter(x=>x.text&&x.meaning&&x.example&&x.context),x=>normalize(x.text));
-const when=[
- 'When an instruction, deadline or unfamiliar term is unclear.',
- 'When meeting someone, learning their opinion or exploring a decision.',
- 'When a person mentions a detail you want to understand better.',
- 'When a recommendation or conclusion needs supporting reasons.',
- 'Before committing to a plan with time, budget or other limitations.',
- 'When a decision seems premature or several solutions are possible.',
- 'When competing goals need to be ranked.',
- 'When a plan depends on beliefs that have not been checked.',
- 'After a presentation, interview or completed task; ask for one actionable change.',
- 'After hearing instructions or a complex explanation; confirm your summary.',
- 'When a discussion has overlooked a viewpoint or someone has not contributed.',
- 'When ending a meeting or conversation that requires an action.'
-];
-const questions=QUESTION_SKILLS.map((q,i)=>({...q,id:'question-type-'+i,when:when[i]}));
 export function dailyLessonSet(band,day,dictionaryWords=[]){
  // The editorial bank comes first; use complete dictionary lessons afterwards.
  // Keep curated examples when a dictionary headword overlaps.
  const seen=new Set(wordBank.map(w=>normalize(w.word)));
  const extended=dedupe([...wordBank,...dictionaryWords.filter(w=>!seen.has(normalize(w.word))&&w.meaning&&w.example&&w.ipa)],w=>w.band+':'+normalize(w.word));
- const words=rotate(extended.filter(x=>x.band===band),day);
- const expressions=rotate(phraseBank.filter(x=>phraseBand(x)===band),day);
- const questionTypes=Array.from({length:10},(_,i)=>questions[((day-1)*5+i)%questions.length]);
+ const words=rotate(extended.filter(x=>x.band===band),day).map(w=>({...w,...(WORD_USAGE[w.word]||{situation:'Dictionary usage'})}));
+ const expressions=rotate(LIFE_EXPRESSIONS.filter(x=>x.band===band),day);
+ const questionTypes=rotate(LIFE_QUESTIONS,day);
  return {words,expressions,questionTypes};
 }

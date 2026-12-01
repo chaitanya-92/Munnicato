@@ -20,11 +20,11 @@ function WordPractice({day,kind,save,saving,navigate}){
  const list=isWord?day.training.lessonSet?.words:day.training.lessonSet?.expressions;
  const fallback=(isWord?unit.words:unit.expressions).map(([text,meaning])=>isWord?{word:text,meaning}:{text,meaning});
  const revision=day.lessons?.revisionWords||[];
- return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>Learn ten daily items. Listen, repeat, read the example and use them in your own sentences. The comprehension passage reinforces related speaking skills.</p>
+ return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>Learn ten items from real-life situations. Listen to the word or phrase, read how it is used, then say a sentence about your own life.</p>
  <button className="btn btn-outline btn-sm" onClick={()=>setHidden(v=>!v)}>{hidden?'Reveal meanings':'Hide meanings for recall'}</button>
  <DailyLessonCards items={list||fallback} kind={kind} hidden={hidden}/>
  {isWord&&revision.length>0&&<><h3>Spaced review</h3>{revision.map(w=><div className="journey-example" key={w.id}><strong>{w.word}</strong><details><summary>Recall and check meaning</summary><p>{w.meaning}</p></details></div>)}</>}
- <Notes label={isWord?'Recall at least two meanings and write one original example sentence.':'Write two original sentences with today’s expressions after saying them aloud.'} value={reflection} onChange={setReflection}/>
+ <Notes label={isWord?'Recall at least two meanings. Write an original sentence about your own life.':'Imagine a real conversation with a friend, relative, classmate or colleague. Say and write two original sentences using today’s expressions.'} value={reflection} onChange={setReflection}/>
  <div className="journey-actions"><Submit saving={saving} disabled={entry?.done||!valid(reflection)} onClick={()=>save({reflection})}>Save practice</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate(isWord?'vocabulary':'conversation-toolkit')}>Explore library</button></div><p className="journey-meta">Written recall and spoken practice are learner-reported; not an automatic pronunciation or mastery assessment.</p></>;
 }
 function GrammarPractice({day,save,saving,navigate,records,onPractice}){
@@ -32,6 +32,7 @@ function GrammarPractice({day,save,saving,navigate,records,onPractice}){
  const [answer,setAnswer]=useState(entry?.answer??null),[sentence,setSentence]=useState(entry?.sentence||'');
  const previous=records.filter(r=>recordTime(r)<Date.parse(day.createdAt)&&r.analysis?.corrections?.length).sort((a,b)=>recordTime(b)-recordTime(a))[0];
  return <><h3>{g.title}</h3><div className="journey-example"><strong>When to use it</strong><p>{g.explanation}</p></div>
+ {g.usage&&<div className="journey-example"><strong>Real-life usage · {g.usage.situation}</strong>{g.usage.examples.map(example=><p key={example}>{example}</p>)}<ListenButton text={g.usage.examples.join(" ")}/></div>}
  <h3>Daily common mistake</h3><Options options={g.options} value={answer} onChange={setAnswer} disabled={entry?.done||saving}/>
  {entry&&<div className="journey-evidence"><p>{entry.correct?'Correct.':'Review the rule and try again.'} {entry.explanation}</p>{entry.correct&&<ListenButton text={g.correct}/>}</div>}
  <p>{g.challenge} Speak your answer before writing one new sentence.</p><Notes label="Your new sentence" value={sentence} onChange={setSentence}/>
@@ -72,7 +73,7 @@ function Questions({day,save,saving,navigate,onPractice}){
  const q=day.training.question,entry=day.progress.questions;
  const [question,setQuestion]=useState(entry?.question||''),[followup,setFollowup]=useState(entry?.followup||''),[response,setResponse]=useState(entry?.response||'');
  const [reveal,setReveal]=useState(false);
- return <><h3>Learn ten ways to ask better questions</h3><p>Study when to ask each question, then apply one technique in the conversation exercise below.</p><DailyLessonCards items={day.training.lessonSet?.questionTypes||[]} kind="questions"/><h3>Apply what you learned</h3><div className="journey-example"><strong>Reference question</strong><p>{q.model}</p><p>{q.purpose}</p><ListenButton text={q.model}/></div>
+ return <><h3>Learn ten ways to ask better questions</h3><p>Explore everyday, social, personal and professional situations. Read the sample exchange, say the question aloud and adapt it to someone you might actually meet.</p><DailyLessonCards items={day.training.lessonSet?.questionTypes||[]} kind="questions"/><h3>Apply what you learned</h3><div className="journey-example"><strong>Reference question</strong><p>{q.model}</p><p>{q.purpose}</p><ListenButton text={q.model}/></div>
  <p>Repeat the question aloud twice, with warmth and genuine curiosity. Then form a different question appropriate to the situation.</p><Notes label={q.role+' What would you ask?'} value={question} onChange={setQuestion}/>
  <div className="journey-example"><strong>Conversation partner</strong><ListenButton text={q.statement}/><p>{q.statement}</p></div><Notes label="Ask a relevant follow-up question" value={followup} onChange={setFollowup}/>{valid(followup)&&<div className="journey-example"><strong>Example reply from the partner</strong><p>{q.reply}</p><ListenButton text={q.reply}/><p className="journey-meta">This is a scripted reply, not generated from your question.</p></div>}<Notes label="Acknowledge the example reply and add a natural response of your own" value={response} onChange={setResponse}/>
  <button className="btn btn-outline btn-sm" disabled={!valid(followup)} onClick={()=>setReveal(v=>!v)}>{reveal?'Hide example':'Compare with an example'}</button>{reveal&&<p className="journey-evidence">{q.followup} · One possible question, not a unique correct answer.</p>}
