@@ -112,3 +112,25 @@
    min-height: 210px!important;
  }
 }
+
+/* Reserve an extra breathing margin for the actual browser content viewport,
+   including the rounded workspace inset and footer. No scrollbar masking. */
+@media (min-width:768px) and (min-height:540px) {
+ .workspace-shell[data-theme] .muni-recording-studio {
+   --muni-capture-width: clamp(340px, calc((100dvh - 415px) * 16 / 9), 660px);
+ }
+ .workspace-shell[data-theme].shell-dock .muni-recording-studio {
+   --muni-capture-width: clamp(340px, calc((100dvh - 485px) * 16 / 9), 660px);
+ }
+ .workspace-shell[data-theme] #home:has(>.workspace-page-frame>.muni-recording-studio) {
+   padding-bottom: 8px!important;
+ }
+ .workspace-shell[data-theme] #studio.studio-clear-flow.muni-recording-studio,
+ .workspace-shell[data-theme] .voice-capsule-page.muni-recording-studio {
+   flex: 0 0 auto;
+   padding-bottom: 4px!important;
+ }
+ .workspace-shell[data-theme] #studio.muni-recording-studio[data-phase=review] {
+   --muni-capture-width: clamp(340px, calc((100dvh - 505px) * 16 / 9), 660px);
+ }
+}
