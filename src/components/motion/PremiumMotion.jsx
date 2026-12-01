@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
 
 /** Munnicato's shared visual response — deliberately brief and low-bounce. */
@@ -60,6 +60,28 @@ export function MovingHoverSurface({target,className=''}) {
     style={{borderRadius:9,pointerEvents:'none'}}/>;
 }
 
+/** Persistent hover geometry shared by tabs and portalled dropdowns.
+ * The animated surface is positioned in the scroll container's coordinates. */
+export function useMovingHoverTarget(ref, revision) {
+ const [target,setTarget]=useState(null);
+ const measure=useCallback(()=>{
+  const root=ref.current,row=root?.querySelector('[data-motion-hover="true"]');
+  if(!root||!row){setTarget(old=>old?.visible?{...old,visible:false}:old);return;}
+  const a=root.getBoundingClientRect(),b=row.getBoundingClientRect();
+  const next={x:b.left-a.left-root.clientLeft+root.scrollLeft,y:b.top-a.top-root.clientTop+root.scrollTop,width:b.width,height:b.height,visible:true};
+  setTarget(old=>old&&Object.keys(next).every(key=>old[key]===next[key])?old:next);
+ },[ref]);
+ useLayoutEffect(()=>{measure();},[measure,revision]);
+ useLayoutEffect(()=>{
+  const root=ref.current;if(!root)return;
+  root.addEventListener('scroll',measure,{passive:true});
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(measure):null;
+  observer?.observe(root);
+  return()=>{root.removeEventListener('scroll',measure);observer?.disconnect();};
+ },[measure,revision,ref]);
+ return target;
+}
+
 /**
  * Accessible, controlled pill nav. Pass href/route actions through onChange;
  * it doesn't own URL state or mutate selection independently of the parent.
@@ -81,16 +103,20 @@ export function AnimatedNavGroup({
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
+  const groupRef=useRef(null);
+  const hoverTarget=useMovingHoverTarget(groupRef,JSON.stringify([hovered,value,items.map(item=>item.value)]));
   const Tag = role === 'navigation' ? motion.nav : motion.div;
   return (
     <LayoutGroup id={namespace || 'navgroup-' + instance}>
       <Tag
+        ref={groupRef}
         layoutScroll={scroll}
-        className={'motion-pill-group ' + className}
+        className={'motion-pill-group muni-moving-tab-group ' + className}
         aria-label={ariaLabel}
         role={role === 'navigation' ? undefined : role}
         onPointerLeave={() => setHovered(null)}
       >
+        <MovingHoverSurface target={hoverTarget} className="muni-tab-moving-hover"/>
         {heading}
         {items.map(({ value: key, label, icon: Icon, disabled = false }) => {
           const selected = value === key;
@@ -100,6 +126,7 @@ export function AnimatedNavGroup({
               type="button"
               className={'motion-pill-item ' + itemClassName + (selected ? ' is-current ' + activeClassName : '')}
               disabled={disabled}
+              data-motion-hover={hovered===key&&!disabled&&!selected}
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
               aria-selected={role === 'tablist' ? selected : undefined}
@@ -113,7 +140,7 @@ export function AnimatedNavGroup({
               onBlur={() => setHovered(null)}
               onClick={() => onChange(key)}
             >
-              <SlidingIndicator active={selected} hovered={hovered === key && !disabled} rounded={rounded} radius={role !== 'navigation' ? 7 : undefined} />
+              <SlidingIndicator active={selected} hovered={false} rounded={rounded} radius={role !== 'navigation' ? 7 : undefined} />
               <span className="motion-pill-content">
                 {Icon && <Icon size={15} strokeWidth={1.8} aria-hidden="true" />}
                 {label}
