@@ -146,7 +146,7 @@ export function registerJourneyRoutes(app,guard,origin){
    }else if(modern&&kind==='guided'){
     const record=await readRecord(tx,r,input.recordingId);
     if(!['vocabulary','expressions','grammar','articulation','listening'].every(k=>p[k]?.done))throw bad('Complete the reading, language and mouth practice first.');
-    if(!record.transcript?.trim()||Number(record.duration)<55||Date.parse(record.createdAt)<Math.max(...['vocabulary','expressions','grammar','articulation','listening'].map(k=>Date.parse(p[k].completedAt)))||!validNote(input.reflection))throw bad('Save a fresh audio or video of at least one minute with a transcript, then reflect on delivery.');
+    if(!['audio','video'].includes(record.kind)&&!/^audio\/|^video\//.test(record.mime||'')||typeof record.transcript!=='string'||!record.transcript.trim()||!Number.isFinite(Number(record.duration))||Number(record.duration)<55||!Number.isFinite(Date.parse(record.createdAt))||Date.parse(record.createdAt)<Math.max(...['vocabulary','expressions','grammar','articulation','listening'].map(k=>Date.parse(p[k].completedAt)))||!validNote(input.reflection))throw bad('Save a fresh audio or video of at least one minute with a transcript, then reflect on delivery.');
     entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),reflection:note(input.reflection),evidence:'saved guided recording and learner reflection'};
    }else if(kind==='language'){
     const g=findContent('grammar',day.assignments.grammar);

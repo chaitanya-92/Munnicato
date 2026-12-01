@@ -1,3 +1,4 @@
+import {SPOKEN_GRAMMAR} from '../config/dailyTraining.js';
 import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import {grammarRoute} from '../config/workspaceSubroutes.js';
 import React,{useMemo,useState} from 'react';
@@ -14,6 +15,7 @@ import PageHint from '../components/ui/PageHint.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
 import {GRAMMAR_EXERCISES,GRAMMAR_CATEGORIES,grammarOptions,dailyGrammar,grammarSummary} from '../config/grammar.js';
 import '../styles/grammar.css';
+import '../styles/learning-journey.css';
 
 function speak(text){
  if(typeof window==='undefined'||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return;
@@ -65,7 +67,7 @@ export default function GrammarView({connected,onPractice,onOpenPlan,routeSelect
   <div className="grammar-summary"><Panel><small>Today's progress · {date}</small><strong>{loading?'…':summary.completed} / {goals.grammar}</strong><progress className="progress progress-primary" max={goals.grammar} value={loading?0:summary.completed} aria-label="Grammar exercises completed"/></Panel><Panel><small>First-attempt correct</small><strong>{loading?'…':summary.correct} / {loading?'…':summary.completed}</strong><p>Review every mistake; completion is not the same as accuracy.</p></Panel><Panel><small>Common mistake library</small><strong>{GRAMMAR_EXERCISES.length}</strong><p>{GRAMMAR_CATEGORIES.length} grammar categories</p></Panel></div>
   <nav className="grammar-tabs" aria-label="Grammar learning view"><button type="button" className={'btn btn-sm '+(tab==='daily'?'btn-primary':'btn-ghost')} aria-pressed={tab==='daily'} onClick={()=>chooseTab('daily')}><SpellCheck size={16}/> Daily practice</button><button type="button" className={'btn btn-sm '+(tab==='library'?'btn-primary':'btn-ghost')} aria-pressed={tab==='library'} onClick={()=>chooseTab('library')}><BookOpen size={16}/> Common mistakes</button></nav>
   <InlineError message={error} onRetry={saving?undefined:plan.retry}/>
-  {tab==='daily'?(loading?<ProductLoader variant="inline" label="Loading your grammar progress"/>:<DailyQuiz key={date+'-'+goals.grammar} items={items} answers={answers} ready={connected&&!loading} saving={saving} onAnswer={answerGrammar} onPractice={onPractice}/>):<MistakeLibrary onPractice={onPractice}/>}
+  {tab==='daily'?(loading?<ProductLoader variant="inline" label="Loading your grammar progress"/>:<DailyQuiz key={date+'-'+goals.grammar} items={items} answers={answers} ready={connected&&!loading} saving={saving} onAnswer={answerGrammar} onPractice={onPractice}/>):<><Panel as="section" className="journey-panel"><h2>Spoken grammar reference</h2><p>Understand when to use frequently confused auxiliaries, modals and sentence structures. Expand a topic to learn the rule, correct the mistake and speak your own example.</p>{SPOKEN_GRAMMAR.map(g=><details className="journey-example" key={g.id}><summary><strong>{g.title}</strong></summary><p>{g.explanation}</p><p><strong>Common mistake:</strong> {g.incorrect}</p><p><strong>Correct:</strong> {g.correct}</p><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>speak(g.correct)}><Volume2 size={15}/> Hear sentence</button><button className="btn btn-primary btn-sm" onClick={()=>onPractice({mode:'free',label:g.title,prompt:g.challenge+' Reference: '+g.correct})}><Mic size={15}/> Practise aloud</button></div></details>)}</Panel><MistakeLibrary onPractice={onPractice}/></>}
   {tab==='daily'&&summary.completed===goals.grammar&&<p className="grammar-complete" role="status"><CheckCircle2 size={19}/> Daily grammar goal complete. You can review today's answers or explore the mistake library.</p>}
   <p className="grammar-muted">Examples focus on standard and internationally clear English. Regional expressions and informal speech may differ. Answers are saved to your private practice history.</p>
  </section>;

@@ -3,6 +3,7 @@ import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 import EverydayQuestionLibrary from '../features/question-academy/EverydayQuestionLibrary.jsx';
 import { EVERYDAY_QUESTIONS } from '../config/everydayQuestions.js';
 import '../styles/question-coaching-premium.css';
+import AskFollowUpPractice from '../features/question-academy/AskFollowUpPractice.jsx';
 import QuestionWall from '../features/question-academy/QuestionWall.jsx';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
@@ -16,7 +17,7 @@ import QuestionRepository from '../features/question-academy/QuestionRepository.
 import useDailyQuestionQueue from '../features/question-academy/useDailyQuestionQueue.js';
 import { cachedDraft, safeDraftKey } from '../features/question-academy/questionUtils.js';
 
-const TABS = ['Everyday Questions', 'Question Tenses', 'Today', 'Question Library', 'Grammar Book', 'Revision'];
+const TABS = ['Ask & Follow Up', 'Everyday Questions', 'Question Tenses', 'Today', 'Question Library', 'Grammar Book', 'Revision'];
 
 /**
  * Academy orchestration only. Search, pagination, imports and question-card
@@ -170,6 +171,7 @@ export default function QuestionsView({
           </div>
         )}
 
+        {tab==='Ask & Follow Up'&&<AskFollowUpPractice onPracticeMedia={onPracticeMedia}/>}
         {['Everyday Questions','Question Tenses'].includes(tab) && <EverydayQuestionLibrary key={tab} onPractice={onPractice} tenseOnly={tab === 'Question Tenses'}/>}
         {tab === 'Today' && (
           <AcademyDailyMission
@@ -207,7 +209,7 @@ export default function QuestionsView({
           </div>
         )}
         {tab === 'Today' && <QuestionWall questions={EVERYDAY_QUESTIONS} onSelect={q=>onPractice({mode:'impromptu',label:q.title,prompt:q.text})} paused={Boolean(focus)} />}
-        {!['Everyday Questions','Question Tenses'].includes(tab) && <QuestionRepository
+        {!['Ask & Follow Up','Everyday Questions','Question Tenses'].includes(tab) && <QuestionRepository
           questions={questions}
           progress={progress}
           connected={connected}

@@ -16,3 +16,5 @@ test('new version has nine activities and a protected final video; legacy days k
  }
  assert.equal(readyToAdvance({progress:Object.fromEntries(['language','listening','articulation','skill','record','review','retry'].map(k=>[k,{done:true}]))}),true);
 });
+
+test('review priority affects the very next day and completed grammar errors are revisited',()=>{const p=normalizeProfile({level:'B1',communication:'developing',goals:['general'],focuses:['language','body'],minutes:60});const first=buildTrainingDay(p,1,LEARNING_CATALOG);first.nextFocus='conversation';first.progress.grammar={done:true,firstCorrect:false};const next=buildTrainingDay(p,2,LEARNING_CATALOG,first);assert.equal(next.focus,'conversation');assert.equal(next.assignments.spokenGrammar,first.assignments.spokenGrammar);assert.notEqual(next.assignments.topic,first.assignments.topic);assert.equal(Object.values(next.minutes).reduce((sum,x)=>sum+x,0),60);});

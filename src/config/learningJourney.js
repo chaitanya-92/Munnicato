@@ -75,11 +75,20 @@ export function buildDay(profile,number,catalog,previous=null,history=[]){
  return {number,week:week+1,cycle:Math.ceil(number/CYCLE_DAYS),theme:weeks[week],checkpoint:isCheckpoint,level:profile.level,bandLabel:bands[b],minutes,focus:adaptive,goal,assignments:{word:word.id,revisionWord:due,revisionWords,grammar,phrase,topic:topic.id,listening:listening.id,skill:skill.id},prompt:speakingPrompt,reviewRecordingId:previous?.progress?.record?.recordingId||null,progress:{},createdAt:new Date().toISOString()};
 }
 export function buildTrainingDay(profile,number,catalog,previous=null,history=[]){
- const day=buildDay(profile,number,catalog,previous,history),assignments={...day.assignments,...trainingAssignment(bandFor(profile.level),number,previous)};
+ const reviewedFocus=FOCUS.includes(previous?.nextFocus)?previous.nextFocus:null;
+ const effectiveProfile=reviewedFocus?{...profile,focus:reviewedFocus,focuses:[reviewedFocus]}:profile;
+ const day=buildDay(effectiveProfile,number,catalog,previous,history),assignments={...day.assignments,...trainingAssignment(bandFor(profile.level),number,previous)};
+ const band=bandFor(profile.level);
+ const topics=catalog.filter(t=>t.type==='topic'&&t.band===band&&t.id!==previous?.assignments?.topic);
+ // Deterministic, shuffled-looking topic selection; stable within a saved assignment.
+ const topic=topics[(Math.imul(number+17,2654435761)>>>0)%topics.length];
+ if(topic)assignments.topic=topic.id;
+ const frame=band===0?'Answer in short sentences. Give a reason and example; pauses are welcome.':band===1?'Give your main point, a reason, an example and a conclusion.':'Address an alternative viewpoint and adapt the explanation to your audience.';
+ const prompt=topic?topic.title+' '+frame+' Apply today’s learned expressions and delivery technique naturally.':day.prompt;
  const unit=trainingUnit(assignments.unit),minutes=trainingMinutes(profile.minutes);
  const shift=profile.minutes>=60?2:1,target={language:'grammar',listening:'listening',body:'guided',delivery:'guided',presentation:'guided',conversation:'questions'}[day.focus]||'guided';
  if(target!=='grammar'){minutes.grammar-=shift;minutes[target]+=shift;}else{minutes.expressions-=1;minutes.grammar+=1;}
- return {...day,curriculumVersion:TRAINING_VERSION,assignments,minutes,theme:unit.title,reviewRecordingId:null};
+ return {...day,curriculumVersion:TRAINING_VERSION,assignments,minutes,prompt,theme:unit.title,reviewRecordingId:null};
 }
 export function readyToAdvance(day){return tasksForDay(day).every(key=>Boolean(day?.progress?.[key]?.done));}
 export const isVideoWithTranscript=r=>Boolean(r&&(r.kind==='video'||r.mime?.startsWith('video/'))&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
