@@ -1,4 +1,4 @@
-import {WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
+import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 import EverydayQuestionLibrary from '../features/question-academy/EverydayQuestionLibrary.jsx';
 import { EVERYDAY_QUESTIONS } from '../config/everydayQuestions.js';
@@ -145,9 +145,8 @@ export default function QuestionsView({
   return (
     <LayoutGroup id="munnicato-question-academy">
       <section className={"question-academy" + (["Everyday Questions","Question Tenses"].includes(tab) ? " everyday-question-page" : "")} aria-label="Question Academy">
-        <WorkspacePageHeader className="academy-page-heading" title="Better Questions" description="Learn thoughtful questions and natural follow-ups for everyday conversations." actions={<div className="academy-heading-progress"><span className="academy-stat-label">ACADEMY EXERCISE PROGRESS</span><strong>{totalCompleted}<span> / {questions.length} completed</span></strong><small>{attempted} attempted · {savedCount} saved</small></div>}/>
+        <WorkspacePageHeader className="academy-page-heading" title="Better Questions" description="Learn thoughtful questions and natural follow-ups for everyday conversations." actions={<><WorkspaceCount label="completed" value={totalCompleted+" / "+questions.length} detail={attempted+" attempted · "+savedCount+" saved"}/><button type="button" className="btn btn-outline btn-sm" onClick={onOpenLibrary}><BookOpen size={15}/> Full library &amp; daily goals</button></>}/>
 
-        <button type="button" className="btn btn-outline btn-sm" onClick={onOpenLibrary}><BookOpen size={15}/> Full question library & daily goals</button>
         <AnimatedNavGroup className="academy-tabs" ariaLabel="Question Academy views" items={TABS.map(value=>({value,label:value}))} value={tab} onChange={setTab} activeClassName="is-active" rounded={false} scroll/>
         {!connected && (
           <div className="academy-status-note" role="status">
