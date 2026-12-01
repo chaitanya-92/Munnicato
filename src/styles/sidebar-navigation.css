@@ -324,3 +324,70 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
    flex: 1 1 0;
  }
 }
+
+/* Compact content density across workspace families, without resizing chrome,
+   media, or hiding overflow. Lower the intrinsic height before using scrolling. */
+.workspace-shell[data-theme] #home {
+ --muni-panel-padding-y:10px;
+ --muni-panel-padding-x:12px;
+ --muni-panel-gap:8px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame {
+ min-height:0!important;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame :is(
+ .muni-workspace-page:not(.muni-recording-studio),.muni-workspace-section,
+ .vocab-clear,.grammar-page,.pron-clear,.question-academy,
+ .communication-academy,.coaching-studio,.feedback-page,
+ .daily-practice-page,.insights-page,.recordings-page,.settings-page
+) {
+ gap:10px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame > :is(
+ .vocab-clear,.grammar-page,.pron-clear,.question-academy,
+ .communication-academy,.coaching-studio,.feedback-page,
+ .daily-practice-page,.insights-page,.recordings-page,.settings-page,.inspiration-page
+) {
+ padding-block:4px 8px;
+ margin-block:0;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame .muni-workspace-header {
+ margin-block:0 6px;
+ gap:8px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame :is(
+ .vocab-word-detail,.vocab-word-list,.grammar-library,.grammar-mistake,
+ .feedback-panel,.journey-panel,.daily-progress-card,.daily-learning-panel,
+ .daily-mouth-log,.insight-observatory-panel,.inspiration-detail
+) {
+ padding:10px 12px;
+ gap:8px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame :is(
+ .vocab-clear-grid,.grammar-quiz-layout,.feedback-layout,.academy-layout,
+ .inspiration-layout,.daily-progress-grid,.insight-two-column,.recordings-grid
+) {
+ gap:10px;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame .muni-learning-workspace-tabs {
+ margin-bottom:8px!important;
+}
+.workspace-shell[data-theme] #home .workspace-page-frame .muni-section-heading {
+ gap:4px;
+}
+@media (min-width:850px) and (min-height:540px) {
+ .workspace-shell[data-theme] #home>.workspace-page-frame {
+   display:flex;
+   flex-direction:column;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.muni-overview {
+   flex:0 0 auto;
+   gap:8px;
+ }
+ .workspace-shell[data-theme] #home:has(>.workspace-page-frame>.muni-overview) {
+   padding-bottom:8px!important;
+ }
+ .workspace-shell[data-theme] #home .workspace-page-frame :is(
+  .daily-progress-card,.insight-observatory-panel,.grammar-summary
+ ) {min-height:0}
+}
