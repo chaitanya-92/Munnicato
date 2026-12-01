@@ -72,6 +72,7 @@ export const NAV_ITEMS = [
     icon: ListMusic,
     description: 'Saved voice practice',
   },
+  { id: 'references', label: 'References', icon: BookOpen, description: 'Learning sources, research and licenses' },
   { id: 'feedback', label: 'Feedback', icon: MessageSquare, description: 'Report issues and suggest improvements' },
   {
     id: 'settings',
@@ -92,7 +93,7 @@ export const SIDEBAR_GROUPS=[
  {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
  {label:'Personal development',items:[root('coach'),root('inspirations')]},
  {label:'Your activity',items:[root('insights'),root('recordings'),root('audio-recordings')]},
- {label:'Account',items:[root('settings')]}
+ {label:'Account',items:[root('settings'),root('references')]}
 ];
 export const NAV_GROUPS=SIDEBAR_GROUPS.map(g=>({label:g.label,items:g.items.map(n=>n.id)}));
 const phraseCategories=new Set(['conversation-starters','conversation-connectors','conversation-responses','conversation-natural','conversation-thinking','conversation-professional','conversation-storytelling','conversation-idioms','conversation-phrasal-verbs']);
