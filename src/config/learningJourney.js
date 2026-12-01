@@ -4,7 +4,10 @@ export const GOALS=['general','professional','presentation','social'];
 export const COMMUNICATION_LEVELS=['beginning','developing','comfortable','refining'];
 export const FOCUS=['language','delivery','body','presentation','conversation','listening'];
 export const TIME_OPTIONS=[45,60,90];
-export const TASKS=['record','review','articulation','language','listening','skill','retry'];
+export const TASKS=['language','listening','articulation','skill','record','review','retry'];
+export const PREPARATION_TASKS=TASKS.slice(0,4);
+export const nextJourneyTask=day=>TASKS.find(key=>!day?.progress?.[key]?.done)||null;
+export const preparationComplete=day=>PREPARATION_TASKS.every(key=>day?.progress?.[key]?.done);
 export const bandFor=level=>Math.floor(LEVELS.indexOf(level)/2);
 export const publicQuestion=({correct,explanation,...item})=>item;
 export const PLACEMENT_LISTENING=LISTENING_LESSONS.filter((x,i)=>i%4<2).map(x=>({...x,id:'placement-'+x.id,skill:'listening'}));
@@ -33,7 +36,11 @@ export function normalizeProfile(input){
  return {level:input.level,communication:input.communication,goal:goals[0],goals,minutes:input.minutes,focus:focuses[0],focuses};
 }
 const weeks=['Self-awareness','Articulation','Language accuracy','Vocal delivery','Natural conversation','Active listening','Thought organization','Storytelling','Body language','Professional presentations','Reasoning and persuasion','Transfer and consolidation'];
-export const taskMinutes=minutes=>Object.fromEntries(TASKS.map((key,i)=>[key,({45:[5,15,5,5,5,5,5],60:[5,15,5,10,10,10,5],90:[5,15,5,20,20,20,5]})[minutes][i]]));
+export const taskMinutes=minutes=>{
+ const core={record:5,review:15,articulation:5,retry:5};
+ const study=({45:5,60:10,90:20})[minutes];
+ return {...core,language:study,listening:study,skill:study};
+};
 function pick(items,n){return items.length?items[((n%items.length)+items.length)%items.length]:null;}
 const bands=['Beginner','Intermediate','Advanced'];
 export function buildDay(profile,number,catalog,previous=null,history=[]){
@@ -59,7 +66,7 @@ export function buildDay(profile,number,catalog,previous=null,history=[]){
  const listening=pick(LISTENING_LESSONS.filter(x=>x.band===b),number-1);
  const basePrompt=b===0?'Use short sentences. Answer: '+topic.title+' Then describe an example and a reason. Aim for five minutes total, taking pauses as needed.':b===1?topic.title+' Give your main point, a reason, an example and a conclusion.':'Respond to: '+topic.title+' Address an alternative viewpoint and adapt your explanation to a particular audience.';
  const contexts={professional:'Frame your answer as a professional discussion or interview response.',presentation:'Address a small audience with a clear opening and conclusion.',social:'Explain it as you would in a natural conversation.',general:''};
- const speakingPrompt=[basePrompt,contexts[goal]].filter(Boolean).join(' ');
+ const speakingPrompt=[basePrompt,contexts[goal],'Apply today’s language and communication practice where it feels natural.'].filter(Boolean).join(' ');
  const minutes=taskMinutes(profile.minutes);
  const target=adaptive==='language'?'language':adaptive==='listening'?'listening':'skill';
  {const donor=target==='language'?'skill':'language',shift=profile.minutes>=60?3:1;minutes[donor]-=shift;minutes[target]+=shift;}

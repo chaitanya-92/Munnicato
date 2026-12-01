@@ -4,6 +4,7 @@ import {Panel} from '../components/ui/Panel.jsx';
 import {WorkspacePage,WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
 import {readInspiration} from '../config/speakingInspirations.js';
+import {nextJourneyTask} from '../config/learningJourney.js';
 import {dailyRoutine} from '../config/dailyRoutine.js';
 import {request} from '../lib/api.js';
 import '../styles/overview.css';
@@ -25,8 +26,8 @@ export default function OverviewView({userId,connected,records=[],loadingRecords
  const {tasks,video,completed,next}=dailyRoutine({date,goals,progress,records,recordingsAvailable:!loadingRecords&&!libraryError});
  const ready=connected&&!plan.loading&&!plan.error&&!loadingRecords&&!libraryError;
  const day=journey.data?.day;
- const firstTask=day&&['record','review','articulation','language','listening','skill','retry'].find(key=>!day.progress?.[key]?.done);
- const journeyLabels={record:'Record a baseline',review:'Review your recording',articulation:'Practice articulation',language:'Build language skills',listening:'Practice listening',skill:'Train a communication skill',retry:'Record a corrective take'};
+ const firstTask=day&&nextJourneyTask(day);
+ const journeyLabels={record:'Record your prepared response',review:'Review your recording',articulation:'Practice articulation',language:'Read and build language skills',listening:'Practice listening',skill:'Train a communication skill',retry:'Make your final corrective recording'};
  const minutes=Math.floor(records.reduce((sum,r)=>sum+Math.max(0,Number(r.duration)||0),0)/60);
  return <WorkspacePage family="dashboard" className="muni-overview">
  <WorkspacePageHeader title="Overview" description="See your next step, continue training and review your practice."/>

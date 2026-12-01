@@ -7,17 +7,20 @@ import AsyncButton from '../components/ui/AsyncButton.jsx';
 import ProductLoader from '../components/ui/ProductLoader.jsx';
 import PageHint from '../components/ui/PageHint.jsx';
 import {choices,FieldSelect,Notes,Options,ListenButton,PracticeTimer,journeyRequest,LEVEL_OPTIONS,FOCUS_OPTIONS} from '../features/journey/JourneyControls.jsx';
+import {TASKS as TASK_ORDER,nextJourneyTask,preparationComplete} from '../config/learningJourney.js';
+import {PRONUNCIATION_PASSAGES} from '../config/pronunciation.js';
 import '../styles/learning-journey.css';
 
-const TASKS=[
- ['record','Five-minute speaking recording',Video],
- ['review','Vocal, visual & verbal review',Eye],
- ['articulation','Mouth movement & articulation',Mic],
- ['language','Vocabulary, expressions & grammar',BookOpen],
- ['listening','Listening comprehension',Headphones],
- ['skill','Communication skill practice',ClipboardCheck],
- ['retry','Correct and reattempt',Repeat]
-];
+const TASK_DETAILS={
+ language:['Read, vocabulary & grammar',BookOpen],
+ listening:['Listening comprehension',Headphones],
+ articulation:['Mouth movement & articulation',Mic],
+ skill:['Communication skill practice',ClipboardCheck],
+ record:['Five-minute speaking recording',Video],
+ review:['Vocal, visual & verbal review',Eye],
+ retry:['Final corrective recording',Repeat]
+};
+const TASKS=TASK_ORDER.map(key=>[key,...TASK_DETAILS[key]]);
 const validText=v=>typeof v==='string'&&v.trim().length>=3;
 const levelNames={A1:'Beginner',A2:'Elementary',B1:'Intermediate',B2:'Upper intermediate',C1:'Advanced',C2:'Proficient'};
 const goalOptions=choices([['general','Overall communication'],['professional','Professional and interview skills'],['presentation','Presentation and public speaking'],['social','Everyday conversation']]);
@@ -52,12 +55,13 @@ function RecordTask({kind,day,records,recordsLoading,refreshRecords,onPractice,o
  const retry=kind==='retry',p=day.progress,entry=p[kind],min=retry&&day.number>1?55:295,available=recordOptions(records,day,kind);
  const [picked,setPicked]=useState(entry?.recordingId||''),[reflection,setReflection]=useState(entry?.reflection||'');
  const selected=available.some(x=>x.value===picked)?picked:available[0]?.value||'';
- const blocked=retry&&(!p.review?.done||!p.record?.done||!p.articulation?.done||!p.language?.done||!p.listening?.done||!p.skill?.done);
- const prompt=retry?day.prompt+' Apply this correction: '+(p.review?.priority||'Choose one specific improvement.'):day.prompt;
+ const blocked=retry?(!p.review?.done||!p.record?.done||!preparationComplete(day)):!preparationComplete(day)&&!entry?.done&&!available.length;
+ const application=' Try to use today’s learned expression and apply the assigned communication technique naturally.';
+ const prompt=retry?day.prompt+application+' Apply this correction: '+(p.review?.priority||'Choose one specific improvement.'):day.prompt+application;
  const start=()=>onPractice({mode:'impromptu',label:'Journey Day '+day.number+(retry?' · Corrective take':' · Five-minute recording'),prompt});
- return <><h3>{retry?'Apply your correction in a new response':'Speak naturally for five minutes'}</h3><div className="journey-example"><p>{day.prompt}</p>{retry&&p.review?.priority&&<p><strong>Correction:</strong> {p.review.priority}</p>}</div>
+ return <><h3>{retry?'Apply your correction in a new response':'Speak naturally for five minutes'}</h3><div className="journey-example"><p>{day.prompt}</p><p className="journey-meta">Apply today’s vocabulary, expressions and communication technique where appropriate.</p>{retry&&p.review?.priority&&<p><strong>Correction:</strong> {p.review.priority}</p>}</div>
  <p>{retry&&day.number>1?'Record a fresh response, at least one minute. Use the remaining practice time to prepare and reflect.':'Aim for five minutes. Beginners can divide the time into short prompted answers and natural pauses.'} Your saved video must contain a transcript. A few seconds of capture-clock tolerance are allowed.</p>
- {blocked&&<p className="journey-notice">Complete the other daily activities before your corrective take.</p>}
+ {blocked&&<p className="journey-notice">{retry?'Complete the other daily activities before your final corrective recording.':'Finish the reading, listening, articulation and skill practice first. If you already saved a qualifying recording, you can still link it.'}</p>}
  {!entry?.done&&<><div className="journey-actions"><button className="btn btn-primary btn-sm" disabled={blocked} onClick={start}><Video size={15}/> {retry?'Record corrective response':'Open Video Studio'}</button><button className="btn btn-outline btn-sm" disabled={recordsLoading} onClick={refreshRecords}>Refresh saved recordings</button></div><FieldSelect label="Link a qualifying saved video" value={selected} options={available} onChange={setPicked} disabled={blocked||recordsLoading}/><p className="journey-meta">Return here after saving the video, then link it to this assignment. Original media stays in your Google Drive.</p>{!available.length&&!recordsLoading&&<p>No qualifying videos have been loaded yet (minimum {min}s with transcript).</p>}{retry&&<><div className="journey-actions"><button className="btn btn-outline btn-sm" disabled={!records.some(r=>r.id===p.record?.recordingId)} onClick={()=>onReview(records.find(r=>r.id===p.record.recordingId))}>Review first attempt</button><button className="btn btn-outline btn-sm" disabled={!selected} onClick={()=>onReview(records.find(r=>r.id===selected))}>Review corrective take</button></div><Notes label="Compare the two recordings: what changed, and what still needs work?" value={reflection} onChange={setReflection}/></>}<AsyncButton className="btn btn-primary btn-sm" pending={saving} disabled={blocked||!selected||(retry&&!validText(reflection))} onClick={()=>save({recordingId:selected,...(retry?{reflection}:{})})}>Verify recording and complete</AsyncButton></>}
  {entry?.done&&<><p className="journey-evidence">Saved recording verified · {Math.round(entry.duration)} seconds · transcript present.</p>{records.find(r=>r.id===entry.recordingId)&&<button className="btn btn-outline btn-sm" onClick={()=>onReview(records.find(r=>r.id===entry.recordingId))}>Open linked recording</button>}</>}
  {retry&&entry?.done&&entry.reflection&&<p className="journey-evidence">Your comparison: {entry.reflection}</p>}
@@ -90,9 +94,10 @@ function LanguageTask({day,save,saving,navigate}){
  const {word,revisionWord,revisionWords,phrase,grammar}=day.lessons,entry=day.progress.language;
  const [hidden,setHidden]=useState(false),[sentence,setSentence]=useState(entry?.sentence||''),[recall,setRecall]=useState(entry?.recall||''),[answer,setAnswer]=useState(entry?.answer??null);
  if(!word||!phrase||!grammar)return <p role="alert">The assigned learning material is unavailable. Refresh or contact support.</p>;
- return <><h3>Learn, recall and use the language</h3><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('vocabulary')}>Vocabulary</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('conversation-toolkit')}>Conversation Toolkit</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('grammar')}>Grammar</button></div><div className="journey-example"><span className="journey-kicker">Assigned word</span><h3>{word.word||word.id}</h3><ListenButton text={word.word||word.id}/>{!hidden&&<><p>{word.meaning}</p><p>{word.example}</p></>}<button className="btn btn-outline btn-sm" onClick={()=>setHidden(v=>!v)}>{hidden?'Reveal meaning':'Hide meaning and recall'}</button></div>
+ const passage=PRONUNCIATION_PASSAGES[(day.number-1)%PRONUNCIATION_PASSAGES.length];
+ return <><h3>Read and understand first</h3><div className="journey-example"><span className="journey-kicker">READ ALOUD · {passage.title}</span><p>{passage.text}</p><p className="journey-meta">Read silently once for meaning, then aloud twice. Pause at punctuation, emphasize key words and summarize the passage in your own words.</p></div><h3>Learn, recall and use the language</h3><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('vocabulary')}>Vocabulary</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('conversation-toolkit')}>Conversation Toolkit</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('grammar')}>Grammar</button></div><div className="journey-example"><span className="journey-kicker">Assigned word</span><h3>{word.word||word.id}</h3><ListenButton text={word.word||word.id}/>{!hidden&&<><p>{word.meaning}</p><p>{word.example}</p><p className="journey-meta">Read the example aloud, then say your own sentence.</p></>}<button className="btn btn-outline btn-sm" onClick={()=>setHidden(v=>!v)}>{hidden?'Reveal meaning':'Hide meaning and recall'}</button></div>
  {(revisionWords||(revisionWord?[revisionWord]:[])).map(item=><div key={item.id} className="journey-example"><strong>Spaced review: {item.word||item.id}</strong><p>Recall its meaning before revealing the answer.</p><details><summary>Check meaning</summary><p>{item.meaning}</p></details></div>)}
- <div className="journey-example"><span className="journey-kicker">{phrase.section}</span><h3>{phrase.text}</h3><p>{phrase.meaning}</p><p>{phrase.example}</p></div>
+ <div className="journey-example"><span className="journey-kicker">{phrase.section}</span><h3>{phrase.text}</h3><p>{phrase.meaning}</p><p>{phrase.example}</p><p className="journey-meta">Say this expression aloud in a natural response before writing your own sentence.</p></div>
  <Notes label="Recall the word's meaning (and revision word, if assigned)" value={recall} onChange={setRecall}/>
  <Notes label="Write your own sentence using today's expression" value={sentence} onChange={setSentence}/>
  <h3>Grammar · {grammar.category}</h3><p>Choose the correct sentence.</p><Options options={grammar.options} value={answer} onChange={setAnswer} disabled={entry?.done||saving}/>
@@ -124,20 +129,20 @@ function DayComparison({records,day}){
  return <Panel className="journey-panel"><h2>Before and after · Day {day.number}</h2><p>Compare the same practice objective. Changes in speaking rate or fillers alone do not establish improvement.</p><button className="btn btn-outline btn-sm" onClick={()=>setOpen(v=>!v)} aria-expanded={open}>{open?'Hide recording comparison':'Open side-by-side comparison'}</button>{open&&<React.Suspense fallback={<ProductLoader variant="inline" label="Loading comparison"/>}><RecordingComparison records={pair} initialBeforeId={ids[0]} initialAfterId={ids[1]}/></React.Suspense>}</Panel>;
 }
 export default function LearningJourneyView({connected,records=[],recordsLoading,refreshRecords,onReview,onPractice,navigate,mode='daily'}){
- const [data,setData]=useState(null),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[edit,setEdit]=useState(false),[active,setActive]=useState('record'),[version,setVersion]=useState(0);
+ const [data,setData]=useState(null),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[edit,setEdit]=useState(false),[active,setActive]=useState(TASK_ORDER[0]),[version,setVersion]=useState(0);
  const alive=useRef(true),lock=useRef(false);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
- useEffect(()=>{let live=true;if(!connected){setLoading(false);setData(null);return;}setLoading(true);setError('');journeyRequest('','GET').then(value=>{if(!live)return;setData(value);setActive(TASKS.find(([key])=>!value.day?.progress?.[key]?.done)?.[0]||'retry');}).catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[connected,version]);
+ useEffect(()=>{let live=true;if(!connected){setLoading(false);setData(null);return;}setLoading(true);setError('');journeyRequest('','GET').then(value=>{if(!live)return;setData(value);setActive(nextJourneyTask(value.day)||'retry');}).catch(e=>{if(live)setError(e.message);}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[connected,version]);
  async function mutate(path,method,input){
   if(lock.current)return;lock.current=true;setSaving(true);setError('');
-  try{const value=await journeyRequest(path,method,input);if(!alive.current)return;setData(value);if(path==='/profile'){setEdit(false);if(!data?.profile){setActive('record');if(mode!=='daily')navigate('daily-plan');}}if(path==='/advance')setActive('record');}
+  try{const value=await journeyRequest(path,method,input);if(!alive.current)return;setData(value);if(path==='/profile'){setEdit(false);if(!data?.profile){setActive(TASK_ORDER[0]);if(mode!=='daily')navigate('daily-plan');}}if(path==='/advance')setActive(TASK_ORDER[0]);}
   catch(e){if(alive.current)setError(e.message);}finally{lock.current=false;if(alive.current)setSaving(false);}
  }
  const profile=data?.profile,day=data?.day;
  const daily=mode==='daily';
  const count=day?TASKS.filter(([key])=>day.progress[key]?.done).length:0;
  const complete=count===TASKS.length;
- const next=()=>{const unfinished=TASKS.find(([key])=>!day.progress[key]?.done);if(unfinished)setActive(unfinished[0]);};
+ const next=()=>{const unfinished=nextJourneyTask(day);if(unfinished)setActive(unfinished);};
  const save=input=>mutate('/task','PATCH',{day:day.number,kind:active,...input});
  return <section className="journey-page">
  <WorkspacePageHeader title={daily?"Daily Practice":"My Learning Journey"} description={daily?"Complete your personalized activities for today.":"Manage your level, goals and long-term training plan."} className="journey-header" actions={daily&&profile?<button className="btn btn-outline btn-sm" onClick={()=>navigate('daily-extras')}>Extra practice</button>:null}/>
@@ -149,13 +154,13 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  {profile.placement&&<div><p className="journey-meta">Placement recommendation: {profile.placement.range}. {profile.placement.scope}</p>{profile.placement.listening&&<p className="journey-meta">Reference listening: {profile.placement.listening.reduce((sum,x)=>sum+x.correct,0)} / {profile.placement.listening.reduce((sum,x)=>sum+x.total,0)} correct (not a standardized score).</p>}</div>}
  <div className="journey-summary"><div><span className="journey-meta">Completed training days</span><strong>{day.number-1+(complete?1:0)}</strong></div><div><span className="journey-meta">Today's activities</span><strong>{count} / 7</strong></div><div><span className="journey-meta">Current cycle</span><strong>{((day.number-1)%84)+1} / 84</strong></div></div>
  <progress className="progress progress-primary journey-progress" max={7} value={count} aria-label="Today's training completion"/>
- {day.number===1&&<p className="journey-evidence">Day-one speaking assessment: record a baseline, observe one weakness, practice a correction, and compare a second recording. Improvement is not guaranteed; notice what changed and what still needs work.</p>}
+ {day.number===1&&<p className="journey-evidence">Day-one practice: read, learn, warm up and rehearse before recording your first prepared response. Review one weakness, then make a final corrective recording. Improvement is not guaranteed; notice what changed and what still needs work.</p>}
  {day.checkpoint&&<p className="journey-evidence">Weekly checkpoint: use today's unfamiliar speaking prompt and compare your latest recording with an earlier sample. Record specific changes rather than assigning yourself an arbitrary fluency score.</p>}
  </Panel>
  {!daily&&<Panel className="journey-panel"><h2>Your training preferences</h2><p>{levelNames[profile.level]} · {profile.minutes} minutes/day</p><p><strong>Goals:</strong> {(profile.goals||[profile.goal]).map(v=>goalOptions.find(o=>o.value===v)?.label||v).join(' · ')}</p><p><strong>Priorities:</strong> {(profile.focuses||[profile.focus]).map(v=>FOCUS_OPTIONS.find(o=>o.value===v)?.label||v).join(' · ')}</p><button className="btn btn-primary" onClick={()=>navigate('daily-plan')}>Open today's practice <ArrowRight size={15}/></button></Panel>}
- {daily&&<>{complete&&data.canAdvance&&<Panel className="journey-panel"><div className="journey-row"><div><h2>Your next training day is ready</h2><p>Continue with a new assignment based on your saved practice.</p></div><AsyncButton className="btn btn-primary" pending={saving} onClick={()=>mutate('/advance','POST',{day:day.number})}>Start today's training <ArrowRight size={15}/></AsyncButton></div></Panel>}<PageHint id="journey" title="How to follow your journey" steps={['Start with a saved five-minute video','Review the voice, visuals and transcript; complete the assigned practice','Save a separate corrective take and continue on the next training day']}/>
+ {daily&&<>{complete&&data.canAdvance&&<Panel className="journey-panel"><div className="journey-row"><div><h2>Your next training day is ready</h2><p>Continue with a new assignment based on your saved practice.</p></div><AsyncButton className="btn btn-primary" pending={saving} onClick={()=>mutate('/advance','POST',{day:day.number})}>Start today's training <ArrowRight size={15}/></AsyncButton></div></Panel>}<PageHint id="journey" title="How to follow your journey" steps={['Start with reading, vocabulary, grammar and listening','Warm up your articulation and practise the assigned communication skill','Record, review and finish with a corrective take']}/>
  <div className="journey-layout">
- <Panel className="journey-panel"><h2>Today's training</h2><div className="journey-task-list">{TASKS.map(([key,label,Icon])=><button key={key} type="button" aria-pressed={active===key} className="journey-task-button" onClick={()=>setActive(key)}><Icon size={16}/><span>{label}<br/><small className="journey-meta">{day.minutes[key]} min</small></span>{day.progress[key]?.done&&<Check size={16}/>}</button>)}</div><p className="journey-meta">Follow the first unfinished activity. Missed days do not erase progress.</p></Panel>
+ <Panel className="journey-panel"><h2>Today's training</h2><div className="journey-task-list">{TASKS.map(([key,label,Icon],i)=><React.Fragment key={key}>{(i===0||i===2||i===4)&&<span className="journey-phase-label">{i===0?'01 · Learn':i===2?'02 · Practise':'03 · Apply & record'}</span>}<button type="button" aria-pressed={active===key} className="journey-task-button" onClick={()=>setActive(key)}><Icon size={16}/><span>{label}<br/><small className="journey-meta">{day.minutes[key]} min</small></span>{day.progress[key]?.done&&<Check size={16}/>}</button></React.Fragment>)}</div><p className="journey-meta">Follow the first unfinished activity. Missed days do not erase progress.</p></Panel>
  <Panel className="journey-panel" key={day.number+':'+active}>
  <span className="journey-kicker">Activity {TASKS.findIndex(([key])=>key===active)+1} of 7 · {day.minutes[active]} minutes</span>
  <h2>{TASKS.find(([key])=>key===active)?.[1]}</h2>
@@ -165,7 +170,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  {active==='language'&&<LanguageTask {...{day,save,saving,navigate}}/>}
  {active==='listening'&&<ListeningTask {...{day,save,saving,navigate}}/>}
  {active==='skill'&&<SkillTask {...{day,navigate,onPractice,save,saving}}/>}
- {day.progress[active]?.done&&<div className="journey-actions"><span className="journey-meta"><Check size={15} style={{display:'inline'}}/> Saved · {day.progress[active].evidence}</span>{active!=='retry'&&<button className="btn btn-primary btn-sm" onClick={next}>Next activity <ArrowRight size={15}/></button>}</div>}
+ {day.progress[active]?.done&&<div className="journey-actions"><span className="journey-meta"><Check size={15} style={{display:'inline'}}/> Saved · {day.progress[active].evidence}</span>{!complete&&<button className="btn btn-primary btn-sm" onClick={next}>Next activity <ArrowRight size={15}/></button>}</div>}
  </Panel></div>
  {complete&&!data.canAdvance&&<Panel className="journey-panel"><h2>Training day completed</h2><p>You've completed the required practice evidence. This is a record of training, not a certified measure of English proficiency.</p><AsyncButton className="btn btn-primary" pending={saving} disabled={!data.canAdvance} onClick={()=>mutate('/advance','POST',{day:day.number})}>Start next training day</AsyncButton>{!data.canAdvance&&<p className="journey-meta">Your next training day becomes available on a new calendar day in {profile.timezone}. <button className="btn btn-ghost btn-sm" onClick={()=>setVersion(v=>v+1)}>Check availability</button></p>}</Panel>}
  {complete&&<DayComparison key={day.number} records={records} day={day}/>}</>}
