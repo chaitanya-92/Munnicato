@@ -46,3 +46,39 @@
 @media(max-width:380px) {
  .workspace-shell #home .muni-overview :is(.overview-stats,.overview-shortcuts,.overview-goals) {grid-template-columns:minmax(0,1fr)}
 }
+
+/* Restore visual hierarchy without returning to oversized stacked cards. */
+@media(min-width:1000px) and (min-height:580px){
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.muni-overview{
+   display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;
+   align-content:start;flex:0 0 auto
+ }
+ .workspace-shell[data-theme] #home .muni-overview>.muni-workspace-header{grid-column:1/-1;margin-bottom:2px}
+ .workspace-shell[data-theme] #home .muni-overview>.overview-next{grid-column:1/-1;padding:15px 18px}
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:nth-of-type(2){grid-column:1/-1;padding:14px 16px}
+ .workspace-shell[data-theme] #home .muni-overview>.overview-stats{grid-column:1/-1;gap:12px}
+ .workspace-shell[data-theme] #home .muni-overview .overview-stat{
+   grid-template-columns:24px minmax(0,1fr) auto;padding:16px;gap:10px;font-size:13px
+ }
+ .workspace-shell[data-theme] #home .muni-overview .overview-stat strong{font-size:24px}
+ .workspace-shell[data-theme] #home .muni-overview .overview-goals>div{padding:8px 10px;font-size:13px}
+ .workspace-shell[data-theme] #home .muni-overview .overview-goals{gap:7px}
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:nth-last-child(2){
+   grid-column:span 5;display:flex;align-items:center;padding:14px 16px
+ }
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:nth-last-child(2) .overview-heading{width:100%}
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:last-child{
+   grid-column:span 7;border:1px solid var(--muni-border);border-radius:var(--muni-radius-panel);padding:14px 16px
+ }
+ .workspace-shell[data-theme] #home .muni-overview .overview-shortcuts .btn{min-height:38px;gap:5px}
+ .workspace-shell[data-theme] #home .muni-overview .overview-shortcuts{gap:6px}
+}
+@media(min-width:1000px) and (max-height:670px){
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.muni-overview{gap:8px}
+ .workspace-shell[data-theme] #home .muni-overview>.overview-next,
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:nth-of-type(2),
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:nth-last-child(2),
+ .workspace-shell[data-theme] #home .muni-overview>.overview-panel:last-child,
+ .workspace-shell[data-theme] #home .muni-overview .overview-stat{padding:10px 12px}
+ .workspace-shell[data-theme] #home .muni-overview .overview-goals>div{padding:5px 8px}
+}
