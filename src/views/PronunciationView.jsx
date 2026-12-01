@@ -1,3 +1,4 @@
+import {AnimatedNavGroup} from '../components/motion/PremiumMotion.jsx';
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import '../styles/pronunciation-studio.css';
 import {pronunciationRoute} from '../config/workspaceSubroutes.js';
@@ -34,7 +35,7 @@ function PronunciationWorkspace({userId,connected,onPracticeMedia,routeSelection
   <div className="pron-clear-grid">
    <aside className="pron-clear-library"><button type="button" className="pron-library-toggle" aria-expanded={libraryOpen} onClick={()=>setLibraryOpen(v=>!v)}><BookOpen size={18}/><span><strong>Choose a sound</strong><small>/{lesson.ipa}/ · {lesson.name}</small></span>{libraryOpen?<ChevronUp size={17}/>:<ChevronDown size={17}/>}</button>{libraryOpen&&<SoundIndex selected={selected} completed={completed} onSelect={select}/>}</aside>
    <div className="pron-clear-main">
-    <div className="pron-clear-tabs" role="group" aria-label="Pronunciation workspace">{[{id:'learn',label:'Learn sound',icon:BookOpen},{id:'practice',label:'Mouth gym',icon:Mic2},{id:'mirror',label:'Mirror & mic',icon:Camera}].map(({id,label,icon:Icon})=><button type="button" key={id} className={tab===id?'is-current':''} aria-pressed={tab===id} onClick={()=>changeTab(id)}><Icon size={17}/>{label}</button>)}</div>
+    <AnimatedNavGroup role="group" selectionMode="pressed" rounded={false} className="pron-clear-tabs muni-workspace-tabs" ariaLabel="Pronunciation workspace" items={[{value:"learn",label:"Learn sound",icon:BookOpen},{value:"practice",label:"Mouth gym",icon:Mic2},{value:"mirror",label:"Mirror & mic",icon:Camera}]} value={tab} onChange={changeTab}/>
     {tab==='learn'&&<><SoundLesson lesson={lesson} voice={voice}/><div className="pron-next"><span>Ready to put this sound into practice?</span><button className="btn btn-primary" onClick={()=>changeTab('practice')}>Start mouth gym</button></div></>}
     <div hidden={tab!=='practice'}><PracticeSession active={tab==='practice'} key={lesson.id} lesson={lesson} voice={voice} onComplete={complete} onPracticeMedia={onPracticeMedia} onBeforeRecord={()=>{capture.stop();voice.stop();}}/><div className="pron-next"><span>Optional: check your mouth movement locally.</span><button className="btn btn-outline" onClick={()=>changeTab('mirror')}>Open mirror &amp; mic</button></div></div>
     {tab==='mirror'&&<><PracticeMirror capture={capture}/><div className="pron-next"><span>Mirror and microphone meter are optional and private.</span><button className="btn btn-primary" onClick={()=>changeTab('practice')}>Back to mouth gym</button></div></>}
