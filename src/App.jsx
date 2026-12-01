@@ -260,6 +260,8 @@ export default function App() {
     if (next !== 'studio') {
       release();
     }
+    if(view==='studio'&&next!=='studio'){setMode('free');setTopic('');setSpeakingTopic(null);}
+    if(view==='voice'&&next!=='voice')setVoicePractice(null);
     setMobileNavOpen(false);
     if(next==='daily-plan'||next==='journey'||next==='overview'||next==='welcome')setTrainingReturn(false);
     else if(view==='daily-plan')setTrainingReturn(true);
@@ -307,6 +309,8 @@ export default function App() {
       if (next !== 'studio') {
         release();
       }
+      if(currentView==='studio'&&next!=='studio'){setMode('free');setTopic('');setSpeakingTopic(null);}
+      if(currentView==='voice'&&next!=='voice')setVoicePractice(null);
       setMobileNavOpen(false);
       if(next==='daily-extras')setDailyLibraryEntry(null);
       setView(next);
@@ -451,6 +455,7 @@ export default function App() {
                 voicePractice,
                 setVoiceBusy,
                 setSpeakingTopic,
+                setStudioTopic: picked=>{setMode('free');setTopic('');setSpeakingTopic(picked);},
                 setVoicePractice,
                 setPracticeChoice,
                 launchPracticeMedia,

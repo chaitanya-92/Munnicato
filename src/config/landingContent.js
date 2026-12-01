@@ -3,7 +3,7 @@ import { Video, Mic2, Route, BookOpen, MessageCircleQuestion, TrendingUp, AudioL
 export const highlights = [
   { icon: LayoutDashboard, heading: 'Overview', text: 'See your next training activity, daily goals and saved practice at a glance.', destination: 'overview', label: 'YOUR WORKSPACE' },
   { icon: Sparkles, heading: 'Speaking Inspirations', text: 'Study 20 curated speaker profiles and apply techniques through original practice exercises.', destination: 'inspirations', label: 'LEARN FROM SPEAKERS' },
-  { icon: Video, heading: "Video Studio", text: "Record five-minute talks. Review audio, muted video and full playback.", destination: "studio", label: "RECORD & REVIEW" },
+  { icon: Video, heading: "Video Studio", text: "Record privately with optional five-minute speaking topic suggestions inside the studio.", destination: "studio", label: "RECORD & REVIEW" },
   { icon: Mic2, heading: "Voice Recorder", text: "Practice without a camera and revisit your saved audio sessions.", destination: "voice", label: "VOICE PRACTICE" },
   { icon: Route, heading: "My Learning Journey", text: "Choose your level, goals and focus for a personalized daily learning program.", destination: "journey", label: "PERSONALIZED LEARNING" },
   { icon: BookOpen, heading: "Vocabulary & Expressions", text: "Build practical vocabulary, collocations and natural conversational phrases.", destination: "vocabulary", label: "LANGUAGE" },

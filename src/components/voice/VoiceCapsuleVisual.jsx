@@ -20,7 +20,7 @@ export function VoiceCapsulePill({ phase, onStart, onStop }) {
     <motion.button
       type="button"
       className={'voice-capsule-pill' + (recording ? ' is-live' : '')}
-      aria-label={recording ? 'Stop voice recording' : 'Start voice recording'}
+      aria-label={recording ? 'Stop recording from waveform' : 'Start recording from waveform'}
       aria-pressed={recording}
       disabled={starting || processing || (phase !== 'idle' && !recording)}
       onClick={recording ? onStop : onStart}

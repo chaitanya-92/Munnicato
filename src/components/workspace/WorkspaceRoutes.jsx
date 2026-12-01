@@ -35,6 +35,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
     voicePractice,
     setVoiceBusy,
     setSpeakingTopic,
+    setStudioTopic,
     setVoicePractice,
     setPracticeChoice,
     launchPracticeMedia,
@@ -151,7 +152,7 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
           practiceMode={chosen}
           topic={topic}
           speakingTopic={speakingTopic}
-          onTopicChange={setSpeakingTopic}
+          onTopicChange={setStudioTopic}
           phase={phase}
           videoBlob={videoBlob}
           videoUrl={videoUrl}

@@ -210,7 +210,8 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
       <StudioTopicPrompt topic={practice?.speakingTopic} assignedPrompt={practice?.prompt||''} onTopicChange={onTopicChange} locked={phase!=='idle'||saving}/>
       <StudioPreviewCard className="voice-capsule-shell">
         <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>
-        {!review&&<StudioRecordControls kind="audio" phase={phase} canStart={phase==='idle'&&!busy} onStart={start} onStop={stop} hint={starting?'Waiting for microphone permission':processing?'Finalizing…':recording?'Recording live':'Ready to record'}/>}:statusText}/>
+}:statusText}/>
+                {!review&&<StudioRecordControls kind="audio" phase={phase} canStart={phase==='idle'&&!busy} onStart={start} onStop={stop} hint={starting?'Waiting for microphone permission':processing?'Finalizing…':recording?'Recording live':'Ready to record'}/>
         <div className={"voice-capsule-console"+(review?"":" muni-studio-surface")} data-phase={phase}>
           <AnimatePresence mode="wait" initial={!reduced}>
             {!review ? (
