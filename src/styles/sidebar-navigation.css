@@ -253,3 +253,14 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
 .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item:hover{color:var(--muni-accent)}
 .workspace-shell .sidebar-tree-navigation .sidebar-nav-item.motion-pill-item>.motion-pill-hover{background:var(--sidebar-hover-tint)}
 
+
+/* One viewport contract for every authenticated workspace. The shell is 100dvh;
+   the header/sidebar keep their existing grid tracks. Long forms and libraries
+   scroll inside the rounded content surface, never on the document. */
+.workspace-shell[data-theme] #home{display:flex;flex-direction:column;min-block-size:0;min-inline-size:0;padding-bottom:max(12px,env(safe-area-inset-bottom))!important}
+.workspace-shell[data-theme] #home>*{flex-shrink:0;min-width:0}
+.workspace-shell[data-theme] #home>.workspace-page-frame{flex:1 0 auto;min-height:0!important;min-width:0;box-sizing:border-box}
+.workspace-shell[data-theme] #home>.workspace-page-frame>:is(.muni-workspace-page,.journey-page,.communication-academy){min-width:0}
+@media(min-width:851px) and (min-height:580px){
+ .workspace-shell[data-theme] #home:has(.journey-page--daily .journey-layout)>.workspace-page-frame{flex:1 1 0}
+}

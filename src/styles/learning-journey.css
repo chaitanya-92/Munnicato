@@ -74,3 +74,25 @@
 @media(max-width:850px){.journey-page--daily .journey-layout{grid-template-columns:minmax(0,1fr)}.daily-lesson-row-title{gap:5px}}
 
 .daily-real-life{background:var(--muni-surface-secondary);border-radius:6px;padding:6px 8px;display:grid;gap:3px;min-width:0}.daily-real-life>.journey-meta{font-size:11px;color:var(--muni-accent);font-weight:600}.daily-real-life .btn{justify-self:start;min-height:28px;height:auto;padding:4px 8px;font-size:11px}
+
+/* Plan management fits the viewport without duplicating the daily lesson layout. */
+.journey-page--plan{gap:12px;align-content:start;min-height:0}
+.workspace-page-frame .journey-page--plan>.muni-workspace-header{margin-bottom:0}
+.journey-plan-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:stretch;min-width:0}
+.journey-plan-grid>.journey-panel{padding:12px 14px;gap:9px;align-content:start;min-height:0;min-width:0}
+.journey-plan-grid h2,.journey-plan-grid p{margin:0}
+.journey-plan-grid .journey-summary>div{padding:8px 10px}
+.journey-plan-grid .journey-summary strong{font-size:19px}
+.journey-plan-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.journey-plan-facts>div{display:grid;gap:3px;min-width:0}
+.journey-plan-facts strong{font-size:13px;font-weight:600}
+.journey-history-entries{display:grid;gap:8px;min-height:0}
+.journey-plan-grid .journey-actions .btn{min-height:32px;padding:5px 9px;font-size:12px}
+@media(min-width:1000px) and (min-height:580px){
+ .workspace-shell[data-theme] #home:has(.journey-page--plan)>.workspace-page-frame{flex:1 1 0;display:flex;flex-direction:column;min-height:0!important}
+ .workspace-shell[data-theme] .journey-page--plan{display:flex;flex-direction:column;flex:1;min-height:0}
+ .journey-page--plan .journey-plan-grid{flex:1;min-height:0;grid-template-rows:minmax(min-content,auto) minmax(150px,1fr)}
+ .journey-plan-grid>.journey-panel{overflow-y:auto;overscroll-behavior-y:auto}
+ .journey-history-panel .journey-history-entries{overflow-y:auto;overscroll-behavior-y:auto}
+}
+@media(max-width:999px){.journey-plan-grid{grid-template-columns:minmax(0,1fr)}}
