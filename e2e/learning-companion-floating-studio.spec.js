@@ -58,7 +58,7 @@ test('learning suggestion arrives as a collapsed, persistent companion and expan
   await expect(companion).toHaveClass(/is-collapsed/);
   await expect(page.locator('.learning-nudge-overlay')).toHaveCount(1);
 });
-test('manual Settings preview works when reminders are off and fully disappears on collapse', async ({
+test('manual Settings preview works when reminders are off and closes on demand', async ({
   page,
 }) => {
   await account(page, { ...prefs, enabled: false });
@@ -69,11 +69,6 @@ test('manual Settings preview works when reminders are off and fully disappears 
   await expect(preview).toBeVisible();
   await expect(page.locator('.learning-nudge-overlay')).toHaveCount(0);
   await preview.getByRole('button', { name: 'Close preview' }).click();
-  await expect(preview).toHaveCount(0);
-});
-  await expect(preview).toHaveClass(/is-expanded/);
-  await expect(preview.locator('.learning-nudge-meaning')).not.toBeEmpty();
-  await preview.getByRole('button', { name: 'Collapse Learning Companion' }).click();
   await expect(preview).toHaveCount(0);
 });
 

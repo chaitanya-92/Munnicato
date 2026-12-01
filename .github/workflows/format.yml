@@ -1,18 +1,7 @@
 name: Format Munnicato source
 
+# Formatting writes a commit; run it deliberately to avoid extra production builds.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'src/**'
-      - 'server/**'
-      - 'tests/**'
-      - 'e2e/**'
-      - 'playwright.config.js'
-      - 'vite.config.js'
-      - 'package.json'
-      - '.prettierrc.json'
-      - '.github/workflows/format.yml'
   workflow_dispatch:
 
 permissions:
@@ -31,9 +20,9 @@ jobs:
           persist-credentials: true
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Format components, views, hooks, utilities, and server
         run: npm run format
       - name: Commit formatted files when necessary

@@ -13,15 +13,15 @@ test('daily grammar saves first answers, survives reload and links to daily goal
   return r.fulfill({json:{goals,progress}});
  });
  await page.goto('/#grammar');
- await expect(page.getByRole('heading',{name:'Daily Grammar',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Grammar',exact:true})).toBeVisible();
  const first=dailyGrammar(await page.evaluate(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}),5)[0];
  await page.getByRole('group',{name:'Choose the correct sentence'}).getByRole('button').nth(first.correctIndex).click();
  await page.getByRole('button',{name:'Check answer'}).click();
  await expect(page.getByText('Correct!',{exact:true})).toBeVisible();
- await expect(page.getByRole('progressbar',{name:'Grammar exercises completed'})).toHaveAttribute('value','1');
+ await expect(page.locator('.muni-workspace-count').filter({hasText:'exercises today'}).locator('strong')).toHaveText('1 / 5');
  await page.reload();
- await expect(page.getByRole('progressbar',{name:'Grammar exercises completed'})).toHaveAttribute('value','1');
- await page.getByRole('button',{name:'Common mistakes'}).click();
+ await expect(page.locator('.muni-workspace-count').filter({hasText:'exercises today'}).locator('strong')).toHaveText('1 / 5');
+ await page.getByRole('group',{name:'Grammar learning view'}).getByRole('button',{name:'Common mistakes'}).click();
  const category=page.getByRole('combobox',{name:'Grammar category'});
  await category.click();
  await expect(page.getByRole('listbox',{name:'Grammar category'})).toBeVisible();
@@ -31,5 +31,5 @@ test('daily grammar saves first answers, survives reload and links to daily goal
  await expect(page.getByText('She is a university student.',{exact:true})).toBeVisible();
  await expect(page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
  await page.getByRole('button',{name:'Daily goals',exact:true}).click();
- await expect(page.getByRole('progressbar',{name:'Grammar progress'})).toHaveAttribute('value','1');
+ await expect(page.locator('.daily-progress-card').filter({hasText:'Grammar'}).locator('.muni-workspace-count strong')).toHaveText('1 / 5');
 });

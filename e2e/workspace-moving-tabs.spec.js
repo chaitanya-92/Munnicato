@@ -4,7 +4,8 @@ test.beforeEach(async({page})=>{
  await page.setViewportSize({width:1440,height:900});
  await page.route('**/api/status',route=>route.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'motion-test',name:'Motion Test',email:'motion@example.invalid'}}}));
  await page.route('**/api/recordings',route=>route.fulfill({json:[]}));
- await page.route('**/api/daily-practice/**',route=>route.fulfill({json:{}}));
+ await page.route('**/api/settings',route=>route.fulfill({json:{enabled:false}}));
+ await page.route('**/api/daily-practice/**',route=>route.fulfill({json:{goals:{videos:4,questions:10,words:10,phrases:5,mouthMinutes:10,grammar:5},progress:{words:[],phrases:[],questions:[],grammarAnswers:{},mouthMinutes:0,trainingStages:[]}}}));
 });
 
 test('vocabulary tabs share one moving hover and preserve selection',async({page})=>{

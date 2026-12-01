@@ -24,13 +24,13 @@ export const NAVIGATION_PREVIEWS={
     "example": "Listen back",
     "description": "Practice speaking without a camera."
   },
-  "topics": {
+  "references": {
     "kind": "text",
-    "kicker": "Sample topic",
-    "headline": "What makes a good listener?",
-    "detail": "Reflect",
-    "example": "Speak for five minutes",
-    "description": "Discover prompts for structured speaking."
+    "kicker": "Learning references",
+    "headline": "Sources and licenses",
+    "detail": "Research and credits",
+    "example": "Explore the methodology",
+    "description": "Find learning sources and attribution in one place."
   },
   "coach": {
     "kind": "text",
@@ -54,7 +54,7 @@ export const NAVIGATION_PREVIEWS={
     "headline": "resilient",
     "detail": "Able to recover after difficulties",
     "example": "Stay resilient when plans change.",
-    "description": "Search the full vocabulary library."
+    "description": "Browse useful vocabulary lessons."
   },
   "word-combinations": {
     "kind": "word",
@@ -324,7 +324,7 @@ export function previewPosition(row,sidebar,viewport){
 }
 
 // Reserve rich previews for destinations that benefit from an example, not utility routes.
-const RICH_PREVIEWS=new Set(['inspirations','overview','studio','voice','recordings','audio-recordings','journey','coach','topics','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
+const RICH_PREVIEWS=new Set(['inspirations','overview','studio','voice','recordings','audio-recordings','journey','coach','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
 Object.assign(NAVIGATION_PREVIEWS,{
  'daily-extras':{kind:'plan',kicker:'Extra practice',headline:'Optional daily goals',detail:'Choose extra activities',example:'Practice at your own pace',description:'Independent practice beyond your assigned training.'},
  inspirations:{kind:'text',kicker:'Speaking inspirations',headline:'Observe · Practise · Review',detail:'Choose a speaker technique',example:'Record your own response',description:'Learn from public talks and interviews.'},
