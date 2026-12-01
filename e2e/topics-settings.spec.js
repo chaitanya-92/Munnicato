@@ -38,22 +38,14 @@ test('speaking topics reach the existing voice recorder without becoming coach p
     }),
   );
 
-  await page.goto('/#topics');
-  await expect(page.getByRole('heading', { name: 'Conversation Atlas.' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /Explore today’s pick/ })).toBeVisible();
-  const before = await page.locator('.atlas-canvas-body h2').textContent();
-  await page.getByRole('button', { name: 'Surprise me with a random conversation' }).click();
-  const after = await page.locator('.atlas-canvas-body h2').textContent();
-  expect(after).not.toBe(before);
-
-  await page.getByRole('button', { name: 'Start speaking' }).click();
-  const choice = page.getByRole('dialog', { name: 'Choose recording format' });
-  await expect(choice).toBeVisible();
-  await expect(choice.getByText('Five-minute topic:')).toBeVisible();
-  await choice.getByRole('button', { name: 'Record voice' }).click();
-  await expect(page).toHaveURL(/#voice$/);
-  await expect(page.getByText('Your five-minute speaking topic:')).toBeVisible();
-  await expect(page.getByText(after)).toBeVisible();
+  await page.goto('/#voice');
+  const panel=page.getByRole('region',{name:'Speaking topic'});
+  await panel.getByRole('button',{name:'Suggest topic'}).click();
+  const before=await panel.locator('p').textContent();
+  await panel.getByRole('button',{name:'New topic'}).click();
+  await expect(panel.locator('p')).not.toHaveText(before);
+  await expect(page.getByRole('button',{name:'Start voice recording',exact:true})).toBeEnabled();
+  await expect(page.getByRole('button',{name:'Stop recording',exact:true})).toBeDisabled();
   expect(pageErrors).toEqual([]);
 });
 
