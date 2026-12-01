@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
 import {ExternalLink,BookOpen} from 'lucide-react';
+import {ScrollSelectionList,ScrollSelectionRow} from '../components/motion/ScrollSelectionList.jsx';
 import {WorkspacePage,WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import {Panel} from '../components/ui/Panel.jsx';
 import {PRONUNCIATION_SOURCES} from '../config/pronunciation.js';
@@ -35,7 +36,7 @@ export default function ReferencesView(){
  return <WorkspacePage className="references-page" family="library">
  <WorkspacePageHeader title="References" description="Learning sources, research, credits and content licenses in one place."/>
  <div className="references-layout">
- <Panel className="references-nav" as="nav" aria-label="Reference categories">{sections.map((s,i)=><button key={s.title} type="button" aria-pressed={category===i} onClick={()=>setCategory(i)}><BookOpen size={16}/><span>{s.title}</span><small>{s.items.length}</small></button>)}</Panel>
+ <ScrollSelectionList className="muni-panel references-nav" as="nav" aria-label="Reference categories">{sections.map((s,i)=><ScrollSelectionRow key={s.title} selected={category===i} aria-pressed={category===i} onClick={()=>setCategory(i)}><BookOpen size={16}/><span>{s.title}</span><small>{s.items.length}</small></ScrollSelectionRow>)}</ScrollSelectionList>
  <Panel as="section" className="references-detail"><header><h2>{selected.title}</h2><p>{selected.description}</p></header><div className="references-list">{selected.items.map(([label,url,note])=><article key={label}><a href={url} target="_blank" rel="noopener noreferrer">{label}<ExternalLink size={14}/></a>{note&&<p>{note}</p>}</article>)}</div></Panel>
  </div><p className="references-note">Original exercises are educational material, not validated fluency assessments or guaranteed outcomes. Browser speech is reference audio, not a verified pronunciation score.</p>
  </WorkspacePage>;
