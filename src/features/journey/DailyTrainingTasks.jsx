@@ -5,6 +5,7 @@ import {FieldSelect,Notes,Options,ListenButton,PracticeTimer} from './JourneyCon
 import MouthGuide from '../pronunciation/MouthGuide.jsx';
 import '../../styles/pronunciation-studio.css';
 import DailyLessonCards from './DailyLessonCards.jsx';
+import {SOUND_USAGE} from '../../config/realLifeLessons.js';
 import {SOUND_LESSONS} from '../../config/pronunciation.js';
 
 const valid=value=>typeof value==='string'&&value.trim().length>=3;
@@ -41,11 +42,11 @@ function GrammarPractice({day,save,saving,navigate,records,onPractice}){
 }
 function MouthPractice({day,save,saving,navigate}){
  const entry=day.progress.articulation,[reflection,setReflection]=useState(entry?.reflection||'');
- const sound=SOUND_LESSONS[(day.number-1)%SOUND_LESSONS.length];
+ const sound=SOUND_LESSONS[(day.number-1)%SOUND_LESSONS.length],usage=SOUND_USAGE[sound.id];
  return <><h3>Speech-specific articulation and comfortable projection</h3><p>Relax your jaw, then practise the actual sounds. Use a mirror to compare tongue, lip and jaw positions.</p>
  <div className="journey-example daily-mouth-card"><strong>/{sound.ipa}/ · {sound.name}</strong><MouthGuide lesson={sound}/><p>Jaw: {sound.jaw} · Lips: {sound.lips}</p><p>Tongue: {sound.tongue}</p><p>{sound.air}</p><p>{sound.words.join(' · ')}</p><ListenButton text={sound.sentence}/><p>{sound.sentence}</p>{sound.pairs?.map(pair=><p key={pair.join('-')}>{pair.join(' / ')}</p>)}</div>
  <ol className="journey-steps"><li>Relax your jaw and lips, without force.</li><li>Say the target sound, words and contrasting minimal pairs slowly.</li><li>Read the sentence at a natural pace, emphasizing meaning.</li><li>Read today’s passage aloud as if addressing a listener a few metres away. Keep sentence endings audible without shouting.</li></ol>
- <PracticeTimer seconds={day.minutes.articulation*60}/><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation')}>Sound illustrations</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation-mirror')}>Mirror & mic</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('vocal-delivery')}>Vocal delivery</button></div>
+ {usage&&<div className="journey-example"><strong>Real-life sentence · {usage.situation}</strong><p>{usage.sentence}</p><ListenButton text={usage.sentence}/><p>Repeat naturally, then use the same sound in a sentence of your own.</p></div>}<PracticeTimer seconds={day.minutes.articulation*60}/><div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation')}>Sound illustrations</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('pronunciation-mirror')}>Mirror & mic</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('vocal-delivery')}>Vocal delivery</button></div>
  <Notes label="Which sound or projection cue did you practise?" value={reflection} onChange={setReflection}/><Submit saving={saving} disabled={entry?.done||!valid(reflection)} onClick={()=>save({minutes:day.minutes.articulation,reflection})}>Save mouth practice</Submit><p className="journey-meta">Stop if you experience pain or strain. Comfortable projection is not an automatic confidence score.</p></>;
 }
 function Comprehension({day,save,saving}){

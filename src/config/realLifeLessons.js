@@ -245,3 +245,22 @@ questions|Travel and conversation|Where did you stay on holiday?~What do you lik
 negative|Everyday explanations|I did not hear the announcement.~She does not eat meat.
 `);
 export const GRAMMAR_USAGE=Object.fromEntries(grammar.map(([id,situation,sentences])=>[id,{situation,examples:sentences.split('~')}]));
+
+export const SOUND_USAGE={
+ 'th-voiceless':{situation:'Shopping',sentence:'I think three of these shirts will be enough.'},
+ 'th-voiced':{situation:'Travel',sentence:'Those are the tickets we need for this train.'},
+ v:{situation:'Social plans',sentence:'We visited a very lovely village last weekend.'},
+ w:{situation:'Travel',sentence:'We will wait for the bus near the water fountain.'},
+ f:{situation:'Shopping',sentence:'Five friends bought fresh fruit for the picnic.'},
+ r:{situation:'Directions',sentence:'Turn right at the roundabout and cross the road.'},
+ l:{situation:'Leisure',sentence:'Let’s take a long walk around the lake.'},
+ sh:{situation:'Family',sentence:'She should check the shopping list before leaving.'},
+ s:{situation:'Appointments',sentence:'See you at six outside the cinema.'},
+ ch:{situation:'Eating out',sentence:'Which chicken dish would you choose for lunch?'},
+ ee:{situation:'Travel',sentence:'Please keep these three seats free for my friends.'},
+ ih:{situation:'Social plans',sentence:'Sit with me while we finish this drink.'},
+ ae:{situation:'Travel',sentence:'I packed a black bag and a map for the trip.'},
+ eh:{situation:'Friendship',sentence:'Let’s meet at ten near the entrance.'},
+ oo:{situation:'Shopping',sentence:'Could you choose two blue mugs for the kitchen?'},
+ uh:{situation:'College',sentence:'I took a good book from the library.'}
+};
