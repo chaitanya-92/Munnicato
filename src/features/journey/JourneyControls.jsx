@@ -1,3 +1,4 @@
+import {ScrollSelectionList,ScrollSelectionRow} from '../../components/motion/ScrollSelectionList.jsx';
 import {googleUtterance} from '../../lib/googleVoices.js';
 import React,{useEffect,useId,useState} from 'react';
 import {LayoutGroup} from 'motion/react';
@@ -15,6 +16,10 @@ export function Notes({label,value,onChange,placeholder}){return <label classNam
  * Section headings remain in the grid, outside the interactive rows.
  */
 export function JourneySelectionList({items,value,onChange,ariaLabel,className='',itemClassName='',disabled=false}){
+ if(className.split(' ').includes('journey-task-list'))return <ScrollSelectionList className={className+' journey-animated-list'} role="group" aria-label={ariaLabel}>{items.map(item=><React.Fragment key={item.value}>{item.heading&&<span className="journey-phase-label">{item.heading}</span>}<ScrollSelectionRow selected={value===item.value} className={'journey-selection-item '+itemClassName} aria-pressed={value===item.value} disabled={disabled||item.disabled} onClick={()=>onChange(item.value)}><span className="journey-selection-content">{item.content}</span></ScrollSelectionRow></React.Fragment>)}</ScrollSelectionList>;
+ return <JourneyAnswerSelection {...{items,value,onChange,ariaLabel,className,itemClassName,disabled}}/>;
+}
+function JourneyAnswerSelection({items,value,onChange,ariaLabel,className='',itemClassName='',disabled=false}){
  const id=useId(),[hovered,setHovered]=useState(null),[focused,setFocused]=useState(null);
  const highlight=hovered??focused;
  return <LayoutGroup id={'journey-selection-'+id}>
