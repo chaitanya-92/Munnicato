@@ -16,3 +16,29 @@ test('new journey offers self-placement and assessment; standalone academies hav
  await page.goto('/#presentations');await expect(page.getByRole('heading',{name:'Presentation Skills',exact:true})).toBeVisible();await expect(page.getByRole('textbox',{name:'Opening and audience'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+for(const size of [{width:1440,height:720},{width:1280,height:800},{width:390,height:844}]){
+ test('journey viewport keeps all plan sections reachable at '+size.width+'x'+size.height,async({page})=>{
+  await setup(page);await page.setViewportSize(size);await page.emulateMedia({reducedMotion:'reduce'});
+  const profile={level:'B1',communication:'developing',goal:'general',goals:['general'],focus:'language',focuses:['language'],minutes:60,timezone:'Asia/Kolkata'};
+  const day={number:1,week:1,cycle:1,theme:'The power of listening',bandLabel:'Intermediate',level:'B1',curriculumVersion:2,minutes:{vocabulary:8,expressions:7,grammar:7,questions:6,articulation:7,listening:6,guided:8,record:6,review:5},progress:{}};
+  await page.route('**/api/journey',r=>r.fulfill({json:{profile,day,canAdvance:false}}));
+  await page.route('**/api/journey/history',r=>r.fulfill({json:{days:Array.from({length:12},(_,i)=>({number:i+1,theme:'Practice '+(i+1),completedAt:'2026-11-01',grammarFirstCorrect:true,listeningFirstCorrect:null}))}}));
+  await page.goto('/#journey');
+  const grid=page.locator('.journey-plan-grid');await expect(grid).toBeVisible();
+  await expect(grid.locator(':scope > .journey-panel')).toHaveCount(4);
+  const shell=page.locator('.workspace-shell');
+  expect(await shell.evaluate(el=>Math.abs(el.getBoundingClientRect().height-window.innerHeight))).toBeLessThanOrEqual(2);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  if(size.width>=1000){
+   const bounds=await grid.evaluate(el=>{const main=document.getElementById('home').getBoundingClientRect();return Array.from(el.children).map(c=>{const r=c.getBoundingClientRect();return {inside:r.bottom<=main.bottom+1&&r.top>=main.top-1};});});
+   expect(bounds.every(x=>x.inside)).toBe(true);
+  }
+  await grid.getByRole('button',{name:'View recent training days'}).click();
+  await expect(grid.getByText('Day 12 · Practice 12')).toBeAttached();
+  await grid.getByText('Day 12 · Practice 12').scrollIntoViewIfNeeded();
+  await expect(grid.getByText('Day 12 · Practice 12')).toBeInViewport();
+  await grid.getByRole('link',{name:'CEFR framework'}).scrollIntoViewIfNeeded();
+  await expect(grid.getByRole('link',{name:'CEFR framework'})).toBeInViewport();
+ });
+}
