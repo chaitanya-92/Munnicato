@@ -33,3 +33,11 @@
 @media(max-width:650px){.workspace-page-frame .muni-workspace-header>.muni-workspace-toolbar{justify-content:flex-start;max-width:100%}.workspace-page-frame .muni-workspace-header>.muni-section-heading{flex-basis:100%}}
 
 .muni-training-return{display:flex;justify-content:flex-start;margin-bottom:10px;min-width:0}
+
+/* Inline progress metadata: stable height, no standalone progress card. */
+.workspace-shell .muni-workspace-count{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;line-height:1.4;color:var(--muni-muted);font-variant-numeric:tabular-nums;min-height:30px;padding:3px 6px}
+.workspace-shell .muni-workspace-count strong{font-size:12px;font-weight:650;color:var(--muni-accent)}
+.workspace-shell .muni-workspace-tab-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.workspace-shell .muni-workspace-tab-row>:first-child{min-width:0}
+.workspace-shell .muni-workspace-counts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:650px){.workspace-shell .muni-workspace-count{min-height:24px;padding:2px 0}}
