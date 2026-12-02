@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Volume2,ExternalLink} from 'lucide-react';
+import PronunciationGuide from '../../components/ui/PronunciationGuide.jsx';
 import useWordDetails from './useWordDetails.js';
 export default function WordDetails({item,speak,enabled=true,compact=false}){
  const local=item.dictionary;
@@ -12,6 +13,7 @@ export default function WordDetails({item,speak,enabled=true,compact=false}){
  const phonetics=[...remotePhonetics,...localPhonetics].filter((p,i,all)=>all.findIndex(q=>q.text===p.text&&q.audio===p.audio)===i);
  const senses=[...(local?.senses||[]),...(details.value?.senses||[])].filter((s,i,all)=>all.findIndex(q=>q.definition===s.definition)===i);
  const primary=phonetics.find(p=>p.text&&p.audio)||phonetics.find(p=>p.text)||phonetics[0];
+ const written=[...new Map(phonetics.filter(p=>p.text).map(p=>[p.text,p])).values()];
  useEffect(()=>()=>{audio.current?.pause();},[item.id]);
  function hear(){setAudioError('');speak?.(item.text);}
  const preferred=item.meaning?[{definition:item.meaning,example:item.example,part:''}]:[];
@@ -19,10 +21,11 @@ export default function WordDetails({item,speak,enabled=true,compact=false}){
  const [expanded,setExpanded]=useState(false);
  return <div className={'word-details'+(compact?' is-compact':'')}>
   <div className="word-pronunciations" aria-label="Word pronunciation">
-   {phonetics.filter(p=>p.text).slice(0,compact?1:3).map((p,i)=><div key={p.text+'-'+i}><strong>{p.text}</strong>{p.accent&&<small>{p.accent}</small>}<button type="button" className="btn btn-outline btn-sm" onClick={()=>hear(p)} aria-label={'Hear pronunciation '+(i+1)+' of '+item.text}><Volume2 size={15}/> Google voice</button>{p.license&&<a href={p.license} target="_blank" rel="noopener noreferrer" className="word-audio-license">Audio license</a>}</div>)}
+   {written.slice(0,compact?1:3).map((p,i)=><div key={p.text+'-'+i}><PronunciationGuide ipa={p.text}/>{p.accent&&<small>{p.accent}</small>}<button type="button" className="btn btn-outline btn-sm" onClick={()=>hear(p)} aria-label={'Hear pronunciation '+(i+1)+' of '+item.text}><Volume2 size={15}/> Google voice</button>{p.license&&<a href={p.license} target="_blank" rel="noopener noreferrer" className="word-audio-license">Audio license</a>}</div>)}
    {!phonetics.some(p=>p.text)&&<div><span>{details.loading?'Loading pronunciation…':'Written pronunciation unavailable'}</span><button type="button" className="btn btn-outline btn-sm" onClick={()=>hear(primary)}><Volume2 size={15}/> Google voice</button></div>}
    {audioError&&<small role="status">{audioError}</small>}
   </div>
+  {!compact&&written.length>0&&<details className="word-ipa-details"><summary>IPA (technical pronunciation)</summary>{written.map(p=><p key={p.text}>{p.text}{p.accent?` · ${p.accent}`:""}</p>)}<p>Sounds-like spelling is approximate. Listen to the reference voice for the actual sound.</p></details>}
   {definitions.length>0?<div className="word-senses">{definitions.slice(0,compact||!expanded?1:definitions.length).map((sense,i)=><div key={i}>{sense.part&&<span className="word-part">{sense.part}</span>}<p>{sense.definition}</p>{sense.example&&<p className="word-example">“{sense.example}”</p>}</div>)}</div>:details.loading?<p role="status">Loading meaning and examples…</p>:<p>{details.error?'Dictionary lookup unavailable.':'No dictionary definition returned for this word.'}</p>}
   {!compact&&definitions.length>1&&<button type="button" className="btn btn-ghost btn-xs" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)}>{expanded?'Show primary meaning':'Show additional meanings ('+(definitions.length-1)+')'}</button>}
   {!compact&&phonetics.some(p=>!p.audio)&&<p className="word-voice-note">The selected Google voice may differ from the written pronunciation or accent.</p>}

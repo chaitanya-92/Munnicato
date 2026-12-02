@@ -1,0 +1,16 @@
+.sounds-like{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;max-width:100%;color:var(--muni-text);line-height:1.25}
+.sounds-like-label{font-size:10px;color:var(--muni-muted);font-weight:500;white-space:nowrap}
+.sounds-like-syllables{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:3px;font-size:17px;letter-spacing:-.025em;font-weight:500;overflow-wrap:anywhere}
+.sounds-like-syllables>.sounds-like-stress{font-weight:700;color:var(--muni-accent)}
+.sounds-like-secondary{font-weight:600}
+.sounds-like-dot{color:var(--muni-muted);font-weight:400}
+.sounds-like-compact{flex-direction:row;align-items:baseline;gap:6px;flex-wrap:wrap}
+.sounds-like-compact .sounds-like-syllables{font-size:13px}
+.sounds-like-unavailable{font-size:11px;color:var(--muni-muted)}
+.word-pronunciations .sounds-like-label{font-size:10px}
+.word-pronunciations .sounds-like-syllables,.word-pronunciations .sounds-like-syllables>span{font-size:17px}
+.word-ipa-details{font-size:11px;color:var(--muni-muted)}
+.word-ipa-details summary{cursor:pointer;width:max-content;max-width:100%}
+.word-ipa-details p{margin:4px 0;overflow-wrap:anywhere}
+.daily-lesson-row-title>.sounds-like{flex:1 1 auto}
+@media(max-width:550px){.daily-lesson-row-title>.sounds-like{flex-basis:100%;order:2}}
