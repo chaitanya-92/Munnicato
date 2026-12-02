@@ -1,3 +1,4 @@
+import {selectedWord} from '../src/lib/selectedWord.js';
 // A fixed upstream and allowlisted headwords prevent arbitrary URL fetching.
 import {readFileSync} from 'node:fs';
 import {WORDS} from '../src/config/dailyLearning.js';
@@ -33,8 +34,8 @@ export function normalizeEntry(raw){
  }
  return {phonetics:phonetics.slice(0,6),senses:senses.slice(0,8),license};
 }
-export async function lookupWord(word,fetcher=fetch){
- if(!validWord(word))throw Object.assign(new Error('Word is not in the learning library.'),{status:404});
+export async function lookupWord(word,fetcher=fetch,selected=false){
+ if(!(selected?typeof word==='string'&&selectedWord(word)===word:validWord(word)))throw Object.assign(new Error('Word is not in the learning library.'),{status:404});
  const hit=cache.get(word);
  if(hit&&hit.expires>Date.now())return hit.value;
  if(pending.has(word))return pending.get(word);
@@ -53,7 +54,23 @@ export async function lookupWord(word,fetcher=fetch){
  pending.set(word,job);
  try{return await job;}finally{pending.delete(word);}
 }
+export function lookupSelectedWord(word,fetcher=fetch){return lookupWord(word,fetcher,true);}
+const selectionQuota=new Map();
+function allowSelectionLookup(uid){
+ const now=Date.now(),old=selectionQuota.get(uid);
+ if(old&&old.until>now){if(old.count>=60)return false;old.count++;return true;}
+ if(selectionQuota.size>=2000)for(const [key,value] of selectionQuota)if(value.until<=now)selectionQuota.delete(key);
+ if(selectionQuota.size>=2000&&!selectionQuota.has(uid))return false;
+ selectionQuota.set(uid,{until:now+60000,count:1});return true;
+}
 export function registerDictionaryRoutes(app,guard){
+ app.get('/api/word-lookup/:word',guard,async(req,res)=>{
+  const word=req.params.word;
+  if(!selectedWord(word)||selectedWord(word)!==word)return res.status(400).json({error:'Select one English word.'});
+  if(!allowSelectionLookup(req.session.user.id))return res.status(429).json({error:'Too many dictionary lookups. Try again shortly.'});
+  try{res.set('Cache-Control','private, no-store').json(await lookupSelectedWord(word));}
+  catch(error){res.status(503).json({error:'Dictionary lookup is temporarily unavailable. Please retry.'});}
+ });
  app.get('/api/dictionary/:word',guard,async(req,res)=>{
   const word=req.params.word.toLowerCase();
   try{res.json(await lookupWord(word));}

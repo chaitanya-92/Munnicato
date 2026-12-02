@@ -3,7 +3,7 @@
 // without caching stale/private data after a request finishes.
 const pendingReads = new Map();
 const SHAREABLE_READS = new Set(['/api/status', '/api/settings', '/api/recordings', '/api/question-academy', '/api/learning-journey']);
-const isMetadataRead=path=>path.startsWith('/api/growth/')||SHAREABLE_READS.has(path)||/^\/api\/(daily-practice|daily-learning)\/\d{4}-\d{2}-\d{2}$/.test(path)||/^\/api\/dictionary\/[^/]+$/.test(path);
+const isMetadataRead=path=>path.startsWith('/api/growth/')||SHAREABLE_READS.has(path)||/^\/api\/(daily-practice|daily-learning)\/\d{4}-\d{2}-\d{2}$/.test(path)||/^\/api\/(?:dictionary|word-lookup)\/[^/]+$/.test(path);
 
 async function performRequest(path, options) {
   // Bound session checks without adding artificial loading delays. Preserve in-flight deduplication.

@@ -1,0 +1,24 @@
+import {test,expect} from '@playwright/test';
+import {buildTrainingDay,normalizeProfile} from '../src/config/learningJourney.js';
+import {publicTraining} from '../src/config/dailyTraining.js';
+import {LEARNING_CATALOG} from '../server/learning-catalog.js';
+for(const viewport of [{width:1440,height:760},{width:390,height:844}])test('quick dictionary opens beside selected learning text, '+viewport.width,async({page})=>{
+ await page.setViewportSize(viewport);await page.emulateMedia({reducedMotion:'reduce'});
+ const profile=normalizeProfile({level:'B1',communication:'developing',goals:['general'],focuses:['language'],minutes:60});
+ const assignment=buildTrainingDay(profile,1,LEARNING_CATALOG),day={...assignment,training:publicTraining(assignment)};
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'word-qa',name:'QA'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/journey',r=>r.fulfill({json:{profile,day,canAdvance:false}}));
+ let calls=0;
+ await page.route('**/api/word-lookup/listening',r=>{calls++;return r.fulfill({json:{phonetics:[{text:'/ˈlɪsənɪŋ/'}],senses:[{part:'noun',definition:'Paying attention to sound.',example:'Listening helps us understand.'},{part:'verb',definition:'Giving attention to someone speaking.'}],license:null}});});
+ await page.goto('/#daily-plan');
+ const title=page.getByRole('heading',{name:'The power of listening',exact:true});
+ await title.scrollIntoViewIfNeeded();
+ await title.evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const i=node.textContent.toLowerCase().indexOf('listening');if(i>=0){const range=document.createRange();range.setStart(node,i);range.setEnd(node,i+9);window.getSelection().removeAllRanges();window.getSelection().addRange(range);break;}}});
+ const popup=page.getByRole('region',{name:'Dictionary for listening'});
+ await expect(popup.getByText('Paying attention to sound.')).toBeVisible();
+ await expect(popup.getByRole('link',{name:'Search Google'})).toHaveAttribute('href',/google\.com\/search\?q=listening/);
+ await popup.getByRole('button',{name:'More meanings'}).click();await expect(popup.getByText('Giving attention to someone speaking.')).toBeVisible();
+ const rect=await popup.boundingBox();expect(rect.x).toBeGreaterThanOrEqual(0);expect(rect.x+rect.width).toBeLessThanOrEqual(viewport.width+1);
+ await page.keyboard.press('Escape');await expect(popup).toHaveCount(0);expect(calls).toBe(1);
+});

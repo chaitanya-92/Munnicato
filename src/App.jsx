@@ -1,3 +1,4 @@
+import SelectionDictionary from './components/workspace/SelectionDictionary.jsx';
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
 import './styles/studio-interactions.css';
@@ -600,6 +601,7 @@ export default function App() {
       />
       <AppToast error={error} message={message} onDismiss={dismissToast} />
       {tooltipEnabled && <TooltipLayer />}
+      <SelectionDictionary route={view} enabled={Boolean(status?.connected)&&!tourOpen&&!practiceBlocked&&!['growth-journal','settings','feedback','recordings','audio-recordings','admin','insights'].includes(parentView(view))}/>
       <WorkspaceDialogs
         {...{
           practiceChoice,
