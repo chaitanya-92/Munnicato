@@ -23,7 +23,7 @@ export default function LessonBrowser({items,getId=item=>item.id,getLabel,getMet
  return <div className="lesson-browser">
   <Panel as="aside" className="lesson-browser-index"><header><h3>{label}</h3><small>{items.length} on this page</small></header>
    <div ref={listRef} className="lesson-browser-index-body"><ScrollSelectionList className="lesson-browser-rows" aria-label={label}>
-    {items.map((entry,i)=><ScrollSelectionRow key={getId(entry)} selected={id===getId(entry)} aria-current={id===getId(entry)?'true':undefined} onClick={()=>setSelected(getId(entry))}><small>{start+i+1}</small><span><strong>{getLabel(entry)}</strong>{getMeta&&<small>{getMeta(entry)}</small>}</span>{isDone?.(entry)&&<Check size={15} aria-label="Practiced"/>}</ScrollSelectionRow>)}
+    {items.map((entry,i)=><ScrollSelectionRow key={getId(entry)} selected={id===getId(entry)} aria-current={id===getId(entry)?'true':undefined} onClick={()=>setSelected(getId(entry))}><small className="lesson-browser-row-number">{start+i+1}</small><span className="lesson-browser-row-label"><strong>{getLabel(entry)}</strong>{getMeta&&<small>{getMeta(entry)}</small>}</span>{isDone?.(entry)&&<Check size={15} aria-label="Practiced"/>}</ScrollSelectionRow>)}
    </ScrollSelectionList></div>
    {pagination&&<footer className="lesson-browser-nav">{pagination}</footer>}
   </Panel>

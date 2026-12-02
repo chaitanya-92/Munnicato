@@ -4,9 +4,11 @@
 .lesson-browser-index h3{font-size:14px;font-weight:600;margin:0}
 .lesson-browser-index small,.lesson-browser-nav>span{font-size:11px;color:var(--muni-muted)}
 .lesson-browser-index-body{min-height:0;display:flex;flex-direction:column}
-.lesson-browser-rows{display:grid;gap:3px;min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start}
-.lesson-browser-rows>button{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:8px;text-align:left;min-height:38px;font-size:12px}
-.lesson-browser-rows>button>span:not(.motion-pill-indicator){display:grid;gap:2px;flex:1;min-width:0}
+.lesson-browser-rows{display:flex;flex-direction:column;gap:3px;min-height:0;overflow:auto;overscroll-behavior:contain;align-items:stretch;justify-content:flex-start;scroll-padding-block:4px}
+.lesson-browser-rows>button{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid transparent;border-radius:8px;text-align:left;min-height:38px;height:auto;flex:0 0 auto;font-size:12px;line-height:1.35;white-space:normal}
+.lesson-browser-rows>button>.lesson-browser-row-label{display:grid;gap:2px;flex:1;min-width:0;line-height:1.35;white-space:normal}
+.lesson-browser-row-label>small{line-height:1.3;overflow-wrap:anywhere}
+.lesson-browser-row-number{flex:0 0 2ch;text-align:right;font-variant-numeric:tabular-nums}
 .lesson-browser-rows strong{font-size:13px;font-weight:550;overflow-wrap:anywhere}
 .lesson-browser-rows>button>svg{flex:none;color:var(--muni-accent)}
 .lesson-browser-body{min-height:0;min-width:0}

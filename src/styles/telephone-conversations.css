@@ -1,24 +1,39 @@
-.telephone-page{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;width:100%}
-.telephone-toolbar{display:grid;grid-template-columns:minmax(125px,1fr) minmax(200px,1.4fr) minmax(160px,1.4fr) auto;align-items:center;gap:8px;flex:none}
-.telephone-toolbar .muni-search-field{min-height:34px}
-.telephone-lesson,.telephone-daily{display:grid;gap:10px;min-width:0;align-content:start}
-.telephone-lesson h2{font-size:20px;font-weight:600;margin:0}.telephone-lesson h3,.telephone-daily h3{font-size:14px;font-weight:600;margin:0}
-.telephone-lesson p,.telephone-daily p{margin:0;line-height:1.5;overflow-wrap:anywhere}
-.telephone-title,.telephone-example,.telephone-lesson section,.telephone-lesson details{display:grid;gap:5px}
-.telephone-example{padding:10px 12px;border-radius:9px;background:var(--muni-surface-secondary)}
-.telephone-line{font-size:18px;font-weight:550;color:var(--muni-accent)}
-.telephone-lesson small,.telephone-daily small{color:var(--muni-muted);font-size:11px}
-.telephone-replies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.telephone-replies>div{border:1px solid var(--muni-border);border-radius:8px;padding:9px;display:grid;gap:6px;align-content:start}
-.telephone-lesson details{border:1px solid var(--muni-border);border-radius:8px;padding:8px 10px}
-.telephone-lesson summary{cursor:pointer;font-size:13px;font-weight:600}.telephone-lesson details[open]>:not(summary){margin-top:6px}
+.telephone-page{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;width:100%}
+.telephone-toolbar{display:grid;grid-template-columns:minmax(120px,.8fr) minmax(180px,1.1fr) minmax(160px,1.2fr);align-items:center;gap:8px;flex:none}
+.telephone-toolbar :is(.muni-search-field,.muni-select-trigger){min-height:34px;height:34px}
+.telephone-lesson,.telephone-daily{display:grid;gap:9px;min-width:0;align-content:start}
+.telephone-lesson h2{font-size:19px;font-weight:600;margin:0;line-height:1.3}
+.telephone-lesson h3,.telephone-daily h3{font-size:13px;font-weight:600;margin:0;line-height:1.35}
+.telephone-lesson p,.telephone-daily p{margin:0;line-height:1.4;overflow-wrap:anywhere}
+.telephone-title,.telephone-example,.telephone-lesson section{display:grid;gap:5px;min-width:0}
+.telephone-title{gap:3px}
+.telephone-title .journey-kicker{font-size:11px;line-height:1.35}
+.telephone-title>p{color:var(--muni-muted);font-size:13px}
+.telephone-example{padding:9px 11px;border-radius:8px;background:var(--muni-surface-secondary)}
+.telephone-line{font-size:17px;font-weight:550;color:var(--muni-accent)}
+.telephone-lesson small,.telephone-daily small{color:var(--muni-muted);font-size:11px;line-height:1.35}
+.telephone-speech-row,.telephone-replies>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.telephone-speech-row>p,.telephone-replies>div>p{flex:1;min-width:0}
+.telephone-lesson .journey-listen-compact{flex:0 0 auto;max-width:100%}
+.workspace-shell #home .telephone-lesson .journey-listen-compact .btn{min-height:30px;height:auto;padding:4px 8px;font-size:12px;white-space:nowrap}
+.telephone-replies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.telephone-replies>div{border:1px solid var(--muni-border);border-radius:8px;padding:8px 10px;align-items:center}
+.telephone-reference-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start}
+.telephone-lesson details{border:1px solid var(--muni-border);border-radius:8px;padding:8px 10px;min-width:0}
+.telephone-reference-grid details[open]{grid-column:1/-1}
+.telephone-lesson summary{cursor:pointer;font-size:12px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+.telephone-lesson details[open]>:not(summary){margin-top:7px}
+.telephone-practice .journey-field textarea{min-height:52px;padding:7px 9px;resize:vertical}
+.telephone-practice>.btn{justify-self:start}
+.telephone-lesson-actions{padding-top:2px}
 .telephone-daily-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 @media(min-width:1000px) and (min-height:580px){
  .workspace-shell[data-theme] #home:has(>.workspace-page-frame>.telephone-page)>.workspace-page-frame{flex:1 1 0;min-height:0}
  .workspace-shell[data-theme] #home>.workspace-page-frame>.telephone-page{flex:1 1 0;min-height:0}
- .telephone-page>.lesson-browser{flex:1 1 0;min-height:180px}
+ .telephone-page>.lesson-browser{flex:1 1 0;min-height:180px;grid-template-columns:minmax(200px,260px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
  .telephone-page .lesson-browser-index-body,.telephone-page .lesson-browser-rows,.telephone-page .lesson-browser-body{flex:1 1 0;min-height:0}
  .telephone-page .lesson-browser-body{overflow:auto;overscroll-behavior:contain}
 }
-@media(max-width:850px){.telephone-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:550px){.telephone-toolbar,.telephone-replies{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1150px){.telephone-reference-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:850px){.telephone-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.telephone-toolbar .muni-search-field{grid-column:1/-1}.telephone-replies{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:550px){.telephone-toolbar{grid-template-columns:minmax(0,1fr)}.telephone-speech-row,.telephone-replies>div{flex-wrap:wrap}.telephone-speech-row>p,.telephone-replies>div>p{flex-basis:100%}}
