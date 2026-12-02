@@ -1,4 +1,4 @@
-import {DailyGrowthJournal} from '../features/growth/DailyGrowthJournal.jsx';
+import DailyGrowthJournal from '../features/growth/DailyGrowthJournal.jsx';
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,Check,Video,Headphones,Eye,FileText,BookOpen,Mic,Repeat,ClipboardCheck} from 'lucide-react';

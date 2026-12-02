@@ -1,3 +1,6 @@
+import {writingValues,writingRevision,reviseWriting,WRITING_FIELDS} from '../../src/config/writingPractice.js';
+import {analyzeWriting} from '../writing-analysis.js';
+import {aiConfigured} from '../ai-provider.js';
 import {TELEPHONE_LESSONS,telephoneLesson,validTelephoneCompletion} from '../../src/config/telephoneConversations.js';
 import {TRAINING_VERSION,publicTraining,trainingUnit,grammarLesson,grammarOptions} from '../../src/config/dailyTraining.js';
 import {database} from '../firestore.js';
@@ -109,7 +112,15 @@ export function registerJourneyRoutes(app,guard,origin){
    if(!tasksForDay(day).includes(kind))throw bad('Invalid activity for this curriculum.');
    const modern=day.curriculumVersion===TRAINING_VERSION;
    const p=day.progress||{},old=p[kind];
-   if(old?.done)return response(profile,day);
+   if(old?.done){
+    if(input.editWriting!==true)return response(profile,day);
+    if(!modern||!Object.hasOwn(WRITING_FIELDS,kind)||!writingValues(kind,input))throw bad('Complete all written responses before saving changes.');
+    if(input.expectedRevision!==writingRevision(old))throw bad('This response changed in another session. Refresh before editing.',409);
+    const revised=reviseWriting(kind,old,input,new Date().toISOString());
+    if(!revised)throw bad('Invalid written revision.');
+    if(revised!==old){day.progress={...p,[kind]:revised};tx.set(ref,day);}
+    return response(profile,day);
+   }
    let entry;
    if(kind==='record'||kind==='retry'){
     const record=await readRecord(tx,r,input.recordingId);
@@ -172,6 +183,26 @@ export function registerJourneyRoutes(app,guard,origin){
    tx.set(ref,day);return response(profile,day);
   });
   res.json(data);
+ }));
+ app.post('/api/journey/writing-analysis',guard,write,wrap(async(req,res)=>{
+  const {day:number,kind,fields,consent}=req.body||{};
+  if(consent!==true||!Number.isSafeInteger(number)||number<1||!Object.hasOwn(WRITING_FIELDS,kind))throw bad('Choose a language exercise and explicitly request analysis.');
+  const values=writingValues(kind,fields);if(!values)throw bad('Write a complete response before analysing.');
+  if(!aiConfigured())return res.status(503).json({error:'Writing analysis is not configured.'});
+  const r=refs(req);
+  const context=await database().runTransaction(async tx=>{
+   const profile=snapshotValue(await tx.get(r.profile));
+   if(!profile||profile.currentDay!==number)throw bad('Your current day changed. Refresh the journey.',409);
+   const day=snapshotValue(await tx.get(dayRef(r,number)));
+   if(!day||day.curriculumVersion!==TRAINING_VERSION||!tasksForDay(day).includes(kind))throw bad('This exercise is unavailable.',404);
+   const training=publicTraining(day,compiledDailyWords());
+   const quota=r.user.collection('preferences').doc('writingAnalysisQuota'),old=snapshotValue(await tx.get(quota)),date=new Date().toISOString().slice(0,10),count=old?.date===date?old.count||0:0;
+   if(count>=30)return null;
+   tx.set(quota,{date,count:count+1});
+   return {kind,level:profile.level,assignedTerms:kind==='vocabulary'?training.lessonSet.words.map(w=>w.word):kind==='expressions'?training.lessonSet.expressions.map(w=>w.text):[],...(kind==='grammar'?{rule:training.grammar.explanation}:{}),...(kind==='questions'?{scenario:training.telephone?.length?training.telephone.at(-1).context:training.question?.role}: {})};
+  });
+  if(!context)return res.status(429).json({error:'Daily writing analysis limit reached (30 requests). Saving is still available.'});
+  try{res.json(await analyzeWriting(values,context));}catch{return res.status(503).json({error:'Writing analysis is temporarily unavailable. Please try again.'});}
  }));
  app.get('/api/journey/history',guard,wrap(async(req,res)=>{
   const r=refs(req),snap=await r.days.orderBy('number','desc').limit(84).get();
