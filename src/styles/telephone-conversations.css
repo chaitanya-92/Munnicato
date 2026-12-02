@@ -1,0 +1,24 @@
+.telephone-page{display:flex;flex-direction:column;gap:10px;min-width:0;min-height:0;width:100%}
+.telephone-toolbar{display:grid;grid-template-columns:minmax(125px,1fr) minmax(200px,1.4fr) minmax(160px,1.4fr) auto;align-items:center;gap:8px;flex:none}
+.telephone-toolbar .muni-search-field{min-height:34px}
+.telephone-lesson,.telephone-daily{display:grid;gap:10px;min-width:0;align-content:start}
+.telephone-lesson h2{font-size:20px;font-weight:600;margin:0}.telephone-lesson h3,.telephone-daily h3{font-size:14px;font-weight:600;margin:0}
+.telephone-lesson p,.telephone-daily p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.telephone-title,.telephone-example,.telephone-lesson section,.telephone-lesson details{display:grid;gap:5px}
+.telephone-example{padding:10px 12px;border-radius:9px;background:var(--muni-surface-secondary)}
+.telephone-line{font-size:18px;font-weight:550;color:var(--muni-accent)}
+.telephone-lesson small,.telephone-daily small{color:var(--muni-muted);font-size:11px}
+.telephone-replies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.telephone-replies>div{border:1px solid var(--muni-border);border-radius:8px;padding:9px;display:grid;gap:6px;align-content:start}
+.telephone-lesson details{border:1px solid var(--muni-border);border-radius:8px;padding:8px 10px}
+.telephone-lesson summary{cursor:pointer;font-size:13px;font-weight:600}.telephone-lesson details[open]>:not(summary){margin-top:6px}
+.telephone-daily-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+@media(min-width:1000px) and (min-height:580px){
+ .workspace-shell[data-theme] #home:has(>.workspace-page-frame>.telephone-page)>.workspace-page-frame{flex:1 1 0;min-height:0}
+ .workspace-shell[data-theme] #home>.workspace-page-frame>.telephone-page{flex:1 1 0;min-height:0}
+ .telephone-page>.lesson-browser{flex:1 1 0;min-height:180px}
+ .telephone-page .lesson-browser-index-body,.telephone-page .lesson-browser-rows,.telephone-page .lesson-browser-body{flex:1 1 0;min-height:0}
+ .telephone-page .lesson-browser-body{overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:850px){.telephone-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.telephone-toolbar,.telephone-replies{grid-template-columns:minmax(0,1fr)}}

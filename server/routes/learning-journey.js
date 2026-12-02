@@ -1,3 +1,4 @@
+import {TELEPHONE_LESSONS,telephoneLesson,validTelephoneCompletion} from '../../src/config/telephoneConversations.js';
 import {TRAINING_VERSION,publicTraining,trainingUnit,grammarLesson,grammarOptions} from '../../src/config/dailyTraining.js';
 import {database} from '../firestore.js';
 import {compiledDailyWords} from '../daily-lesson-vocabulary.js';
@@ -139,7 +140,10 @@ export function registerJourneyRoutes(app,guard,origin){
    }else if(modern&&['vocabulary','expressions','questions'].includes(kind)){
     const required=kind==='questions'?['question','followup','response']:['reflection'];
     if(!required.every(key=>validNote(input[key])))throw bad('Complete every required practice response.');
-    entry={done:true,...Object.fromEntries(required.map(key=>[key,note(input[key])])),evidence:'learner practice response; not automatically scored'};
+    if(kind==='questions'&&day.assignments.telephoneIds?.length){
+     if(!validTelephoneCompletion(day,input))throw bad('Review all ten assigned telephone exchanges and complete the situational responses.');
+     entry={done:true,telephoneIds:input.telephoneIds,...Object.fromEntries(required.map(key=>[key,note(input[key])])),evidence:'telephone exchanges and learner responses; not automatically scored'};
+    }else entry={done:true,...Object.fromEntries(required.map(key=>[key,note(input[key])])),evidence:'learner practice response; not automatically scored'};
    }else if(modern&&kind==='grammar'){
     const g=grammarLesson(day.assignments.spokenGrammar),options=grammarOptions(g,day.number);
     if(!validNote(input.sentence))throw bad('Write a new sentence applying the grammar rule.');
@@ -148,7 +152,8 @@ export function registerJourneyRoutes(app,guard,origin){
     const record=await readRecord(tx,r,input.recordingId);
     if(!['vocabulary','expressions','grammar','articulation','listening'].every(k=>p[k]?.done))throw bad('Complete the reading, language and mouth practice first.');
     if(!['audio','video'].includes(record.kind)&&!/^audio\/|^video\//.test(record.mime||'')||typeof record.transcript!=='string'||!record.transcript.trim()||!Number.isFinite(Number(record.duration))||Number(record.duration)<55||!Number.isFinite(Date.parse(record.createdAt))||Date.parse(record.createdAt)<Math.max(...['vocabulary','expressions','grammar','articulation','listening'].map(k=>Date.parse(p[k].completedAt)))||!validNote(input.reflection))throw bad('Save a fresh audio or video of at least one minute with a transcript, then reflect on delivery.');
-    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),reflection:note(input.reflection),evidence:'saved guided recording and learner reflection'};
+    if(day.assignments.telephoneAudio&&(!p.questions?.done||!(record.kind==='audio'||record.mime?.startsWith('audio/'))||Date.parse(record.createdAt)<Date.parse(p.questions.completedAt)))throw bad('Complete the telephone exchanges, then save a fresh audio rehearsal.');
+    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),reflection:note(input.reflection),evidence:day.assignments.telephoneAudio?'saved telephone audio rehearsal and learner reflection':'saved guided recording and learner reflection'};
    }else if(kind==='language'){
     const g=findContent('grammar',day.assignments.grammar);
     if(!g||!validNote(input.sentence)||!validNote(input.recall))throw bad('Write your recalled meaning and a sentence using the assigned expression.');
@@ -170,7 +175,7 @@ export function registerJourneyRoutes(app,guard,origin){
  }));
  app.get('/api/journey/history',guard,wrap(async(req,res)=>{
   const r=refs(req),snap=await r.days.orderBy('number','desc').limit(84).get();
-  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,priority:x.progress?.review?.priority||null,reflection:x.progress?.retry?.reflection||null};})});
+  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,telephoneExchanges:x.progress?.questions?.telephoneIds?.length||0,priority:x.progress?.review?.priority||null,reflection:x.progress?.retry?.reflection||null};})});
  }));
  app.post('/api/journey/advance',guard,write,wrap(async(req,res)=>{
   const r=refs(req);
@@ -192,16 +197,16 @@ export function registerJourneyRoutes(app,guard,origin){
  }));
  app.get('/api/journey/academy/:kind',guard,wrap(async(req,res)=>{
   const kind=req.params.kind;
-  if(!['body','presentation','listening','conversation','delivery'].includes(kind))throw bad('Unknown academy.',404);
+  if(!['body','presentation','listening','conversation','delivery','telephone'].includes(kind))throw bad('Unknown academy.',404);
   const r=refs(req),p=snapshotValue(await r.profile.get()),date=localDate(p?.timezone||'UTC');
-  const list=kind==='listening'?LISTENING_LESSONS.map(publicQuestion):COMMUNICATION_DRILLS.filter(x=>x.kind===kind);
+  const list=kind==='telephone'?TELEPHONE_LESSONS:kind==='listening'?LISTENING_LESSONS.map(publicQuestion):COMMUNICATION_DRILLS.filter(x=>x.kind===kind);
   const snap=await r.practice.where('date','==',date).limit(100).get();
   const ids=new Set(list.map(x=>x.id));
   res.json({items:list,profile:profileOutput(p),progress:Object.fromEntries(snap.docs.map(d=>d.data()).filter(x=>ids.has(x.lessonId)).map(x=>[x.lessonId,x]))});
  }));
  app.post('/api/journey/academy/:kind',guard,write,wrap(async(req,res)=>{
   const kind=req.params.kind,input=req.body||{},r=refs(req);
-  const item=kind==='listening'?LISTENING_LESSONS.find(x=>x.id===input.id):COMMUNICATION_DRILLS.find(x=>x.kind===kind&&x.id===input.id);
+  const item=kind==='telephone'?telephoneLesson(input.id):kind==='listening'?LISTENING_LESSONS.find(x=>x.id===input.id):COMMUNICATION_DRILLS.find(x=>x.kind===kind&&x.id===input.id);
   if(!item)throw bad('Unknown practice lesson.',404);
   const p=snapshotValue(await r.profile.get()),date=localDate(p?.timezone||'UTC'),ref=r.practice.doc(date+'-'+item.id);
   const result=await database().runTransaction(async tx=>{

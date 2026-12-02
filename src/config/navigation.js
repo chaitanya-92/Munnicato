@@ -24,6 +24,7 @@ import {
   MessageCircle,
   LayoutDashboard,
   Sparkles,
+  Phone,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
@@ -52,6 +53,7 @@ export const NAV_ITEMS = [
     icon: BookOpen,
     description: 'Personalized daily words and pronunciation',
   },
+  {id:'telephonic-conversations',label:'Telephonic Conversations',icon:Phone,description:'Learn phone calls, greetings, callbacks, appointments, interviews, requests and natural replies'},
   { id: 'grammar', label: 'Grammar', icon: SpellCheck, description: 'Grammar practice and common speaking mistakes' },
   {
     id: 'questions',
@@ -88,7 +90,7 @@ const root=(id,children=[])=>({id,children});
 export const SIDEBAR_GROUPS=[
  {label:'My training',items:[root('daily-plan'),root('journey'),root('overview')]},
  {label:'Recording studio',items:[root('studio'),root('voice')]},
- {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes')]),root('listening')]},
+ {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes')]),root('telephonic-conversations'),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
  {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
  {label:'Personal development',items:[root('coach'),root('inspirations')]},

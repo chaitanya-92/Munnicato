@@ -27,7 +27,7 @@ export default function OverviewView({userId,connected,records=[],loadingRecords
  const ready=connected&&!plan.loading&&!plan.error&&!loadingRecords&&!libraryError;
  const day=journey.data?.day;
  const firstTask=day&&nextJourneyTask(day);
- const journeyLabels={vocabulary:'Learn today’s vocabulary',expressions:'Practise expressions',grammar:'Practise grammar and common mistakes',guided:'Explain today’s comprehension',questions:'Practise asking questions',record:day?.curriculumVersion===2?'Record your five-minute random topic':'Record your prepared response',review:'Review your recording',articulation:'Practice articulation',language:'Read and build language skills',listening:'Practice listening',skill:'Train a communication skill',retry:'Make your final corrective recording'};
+ const journeyLabels={vocabulary:'Learn today’s vocabulary',expressions:'Practise expressions',grammar:'Practise grammar and common mistakes',guided:day?.assignments?.telephoneAudio?'Rehearse a telephone conversation':'Explain today’s comprehension',questions:day?.assignments?.telephoneIds?.length?'Practise telephone conversations':'Practise asking questions',record:day?.curriculumVersion===2?'Record your five-minute random topic':'Record your prepared response',review:'Review your recording',articulation:'Practice articulation',language:'Read and build language skills',listening:'Practice listening',skill:'Train a communication skill',retry:'Make your final corrective recording'};
  const minutes=Math.floor(records.reduce((sum,r)=>sum+Math.max(0,Number(r.duration)||0),0)/60);
  return <WorkspacePage family="dashboard" className="muni-overview">
  <WorkspacePageHeader title="Overview" description="See your next step, continue training and review your practice."/>

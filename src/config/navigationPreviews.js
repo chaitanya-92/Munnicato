@@ -324,8 +324,9 @@ export function previewPosition(row,sidebar,viewport){
 }
 
 // Reserve rich previews for destinations that benefit from an example, not utility routes.
-const RICH_PREVIEWS=new Set(['inspirations','overview','studio','voice','recordings','audio-recordings','journey','coach','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
+const RICH_PREVIEWS=new Set(['telephonic-conversations','inspirations','overview','studio','voice','recordings','audio-recordings','journey','coach','questions','daily-plan','vocabulary','word-combinations','conversation-toolkit','grammar','pronunciation','speech-training','body-language','presentations','listening','conversation-practice','vocal-delivery']);
 Object.assign(NAVIGATION_PREVIEWS,{
+ 'telephonic-conversations':{kind:'chat',kicker:'Telephone English',headline:'Is now a good time to talk?',detail:'Learn natural replies',example:'Sorry, could you repeat that?',description:'Learn and rehearse everyday and professional telephone exchanges.'},
  'daily-extras':{kind:'plan',kicker:'Extra practice',headline:'Optional daily goals',detail:'Choose extra activities',example:'Practice at your own pace',description:'Independent practice beyond your assigned training.'},
  inspirations:{kind:'text',kicker:'Speaking inspirations',headline:'Observe · Practise · Review',detail:'Choose a speaker technique',example:'Record your own response',description:'Learn from public talks and interviews.'},
  overview:{kind:'plan',kicker:'Your workspace',headline:'Today’s practice',detail:'See your next step',example:'Continue your training',description:'Find your daily routine and practice activity.'},

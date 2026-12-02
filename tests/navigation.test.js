@@ -54,6 +54,7 @@ test('Header and sidebar render without a missing React global', async () => {
     assert.match(sidebar, /Speaking Inspirations/);
     assert.match(sidebar, /Video Recorder/);
     assert.match(sidebar, /References/);
+    assert.match(sidebar, /Telephonic Conversations/);
     assert.doesNotMatch(sidebar, /Speaking Topics/);
     assert.match(sidebar, /Settings/);
     assert.match(sidebar, /Audio Recordings/);

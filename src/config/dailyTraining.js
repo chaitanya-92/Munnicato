@@ -1,3 +1,4 @@
+import {telephoneLessonsFor,telephoneRecordingPrompt} from './telephoneConversations.js';
 import {GRAMMAR_USAGE} from './realLifeLessons.js';
 import {dailyLessonSet} from './dailyLessonLibrary.js';
 // Versioned training plan. Original editorial examples; no externally generated scores.
@@ -67,7 +68,7 @@ export function grammarOptions(lesson,dayNumber){return dayNumber%2?[lesson.inco
 export function publicTraining(day,dictionaryWords=[]){
  const u=trainingUnit(day.assignments.unit),g=grammarLesson(day.assignments.spokenGrammar),q=questionScenario(day.assignments.questionScenario);
  const {correct,...passage}=u;
- return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number,dictionaryWords),grammar:{...g,usage:GRAMMAR_USAGE[g.id],options:grammarOptions(g,day.number)},question:q};
+ return {unit:passage,lessonSet:dailyLessonSet(u.band,day.number,dictionaryWords),grammar:{...g,usage:GRAMMAR_USAGE[g.id],options:grammarOptions(g,day.number)},question:q,telephone:telephoneLessonsFor(day),telephoneRecordingPrompt:telephoneRecordingPrompt(day)};
 }
 export function trainingAssignment(band,number,previous){
  const units=TRAINING_UNITS.filter(x=>x.band===band);

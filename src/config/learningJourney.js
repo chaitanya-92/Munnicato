@@ -1,3 +1,4 @@
+import {telephoneAssignment} from './telephoneConversations.js';
 import {TRAINING_VERSION,TRAINING_TASKS,trainingMinutes,trainingAssignment,trainingUnit} from './dailyTraining.js';
 import {LEVELS,COMMUNICATION_DRILLS,LISTENING_LESSONS,PLACEMENT_QUESTIONS,JOURNEY_WORDS} from '../data/communicationCurriculum.js';
 export const CYCLE_DAYS=84;
@@ -79,6 +80,7 @@ export function buildTrainingDay(profile,number,catalog,previous=null,history=[]
  const effectiveProfile=reviewedFocus?{...profile,focus:reviewedFocus,focuses:[reviewedFocus]}:profile;
  const day=buildDay(effectiveProfile,number,catalog,previous,history),assignments={...day.assignments,...trainingAssignment(bandFor(profile.level),number,previous)};
  const band=bandFor(profile.level);
+ Object.assign(assignments,telephoneAssignment(band,number)||{});
  const topics=catalog.filter(t=>t.type==='topic'&&t.band===band&&t.id!==previous?.assignments?.topic);
  // Deterministic, shuffled-looking topic selection; stable within a saved assignment.
  const topic=topics[(Math.imul(number+17,2654435761)>>>0)%topics.length];

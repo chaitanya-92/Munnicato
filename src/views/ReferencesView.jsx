@@ -29,6 +29,11 @@ const sections=[
  ['ESL Conversation Topics','https://eslconversationtopics.com/','Everyday conversation topics.'],
  ['British Council — Discourse markers','https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/d-h/discourse-markers','Speaking functions and discourse markers.'],
  ['Cambridge Grammar — Discourse markers','https://dictionary.cambridge.org/uk/grammar/british-grammar/discourse-markers-so-right-okay','Reference concepts for sentence starters and connectors.']]},
+ {title:'Telephonic conversations',description:'Telephone interaction techniques informing original Munnicato lessons. The examples are independently written, not copied from these sources.',items:[
+ ['Oxford University Press — Five tips for improving your telephone English','https://learningenglishwithoxford.oup.com/2021/07/19/5-tips-telephone-english/','Clear openings, clarification and preparation.'],
+ ['British Council — Leaving a message','https://learnenglish.britishcouncil.org/free-resources/listening/a2/leaving-message','Listening for key details and taking messages.'],
+ ['British Council — Requests, offers and invitations','https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/requests-offers-invitations','Polite requests and register.'],
+ ['Council of Europe — CEFR Companion Volume','https://book.coe.int/en/education-and-modern-languages/8150-common-european-framework-of-reference-for-languages-learning-teaching-assessment-companion-volume.html','Telecommunications descriptors inform progression; this is not a certified proficiency assessment.']]},
  {title:'Pronunciation & voice',description:'Reference material for original articulation and voice exercises.',items:PRONUNCIATION_SOURCES.map(s=>[s.label,s.url,''])},
  {title:'Speaking inspirations',description:'Curated observation material. Speakers do not endorse Munnicato; practice prompts are original.',items:SPEAKING_INSPIRATIONS.map(s=>[s.name+' — '+s.title,s.url,s.skill])}
 ];

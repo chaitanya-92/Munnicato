@@ -1,3 +1,4 @@
+import {DailyTelephonePractice} from '../telephone/TelephoneLesson.jsx';
 import React,{useState} from 'react';
 import {Mic,Video,Check,ArrowRight} from 'lucide-react';
 import AsyncButton from '../../components/ui/AsyncButton.jsx';
@@ -59,16 +60,18 @@ function Comprehension({day,save,saving}){
 function Guided({day,records,recordsLoading,refreshRecords,onReview,onPractice,navigate,save,saving}){
  const u=day.training.unit,entry=day.progress.guided,skill=day.lessons.skill;
  const [visible,setVisible]=useState(true),[picked,setPicked]=useState(entry?.recordingId||''),[reflection,setReflection]=useState(entry?.reflection||'');
- const ready=preparation.every(k=>day.progress[k]?.done);
- const threshold=Math.max(...preparation.map(k=>Date.parse(day.progress[k]?.completedAt)));
- const candidates=records.filter(r=>ready&&r.transcript?.trim()&&Number(r.duration)>=55&&recordTime(r)>=threshold&&r.id!==day.progress.record?.recordingId).sort((a,b)=>recordTime(b)-recordTime(a));
+ const phonePrompt=day.training.telephoneRecordingPrompt;
+ const required=phonePrompt?[...preparation,'questions']:preparation;
+ const ready=required.every(k=>day.progress[k]?.done);
+ const threshold=Math.max(...required.map(k=>Date.parse(day.progress[k]?.completedAt)));
+ const candidates=records.filter(r=>ready&&r.transcript?.trim()&&Number(r.duration)>=55&&recordTime(r)>=threshold&&r.id!==day.progress.record?.recordingId&&(!phonePrompt||r.kind==='audio'||r.mime?.startsWith('audio/'))).sort((a,b)=>recordTime(b)-recordTime(a));
  const selected=candidates.find(r=>r.id===picked)||candidates[0];
- const prompt=u.passage+' Explain this passage in your own words: main idea, reason, example, conclusion. '+(skill?.action||'Speak clearly with purposeful pauses.');
- return <><h3>Read aloud, then explain independently</h3><p>Read the passage aloud with comfortable projection. Hide the passage and explain it in your own words. Practise today’s assigned delivery technique, then review a short excerpt.</p><button className="btn btn-outline btn-sm" onClick={()=>setVisible(v=>!v)}>{visible?'Hide passage':'Show passage'}</button>{visible&&<div className="journey-example"><p>{u.passage}</p></div>}
+ const prompt=phonePrompt||u.passage+' Explain this passage in your own words: main idea, reason, example, conclusion. '+(skill?.action||'Speak clearly with purposeful pauses.');
+ return <><h3>{phonePrompt?'Rehearse a telephone exchange':'Read aloud, then explain independently'}</h3><p>{phonePrompt?'Use your own voice to practise both branches of a fictional phone conversation. Listen back for clarity and tone.':'Read the passage aloud with comfortable projection. Hide the passage and explain it in your own words. Practise today’s assigned delivery technique, then review a short excerpt.'}</p><button className="btn btn-outline btn-sm" onClick={()=>setVisible(v=>!v)}>{visible?'Hide passage':'Show passage'}</button>{visible&&<div className="journey-example"><p>{phonePrompt||u.passage}</p></div>}
  <div className="journey-example"><strong>Today’s technique · {skill?.title||'Clear delivery'}</strong><p>{skill?.action||'Speak clearly, pause between ideas and use comfortable posture.'}</p><p>{skill?.review}</p><p>Use video to observe gestures and facial expression; audio is suitable for voice practice.</p></div>
- {!ready&&<p className="journey-notice">Complete the five preparation activities first.</p>}
- {!entry?.done&&<><Launch onPractice={onPractice} label={'Guided Day '+day.number} prompt={prompt} disabled={!ready}/><button className="btn btn-outline btn-sm" disabled={recordsLoading} onClick={refreshRecords}>Refresh recordings</button><FieldSelect label="Link guided recording (audio or video)" value={selected?.id||''} options={candidates.map(r=>({value:r.id,label:(r.title||'Recording')+' · '+Math.round(r.duration)+'s · '+new Date(r.createdAt).toLocaleTimeString()}))} onChange={setPicked} disabled={!ready||recordsLoading}/>{selected&&<button className="btn btn-outline btn-sm" onClick={()=>onReview(selected)}>Review selected recording</button>}</>}
- <Notes label="What did you notice about clarity, projection or body language?" value={reflection} onChange={setReflection}/><Submit saving={saving} disabled={entry?.done||!ready||!selected||!valid(reflection)} onClick={()=>save({recordingId:selected.id,reflection})}>Save guided speaking</Submit>{entry?.done&&<p className="journey-evidence">Guided practice saved.</p>}</>;
+ {!ready&&<p className="journey-notice">Complete the preparation activities first.</p>}
+ {!entry?.done&&<>{phonePrompt?<button className="btn btn-primary btn-sm" disabled={!ready} onClick={()=>onPractice({mode:'free',label:'Telephone rehearsal · Day '+day.number,prompt},'audio')}><Mic size={15}/> Record telephone rehearsal</button>:<Launch onPractice={onPractice} label={'Guided Day '+day.number} prompt={prompt} disabled={!ready}/>}<button className="btn btn-outline btn-sm" disabled={recordsLoading} onClick={refreshRecords}>Refresh recordings</button><FieldSelect label={phonePrompt?"Link telephone audio rehearsal":"Link guided recording (audio or video)"} value={selected?.id||''} options={candidates.map(r=>({value:r.id,label:(r.title||'Recording')+' · '+Math.round(r.duration)+'s · '+new Date(r.createdAt).toLocaleTimeString()}))} onChange={setPicked} disabled={!ready||recordsLoading}/>{selected&&<button className="btn btn-outline btn-sm" onClick={()=>onReview(selected)}>Review selected recording</button>}</>}
+ <Notes label={phonePrompt?"What did you notice about clarity, listening cues and tone?":"What did you notice about clarity, projection or body language?"} value={reflection} onChange={setReflection}/><Submit saving={saving} disabled={entry?.done||!ready||!selected||!valid(reflection)} onClick={()=>save({recordingId:selected.id,reflection})}>Save guided speaking</Submit>{entry?.done&&<p className="journey-evidence">Guided practice saved.</p>}</>;
 }
 function Questions({day,save,saving,navigate,onPractice}){
  const q=day.training.question,entry=day.progress.questions;
@@ -87,7 +90,7 @@ export function DailyTrainingTask({kind,...props}){
  if(kind==='articulation')return <MouthPractice {...props}/>;
  if(kind==='listening')return <Comprehension {...props}/>;
  if(kind==='guided')return <Guided {...props}/>;
- if(kind==='questions')return <Questions {...props}/>;
+ if(kind==='questions')return props.day.training.telephone?.length?<DailyTelephonePractice {...props}/>:<Questions {...props}/>;
  return null;
 }
 export function DailyRecordingReport({record,day}){
