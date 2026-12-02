@@ -53,6 +53,6 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Run Studio interaction and reduced-motion regression tests
-        run: npx playwright test e2e/telephone-conversations.spec.js e2e/studio-interactions.spec.js e2e/workspace-moving-tabs.spec.js --workers=2
+        run: npx playwright test e2e/growth-journal.spec.js e2e/telephone-conversations.spec.js e2e/studio-interactions.spec.js e2e/workspace-moving-tabs.spec.js --workers=2
       - name: Run native cursor, topic and settings smoke tests
         run: npx playwright test e2e/native-cursor.spec.js e2e/topics-settings.spec.js e2e/audio-library.spec.js e2e/library.spec.js e2e/ui-system.spec.js e2e/media-layout.spec.js e2e/navigation-drive-polish.spec.js e2e/tooltip-layout.spec.js e2e/vocabulary-carousel.spec.js e2e/reactbits-landing-dock.spec.js

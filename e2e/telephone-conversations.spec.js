@@ -16,7 +16,7 @@ test('telephone library supports filtering, lesson navigation and persisted prac
  await page.getByRole('button',{name:'Next lesson'}).click();
  await expect(page.getByRole('heading',{name:'Introduce yourself to a neighbour'})).toBeVisible();
  await page.getByText('Common mistake and correction',{exact:true}).click();
- await expect(page.getByText('Myself Riya.',{exact:true})).toBeVisible();
+ await expect(page.locator('.telephone-lesson details').getByText('Myself Riya.',{exact:false})).toBeVisible();
  await page.getByRole('textbox',{name:'Write or say your own reply to the second response'}).fill('I wanted to ask about the water supply.');
  await page.getByRole('button',{name:'Mark practised'}).click();
  await expect(page.getByRole('button',{name:'Practised',exact:true})).toBeDisabled();

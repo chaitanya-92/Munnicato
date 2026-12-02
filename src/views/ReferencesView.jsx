@@ -1,3 +1,4 @@
+import {GROWTH_SOURCES} from '../config/growthJournal.js';
 import React,{useState} from 'react';
 import {ExternalLink,BookOpen} from 'lucide-react';
 import {ScrollSelectionList,ScrollSelectionRow} from '../components/motion/ScrollSelectionList.jsx';
@@ -34,6 +35,7 @@ const sections=[
  ['British Council — Leaving a message','https://learnenglish.britishcouncil.org/free-resources/listening/a2/leaving-message','Listening for key details and taking messages.'],
  ['British Council — Requests, offers and invitations','https://learnenglish.britishcouncil.org/free-resources/grammar/english-grammar-reference/requests-offers-invitations','Polite requests and register.'],
  ['Council of Europe — CEFR Companion Volume','https://book.coe.int/en/education-and-modern-languages/8150-common-european-framework-of-reference-for-languages-learning-teaching-assessment-companion-volume.html','Telecommunications descriptors inform progression; this is not a certified proficiency assessment.']]},
+ {title:'Personal growth & reflective learning',description:'Evidence informing the Growth Journal. Original exercises and self-ratings are not validated personality or clinical assessments.',items:Object.values(GROWTH_SOURCES)},
  {title:'Pronunciation & voice',description:'Reference material for original articulation and voice exercises.',items:PRONUNCIATION_SOURCES.map(s=>[s.label,s.url,''])},
  {title:'Speaking inspirations',description:'Curated observation material. Speakers do not endorse Munnicato; practice prompts are original.',items:SPEAKING_INSPIRATIONS.map(s=>[s.name+' — '+s.title,s.url,s.skill])}
 ];

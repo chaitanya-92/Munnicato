@@ -60,6 +60,7 @@ export default function SettingsView({
   onTooltipSectionFocused,
   onChange,
   onSignOut,
+  onOpenGrowth,
 }) {
   const typesSelected = ['words', 'phrases', 'questions'].filter((key) => settings[key]);
   const [styleHover, setStyleHover] = React.useState(null);
@@ -311,7 +312,7 @@ export default function SettingsView({
         }}
       />}
       {category === 'voice' && <VoiceSettings/>}
-      {category === 'account' && <AccountSettings status={status} onSignOut={onSignOut} />}
+      {category === 'account' && <><AccountSettings status={status} onSignOut={onSignOut} />{onOpenGrowth&&<div className="muni-panel"><h3 className="font-semibold">Growth Journal privacy</h3><p className="text-sm">Manage private journal personalization, saved entries and export. Journal entries are not sent to AI providers.</p><button type="button" className="btn btn-outline btn-sm" onClick={onOpenGrowth}>Open Growth Journal settings</button></div>}</>}
       </div></div>
       {saved && !dirty && !saving && !error && <p className="premium-save-status" role="status"><Check size={15}/> Preferences saved</p>}
       {(dirty || saving) && (

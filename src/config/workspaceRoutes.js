@@ -1,6 +1,7 @@
 import {parentView} from './workspaceSubroutes.js';
 import { lazy } from 'react';
 const loaders = {
+  'growth-journal':()=>import('../views/GrowthJournalView.jsx'),
   'telephonic-conversations':()=>import('../views/TelephoneConversationsView.jsx'),
   references:()=>import('../views/ReferencesView.jsx'),
   inspirations:()=>import('../views/SpeakingInspirationsView.jsx'),
@@ -70,4 +71,5 @@ export const LearningJourneyView=lazy(()=>loadWorkspaceRoute('journey'));
 export const CommunicationAcademyView=lazy(()=>loadWorkspaceRoute('body-language'));
 
 export const TelephoneConversationsView=lazy(()=>loadWorkspaceRoute('telephonic-conversations'));
+export const GrowthJournalView=lazy(()=>loadWorkspaceRoute('growth-journal'));
 export const ReferencesView=lazy(()=>loadWorkspaceRoute('references'));

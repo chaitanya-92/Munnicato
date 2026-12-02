@@ -1,3 +1,4 @@
+import {DailyGrowthJournal} from '../features/growth/DailyGrowthJournal.jsx';
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import React,{useEffect,useRef,useState} from 'react';
 import {ArrowRight,Check,Video,Headphones,Eye,FileText,BookOpen,Mic,Repeat,ClipboardCheck} from 'lucide-react';
@@ -148,7 +149,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  const profile=data?.profile,day=data?.day;
  const daily=mode==='daily';
  const modern=day?.curriculumVersion===TRAINING_VERSION;
- const TASKS=tasksForDay(day).map(key=>[key,...(modern&&key==='questions'&&day.assignments?.telephoneIds?.length?['Telephonic Conversations',ClipboardCheck]:modern&&key==='guided'&&day.assignments?.telephoneAudio?['Guided telephone rehearsal',Mic]:modern&&key==='record'?['Final five-minute random-topic video',Video]:modern&&key==='review'?['Daily analysis & reflection',Eye]:modern&&key==='listening'?['Reading & listening comprehension',Headphones]:TASK_DETAILS[key])]);
+ const TASKS=tasksForDay(day).map(key=>[key,...(modern&&key==='questions'&&day.assignments?.telephoneIds?.length?['Telephonic Conversations',ClipboardCheck]:modern&&key==='guided'&&day.assignments?.telephoneAudio?['Guided telephone rehearsal',Mic]:modern&&key==='record'?['Final five-minute random-topic video',Video]:modern&&key==='review'?['Daily analysis & growth reflection',Eye]:modern&&key==='listening'?['Reading & listening comprehension',Headphones]:TASK_DETAILS[key])]);
  const count=day?TASKS.filter(([key])=>day.progress[key]?.done).length:0;
  const complete=count===TASKS.length;
  const next=()=>{const unfinished=nextJourneyTask(day);if(unfinished)setActive(unfinished);};
@@ -158,7 +159,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  {!connected&&<p className="journey-notice">Connect your account to save your journey and practice evidence.</p>}
  {error&&<div role="alert" className="journey-notice">{error}{!data&&<button className="btn btn-outline btn-sm" onClick={()=>setVersion(v=>v+1)}>Retry</button>}</div>}
  {loading?<ProductLoader variant="inline" label="Loading your learning journey"/>:data&&(!profile||edit)?<ProfileForm {...{profile,saving,connected}} onSave={input=>mutate('/profile','POST',input)} onCancel={profile?()=>setEdit(false):null}/>:day&&profile&&<>
- {daily?<><DailyTrainingSummary day={day} count={count} total={TASKS.length}/>{day.checkpoint&&<p className="journey-evidence">Weekly checkpoint: use today's unfamiliar speaking prompt and compare your latest recording with an earlier sample.</p>}{!modern&&day.number===1&&<details className="journey-day-notes"><summary>First-day practice guidance</summary><p>Learn, warm up and rehearse, then record, review and make a corrective take.</p></details>}</>:<div className="journey-plan-grid">
+ {daily?<><DailyTrainingSummary day={day} count={count} total={TASKS.length} onGrowth={()=>navigate('growth-journal')}/>{day.checkpoint&&<p className="journey-evidence">Weekly checkpoint: use today's unfamiliar speaking prompt and compare your latest recording with an earlier sample.</p>}{!modern&&day.number===1&&<details className="journey-day-notes"><summary>First-day practice guidance</summary><p>Learn, warm up and rehearse, then record, review and make a corrective take.</p></details>}</>:<div className="journey-plan-grid">
  <Panel className="journey-panel journey-plan-progress"><div className="journey-header"><div><span className="journey-kicker">Cycle {day.cycle} · Week {day.week} of {CYCLE_DAYS/7} · Day {day.number}</span><h2>{day.theme}</h2><p className="journey-meta">{day.bandLabel} · {Object.values(day.minutes).reduce((a,b)=>a+b,0)} planned minutes</p></div></div>
  <div className="muni-workspace-counts"><WorkspaceCount label="completed days" value={day.number-1+(complete?1:0)}/><WorkspaceCount label="activities today" value={count+" / "+TASKS.length}/><WorkspaceCount label="cycle day" value={((day.number-1)%CYCLE_DAYS)+1+" / "+CYCLE_DAYS}/></div>
  {day.checkpoint&&<p className="journey-evidence">Weekly checkpoint: compare your latest unfamiliar speaking task with an earlier sample.</p>}
@@ -179,7 +180,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  <span className="journey-kicker">Activity {TASKS.findIndex(([key])=>key===active)+1} of {TASKS.length} · {day.minutes[active]} minutes</span>
  <h2>{TASKS.find(([key])=>key===active)?.[1]}</h2>
  {(active==='record'||active==='retry')&&<RecordTask kind={active} {...{day,records,recordsLoading,refreshRecords,onPractice,onReview,save,saving}}/>}
- {active==='review'&&<ReviewTask {...{day,records,recordsLoading,refreshRecords,onReview,save,saving}}/>}
+ {active==='review'&&<><ReviewTask {...{day,records,recordsLoading,refreshRecords,onReview,save,saving}}/><DailyGrowthJournal day={day} navigate={navigate}/></>}
  {modern&&active!=='record'&&active!=='review'&&<DailyTrainingTask kind={active} {...{day,save,saving,navigate,records,recordsLoading,refreshRecords,onPractice,onReview}}/>}
  {!modern&&active==='articulation'&&<ArticulationTask {...{day,navigate,save,saving}}/>}
  {!modern&&active==='language'&&<LanguageTask {...{day,save,saving,navigate}}/>}
