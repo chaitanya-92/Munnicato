@@ -21,6 +21,14 @@ for(const viewport of [{width:1440,height:760},{width:390,height:844}]){
   await expect(bank.locator('.daily-lesson-row').last()).toBeInViewport();
   await page.getByRole('button',{name:'Save practice',exact:true}).scrollIntoViewIfNeeded();
   await expect(page.getByRole('button',{name:'Save practice',exact:true})).toBeInViewport();
+  await page.getByRole('button',{name:/Expressions & phrases/}).click();
+  const expressions=page.getByRole('region',{name:'Daily expressions'});
+  await expect(expressions.locator('.daily-lesson-row')).toHaveCount(10);
+  await expect(expressions.getByRole('button',{name:'Next lesson cards'})).toHaveCount(0);
+  await expressions.locator('.daily-lesson-row').last().scrollIntoViewIfNeeded();
+  await expect(expressions.locator('.daily-lesson-row').last()).toBeInViewport();
+  await page.getByRole('button',{name:'Save practice',exact:true}).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button',{name:'Save practice',exact:true})).toBeInViewport();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  });
 }

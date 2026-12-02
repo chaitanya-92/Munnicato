@@ -1,3 +1,4 @@
+import DailyGrammarQuiz from './DailyGrammarQuiz.jsx';
 import WritingFeedback from './WritingFeedback.jsx';
 import {writingChanged,writingSavePayload} from '../../config/writingPractice.js';
 import {DailyTelephonePractice} from '../telephone/TelephoneLesson.jsx';
@@ -31,17 +32,15 @@ function WordPractice({day,kind,save,saving,navigate}){
  <Notes label={isWord?'Recall at least two meanings. Write an original sentence about your own life.':'Imagine a real conversation with a friend, relative, classmate or colleague. Say and write two original sentences using today’s expressions.'} value={reflection} onChange={setReflection}/>
  <div className="journey-actions"><Submit saving={saving} disabled={!valid(reflection)||!!entry?.done&&!writingChanged(kind,entry,{reflection})} onClick={()=>save(writingSavePayload(kind,entry,{reflection}))}>{entry?.done?(writingChanged(kind,entry,{reflection})?'Save changes':'Saved'):'Save practice'}</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate(isWord?'vocabulary':'conversation-toolkit')}>Explore library</button></div><WritingFeedback day={day.number} kind={kind} values={{reflection}} disabled={saving}/><p className="journey-meta">Written recall and spoken practice are learner-reported; not an automatic pronunciation or mastery assessment.</p></>;
 }
-function GrammarPractice({day,save,saving,navigate,records,onPractice}){
+function GrammarPractice({day,save,saving,navigate,records}){
  const g=day.training.grammar,entry=day.progress.grammar;
- const [answer,setAnswer]=useState(entry?.answer??null),[sentence,setSentence]=useState(entry?.sentence||'');
  const previous=records.filter(r=>recordTime(r)<Date.parse(day.createdAt)&&r.analysis?.corrections?.length).sort((a,b)=>recordTime(b)-recordTime(a))[0];
  return <><h3>{g.title}</h3><div className="journey-example"><strong>When to use it</strong><p>{g.explanation}</p></div>
- {g.usage&&<div className="journey-example"><strong>Real-life usage · {g.usage.situation}</strong>{g.usage.examples.map(example=><p key={example}>{example}</p>)}<ListenButton text={g.usage.examples.join(" ")}/></div>}
- <h3>Daily common mistake</h3><Options options={g.options} value={answer} onChange={setAnswer} disabled={entry?.done||saving}/>
- {entry&&<div className="journey-evidence"><p>{entry.correct?'Correct.':'Review the rule and try again.'} {entry.explanation}</p>{entry.correct&&<ListenButton text={g.correct}/>}</div>}
- <p>{g.challenge} Speak your answer before writing one new sentence.</p><Notes label="Your new sentence" value={sentence} onChange={setSentence}/>
- {previous&&<><h3>My mistakes · previous transcript suggestions</h3><p className="journey-meta">Verify the transcription and the intended meaning first. These are AI suggestions, not confirmed errors.</p>{previous.analysis.corrections.slice(0,3).map((c,i)=><div key={i} className="journey-example"><p><strong>Original:</strong> {c.original}</p><p><strong>Try:</strong> {c.better}</p><p>{c.why}</p><ListenButton text={c.better}/></div>)}</>}
- <div className="journey-actions"><Submit saving={saving} disabled={answer===null||!valid(sentence)||!!entry?.done&&!writingChanged('grammar',entry,{sentence})} onClick={()=>save(writingSavePayload('grammar',entry,{answer,sentence}))}>{entry?.done?(writingChanged('grammar',entry,{sentence})?'Save changes':'Saved'):'Check and save grammar'}</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate('grammar-mistakes')}>Common mistakes library</button></div><WritingFeedback day={day.number} kind="grammar" values={{sentence}} disabled={saving}/></>;
+ {g.usage&&<details className="daily-grammar-details"><summary>Real-life usage · {g.usage.situation}</summary>{g.usage.examples.map(example=><p key={example}>{example}</p>)}<ListenButton compact text={g.usage.examples.join(' ')}/></details>}
+ <DailyGrammarQuiz quiz={g.quiz||[]} entry={entry} save={save} saving={saving}/>
+ {entry?.sentence&&<details className="daily-grammar-details"><summary>Your previous written practice</summary><p>{entry.sentence}</p></details>}
+ {previous&&<details className="daily-grammar-details"><summary>My mistakes · previous transcript suggestions</summary><p className="journey-meta">Verify the transcription and intended meaning first. These are AI suggestions, not confirmed errors.</p>{previous.analysis.corrections.slice(0,3).map((c,i)=><div key={i} className="journey-example"><p><strong>Original:</strong> {c.original}</p><p><strong>Try:</strong> {c.better}</p><p>{c.why}</p><ListenButton compact text={c.better}/></div>)}</details>}
+ <div className="journey-actions"><button className="btn btn-outline btn-sm" onClick={()=>navigate('grammar-mistakes')}>Common mistakes library</button></div></>;
 }
 function MouthPractice({day,save,saving,navigate}){
  const entry=day.progress.articulation,[reflection,setReflection]=useState(entry?.reflection||'');

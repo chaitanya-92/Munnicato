@@ -1,3 +1,4 @@
+import {dailyGrammarQuiz,gradeDailyGrammarQuiz} from '../../src/config/dailyGrammarQuiz.js';
 import {writingValues,writingRevision,reviseWriting,WRITING_FIELDS} from '../../src/config/writingPractice.js';
 import {analyzeWriting} from '../writing-analysis.js';
 import {aiConfigured} from '../ai-provider.js';
@@ -112,6 +113,15 @@ export function registerJourneyRoutes(app,guard,origin){
    if(!tasksForDay(day).includes(kind))throw bad('Invalid activity for this curriculum.');
    const modern=day.curriculumVersion===TRAINING_VERSION;
    const p=day.progress||{},old=p[kind];
+   if(modern&&kind==='grammar'&&input.quizAnswers!==undefined){
+    if(old?.quiz)return response(profile,day);
+    const rule=grammarLesson(day.assignments.spokenGrammar),now=new Date().toISOString();
+    const entry=gradeDailyGrammarQuiz(dailyGrammarQuiz(rule,day.number),input.quizAnswers,old,now);
+    if(!entry)throw bad('Answer every assigned grammar question.');
+    day.progress={...p,grammar:entry};
+    if(readyToAdvance(day)&&!day.completedAt)day.completedAt=now;
+    tx.set(ref,day);return response(profile,day);
+   }
    if(old?.done){
     if(input.editWriting!==true)return response(profile,day);
     if(!modern||!Object.hasOwn(WRITING_FIELDS,kind)||!writingValues(kind,input))throw bad('Complete all written responses before saving changes.');
