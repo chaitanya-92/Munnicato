@@ -44,3 +44,5 @@
 .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-list-shell{overflow:visible}
 .workspace-shell[data-theme] #home .vocab-learning-workspace .vocab-word-rows{flex:1 1 0;min-height:0}
 @media(max-width:999px),(max-height:579px){.vocab-word-rows{max-height:240px;flex:1 1 auto!important}.vocab-word-list-shell{max-height:none}}
+
+.workspace-shell #home .vocab-word-title{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}

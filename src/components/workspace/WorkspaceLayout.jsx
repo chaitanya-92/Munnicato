@@ -17,7 +17,7 @@ export function WorkspacePageHeader({title,description,eyebrow,actions,className
 }
 /** Low-emphasis metadata that does not reserve a separate progress row. */
 export function WorkspaceCount({label,value,detail}){
- return <span className="muni-workspace-count" title={detail||undefined}><strong>{value}</strong><span>{label}</span></span>;
+ return <span className="muni-workspace-count" title={detail||undefined}><strong className="studio-count-value" key={typeof value==='string'||typeof value==='number'?value:undefined}>{value}</strong><span>{label}</span></span>;
 }
 export function WorkspaceSection({children,title,description,className='',...props}){
  return <section className={'muni-workspace-section '+className} {...props}>{title&&<SectionHeading title={title} description={description}/ >}{children}</section>;

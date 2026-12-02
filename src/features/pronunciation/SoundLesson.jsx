@@ -1,14 +1,15 @@
 import React from 'react';
 import { Volume2, Square } from 'lucide-react';
 import MouthGuide from './MouthGuide.jsx';
+import SelectControl from '../../components/ui/SelectControl.jsx';
 
 export default function SoundLesson({ lesson, voice }) {
   return (
     <section className="pron-panel pron-lesson">
       <div className="pron-panel-heading">
         <div>
-          <p className="pron-kicker">{lesson.group} · General American reference</p>
-          <h2>
+          <p className="pron-kicker studio-fade" key={lesson.id}>{lesson.group} · General American reference</p>
+          <h2 className="studio-fade" key={lesson.id+'-title'}>
             <span className="pron-lesson-ipa">/{lesson.ipa}/</span> {lesson.name}
           </h2>
         </div>
@@ -41,19 +42,7 @@ export default function SoundLesson({ lesson, voice }) {
       </p>
       <div className="pron-panel-heading">
         <h3>2. Compare similar sounds</h3>
-        <label className="pron-muted">
-          Speed{' '}
-          <select
-            className="select select-xs"
-            aria-label="Sample playback speed"
-            value={voice.rate}
-            onChange={(event) => voice.setRate(Number(event.target.value))}
-          >
-            <option value=".65">Slow</option>
-            <option value=".8">Practice</option>
-            <option value="1">Natural</option>
-          </select>
-        </label>
+        <div className="pron-muted pron-passage-select"><SelectControl size="small" label="Sample playback speed" value={voice.rate} onChange={voice.setRate} options={[{value:.65,label:"Slow"},{value:.8,label:"Practice"},{value:1,label:"Natural"}]}/></div>
       </div>
       <div className="pron-pairs">
         {lesson.pairs.map((pair) => (

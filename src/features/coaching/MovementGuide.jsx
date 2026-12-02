@@ -1,5 +1,6 @@
 import React,{useState,useRef,useEffect} from 'react';
-import {motion,useReducedMotion,useInView} from 'motion/react';
+import {motion,useInView} from 'motion/react';
+import {useStudioMotion} from '../../components/motion/StudioMotionPolicy.jsx';
 import {Play,Pause,RotateCcw} from 'lucide-react';
 const poses={
  neutral:[73,102,80,135,127,102,120,135,0],
@@ -37,7 +38,7 @@ const lessons={
  'present-adapt':['neutral','open','Adjust gesture size and explanation to the audience.','Avoid assuming one style works for everyone.']
 };
 function Figure({pose,animate=false,playing=false,from}){
- const reduce=useReducedMotion(),a=poses[pose],b=poses[from||pose], active=animate&&playing&&!reduce;
+ const reduce=useStudioMotion().disabled,a=poses[pose],b=poses[from||pose], active=animate&&playing&&!reduce;
  const values=(i)=>active?[b[i],a[i],a[i],b[i]]:a[i];
  const transition=active?{duration:4,repeat:Infinity,times:[0,.35,.65,1],ease:'easeInOut'}:{duration:0};
  return <svg viewBox="0 0 200 170" width="100%" height="160" role="img" aria-label={pose+' posture illustration'}>
@@ -50,13 +51,13 @@ function Figure({pose,animate=false,playing=false,from}){
  </svg>
 }
 export default function MovementGuide({lessonId}){
- const lesson=lessons[lessonId],reduce=useReducedMotion(),[playing,setPlaying]=useState(!reduce),[replay,setReplay]=useState(0);
+ const lesson=lessons[lessonId],reduce=useStudioMotion().disabled,[playing,setPlaying]=useState(false),[replay,setReplay]=useState(0);
  const root=useRef(null),inView=useInView(root),[pageVisible,setPageVisible]=useState(()=>!document.hidden);
  useEffect(()=>{const change=()=>setPageVisible(!document.hidden);document.addEventListener('visibilitychange',change);return()=>document.removeEventListener('visibilitychange',change)},[]);
  if(!lesson)return null;
  const [from,to,tip,avoid]=lesson;
  return <div ref={root} className="journey-example" style={{display:'grid',gap:12}}>
- <div className="flex items-center justify-between gap-2 flex-wrap"><h3>Observe the movement</h3><div className="muni-action-group"><button type="button" className="btn btn-outline btn-square btn-sm muni-icon-action" onClick={()=>setPlaying(v=>!v)} disabled={!!reduce} aria-label={playing?'Pause movement':'Play movement'}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><button type="button" className="btn btn-outline btn-square btn-sm muni-icon-action" onClick={()=>{setReplay(v=>v+1);setPlaying(!reduce)}} aria-label="Replay movement"><RotateCcw size={15}/></button></div></div>
+ <div className="flex items-center justify-between gap-2 flex-wrap"><h3>Observe the movement</h3><div className="muni-action-group"><button type="button" className="btn btn-outline btn-square btn-sm muni-icon-action" onClick={()=>setPlaying(v=>!v)} disabled={!!reduce} aria-label={playing?'Pause movement':'Play movement'}>{playing?<Pause size={15}/>:<Play size={15}/>}</button><button type="button" className="btn btn-outline btn-square btn-sm muni-icon-action" onClick={()=>{setReplay(v=>v+1);setPlaying(!reduce)}} disabled={reduce} aria-label="Replay movement"><RotateCcw size={15}/></button></div></div>
  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{[{label:'Starting position',pose:from},{label:'Guided movement',pose:to}].map((item,i)=><div key={item.label} className="rounded-lg p-2 text-center" style={{background:'var(--muni-surface-secondary)',color:'var(--muni-accent)'}}><Figure key={replay} pose={item.pose} from={from} animate={i===1} playing={playing&&inView&&pageVisible}/><small>{item.label}</small></div>)}</div>
  <p><strong>Try this:</strong> {tip}</p><p><strong>Common mistake:</strong> {avoid}</p><small>Illustrative guidance; adapt movements to your comfort, culture and abilities.</small>
  </div>

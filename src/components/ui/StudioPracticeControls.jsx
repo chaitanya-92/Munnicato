@@ -9,7 +9,7 @@ export function StudioTopicPrompt({topic,assignedPrompt='',onTopicChange,locked=
  return <section className="muni-studio-topic" aria-label="Speaking topic">
   <div className="muni-studio-topic-copy">
    <span className="muni-studio-topic-label"><Lightbulb size={14} aria-hidden="true"/>{assigned?'Assigned practice':topic?'Your speaking topic':'Free speaking'}</span>
-   <p aria-live="polite">{title||'Speak about anything, or get a suggested topic.'}</p>
+   <p aria-live="polite"><span className="studio-fade" key={title||'free'}>{title||'Speak about anything, or get a suggested topic.'}</span></p>
    {!assigned&&topic&&<small>{topic.category} · {topic.difficulty}</small>}
   </div>
   {!assigned&&<div className="muni-studio-topic-actions">

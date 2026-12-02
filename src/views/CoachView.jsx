@@ -1,7 +1,8 @@
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import '../styles/question-coaching-premium.css';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup } from 'motion/react';
+import {useStudioMotion} from '../components/motion/StudioMotionPolicy.jsx';
 import { COACH_EXERCISES, getCoachFocus } from '../config/coaching.js';
 import CoachingJourney from '../features/coaching/CoachingJourney.jsx';
 import TrainingHero from '../features/coaching/TrainingHero.jsx';
@@ -21,7 +22,7 @@ export default function CoachView({
   onPracticeMedia,
   onReview,
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useStudioMotion().disabled;
   const [selected, setSelected] = useState(null);
   const returnRef = useRef(null);
   const analyzedRecords = useMemo(

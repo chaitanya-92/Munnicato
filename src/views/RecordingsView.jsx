@@ -9,7 +9,8 @@ import SelectControl from '../components/ui/SelectControl.jsx';
 import FormField from '../components/ui/FormField.jsx';
 import { RECORDING_PAGE_SIZE, RECORDING_FEEDBACK_OPTIONS, sortRecordings } from '../config/recordingFilters.js';
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import {useStudioMotion} from '../components/motion/StudioMotionPolicy.jsx';
 import {
   Video,
   Mic2,
@@ -41,7 +42,7 @@ export default function RecordingsView({
   mediaType = 'video',
   activeReviewId,
 }) {
-  const reduced = useReducedMotion();
+  const policy=useStudioMotion(),reduced=policy.disabled;
   const [sort, setSort] = React.useState('newest');
   const [feedback, setFeedback] = React.useState('all');
   const displayed = React.useMemo(() => sortRecordings(filteredRecords.filter(r => feedback === 'all' || (feedback === 'available' ? totalScore(r.analysis) != null : totalScore(r.analysis) == null)),sort),[filteredRecords,sort,feedback]);
@@ -74,7 +75,7 @@ export default function RecordingsView({
               <motion.article
                 key={r.id}
                 layoutId={reduced ? undefined : 'recording-review-' + r.id}
-                transition={{ duration: reduced ? 0 : 0.22 }}
+                transition={{ duration: policy.duration(220) }}
                 className="card bg-base-100 border border-base-300 video-session-card"
               >
                 <RecordingMedia

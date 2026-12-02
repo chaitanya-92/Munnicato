@@ -73,7 +73,7 @@ export default function PracticeSession({
         ))}
       </div></LayoutGroup>
       <div className="pron-stage-work">
-        <div>
+        <div className="studio-reveal" key={timer.stage.id}>
           <span className="pron-kicker">Step {timer.index+1} of {PRACTICE_STAGES.length}</span><h3>{timer.stage.title}</h3>
           <p>{timer.stage.instruction}</p>
         </div>
@@ -136,7 +136,7 @@ export default function PracticeSession({
           <h3>Read aloud & record</h3>
           <SelectControl className="pron-passage-select" size="small" label="Reading passage" value={passageId} onChange={setPassageId} options={PRONUNCIATION_PASSAGES.map(item=>({value:item.id,label:item.title}))}/>
         </div>
-        <p>{passage.text}</p>
+        <p className="studio-fade" key={passage.id}>{passage.text}</p>
         <div className="pron-device-actions">
           <button
             type="button"

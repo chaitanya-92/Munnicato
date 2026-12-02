@@ -1,5 +1,7 @@
 import React, { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
+
+import {useStudioMotion} from './StudioMotionPolicy.jsx';
 
 /** Munnicato's shared visual response — deliberately brief and low-bounce. */
 export const PREMIUM_SPRING = { type: 'spring', stiffness: 420, damping: 36, mass: 0.8 };
@@ -18,14 +20,14 @@ export function SlidingIndicator({
   radius,
   layoutKey = '',
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useStudioMotion().disabled;
   return (
     <>
       {hovered && !active && (
         <motion.span
           aria-hidden="true"
           className={'motion-pill-indicator motion-pill-hover ' + className}
-          layoutId={layoutKey + "hover"}
+          layoutId={reduce?undefined:layoutKey + "hover"}
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
           style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
@@ -35,7 +37,7 @@ export function SlidingIndicator({
         <motion.span
           aria-hidden="true"
           className={'motion-pill-indicator motion-pill-active ' + className}
-          layoutId={layoutKey + "selection"}
+          layoutId={reduce?undefined:layoutKey + "selection"}
           initial={false}
           transition={reduce ? { duration: 0 } : PREMIUM_SPRING}
           style={{ borderRadius: radius ?? (rounded ? 999 : 10) }}
@@ -51,7 +53,7 @@ export function SlidingIndicator({
  * selected rows instead of restarting its layout animation on each hover.
  */
 export function MovingHoverSurface({target,className=''}) {
-  const reduce=useReducedMotion();
+  const reduce=useStudioMotion().disabled;
   const position=target;
   return <motion.span aria-hidden="true" className={'motion-pill-indicator motion-pill-hover '+className}
     initial={false}
@@ -172,7 +174,7 @@ export function AnimatedSegmentedControl(props) {
 
 /** A compact content transition. Avoid layout animation on entire long lists. */
 export function MotionContent({ id, children, className = '' }) {
-  const reduce = useReducedMotion();
+  const reduce = useStudioMotion().disabled;
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
@@ -208,11 +210,11 @@ export function workspaceMotionProps({mode='entrance',intensity=70,reduced=false
  return {initial:{opacity:.85,y:token.distance*amount*direction},animate:{opacity:1,y:0},transition:{duration:token.duration,ease:WORKSPACE_MOTION.ease}};
 }
 export function WorkspaceEntrance({children,intensity=70,disabled=false,mode='entrance',...props}){
- const reduced=useReducedMotion();
+ const reduced=useStudioMotion().disabled;
  return <motion.div {...props} {...workspaceMotionProps({mode,intensity,reduced,disabled})}>{children}</motion.div>;
 }
 export function WorkspaceProgress({value,max=100,label,intensity=70}){
- const reduced=useReducedMotion();
+ const policy=useStudioMotion(),reduced=policy.disabled;
  const ratio=max>0?Math.max(0,Math.min(1,value/max)):0;
- return <div className="muni-workspace-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max>0?max:100} aria-valuenow={Math.max(0,Math.min(max>0?max:100,value))}><motion.span initial={false} animate={{scaleX:ratio}} transition={{duration:reduced||!intensity?0:WORKSPACE_MOTION.progress.duration,ease:WORKSPACE_MOTION.ease}}/></div>;
+ return <div className="muni-workspace-progress" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max>0?max:100} aria-valuenow={Math.max(0,Math.min(max>0?max:100,value))}><motion.span initial={false} animate={{scaleX:ratio}} transition={{duration:reduced||!intensity?0:policy.duration(220),ease:WORKSPACE_MOTION.ease}}/></div>;
 }

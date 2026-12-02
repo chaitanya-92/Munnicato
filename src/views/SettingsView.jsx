@@ -107,7 +107,7 @@ export default function SettingsView({
           {value:'navigation',label:'Navigation and layout',icon:LayoutPanelTop},
           {value:'account',label:'Account and integrations',icon:Settings2},
         ]} value={category} onChange={setCategory}/>
-        <div className="settings-active-category">
+        <div className="settings-active-category studio-fade" key={category}>
         {['companion','content','practice'].includes(category) && (
       <div className="card bg-base-100 border border-base-300 p-4 sm:p-5 gap-4 ui-reveal">
         <div className="flex items-center gap-3">
@@ -286,7 +286,7 @@ export default function SettingsView({
             <RotateCcw size={14} /> Restore defaults
           </button>
         </div>}
-        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card" role="region" aria-label="Learning Companion sample">{sample ? <><span className="premium-kicker">{sample.type}</span><strong className="block">{sample.title}</strong><p>{sample.meaning}</p><p className="text-base-content/70 mt-2">{sample.example}</p></> : <p>Enable a learning content type to preview its card.</p>}<button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
+        {category === 'companion' && <div className="settings-isolated-preview"><span className="premium-kicker">LIVE PREVIEW · NOT A REMINDER</span><div className={'settings-preview-stage is-' + settings.presentation}><button type="button" className="settings-preview-capsule" onClick={() => setPreviewExpanded(v => !v)} aria-expanded={previewExpanded}><Bell size={15}/> Learning Companion <span>·</span> {settings.presentation === 'ticker' ? 'Bottom ticker' : 'Floating capsule'}</button>{previewExpanded && <div className="settings-preview-card studio-reveal" role="region" aria-label="Learning Companion sample">{sample ? <><span className="premium-kicker">{sample.type}</span><strong className="block">{sample.title}</strong><p>{sample.meaning}</p><p className="text-base-content/70 mt-2">{sample.example}</p></> : <p>Enable a learning content type to preview its card.</p>}<button className="btn btn-ghost btn-xs" type="button" onClick={() => setPreviewExpanded(false)}>Close preview</button></div>}</div></div>}
         <p className="text-xs text-base-content/55 leading-5">
           These are in-app reminders, not browser notifications. Pop-ups never appear over dialogs
           and you can dismiss or switch them off at any time. Motion is reduced when your device

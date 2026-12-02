@@ -3,10 +3,12 @@ import { LayoutGroup, motion } from 'motion/react';
 import { MovingHoverSurface, useMovingHoverTarget } from '../motion/PremiumMotion.jsx';
 import { createPortal } from 'react-dom';
 import { Ellipsis } from 'lucide-react';
+import {useStudioMotion} from '../motion/StudioMotionPolicy.jsx';
 import useAnchoredPopover from '../../hooks/useAnchoredPopover.js';
 import '../../styles/shared-controls.css';
 export default function ActionMenu({label, menuLabel=label, items, trigger, header, className='', triggerClassName='btn btn-ghost btn-square btn-sm', resetKey, minWidth=180, semanticMenu=false}) {
   const {id,open,show,close,triggerRef,popupRef,placement,theme,portalHost}=useAnchoredPopover({align:'end',minWidth,maxHeight:320});
+  const policy=useStudioMotion();
   const [highlight,setHighlight]=useState(null);
   const hoverTarget=useMovingHoverTarget(popupRef,JSON.stringify([open,Boolean(placement),highlight,items.map(item=>item.label)]));
   useEffect(()=>{if(!open)setHighlight(null);},[open]);
@@ -22,7 +24,7 @@ export default function ActionMenu({label, menuLabel=label, items, trigger, head
   }
   return <div className={'muni-action-menu '+className}>
     <button type="button" id={id} ref={triggerRef} aria-label={label} aria-haspopup={semanticMenu?'menu':undefined} aria-expanded={open} aria-controls={open?id+'-menu':undefined} className={triggerClassName} onClick={()=>open?close(true):show()} onKeyDown={e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();show();}}}>{trigger?trigger(open):<Ellipsis size={17}/>}</button>
-    {open&&placement&&createPortal(<LayoutGroup id={id+'-menu-motion'}><motion.div layoutRoot layoutScroll ref={popupRef} id={id+'-menu'} role={semanticMenu?'menu':'group'} aria-label={menuLabel} data-theme={theme} data-muni-popover-owner={id} className="muni-popover muni-action-list" style={placement} onPointerLeave={()=>setHighlight(null)} onKeyDown={keyboard} onBlur={e=>{if(e.relatedTarget&&!popupRef.current?.contains(e.relatedTarget)&&e.relatedTarget!==triggerRef.current)close();}}>
+    {open&&placement&&createPortal(<LayoutGroup id={id+'-menu-motion'}><motion.div layoutRoot layoutScroll ref={popupRef} id={id+'-menu'} role={semanticMenu?'menu':'group'} aria-label={menuLabel} data-theme={theme} data-muni-popover-owner={id} data-studio-motion={policy.disabled?'off':'on'} className="muni-popover muni-action-list" style={{...placement,...policy.css}} onPointerLeave={()=>setHighlight(null)} onKeyDown={keyboard} onBlur={e=>{if(e.relatedTarget&&!popupRef.current?.contains(e.relatedTarget)&&e.relatedTarget!==triggerRef.current)close();}}>
       {header}
       {items.map(item=>{
         const Icon=item.icon, content=<><span className="muni-option-content">{Icon&&<Icon size={15} aria-hidden="true"/>}<span>{item.label}</span></span></>;

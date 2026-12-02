@@ -1,11 +1,12 @@
 import React from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import {useStudioMotion} from '../../components/motion/StudioMotionPolicy.jsx';
 import { MOUTH_SHAPES, TONGUE_PATHS } from '../../config/pronunciation.js';
 
 export default function MouthGuide({ lesson }) {
   const shape = MOUTH_SHAPES[lesson.shape];
-  const reduced = useReducedMotion();
-  const transition = { duration: reduced ? 0 : 0.22 };
+  const policy=useStudioMotion();
+  const transition={duration:policy.duration(220)};
   return (
     <div className="pron-mouth-guide">
       <div className="pron-diagram">

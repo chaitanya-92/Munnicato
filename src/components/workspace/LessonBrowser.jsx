@@ -28,7 +28,7 @@ export default function LessonBrowser({items,getId=item=>item.id,getLabel,getMet
    {pagination&&<footer className="lesson-browser-nav">{pagination}</footer>}
   </Panel>
   <Panel as="section" className="lesson-browser-detail" aria-label="Selected lesson">
-   <div className="lesson-browser-body" ref={bodyRef}>{renderLesson(item)}</div>
+   <div key={id} className="lesson-browser-body" ref={bodyRef}>{renderLesson(item)}</div>
    <footer className="lesson-browser-nav"><button type="button" className="btn btn-outline btn-sm" disabled={index===0} onClick={()=>move(-1)}><ArrowLeft size={15}/> Previous lesson</button><span>{start+index+1} / {start+items.length}{isDone?.(item)?' · Practiced':''}</span><button type="button" className="btn btn-outline btn-sm" disabled={index+1>=items.length} onClick={()=>move(1)}>Next lesson <ArrowRight size={15}/></button></footer>
   </Panel>
  </div>;

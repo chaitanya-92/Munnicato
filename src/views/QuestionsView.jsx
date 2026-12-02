@@ -6,7 +6,8 @@ import '../styles/question-coaching-premium.css';
 import AskFollowUpPractice from '../features/question-academy/AskFollowUpPractice.jsx';
 import QuestionWall from '../features/question-academy/QuestionWall.jsx';
 import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { AnimatePresence, LayoutGroup, useReducedMotion } from 'motion/react';
+import { AnimatePresence, LayoutGroup } from 'motion/react';
+import {useStudioMotion} from '../components/motion/StudioMotionPolicy.jsx';
 import { BookOpen, History, Info, X } from 'lucide-react';
 import { getDailyAcademyQuestion } from '../config/questionAcademy.js';
 import useDailyLearning from '../hooks/useDailyLearning.js';
@@ -32,7 +33,7 @@ export default function QuestionsView({
   onPracticeMedia,
   onOpenLibrary,
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useStudioMotion().disabled;
   const {
     date,
     state: daily,

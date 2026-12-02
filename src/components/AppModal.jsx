@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
+import {useStudioMotion} from './motion/StudioMotionPolicy.jsx';
 import { lockOverlayScroll } from '../lib/overlayScrollLock.js';
 import { useUiSelector } from '../store/uiStore.js';
 
@@ -20,7 +21,7 @@ export default function AppModal({
   className = '',
   layoutId,
 }) {
-  const reduced = useReducedMotion();
+  const policy=useStudioMotion(),reduced=policy.disabled;
   const theme = useUiSelector((state) => state.theme);
   const innerRef = useRef(null);
   const portalRoot = useRef(null);
@@ -106,6 +107,7 @@ export default function AppModal({
   return createPortal(
     <div
       data-theme={theme}
+      data-studio-motion={reduced?'off':'on'} style={policy.css}
       className="modal modal-open muni-modal-layer"
       role="dialog"
       aria-modal="true"
@@ -116,7 +118,7 @@ export default function AppModal({
         tabIndex={-1}
         className={'modal-box ' + className}
         layoutId={reduced ? undefined : layoutId}
-        transition={{ duration: reduced ? 0 : 0.22, ease: [0.2, 0.75, 0.25, 1] }}
+        transition={{ duration: policy.duration(200), ease: [0.2, 0.75, 0.25, 1] }}
       >
         {children}
       </motion.div>

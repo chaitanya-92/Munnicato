@@ -1,5 +1,8 @@
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
+import './styles/studio-interactions.css';
+import {StudioMotionProvider} from './components/motion/StudioMotionPolicy.jsx';
+import {studioMotionPolicy} from './components/motion/studioMotionPolicy.js';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { workspaceFamily } from './components/workspace/WorkspaceLayout.jsx';
 import { WorkspaceEntrance } from './components/motion/PremiumMotion.jsx';
@@ -384,8 +387,11 @@ export default function App() {
   if(accessView==='signin')return <PrivateAccessGate error={error} status={status} destination={view} retry={load}/>;
   if(view==='admin') return <div data-theme={theme}><React.Suspense fallback={<ProductLoader label="Preparing administration"/>}>{status?.admin===true?<><AdminView onExit={()=>navigate('studio')} onLogout={logout}/><AppToast error={error} message={message} onDismiss={dismissToast}/></>:<main className="p-6 max-w-lg mx-auto"><h1 className="text-xl font-semibold">Administrator access required</h1><p className="my-3">This area is available only to authorized administrators.</p><button className="btn btn-primary" onClick={()=>navigate('studio')}>Back to workspace</button><a className="btn btn-ghost" href="/auth/google?next=admin">Sign in with another account</a></main>}</React.Suspense></div>;
   return (
+    <StudioMotionProvider intensity={motionIntensity}>
     <div
       data-theme={theme}
+      data-studio-motion={motionIntensity===0?'off':'on'}
+      style={studioMotionPolicy(motionIntensity).css}
       className={
         'workspace-shell min-h-screen' +
         (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')
@@ -621,5 +627,6 @@ export default function App() {
         }}
       />
     </div>
+    </StudioMotionProvider>
   );
 }

@@ -1,0 +1,42 @@
+/* Shared interaction layer. No animation of live media, page height or scrolling. */
+:where(.workspace-shell,.muni-modal-layer[data-studio-motion],.muni-popover[data-studio-motion],.academy-focus-overlay[data-studio-motion]){
+ --studio-press:90ms;--studio-hover:140ms;--studio-reveal:180ms;--studio-feedback:180ms;--studio-menu:150ms;--studio-dialog:200ms;--studio-progress:220ms;--studio-ease:cubic-bezier(.2,.75,.25,1);
+}
+@keyframes studio-content-in{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes studio-fade-in{from{opacity:.35}to{opacity:1}}
+@keyframes studio-dialog-in{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes studio-confirm-in{from{opacity:.5;transform:scale(.92)}to{opacity:1;transform:none}}
+.workspace-shell #home :is(.studio-reveal,.daily-lesson-row-body,.grammar-explanation,.academy-feedback-hero,.journey-evidence,.grammar-result,.muni-empty-state,.muni-inline-error,.muni-video-notice){animation:studio-content-in var(--studio-reveal) var(--studio-ease) backwards}
+.workspace-shell #home :is(.studio-fade,.daily-task-content,.inspiration-detail,.vocab-detail-content,.lesson-browser-body,.daily-lesson-rows,.studio-count-value,.studio-async-icon,.muni-upload-stage,.muni-upload-icon){animation:studio-fade-in var(--studio-reveal) var(--studio-ease) both}
+:is(.workspace-shell #home,.academy-focus-overlay) :is(.grammar-option.is-correct,.journey-evidence,.academy-feedback-hero)>svg{animation:studio-confirm-in var(--studio-feedback) var(--studio-ease) both}
+:is(.workspace-shell #home,.muni-modal-layer[data-studio-motion],.academy-focus-overlay[data-studio-motion]) :is(.btn,.grammar-option,.journey-selection-item,.academy-step,.muni-video-button,.muni-select-trigger,.settings-toggle-row,.muni-scroll-selection-row,.motion-pill-item){transition:background-color var(--studio-hover),border-color var(--studio-hover),color var(--studio-hover),opacity var(--studio-hover)}
+:is(.workspace-shell #home,.muni-modal-layer[data-studio-motion]) .btn:not(:disabled):not([aria-disabled=true]):not(.motion-pill-item):not(.muni-scroll-selection-row):not([aria-label*="recording" i]):not([aria-label*="camera" i]):not([aria-label*="playback" i]){transition:background-color var(--studio-hover),border-color var(--studio-hover),color var(--studio-hover),transform var(--studio-press) var(--studio-ease)}
+:is(.workspace-shell #home,.muni-modal-layer[data-studio-motion]) .btn:not(:disabled):not([aria-disabled=true]):not(.motion-pill-item):not(.muni-scroll-selection-row):not([aria-label*="recording" i]):not([aria-label*="camera" i]):not([aria-label*="playback" i]):active{transform:scale(.985)}
+.workspace-shell #home :is(.muni-studio-record-controls,.studio-capture-dock,.muni-video-controls,.pron-timer,.voice-recorder-controls) :is(button,input){transform:none!important;transition-property:background-color,border-color,color,opacity!important}
+.workspace-shell #home :is(.input,.textarea,.select,.muni-search-field,.journey-field textarea,.muni-select-trigger,.checkbox,.toggle){transition:border-color var(--studio-hover),background-color var(--studio-hover),color var(--studio-hover),box-shadow var(--studio-hover)}
+.workspace-shell #home :is(.grammar-option,.journey-selection-item,.academy-step):focus-visible{outline:2px solid var(--muni-focus,var(--muni-accent));outline-offset:2px}
+.workspace-shell #home :is(.exercise-card,.video-session-card,.coaching-exercise-card,.daily-progress-card):has(button:not(:disabled)){transition:border-color var(--studio-hover),background-color var(--studio-hover)}
+@media(hover:hover) and (pointer:fine){.workspace-shell #home :is(.exercise-card,.video-session-card,.coaching-exercise-card,.daily-progress-card):has(button:not(:disabled)):hover{border-color:var(--muni-hover-border)}}
+.workspace-shell #home :is(.exercise-card,.video-session-card,.daily-progress-card):focus-within{border-color:var(--muni-accent)}
+.muni-popover[data-studio-motion]{animation:studio-fade-in var(--studio-menu) var(--studio-ease) both}
+.muni-popover[data-studio-motion] .muni-popover-option{transition:color var(--studio-hover),background-color var(--studio-hover)}
+.muni-modal-layer.modal.modal-open[data-studio-motion]>.modal-box{animation:studio-dialog-in var(--studio-dialog) var(--studio-ease) both}
+.workspace-shell #home details[open]>:not(summary){animation:studio-fade-in var(--studio-reveal) var(--studio-ease) both}
+.workspace-shell .app-toast.alert{animation:studio-content-in var(--studio-reveal) var(--studio-ease) both}
+.workspace-shell #home .ui-cascade>*,.workspace-shell #home .ui-reveal{animation:studio-fade-in var(--studio-reveal) var(--studio-ease) both;animation-delay:min(calc(var(--ui-step,0)*18ms),72ms)}
+.workspace-shell #home .muni-upload-track::-webkit-progress-value{transition:width var(--studio-progress) linear}
+.workspace-shell #home :is(.studio-count-value,.pron-timer,.journey-timer,.muni-video-time,.muni-upload-percent){font-variant-numeric:tabular-nums}
+.workspace-shell #home .studio-chart-point{transition:r var(--studio-hover) var(--studio-ease)}
+/* Preference-off is scoped to the content, not the sidebar/topbar geometry. */
+:is(.workspace-shell[data-studio-motion=off] #home,.muni-modal-layer[data-studio-motion=off],.muni-popover[data-studio-motion=off],.academy-focus-overlay[data-studio-motion=off]) :is(.studio-reveal,.studio-fade,.vocab-detail-content,.lesson-browser-body,.daily-task-content,.daily-lesson-row-body,.daily-lesson-rows,.inspiration-detail,.grammar-explanation,.grammar-result,.journey-evidence,.academy-feedback-hero,.studio-count-value,.studio-async-icon,.muni-upload-stage,.muni-upload-icon,.muni-empty-state,.muni-inline-error,.muni-video-notice,.ui-cascade>*,.ui-reveal,details[open]>:not(summary),.muni-loader-signal i,.muni-upload-track,.grammar-option.is-correct>svg){animation:none!important}
+:is(.workspace-shell[data-studio-motion=off] #home,.muni-modal-layer[data-studio-motion=off],.muni-popover[data-studio-motion=off],.academy-focus-overlay[data-studio-motion=off]) :is(button,input,textarea,select,.muni-search-field,.settings-toggle-row,.muni-popover-option,.studio-chart-point){transition:none!important}
+.workspace-shell[data-studio-motion=off] #home .btn:active,.muni-modal-layer[data-studio-motion=off] .btn:active{transform:none!important}
+.workspace-shell[data-studio-motion=off] .app-toast.alert,.muni-popover[data-studio-motion=off],.muni-modal-layer[data-studio-motion=off]>.modal-box{animation:none!important}
+.workspace-shell[data-studio-motion=off] #home .muni-upload-track::-webkit-progress-value{transition:none}
+@media(prefers-reduced-motion:reduce){
+ :is(.workspace-shell #home,.muni-modal-layer[data-studio-motion],.muni-popover[data-studio-motion],.academy-focus-overlay[data-studio-motion]) :is(.studio-reveal,.studio-fade,.vocab-detail-content,.lesson-browser-body,.daily-task-content,.daily-lesson-row-body,.daily-lesson-rows,.inspiration-detail,.grammar-explanation,.grammar-result,.journey-evidence,.academy-feedback-hero,.studio-count-value,.studio-async-icon,.muni-upload-stage,.muni-upload-icon,.muni-empty-state,.muni-inline-error,.muni-video-notice,.ui-cascade>*,.ui-reveal,details[open]>:not(summary),.muni-loader-signal i,.muni-upload-track,.grammar-option.is-correct>svg){animation:none!important}
+ :is(.workspace-shell #home,.muni-modal-layer[data-studio-motion],.muni-popover[data-studio-motion],.academy-focus-overlay[data-studio-motion]) :is(button,input,textarea,select,.muni-search-field,.settings-toggle-row,.muni-popover-option,.studio-chart-point){transition:none!important}
+ .workspace-shell #home .btn:active,.muni-modal-layer .btn:active{transform:none!important}
+ .workspace-shell .app-toast.alert,.muni-popover[data-studio-motion],.muni-modal-layer.modal.modal-open[data-studio-motion]>.modal-box{animation:none!important}
+ .workspace-shell #home .muni-upload-track::-webkit-progress-value{transition:none}
+}

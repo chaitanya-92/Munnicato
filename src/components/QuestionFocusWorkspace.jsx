@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
+import {useStudioMotion} from './motion/StudioMotionPolicy.jsx';
 import {
   ArrowLeft,
   ArrowRight,
@@ -41,7 +42,7 @@ export default function QuestionFocusWorkspace({
   progress,
   saving,
 }) {
-  const reduced = useReducedMotion();
+  const policy=useStudioMotion(),reduced=policy.disabled;
   const panelRef = useRef(null);
   const closeRef = useRef(null);
   // Input state stays inside the workspace; the 70-question repository never
@@ -156,7 +157,7 @@ export default function QuestionFocusWorkspace({
   const unverified = !question.keyVerified || question.answerKey == null;
   return createPortal(
     <motion.div
-      className="academy-focus-overlay"
+      className="academy-focus-overlay" data-studio-motion={reduced?'off':'on'} style={policy.css}
       role="presentation"
       initial={reduced ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -168,7 +169,7 @@ export default function QuestionFocusWorkspace({
     >
       <motion.section
         ref={panelRef}
-        layoutId={layoutId}
+        layoutId={reduced?undefined:layoutId}
         transition={reduced ? { duration: 0 } : MOTION}
         role="dialog"
         aria-modal="true"
@@ -242,7 +243,7 @@ export default function QuestionFocusWorkspace({
               <motion.div
                 key={stage}
                 className="academy-focus-stage"
-                initial={reduced ? false : { opacity: 0, y: 12 }}
+                initial={reduced ? false : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8 }}
                 transition={{ duration: reduced ? 0 : 0.22 }}

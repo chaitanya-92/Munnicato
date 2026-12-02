@@ -11,10 +11,10 @@ function ExerciseCard({ exercise, reduced, onOpen }) {
   return (
     <motion.article
       key={exercise.id}
-      layoutId={'coaching-exercise-' + exercise.id}
-      initial={reduced ? false : { opacity: 0, y: 10 }}
+      layoutId={reduced?undefined:'coaching-exercise-' + exercise.id}
+      initial={reduced ? false : { opacity: 0, y: 3 }}
       animate={{ opacity: 1, y: 0 }}
-      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+      exit={reduced ? { opacity: 0 } : { opacity: 0 }}
       transition={reduced ? { duration: 0 } : COACH_SPRING}
       className="card exercise-card coaching-exercise-card"
     >
