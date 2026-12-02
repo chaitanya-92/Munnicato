@@ -7,6 +7,13 @@ export function writingValues(kind,input){
  for(const key of keys){const value=input?.[key];if(typeof value!=='string'||value.length>600||value.trim().length<3)return null;values[key]=value.trim();}
  return values;
 }
+// Analysis may target one conversation turn, but saving still requires all fields.
+export function writingAnalysisValues(kind,input,field){
+ if(field===undefined||field===null)return writingValues(kind,input);
+ if(kind!=='questions'||!WRITING_FIELDS.questions.includes(field)||!input||Object.keys(input).length!==1||!Object.hasOwn(input,field))return null;
+ const value=input[field];
+ return typeof value==='string'&&value.trim().length>=3&&value.length<=600?{[field]:value.trim()}:null;
+}
 export function writingChanged(kind,entry,input){
  const values=writingValues(kind,input);return Boolean(values&&Object.entries(values).some(([key,value])=>value!==(entry?.[key]||'').trim()));
 }

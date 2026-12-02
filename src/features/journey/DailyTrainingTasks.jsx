@@ -2,7 +2,7 @@ import DailyGrammarQuiz from './DailyGrammarQuiz.jsx';
 import WritingFeedback from './WritingFeedback.jsx';
 import {writingChanged,writingSavePayload} from '../../config/writingPractice.js';
 import {DailyTelephonePractice} from '../telephone/TelephoneLesson.jsx';
-import React,{useState} from 'react';
+import React,{useRef,useState} from 'react';
 import {Mic,Video,Check,ArrowRight} from 'lucide-react';
 import AsyncButton from '../../components/ui/AsyncButton.jsx';
 import {FieldSelect,Notes,Options,ListenButton,PracticeTimer} from './JourneyControls.jsx';
@@ -77,13 +77,32 @@ function Guided({day,records,recordsLoading,refreshRecords,onReview,onPractice,n
 function Questions({day,save,saving,navigate,onPractice}){
  const q=day.training.question,entry=day.progress.questions;
  const [question,setQuestion]=useState(entry?.question||''),[followup,setFollowup]=useState(entry?.followup||''),[response,setResponse]=useState(entry?.response||'');
- const [reveal,setReveal]=useState(false);
- return <><h3>Learn ten ways to ask better questions</h3><p>Explore everyday, social, personal and professional situations. Read the sample exchange, say the question aloud and adapt it to someone you might actually meet.</p><DailyLessonCards items={day.training.lessonSet?.questionTypes||[]} kind="questions"/><h3>Apply what you learned</h3><div className="journey-example"><strong>Reference question</strong><p>{q.model}</p><p>{q.purpose}</p><ListenButton text={q.model}/></div>
- <p>Repeat the question aloud twice, with warmth and genuine curiosity. Then form a different question appropriate to the situation.</p><Notes label={q.role+' What would you ask?'} value={question} onChange={setQuestion}/>
- <div className="journey-example"><strong>Conversation partner</strong><ListenButton text={q.statement}/><p>{q.statement}</p></div><Notes label="Ask a relevant follow-up question" value={followup} onChange={setFollowup}/>{valid(followup)&&<div className="journey-example"><strong>Example reply from the partner</strong><p>{q.reply}</p><ListenButton text={q.reply}/><p className="journey-meta">This is a scripted reply, not generated from your question.</p></div>}<Notes label="Acknowledge the example reply and add a natural response of your own" value={response} onChange={setResponse}/>
- <button className="btn btn-outline btn-sm" disabled={!valid(followup)} onClick={()=>setReveal(v=>!v)}>{reveal?'Hide example':'Compare with an example'}</button>{reveal&&<p className="journey-evidence">{q.followup} · One possible question, not a unique correct answer.</p>}
- <Launch onPractice={onPractice} label={'Question practice Day '+day.number} prompt={'Practise asking: '+q.model+' Then imagine someone says: '+q.statement+' Ask a relevant follow-up. Example reply: '+q.reply+' Acknowledge it and respond naturally.'}/>
- <div className="journey-actions"><Submit saving={saving} disabled={![question,followup,response].every(valid)||!!entry?.done&&!writingChanged('questions',entry,{question,followup,response})} onClick={()=>save(writingSavePayload('questions',entry,{question,followup,response}))}>{entry?.done?(writingChanged('questions',entry,{question,followup,response})?'Save changes':'Saved'):'Save question practice'}</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate('questions')}>Explore Question Academy</button></div><WritingFeedback day={day.number} kind="questions" values={{question,followup,response}} disabled={saving}/><p className="journey-meta">Scripted practice and self-reflection; not a live AI conversation or automatic conversational score.</p></>;
+ const practiceRef=useRef(null);
+ const values={question,followup,response};
+ const jump=()=>{practiceRef.current?.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});practiceRef.current?.focus({preventScroll:true});};
+ return <><div className="daily-grammar-heading"><h3>Learn ten ways to ask better questions</h3><button type="button" className="btn btn-outline btn-sm" onClick={jump}>Jump to practice <ArrowRight size={14}/></button></div><p>Read the examples, say each question aloud and adapt it to everyday conversations.</p>
+ <DailyLessonCards items={day.training.lessonSet?.questionTypes||[]} kind="questions"/>
+ <section className="daily-conversation" aria-label="Conversation practice" ref={practiceRef} tabIndex={-1}>
+ <div className="daily-grammar-heading"><h3>Practise a real-life conversation</h3><span className="journey-meta">{Object.values(values).filter(valid).length} / 3 responses</span></div>
+ <p>{q.role} Write short, natural replies. Compare examples or check each answer as you go. The partner messages are scripted, not live AI replies.</p>
+ <div className="daily-conversation-turn"><span className="journey-kicker">01 · Start the conversation</span>
+ <Notes label="What would you ask?" value={question} onChange={setQuestion}/>
+ <WritingFeedback day={day.number} kind="questions" field="question" values={{question}} disabled={saving}/>
+ <details className="daily-grammar-details"><summary>Example opening</summary><p>{q.model}</p><p>{q.purpose}</p><ListenButton compact text={q.model}/></details></div>
+ <div className="daily-conversation-turn"><span className="journey-kicker">02 · Listen and follow up</span>
+ <div className="journey-example conversation-partner"><span className="journey-meta">Example conversation partner</span><p>{q.statement}</p><ListenButton compact text={q.statement}/></div>
+ <Notes label="Ask a relevant follow-up question" value={followup} onChange={setFollowup}/>
+ <WritingFeedback day={day.number} kind="questions" field="followup" values={{followup}} disabled={saving}/>
+ <details className="daily-grammar-details"><summary>Example follow-up</summary><p>{q.followup}</p><ListenButton compact text={q.followup}/></details></div>
+ <div className="daily-conversation-turn"><span className="journey-kicker">03 · Respond naturally</span>
+ <div className="journey-example conversation-partner"><span className="journey-meta">Example reply (to the sample follow-up)</span><p>{q.reply}</p><ListenButton compact text={q.reply}/></div>
+ <Notes label="Acknowledge the example reply and add a natural response of your own" value={response} onChange={setResponse}/>
+ <WritingFeedback day={day.number} kind="questions" field="response" values={{response}} disabled={saving}/>
+ </div>
+ <p className="journey-meta">There is no single correct response. Try saying your answers aloud before saving.</p>
+ <div className="journey-actions"><Submit saving={saving} disabled={!Object.values(values).every(valid)||!!entry?.done&&!writingChanged('questions',entry,values)} onClick={()=>save(writingSavePayload('questions',entry,values))}>{entry?.done?(writingChanged('questions',entry,values)?'Save changes':'Saved'):'Save question practice'}</Submit><button className="btn btn-outline btn-sm" onClick={()=>navigate('questions')}>Explore Question Academy</button></div>
+ <details className="daily-grammar-details"><summary>Optional spoken rehearsal</summary><Launch onPractice={onPractice} label={'Question practice Day '+day.number} prompt={'Practise asking: '+q.model+' Then imagine someone says: '+q.statement+' Ask a relevant follow-up. Example reply: '+q.reply+' Acknowledge it and respond naturally.'}/></details>
+ </section></>;
 }
 export function DailyTrainingTask({kind,...props}){
  if(kind==='vocabulary'||kind==='expressions')return <WordPractice {...props} kind={kind}/>;

@@ -1,5 +1,5 @@
 import {dailyGrammarQuiz,gradeDailyGrammarQuiz} from '../../src/config/dailyGrammarQuiz.js';
-import {writingValues,writingRevision,reviseWriting,WRITING_FIELDS} from '../../src/config/writingPractice.js';
+import {writingValues,writingRevision,reviseWriting,WRITING_FIELDS,writingAnalysisValues} from '../../src/config/writingPractice.js';
 import {analyzeWriting} from '../writing-analysis.js';
 import {aiConfigured} from '../ai-provider.js';
 import {TELEPHONE_LESSONS,telephoneLesson,validTelephoneCompletion} from '../../src/config/telephoneConversations.js';
@@ -195,9 +195,9 @@ export function registerJourneyRoutes(app,guard,origin){
   res.json(data);
  }));
  app.post('/api/journey/writing-analysis',guard,write,wrap(async(req,res)=>{
-  const {day:number,kind,fields,consent}=req.body||{};
+  const {day:number,kind,fields,consent,field}=req.body||{};
   if(consent!==true||!Number.isSafeInteger(number)||number<1||!Object.hasOwn(WRITING_FIELDS,kind))throw bad('Choose a language exercise and explicitly request analysis.');
-  const values=writingValues(kind,fields);if(!values)throw bad('Write a complete response before analysing.');
+  const values=writingAnalysisValues(kind,fields,field);if(!values)throw bad('Write a complete response before analysing.');
   if(!aiConfigured())return res.status(503).json({error:'Writing analysis is not configured.'});
   const r=refs(req);
   const context=await database().runTransaction(async tx=>{
@@ -209,7 +209,7 @@ export function registerJourneyRoutes(app,guard,origin){
    const quota=r.user.collection('preferences').doc('writingAnalysisQuota'),old=snapshotValue(await tx.get(quota)),date=new Date().toISOString().slice(0,10),count=old?.date===date?old.count||0:0;
    if(count>=30)return null;
    tx.set(quota,{date,count:count+1});
-   return {kind,level:profile.level,assignedTerms:kind==='vocabulary'?training.lessonSet.words.map(w=>w.word):kind==='expressions'?training.lessonSet.expressions.map(w=>w.text):[],...(kind==='grammar'?{rule:training.grammar.explanation}:{}),...(kind==='questions'?{scenario:training.telephone?.length?training.telephone.at(-1).context:training.question?.role}: {})};
+   return {kind,level:profile.level,assignedTerms:kind==='vocabulary'?training.lessonSet.words.map(w=>w.word):kind==='expressions'?training.lessonSet.expressions.map(w=>w.text):[],...(kind==='grammar'?{rule:training.grammar.explanation}:{}),...(kind==='questions'?{scenario:training.telephone?.length?{context:training.telephone.at(-1).context,opening:training.telephone.at(-1).say,partnerReplies:training.telephone.at(-1).replies,turn:field||'all',turnRoles:{question:'Opening line',response:'Respond to first partner reply',followup:'Respond to second partner reply'}}:{role:training.question?.role,partnerStatement:training.question?.statement,exampleReply:training.question?.reply,turn:field||'all',turnRoles:{question:'Ask an appropriate opening question',followup:'Ask a relevant follow-up to partnerStatement',response:'Acknowledge and respond to exampleReply'}}}: {})};
   });
   if(!context)return res.status(429).json({error:'Daily writing analysis limit reached (30 requests). Saving is still available.'});
   try{res.json(await analyzeWriting(values,context));}catch{return res.status(503).json({error:'Writing analysis is temporarily unavailable. Please try again.'});}
