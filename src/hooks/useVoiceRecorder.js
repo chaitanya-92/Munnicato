@@ -2,9 +2,10 @@ import { stopTracks, preferredRecorderMime } from '../lib/mediaTracks.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useBlobUrl from './useBlobUrl.js';
 
-import { DEFAULT_PRACTICE_SECONDS as MAX_SECONDS, VOICE_CAPTURE_MIMES as AUDIO_TYPES } from '../config/mediaCapture.js';
+import { DEFAULT_PRACTICE_SECONDS, VOICE_CAPTURE_MIMES as AUDIO_TYPES } from '../config/mediaCapture.js';
 
-export default function useVoiceRecorder() {
+export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS}={}) {
+  const MAX_SECONDS=Math.max(30,Math.min(900,Number(maxSeconds)||DEFAULT_PRACTICE_SECONDS));
   const [phase, setPhase] = useState('idle');
   const [elapsed, setElapsed] = useState(0);
   const [audioBlob, setAudioBlob] = useState(null);
@@ -34,7 +35,7 @@ export default function useVoiceRecorder() {
     stopTracks(streamRef.current);
     streamRef.current = null;
     setStream(null);
-  }, []);
+  }, [MAX_SECONDS]);
 
   const start = async () => {
     if (startingRef.current || recorderRef.current?.state === 'recording' || phase === 'processing' || phase === 'review') return;

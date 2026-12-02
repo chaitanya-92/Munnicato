@@ -1,3 +1,4 @@
+import {validArticulationRecording} from '../../src/config/articulationPractice.js';
 import {dailyGrammarQuiz,gradeDailyGrammarQuiz} from '../../src/config/dailyGrammarQuiz.js';
 import {writingValues,writingRevision,reviseWriting,WRITING_FIELDS,writingAnalysisValues} from '../../src/config/writingPractice.js';
 import {analyzeWriting} from '../writing-analysis.js';
@@ -119,6 +120,15 @@ export function registerJourneyRoutes(app,guard,origin){
     const entry=gradeDailyGrammarQuiz(dailyGrammarQuiz(rule,day.number),input.quizAnswers,old,now);
     if(!entry)throw bad('Answer every assigned grammar question.');
     day.progress={...p,grammar:entry};
+    if(readyToAdvance(day)&&!day.completedAt)day.completedAt=now;
+    tx.set(ref,day);return response(profile,day);
+   }
+   if(modern&&kind==='articulation'&&input.recordingId){
+    if(old?.recordingId===input.recordingId)return response(profile,day);
+    const record=await readRecord(tx,r,input.recordingId);
+    if(!validArticulationRecording(record,day))throw bad('Submit a fresh recording of this articulation exercise with a transcript.');
+    const now=new Date().toISOString();
+    day.progress={...p,articulation:{...old,done:true,minutes:day.minutes.articulation,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),reflection:typeof input.reflection==='string'?input.reflection.trim().slice(0,600):old?.reflection||'',completedAt:old?.completedAt||now,evidence:'saved articulation audio and transcript'}};
     if(readyToAdvance(day)&&!day.completedAt)day.completedAt=now;
     tx.set(ref,day);return response(profile,day);
    }
