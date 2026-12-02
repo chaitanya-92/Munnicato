@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DELIVERY } from '../../config/speechDelivery.js';
 import { readPreference } from '../../lib/browserStorage.js';
-import { googleUtterance, isGoogleEnglishVoice } from '../../lib/googleVoices.js';
+import { googleUtterance, isStandardGoogleVoice } from '../../lib/googleVoices.js';
 export default function useVocabularySpeech() {
   const [voices, setVoices] = useState([]);
   const [voiceUri, setVoiceUri] = useState(() =>

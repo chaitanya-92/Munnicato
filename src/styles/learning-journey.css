@@ -43,12 +43,10 @@
 .journey-page--daily .journey-task-list{gap:3px}
 .journey-page--daily .daily-training-summary.muni-panel{padding:8px 12px;gap:8px 16px}
 .journey-page--daily .daily-task-content p{line-height:1.5}
-.daily-lesson-bank{display:grid;gap:8px;min-width:0}
+.daily-lesson-bank{display:grid;gap:8px;min-width:0;overflow:visible;flex-shrink:0}
 .daily-lesson-bank-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}
 .daily-lesson-bank-heading>.journey-meta{margin-left:auto}
-.daily-lesson-pager{display:flex;gap:5px}
-.daily-lesson-pager .btn{min-height:30px;height:30px;width:32px;padding:0}
-.daily-lesson-rows{display:grid;gap:6px}
+.daily-lesson-rows{display:grid;gap:6px;overflow:visible;max-height:none;min-height:0}
 .daily-lesson-row{border:1px solid var(--muni-border);background:var(--muni-surface);border-radius:8px;padding:9px 11px;display:grid;gap:5px;min-width:0}
 .daily-lesson-row-title{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
 .daily-lesson-row-title strong{font-size:14px;color:var(--muni-accent)}

@@ -5,7 +5,7 @@ import {
   normalizedPracticedWords,
   updateWordPractice,
 } from '../src/lib/vocabularyProgress.js';
-import { isGoogleEnglishVoice, recommendedGoogleVoice } from '../src/lib/googleVoices.js';
+import { isGoogleEnglishVoice, recommendedGoogleVoice, selectGoogleVoice, isStandardGoogleVoice } from '../src/lib/googleVoices.js';
 
 test('marking a vocabulary word never modifies the status of another card', () => {
   const initial = [];
@@ -47,4 +47,17 @@ test('Google-only filter excludes novelty voices, other providers and non-Englis
   );
   assert.equal(recommendedGoogleVoice(choices)?.voiceURI, '2');
   assert.equal(recommendedGoogleVoice([]), null);
+});
+
+test('British and American preferences never silently switch accents or providers',()=>{
+ const us={name:'Google US English',lang:'en-US',voiceURI:'us'};
+ const uk={name:'Google UK English Female',lang:'en-GB',voiceURI:'uk'};
+ const other={name:'Google Indian English',lang:'en-IN',voiceURI:'in'};
+ assert.equal(isStandardGoogleVoice(other),false);
+ assert.equal(selectGoogleVoice([uk,us,other],'auto-us'),us);
+ assert.equal(selectGoogleVoice([us,uk,other],'auto-gb'),uk);
+ assert.equal(selectGoogleVoice([us,other],'auto-gb'),null);
+ assert.equal(selectGoogleVoice([uk],'us'),null);
+ assert.equal(selectGoogleVoice([other],'auto'),null);
+ assert.equal(selectGoogleVoice([uk],'auto'),uk);
 });

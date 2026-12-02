@@ -33,7 +33,7 @@ export default function useSampleVoice() {
     function play(){
     if(id!==generation.current)return;
     let utterance;
-    try { utterance=googleUtterance(text); } catch(error) {setError(error.message);setPlaying(false);return;}
+    try { utterance=googleUtterance(text);utterance.rate=rate; } catch(error) {setError(error.message);setPlaying(false);return;}
     utterance.onstart = () => {if(id===generation.current)setPlaying(true);};
     utterance.onend = () => {if(id!==generation.current)return;if(--remaining>0)play();else setPlaying(false);};
     utterance.onerror = (event) => {
