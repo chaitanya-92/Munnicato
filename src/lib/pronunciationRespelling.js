@@ -54,6 +54,8 @@ function splitGroup(tokens,stress){
 // Exact-source overrides for common words whose written syllable grouping is
 // more useful than an automatically inferred boundary. Never override an unrelated IPA variant.
 const editorial={
+ 'kəmˈpelɪŋ':['kuhm','PEL','ing'],
+ 'kəmˈpɛlɪŋ':['kuhm','PEL','ing'],
  'əˈdæpt':['uh','DAPT'],
  'rɪˈflekt':['rih','FLEKT'],
  'rɪˈflɛkt':['rih','FLEKT'],

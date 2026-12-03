@@ -16,7 +16,7 @@ const sections=[
  ['Wordset dictionary','https://github.com/wordset/wordset-dictionary/tree/4503bfafbe4556361a296b9d368c18168dfb56c3','CC BY-SA 4.0 and Princeton WordNet notice.'],
  ['IPA Dictionary','https://github.com/open-dict-data/ipa-dict/tree/972cd67dd5f96bc5660e28070cde26e3928abcd7','MIT and upstream CMUdict notice.'],
  ['Cambridge Dictionary — Phonetics','https://dictionary.cambridge.org/help/phonetics.html','Reference for IPA symbols and primary/secondary stress. Munnicato derives its own approximate sounds-like spelling from dictionary IPA.'],
- ['Free Dictionary API','https://dictionaryapi.dev/','Live dictionary enrichment; availability and pronunciation vary by word.'],
+ ['Free Dictionary API','https://dictionaryapi.dev/','Fallback for words not found in the bundled Quick Dictionary; availability and pronunciation vary by word.'],
  ['Wiktionary copyright and attribution','https://en.wiktionary.org/wiki/Wiktionary:Copyrights','Individual entries and audio may carry their own attribution and license.'],
  ['Complete vocabulary license notices','/vocabulary-licenses.txt','Full notices for distributed vocabulary data.'],
  ['Dictionary coverage','/vocabulary-coverage.json','Coverage and completeness of the generated vocabulary dataset.']]},

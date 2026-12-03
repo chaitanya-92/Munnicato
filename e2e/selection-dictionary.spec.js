@@ -9,8 +9,9 @@ for(const viewport of [{width:1440,height:760},{width:390,height:844}])test('qui
  await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'word-qa',name:'QA'}}}));
  await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
  await page.route('**/api/journey',r=>r.fulfill({json:{profile,day,canAdvance:false}}));
+ await page.route('**/word-dictionary/v1/*.json',r=>r.fulfill({json:{}}));
  let calls=0;
- await page.route('**/api/word-lookup/serendipitous',r=>{calls++;return r.fulfill({json:{phonetics:[{text:'/ˈlɪsənɪŋ/'}],senses:[{part:'noun',definition:'Occurring by a happy chance.',example:'It was a serendipitous meeting.'},{part:'verb',definition:'Unexpectedly fortunate.'}],license:null}});});
+ await page.route('**/api/word-lookup/serendipitous',r=>{calls++;return r.fulfill({json:{phonetics:[{text:'/ˌsɛrənˈdɪpɪtəs/'}],senses:[{part:'noun',definition:'Occurring by a happy chance.',example:'It was a serendipitous meeting.'},{part:'verb',definition:'Unexpectedly fortunate.'}],license:null}});});
  await page.goto('/#daily-plan');
  const title=page.getByRole('heading',{name:'The power of listening',exact:true});
  await title.evaluate(el=>{el.textContent='serendipitous';});
@@ -37,4 +38,22 @@ test('inspiration meaning works even if dictionary API fails',async({page})=>{
  const popup=page.getByRole('region',{name:'Dictionary for inspiration'});
  await expect(popup.getByText('Someone or something that encourages you to do or create something.')).toBeVisible();
  await expect(popup.getByText('Her confidence was an inspiration to me.',{exact:false})).toBeVisible();
+});
+
+test('compelling shows definition and pronunciation even with the live API unavailable',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.emulateMedia({reducedMotion:'reduce'});
+ const profile=normalizeProfile({level:'B1',communication:'developing',goals:['general'],focuses:['language'],minutes:60});
+ const assignment=buildTrainingDay(profile,1,LEARNING_CATALOG),day={...assignment,training:publicTraining(assignment)};
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'compelling-qa',name:'QA'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/journey',r=>r.fulfill({json:{profile,day,canAdvance:false}}));
+ await page.route('**/api/word-lookup/**',r=>r.fulfill({status:503,json:{error:'Offline'}}));
+ await page.goto('/#daily-plan');
+ const title=page.getByRole('heading',{name:'The power of listening',exact:true});
+ await title.scrollIntoViewIfNeeded();
+ await title.evaluate(el=>{el.textContent='compelling';const range=document.createRange();range.selectNodeContents(el);window.getSelection().removeAllRanges();window.getSelection().addRange(range);});
+ const popup=page.getByRole('region',{name:'Dictionary for compelling'});
+ await expect(popup.getByText('Powerfully convincing or interesting')).toBeVisible();
+ await expect(popup.locator('.sounds-like-stress')).toHaveText('PEL');
+ await expect(popup.getByRole('button',{name:'Hear pronunciation of compelling'})).toBeVisible();
 });

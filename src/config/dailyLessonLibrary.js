@@ -96,6 +96,9 @@ const dedupe=(items,key)=>[...new Map(items.map(x=>[key(x),x])).values()];
 const normalize=text=>text.toLowerCase().replace(/[^a-z0-9 ]/g,'').trim();
 const rotate=(items,day,count=10)=>Array.from({length:Math.min(count,items.length)},(_,i)=>items[((day-1)*count+i)%items.length]);
 const wordBank=dedupe([...extra,...JOURNEY_WORDS.map(w=>({...w,ipa:ipa[w.word]}))],w=>w.band+':'+normalize(w.word));
+const lookupBank=new Map(wordBank.filter(w=>w.meaning&&w.ipa).map(w=>[w.word.toLowerCase(),w]));
+export function dailyWordLookup(word){return lookupBank.get(word)||null;}
+export function curatedDictionaryWords(){return [...lookupBank.values()];}
 export function dailyLessonSet(band,day,dictionaryWords=[]){
  // The editorial bank comes first; use complete dictionary lessons afterwards.
  // Keep curated examples when a dictionary headword overlaps.

@@ -34,7 +34,7 @@ jobs:
       - name: Verify syntax and production build
         run: npm run check
       - name: Verify generated vocabulary pronunciation coverage
-        run: node --test tests/pronunciation-respelling.test.js
+        run: node --test tests/pronunciation-respelling.test.js tests/selection-coverage.test.js
 
   browser-smoke:
     name: Chromium UI smoke tests

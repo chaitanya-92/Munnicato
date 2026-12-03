@@ -1,4 +1,6 @@
 import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
+import {dictionaryShard,SHARD_COUNT} from '../src/lib/dictionaryShard.js';
+import {curatedDictionaryWords} from '../src/config/dailyLessonLibrary.js';
 import {WORDS} from '../src/config/dailyLearning.js';
 import {SOURCE_VERSION,parseIpa,extractSenses,compileEntry,coverage} from './vocabulary-compiler.mjs';
 const root=new URL('../',import.meta.url);
@@ -33,25 +35,49 @@ async function atomic(file,value){
  await writeFile(temp,value,'utf8');await rename(temp,file);
 }
 const letters=[...new Set(words.map(w=>w[0]).filter(c=>/^[a-z]$/.test(c)))];
-const definitions=new Map();
+const definitions=new Map(),wideDefinitions=new Map();
 for(let start=0;start<letters.length;start+=4){
  await Promise.all(letters.slice(start,start+4).map(async letter=>{
   const raw=await download(WORDSET+'data/'+letter+'.json','wordset-4503-'+letter+'.json');
   const parsed=JSON.parse(raw);
   for(const [key,entry] of Object.entries(parsed)){
-   const word=key.toLowerCase();if(allowed.has(word))definitions.set(word,extractSenses(entry));
+   const word=key.toLowerCase();
+   const senses=extractSenses(entry);
+   if(allowed.has(word))definitions.set(word,senses);
+   if(word.length<=48&&/^[a-z]+(?:['-][a-z]+)*$/.test(word)&&senses.length)wideDefinitions.set(word,senses);
   }
  }));
 }
 const [ipaText,wordsetLicense,ipaLicense,cmuLicense]=await Promise.all([
  download(IPA+'data/en_US.txt','ipa-972cd67-us.txt'),download(WORDSET+'LICENSE','wordset-4503-license.txt'),download(IPA+'LICENSE','ipa-972cd67-license.txt'),download(CMU+'LICENSE','cmu-747908-license.txt')
 ]);
-const ipa=parseIpa(ipaText,allowed);
+const ipa=parseIpa(ipaText,new Set([...allowed,...wideDefinitions.keys()]));
 const entries=Object.fromEntries(words.map(w=>[w,compileEntry(w,definitions.get(w),ipa.get(w),curated.get(w))]));
 const stats=coverage(entries);
 console.log('Vocabulary coverage:',JSON.stringify(Object.fromEntries(Object.entries(stats).filter(([,v])=>typeof v==='number'))));
 // Do not publish a mostly empty dictionary or assign incomplete lessons.
 if(stats.meaningAndIpa<2000||stats.dailyReady<30)throw Error('Vocabulary coverage below minimum: '+JSON.stringify({meaningAndIpa:stats.meaningAndIpa,dailyReady:stats.dailyReady}));
+// Build an independent, lazy-loaded dictionary for selected text. Keep the
+// learning bank and initial JS bundle unchanged. Only one shard is fetched per lookup.
+const shardDir=new URL('public/word-dictionary/v1/',root);
+await mkdir(shardDir,{recursive:true});
+const shards=Array.from({length:SHARD_COUNT},()=>Object.create(null));
+let widePronunciation=0;
+for(const [word,senses] of wideDefinitions){
+ const entry=compileEntry(word,senses,ipa.get(word));
+ if(entry.phonetics.length)widePronunciation++;
+ shards[dictionaryShard(word)][word]={senses:entry.senses.slice(0,3).map(s=>({part:s.part,definition:s.definition.slice(0,500),example:s.example.slice(0,400)})),phonetics:entry.phonetics.slice(0,2).map(p=>({text:p.text,accent:p.accent}))};
+}
+// Include every curated daily word even if it is absent from Wordset.
+for(const row of curatedDictionaryWords()){
+ const word=row.word.toLowerCase();
+ if(!/^[a-z]+(?:['-][a-z]+)*$/.test(word)||word.length>48)continue;
+ const bucket=shards[dictionaryShard(word)],old=bucket[word];
+ bucket[word]={senses:[{part:'',definition:row.meaning,example:row.example||''},...(old?.senses||[]).filter(s=>s.definition!==row.meaning)].slice(0,3),phonetics:[{text:row.ipa,accent:'US'}]};
+}
+if(wideDefinitions.size<20000||widePronunciation<10000)throw Error('Quick Dictionary source coverage below minimum');
+await Promise.all(shards.map((data,i)=>atomic(new URL(i+'.json',shardDir),JSON.stringify(data)+'\n')));
+console.log('Quick Dictionary coverage:',wideDefinitions.size,'definitions;',widePronunciation,'with IPA');
 await atomic(target,JSON.stringify({version:SOURCE_VERSION,entries})+'\n');
-await atomic(report,JSON.stringify({version:SOURCE_VERSION,...stats},null,2)+'\n');
-await atomic(license,'Munnicato vocabulary data: adapted subset of Wordset (definitions/examples), ipa-dict (US IPA), CMUdict (upstream pronunciation data), NGSL headwords and original curated lessons.\nSources: '+WORDSET+' '+IPA+' '+CMU+'\nWordset/NGSL-derived data CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/\n\n'+wordsetLicense+'\n\n'+ipaLicense+'\n\n'+cmuLicense+'\n');
+await atomic(report,JSON.stringify({version:SOURCE_VERSION,...stats,quickDictionary:{headwords:shards.reduce((n,s)=>n+Object.keys(s).length,0),withIpa:shards.reduce((n,s)=>n+Object.values(s).filter(e=>e.phonetics.length).length,0)}},null,2)+'\n');
+await atomic(license,'Munnicato vocabulary data: adapted Wordset data (definitions/examples), including Quick Dictionary static shards, ipa-dict (US IPA), CMUdict (upstream pronunciation data), NGSL headwords and original curated lessons.\nSources: '+WORDSET+' '+IPA+' '+CMU+'\nWordset/NGSL-derived data CC BY-SA 4.0: https://creativecommons.org/licenses/by-sa/4.0/\n\n'+wordsetLicense+'\n\n'+ipaLicense+'\n\n'+cmuLicense+'\n');

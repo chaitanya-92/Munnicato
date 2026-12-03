@@ -14,3 +14,5 @@ public/vocabulary-coverage.json
 public/vocabulary-licenses.txt
 
 src/data/learning-catalog.json
+
+public/word-dictionary/
