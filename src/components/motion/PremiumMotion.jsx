@@ -105,11 +105,13 @@ export function AnimatedNavGroup({
 }) {
   const instance = useId();
   const [hovered, setHovered] = useState(null);
+  // Focus is indicated by the focus-visible outline, never a persistent hover fill.
   const groupRef=useRef(null);
+  useLayoutEffect(()=>setHovered(null),[value]);
   const hoverTarget=useMovingHoverTarget(groupRef,JSON.stringify([hovered,value,items.map(item=>item.value)]));
   const Tag = role === 'navigation' ? motion.nav : motion.div;
   return (
-    <LayoutGroup id={namespace || 'navgroup-' + instance}>
+    <LayoutGroup id={(namespace || 'navgroup') + '-' + instance}>
       <Tag
         ref={groupRef}
         layoutScroll={scroll}
@@ -117,6 +119,8 @@ export function AnimatedNavGroup({
         aria-label={ariaLabel}
         role={role === 'navigation' ? undefined : role}
         onPointerLeave={() => setHovered(null)}
+        onPointerCancel={() => setHovered(null)}
+        onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget))setHovered(null);}}
         onKeyDown={event=>{
           if(role!=='tablist'||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
           const tabs=[...groupRef.current.querySelectorAll('[role="tab"]:not(:disabled)')];
@@ -147,9 +151,7 @@ export function AnimatedNavGroup({
               onPointerEnter={(event) => {
                 if (!disabled && event.pointerType !== 'touch') setHovered(key);
               }}
-              onFocus={() => setHovered(key)}
-              onBlur={() => setHovered(null)}
-              onClick={() => onChange(key)}
+              onClick={() => {setHovered(null);onChange(key);}}
             >
               <SlidingIndicator active={selected} hovered={false} rounded={rounded} radius={role !== 'navigation' ? 7 : undefined} />
               <span className="motion-pill-content">

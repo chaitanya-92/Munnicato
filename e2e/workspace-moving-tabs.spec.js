@@ -34,3 +34,37 @@ test('grammar dropdown retains keyboard selection and shared hover surface',asyn
  await trigger.press('Enter');
  await expect(list).toHaveCount(0);
 });
+
+for(const reduced of [false,true])test('nested conversation tabs retain one active route per row and clear hover after click: '+reduced,async({page})=>{
+ if(reduced)await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/#conversation-toolkit');
+ const outer=page.getByRole('group',{name:'Vocabulary view',exact:true});
+ const inner=page.getByRole('group',{name:'Conversation Toolkit view',exact:true});
+ const active=()=>inner.locator('button[aria-pressed=true]');
+ await expect(outer.getByRole('button',{name:'Conversation Toolkit',exact:true})).toHaveAttribute('aria-pressed','true');
+ await expect(active()).toHaveText("Today's phrases");
+ const alternatives=inner.getByRole('button',{name:'Phrase alternatives',exact:true});
+ await alternatives.hover();
+ await expect(alternatives).toHaveAttribute('data-motion-hover','true');
+ await expect(active()).toHaveText("Today's phrases");
+ await alternatives.click();
+ await expect(page).toHaveURL(/#conversation-alternatives$/);
+ await expect(active()).toHaveText('Phrase alternatives');
+ await expect(inner.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(inner.locator('[data-motion-hover=true]')).toHaveCount(0);
+ await expect(inner.locator('.muni-tab-moving-hover')).toHaveCSS('opacity','0');
+ await inner.getByRole('button',{name:'Response practice',exact:true}).click();
+ await expect(page).toHaveURL(/#conversation-quiz$/);
+ await expect(page.getByText('Quick response practice',{exact:true})).toBeVisible();
+ await inner.getByRole('button',{name:'Full expression library',exact:true}).click();
+ await expect(page).toHaveURL(/#conversation-library$/);
+ await expect(active()).toHaveText('Full expression library');
+ await page.goBack();
+ await expect(active()).toHaveText('Response practice');
+ await expect(outer.locator('.motion-pill-active')).toHaveCount(1);
+ await inner.getByRole('button',{name:"Today's phrases",exact:true}).focus();
+ await expect(inner.locator('[data-motion-hover=true]')).toHaveCount(0);
+ await inner.getByRole('button',{name:"Today's phrases",exact:true}).press('Enter');
+ await expect(page).toHaveURL(/#conversation-toolkit$/);
+ await expect(active()).toHaveText("Today's phrases");
+});

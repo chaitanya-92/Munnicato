@@ -160,3 +160,10 @@
 .workspace-shell .muni-workspace-tabs>.motion-pill-item>.motion-pill-active{background:var(--muni-interaction-surface);border-color:var(--muni-interaction-border);border-radius:7px!important}
 .workspace-shell .muni-workspace-tabs>.motion-pill-item>.motion-pill-content{white-space:normal;text-align:center}
 @media(prefers-reduced-motion:reduce){.muni-workspace-tabs>.motion-pill-item{transition:none!important}}
+
+/* Selection is route-owned. Hover is a subtle independent surface, not a second selected tab. */
+.muni-moving-tab-group>.muni-tab-moving-hover{background:color-mix(in srgb,var(--muni-accent) 5%,transparent);border-color:transparent}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item:not(.is-current):hover{border-color:var(--muni-border);color:var(--muni-accent)}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item.is-current{color:var(--color-primary-content,#fff);font-weight:600}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item.is-current>.motion-pill-active{background:var(--muni-accent);border-color:var(--muni-accent)}
+.workspace-shell .muni-workspace-tabs>.motion-pill-item:focus-visible{outline:2px solid var(--muni-focus,var(--muni-accent));outline-offset:2px}
