@@ -42,3 +42,14 @@ for(const setting of ['zero','system']){
   await expect(page.getByText('Recall before reviewing')).toBeVisible();
  });
 }
+
+test('vocabulary stays usable with no browser voices or a failed voice list',async({page})=>{
+ await setup(page);
+ await page.addInitScript(()=>{Object.defineProperty(window.speechSynthesis,'getVoices',{configurable:true,value:()=>{throw new Error('Voice service unavailable');}});});
+ await page.goto('/#vocabulary');
+ await expect(page.getByRole('heading',{name:'Vocabulary',exact:true})).toBeVisible();
+ await expect(page.locator('.vocab-word-rows button')).toHaveCount(10);
+ await expect(page.locator('[data-workspace-route-error]')).toHaveCount(0);
+ await page.getByRole('button',{name:/Full library/}).click();
+ await expect(page.locator('.vocab-word-title h2')).toBeVisible();
+});

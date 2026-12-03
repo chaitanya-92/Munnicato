@@ -15,11 +15,13 @@ export default function useVocabularySpeech() {
     if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
     const synth = window.speechSynthesis;
     const refresh = () => {
-      const english = synth
-        .getVoices()
-        .filter(isGoogleEnglishVoice)
-        .sort((a, b) => a.name.localeCompare(b.name));
-      setVoices(english);
+      try {
+        const english = (synth.getVoices() || []).filter(isStandardGoogleVoice).sort((a,b)=>a.name.localeCompare(b.name));
+        setVoices(english);
+      } catch {
+        setVoices([]);
+        setPronunciationError('Voice list unavailable. You can still learn words and meanings.');
+      }
     };
     refresh();
     synth.addEventListener?.('voiceschanged', refresh);

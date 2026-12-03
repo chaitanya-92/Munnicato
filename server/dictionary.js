@@ -1,3 +1,4 @@
+import {localWordLookup} from '../src/lib/localWordLookup.js';
 import {selectedWord} from '../src/lib/selectedWord.js';
 // A fixed upstream and allowlisted headwords prevent arbitrary URL fetching.
 import {readFileSync} from 'node:fs';
@@ -54,7 +55,17 @@ export async function lookupWord(word,fetcher=fetch,selected=false){
  pending.set(word,job);
  try{return await job;}finally{pending.delete(word);}
 }
-export function lookupSelectedWord(word,fetcher=fetch){return lookupWord(word,fetcher,true);}
+let compiledEntries;
+function bundledEntries(){
+ if(compiledEntries)return compiledEntries;
+ try{compiledEntries=JSON.parse(readFileSync(new URL('../src/data/vocabulary-enriched.json',import.meta.url),'utf8')).entries||{};}catch{compiledEntries={};}
+ return compiledEntries;
+}
+export async function lookupSelectedWord(word,fetcher=fetch){
+ if(typeof word!=='string'||selectedWord(word)!==word)throw Object.assign(Error('Select one English word.'),{status:400});
+ const local=localWordLookup(word,bundledEntries());if(local)return local;
+ return lookupWord(word,fetcher,true);
+}
 const selectionQuota=new Map();
 function allowSelectionLookup(uid){
  const now=Date.now(),old=selectionQuota.get(uid);
@@ -69,7 +80,7 @@ export function registerDictionaryRoutes(app,guard){
   if(!selectedWord(word)||selectedWord(word)!==word)return res.status(400).json({error:'Select one English word.'});
   if(!allowSelectionLookup(req.session.user.id))return res.status(429).json({error:'Too many dictionary lookups. Try again shortly.'});
   try{res.set('Cache-Control','private, no-store').json(await lookupSelectedWord(word));}
-  catch(error){res.status(503).json({error:'Dictionary lookup is temporarily unavailable. Please retry.'});}
+  catch(error){console.warn('[dictionary] Live word lookup failed:',error?.name||'Error',Number.isInteger(error?.status)?error.status:'upstream');res.status(503).json({error:'Dictionary lookup is temporarily unavailable. Please retry.'});}
  });
  app.get('/api/dictionary/:word',guard,async(req,res)=>{
   const word=req.params.word.toLowerCase();

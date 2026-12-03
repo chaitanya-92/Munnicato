@@ -1,3 +1,4 @@
+import {selectionLookup} from './selectionLookup.js';
 import {useEffect,useState} from 'react';
 import {request} from '../../lib/api.js';
 const cache=new Map(),pending=new Map(),queue=[];
@@ -8,7 +9,7 @@ function lookup(word,source){
  if(cache.has(key))return Promise.resolve(cache.get(key));
  if(pending.has(key))return pending.get(key);
  const task=new Promise((resolve,reject)=>{queue.push(async()=>{
-  try{const value=await request((source==='selection'?'/api/word-lookup/':'/api/dictionary/')+encodeURIComponent(word));if(cache.size>=350)cache.delete(cache.keys().next().value);cache.set(key,value);resolve(value);}catch(error){reject(error);}
+  try{const value=await (source==='selection'?selectionLookup(word):request('/api/dictionary/'+encodeURIComponent(word)));if(cache.size>=350)cache.delete(cache.keys().next().value);cache.set(key,value);resolve(value);}catch(error){reject(error);}
  });drain();});
  pending.set(key,task);
  task.then(()=>pending.delete(key),()=>pending.delete(key));
