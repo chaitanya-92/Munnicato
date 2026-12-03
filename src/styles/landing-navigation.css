@@ -73,7 +73,7 @@
 .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.is-current {
   color: var(--muni-accent);
 }
-.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-indicator {
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item > .motion-pill-indicator {
   inset: auto 11px 3px !important;
   width: auto;
   height: 2px;
@@ -84,9 +84,29 @@
 .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-active {
   background: var(--muni-accent) !important;
 }
-.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-hover {
-  height: 1px;
-  background: color-mix(in srgb, var(--muni-accent) 38%, transparent) !important;
+.ml-page .ml-floating-header .ml-pill-navigation[data-indicator-style="underline"] > .muni-tab-moving-hover {
+  position: absolute;
+  inset: auto !important;
+  top: 0 !important;
+  left: 0 !important;
+  height: 1px !important;
+  max-height: 1px;
+  border: 0 !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--muni-accent) 45%, transparent) !important;
+  z-index: 0;
+  pointer-events: none;
+}
+.ml-page .ml-floating-header .ml-pill-navigation > .motion-pill-item {
+  z-index: 1;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item > .motion-pill-active {
+  height: 2px !important;
+  max-height: 2px;
+}
+.ml-page .ml-floating-header .ml-pill-navigation .motion-pill-content {
+  color: inherit;
 }
 .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-content {
   white-space: nowrap;

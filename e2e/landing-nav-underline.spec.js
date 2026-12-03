@@ -34,13 +34,19 @@ test('desktop navbar uses aligned editorial links and a sliding underline, not a
       return { x: box.x, centerY: box.y + box.height / 2 };
     }),
   );
-  expect(positions).toHaveLength(4);
+  expect(positions).toHaveLength(5);
   for (let index = 1; index < positions.length; index++) {
     expect(positions[index].x).toBeGreaterThan(positions[index - 1].x);
     expect(Math.abs(positions[index].centerY - positions[0].centerY)).toBeLessThanOrEqual(2);
   }
 
   const how = nav.getByRole('button', { name: 'How it works' });
+  await how.hover();
+  const hover=nav.locator(':scope > .muni-tab-moving-hover');
+  await expect(hover).toHaveCSS('opacity','1');
+  await expect.poll(async()=>{const a=await hover.boundingBox(),b=await how.boundingBox();return a&&b?Math.abs(a.y+a.height-(b.y+b.height-3)):100;}).toBeLessThan(2);
+  expect((await hover.boundingBox()).height).toBeLessThanOrEqual(2);
+  await expect(how.locator('.motion-pill-content')).toHaveText('How it works');
   await how.click();
   await expect(how).toHaveAttribute('aria-current', 'page');
   const active = how.locator('.motion-pill-active');
@@ -58,6 +64,13 @@ test('desktop navbar uses aligned editorial links and a sliding underline, not a
   expect(appearance.height).toBeLessThanOrEqual(3);
   expect(appearance.lowerGap).toBeLessThanOrEqual(7);
   expect(appearance.border).toBe('0px');
+  const practice=nav.getByRole('button',{name:'Practice',exact:true});
+  await practice.hover();
+  await expect(hover).toHaveCSS('opacity','1');
+  expect((await hover.boundingBox()).height).toBeLessThanOrEqual(2);
+  await expect(how).toHaveAttribute('aria-current','page');
+  await page.mouse.move(10,10);
+  await expect(hover).toHaveCSS('opacity','0');
 });
 
 for (const viewport of [

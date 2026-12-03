@@ -68,6 +68,7 @@ function LandingHeader({ connected, onOpenWorkspace, scrollTo }) {
         <AnimatedNavGroup
           className="ml-nav ml-pill-navigation"
           ariaLabel="Website navigation"
+          indicatorStyle="underline"
           items={landingLinks}
           value={activeSection}
           onChange={scrollTo}

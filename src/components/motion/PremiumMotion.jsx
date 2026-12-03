@@ -100,6 +100,7 @@ export function AnimatedNavGroup({
   rounded = true,
   namespace,
   activeClassName = '',
+  indicatorStyle = 'surface',
   scroll = false,
   heading,
 }) {
@@ -109,6 +110,9 @@ export function AnimatedNavGroup({
   const groupRef=useRef(null);
   useLayoutEffect(()=>setHovered(null),[value]);
   const hoverTarget=useMovingHoverTarget(groupRef,JSON.stringify([hovered,value,items.map(item=>item.value)]));
+  // Editorial navigation uses a travelling line, not a full-height tab surface.
+  const underline=indicatorStyle==='underline';
+  const hoverGeometry=underline&&hoverTarget?{...hoverTarget,x:hoverTarget.x+11,y:hoverTarget.y+hoverTarget.height-4,width:Math.max(0,hoverTarget.width-22),height:1}:hoverTarget;
   const Tag = role === 'navigation' ? motion.nav : motion.div;
   return (
     <LayoutGroup id={(namespace || 'navgroup') + '-' + instance}>
@@ -116,6 +120,7 @@ export function AnimatedNavGroup({
         ref={groupRef}
         layoutScroll={scroll}
         className={'motion-pill-group muni-moving-tab-group ' + className}
+        data-indicator-style={indicatorStyle}
         aria-label={ariaLabel}
         role={role === 'navigation' ? undefined : role}
         onPointerLeave={() => setHovered(null)}
@@ -130,7 +135,7 @@ export function AnimatedNavGroup({
           tabs[next]?.focus();
         }}
       >
-        <MovingHoverSurface target={hoverTarget} className="muni-tab-moving-hover"/>
+        <MovingHoverSurface target={hoverGeometry} className="muni-tab-moving-hover"/>
         {heading}
         {items.map(({ value: key, label, icon: Icon, disabled = false }) => {
           const selected = value === key;

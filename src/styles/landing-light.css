@@ -42,7 +42,7 @@
 .landing-shell .ml-page :is(.ml-pill-navigation .motion-pill-item.btn,.ml-nav .btn,.ml-mobile-menu-toggle) { color: var(--ml-muted); }
 .landing-shell .ml-page :is(.ml-pill-navigation .motion-pill-item.is-current,.ml-pill-navigation .motion-pill-item:hover) { color: var(--ml-accent-ink); }
 .landing-shell .ml-page .ml-pill-navigation .motion-pill-active { background: var(--muni-accent) !important; }
-.landing-shell .ml-page .ml-pill-navigation .motion-pill-hover { background: var(--muni-accent) !important; }
+.landing-shell .ml-page .ml-pill-navigation[data-indicator-style="underline"] > .muni-tab-moving-hover { background: color-mix(in srgb, var(--muni-accent) 45%, transparent) !important; }
 .landing-shell .ml-page .ml-mobile-menu { background: var(--muni-surface); border-color: var(--ml-line); box-shadow: var(--ml-shadow); }
 .landing-shell .ml-page .ml-mobile-menu button { color: var(--ml-ink); }
 .landing-shell .ml-page .ml-mobile-menu button:is(:hover,:focus-visible) { background: var(--ml-accent-soft); color: var(--ml-accent-ink); }
