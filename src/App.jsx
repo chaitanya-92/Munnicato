@@ -1,3 +1,4 @@
+import useActiveLearning from './hooks/useActiveLearning.js';
 import SelectionDictionary from './components/workspace/SelectionDictionary.jsx';
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
@@ -207,6 +208,7 @@ export default function App() {
     setMessage('');
   }, []);
 
+  useActiveLearning(status?.connected,status?.user?.id,view,phase==='recording'||voiceBusy);
   useToastTimeout(error, message, setError, setMessage);
   useEffect(()=>{
     if(!status?.connected)return;

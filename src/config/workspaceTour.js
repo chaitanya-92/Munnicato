@@ -10,6 +10,7 @@ export const WORKSPACE_TOUR=[
  {id:'voice',route:'voice',title:'Practice without a camera',selectors:['.voice-capsule-main-button','#voice-studio-title'],description:'Record audio, listen back and save your session with its transcript.'},
  {id:'review',route:'recordings',title:'Review your delivery',selectors:['.recording-library-heading'],description:'Review saved video or audio sessions and available transcript feedback.'},
  {id:'inspirations',route:'inspirations',title:'Learn from great speakers',selectors:['.inspiration-detail','.inspiration-page .muni-workspace-header'],description:'Choose a reference, observe a technique and record your own response.'},
+ {id:'playground',route:'playground',title:'Play and practise anytime',selectors:['.pg-hero','.pg-page .muni-workspace-header'],description:'Choose a casual game or surprise challenge. Your active time and results are recorded privately; public rankings are optional.'},
  {id:'insights',route:'insights',title:'Understand your progress',selectors:['#progress .muni-workspace-header','#progress h1'],description:'Use your actual practice history and available feedback to plan the next improvement.'},
  {id:'settings',route:'settings',title:'Make it yours',selectors:['.settings-page-header'],description:'Set your voice, learning and Quick Guide preferences. Open your profile menu and choose User guide & walkthrough to replay the tour.'}
 ];

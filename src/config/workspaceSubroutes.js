@@ -1,5 +1,6 @@
 // Shared route manifest, safe to import in the browser and the OAuth server.
 export const WORKSPACE_SUBROUTES=[
+ ...[['conversation','Conversation games','random conversation role reversal questions'],['speaking','Speaking games','topic roulette forbidden words story rapid fire'],['words','Word games','wordle crossword connections vocabulary'],['reasoning','Grammar & reasoning games','para jumble sentence surgeon reading sprint CAT VARC'],['listening','Listening games','shadowing recall minimal pairs'],['social','Social skills games','debate negotiation interview assertiveness']].map(([id,label,keywords])=>({id:'playground-'+id,parent:'playground',label,keywords,selection:{category:id}})),
   {
     "id": "vocabulary-library",
     "parent": "vocabulary",

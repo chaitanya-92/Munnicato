@@ -26,9 +26,15 @@ import {
   Sparkles,
   NotebookPen,
   Phone,
+  Gamepad2,
+  Trophy,
+  Clock,
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
+  {id:'playground',label:'Playground',icon:Gamepad2,description:'Games quick play wordle conversation speaking listening reasoning grammar social challenges'},
+  {id:'leaderboards',label:'Leaderboards',icon:Trophy,description:'Weekly all-time user rankings game points daily practice active time'},
+  {id:'activity-insights',label:'Activity & Insights',icon:Clock,description:'Daily active learning duration game history heatmap time spent'},
   {id:'growth-journal',label:'The Growth Journal',icon:NotebookPen,description:'Private journal self-awareness confidence personality habits goals reflections assessments challenges personal development'},
   {id:'inspirations',label:'Speaking Inspirations',icon:Sparkles,description:'Study speaker techniques and practise your own delivery'},
   {id:'overview',label:'Overview',icon:LayoutDashboard,description:'Today’s training, next steps and saved practice activity'},
@@ -93,12 +99,13 @@ export const isView = (name) => name === 'topics' || name === 'welcome' || name 
 const root=(id,children=[])=>({id,children});
 export const SIDEBAR_GROUPS=[
  {label:'My training',items:[root('daily-plan'),root('journey'),root('overview')]},
+ {label:'Games & practice',items:[root('playground',[root('playground-conversation'),root('playground-speaking'),root('playground-words'),root('playground-reasoning'),root('playground-listening'),root('playground-social')]),root('leaderboards')]},
  {label:'Recording studio',items:[root('studio'),root('voice')]},
  {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes'),root('grammar-lessons')]),root('telephonic-conversations'),root('reading-academy'),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
  {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
  {label:'Personal development',items:[root('growth-journal'),root('coach'),root('inspirations')]},
- {label:'Your activity',items:[root('insights'),root('recordings'),root('audio-recordings')]},
+ {label:'Your activity',items:[root('activity-insights'),root('insights'),root('recordings'),root('audio-recordings')]},
  {label:'Account',items:[root('settings'),root('references')]}
 ];
 export const NAV_GROUPS=SIDEBAR_GROUPS.map(g=>({label:g.label,items:g.items.map(n=>n.id)}));

@@ -4,6 +4,8 @@ import {AnimatedTabs} from '../motion/PremiumMotion.jsx';
 import React, { useSyncExternalStore } from 'react';
 import {
   EnglishAcademyView,
+  PlaygroundView,
+  PlaygroundActivityView,
   OverviewView,
   ReferencesView,
   GrowthJournalView,
@@ -135,6 +137,8 @@ export default function WorkspaceRoutes({ navigation, session, studio, preferenc
   return (
     <>
       {family&&<nav aria-label={family.label} className="muni-learning-workspace-tabs" style={{marginBottom:16,minWidth:0}}><AnimatedTabs namespace={'learning-'+family.id} className="recording-library-tabbar" itemClassName="recording-library-tab" ariaLabel={family.label+' sections'} items={family.tabs.map(([value,label])=>({value,label}))} value={selectedTab} onChange={navigate} rounded={false}/></nav>}
+      {view==='playground'&&<PlaygroundView key={status?.user?.id||'guest'} view={route} category={selection.category||'all'} navigate={navigate} connected={status?.connected} onPendingChange={setVoiceBusy}/>}
+      {['leaderboards','activity-insights'].includes(view)&&<PlaygroundActivityView key={view+':'+(status?.user?.id||'guest')} leaderboard={view==='leaderboards'} navigate={navigate} connected={status?.connected}/>}
       {['reading-academy','grammar-lessons'].includes(view)&&<EnglishAcademyView key={view} view={view} navigate={navigate}/>}
       {view==='references'&&<ReferencesView/>}
       {view==='growth-journal'&&<GrowthJournalView key={status?.user?.id||'guest'} connected={status?.connected} navigate={navigate}/>}

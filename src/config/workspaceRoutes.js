@@ -1,6 +1,9 @@
 import {parentView} from './workspaceSubroutes.js';
 import { lazy } from 'react';
 const loaders = {
+  playground:()=>import('../views/PlaygroundView.jsx'),
+  leaderboards:()=>import('../views/PlaygroundActivityView.jsx'),
+  'activity-insights':()=>import('../views/PlaygroundActivityView.jsx'),
   'reading-academy':()=>import('../views/EnglishAcademyView.jsx'),
   'grammar-lessons':()=>import('../views/EnglishAcademyView.jsx'),
   'growth-journal':()=>import('../views/GrowthJournalView.jsx'),
@@ -77,3 +80,6 @@ export const GrowthJournalView=lazy(()=>loadWorkspaceRoute('growth-journal'));
 export const ReferencesView=lazy(()=>loadWorkspaceRoute('references'));
 
 export const EnglishAcademyView=lazy(()=>loadWorkspaceRoute('reading-academy'));
+
+export const PlaygroundView=lazy(()=>loadWorkspaceRoute('playground'));
+export const PlaygroundActivityView=lazy(()=>loadWorkspaceRoute('activity-insights'));

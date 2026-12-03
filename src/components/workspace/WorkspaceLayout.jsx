@@ -3,6 +3,7 @@ import SectionHeading from '../ui/SectionHeading.jsx';
 import {Panel} from '../ui/Panel.jsx';
 
 const layouts = {
+ playground:'dashboard',leaderboards:'dashboard','activity-insights':'dashboard',
  studio:'studio', voice:'studio', pronunciation:'learning',
  'growth-journal':'dashboard', overview:'dashboard', journey:'dashboard', 'daily-plan':'dashboard', 'daily-extras':'dashboard', insights:'dashboard',
  references:'library', inspirations:'library', vocabulary:'library', recordings:'library', 'audio-recordings':'library',
