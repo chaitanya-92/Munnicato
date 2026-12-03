@@ -68,3 +68,17 @@ for(const reduced of [false,true])test('nested conversation tabs retain one acti
  await expect(page).toHaveURL(/#conversation-toolkit$/);
  await expect(active()).toHaveText("Today's phrases");
 });
+
+test('active tab fill belongs to the selected button, not its animated projection',async({page})=>{
+ await page.goto('/#conversation-toolkit');
+ const group=page.getByRole('group',{name:'Conversation Toolkit view',exact:true});
+ const today=group.getByRole('button',{name:"Today's phrases",exact:true}),other=group.getByRole('button',{name:'Phrase alternatives',exact:true});
+ await expect(today).toHaveAttribute('data-selected','true');
+ await expect(today).toHaveCSS('color','rgb(255, 255, 255)');
+ await other.click();
+ await expect(other).toHaveAttribute('data-selected','true');
+ await expect(other).toHaveCSS('color','rgb(255, 255, 255)');
+ await expect(today).toHaveAttribute('data-selected','false');
+ await expect(today).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+ await expect(group.locator('button[data-selected=true]')).toHaveCount(1);
+});

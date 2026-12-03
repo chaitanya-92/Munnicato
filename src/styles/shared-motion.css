@@ -167,3 +167,11 @@
 .workspace-shell .muni-workspace-tabs>.motion-pill-item.is-current{color:var(--color-primary-content,#fff);font-weight:600}
 .workspace-shell .muni-workspace-tabs>.motion-pill-item.is-current>.motion-pill-active{background:var(--muni-accent);border-color:var(--muni-accent)}
 .workspace-shell .muni-workspace-tabs>.motion-pill-item:focus-visible{outline:2px solid var(--muni-focus,var(--muni-accent));outline-offset:2px}
+
+/* Keep active text and background attached to the actual selected button.
+   A moving projection must never paint an inactive tab as selected. */
+.workspace-shell #home .muni-workspace-tabs>.motion-pill-item[data-selected=true]{background:var(--muni-accent)!important;border-color:var(--muni-accent)!important;color:#fff!important;box-shadow:none!important}
+.workspace-shell #home .muni-workspace-tabs>.motion-pill-item[data-selected=true]>.motion-pill-active{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+.workspace-shell #home .muni-workspace-tabs>.motion-pill-item[data-selected=false]{background:transparent!important;color:var(--muni-text)!important;border-color:var(--muni-border)!important}
+.workspace-shell #home .muni-workspace-tabs>.motion-pill-item[data-selected=false]:hover{color:var(--muni-accent)!important}
+.workspace-shell #home .muni-workspace-tabs>.motion-pill-item>.motion-pill-content{color:inherit}

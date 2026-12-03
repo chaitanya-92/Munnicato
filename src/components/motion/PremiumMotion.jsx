@@ -140,6 +140,7 @@ export function AnimatedNavGroup({
               type="button"
               className={'motion-pill-item ' + itemClassName + (selected ? ' is-current ' + activeClassName : '')}
               disabled={disabled}
+              data-selected={selected}
               data-motion-hover={hovered===key&&!disabled&&!selected}
               aria-current={selectionMode === 'current' && selected ? 'page' : undefined}
               role={role === 'tablist' ? 'tab' : undefined}
