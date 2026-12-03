@@ -196,20 +196,44 @@ const bank={
 };
 export const ARTICULATION_REPETITIONS=5;
 export const articulationSound=number=>SOUND_LESSONS[(number-1)%SOUND_LESSONS.length];
-export function articulationPlan(number,minutes){
+function legacyPlan(number,minutes){
  const sound=articulationSound(number),total=Math.max(1,Math.min(15,Math.round(Number(minutes)||5))),seconds=total*60;
  const candidates=[...new Set([sound.sentence,SOUND_USAGE[sound.id]?.sentence,...(bank[sound.id]||[])].filter(Boolean))];
  const offset=Math.floor((number-1)/SOUND_LESSONS.length)%candidates.length;
  const lines=Array.from({length:total},(_,i)=>candidates[(offset+i)%candidates.length]);
  return {sound,lines,seconds,repetitions:ARTICULATION_REPETITIONS,slotSeconds:12};
 }
+const shortPhrases={
+ 'th-voiceless':['think it through','three thin threads','thank you','third path','both things','thick cloth','Thursday thoughts','worth thinking'],
+ 'th-voiced':['this and that','those things','the other day','they are there','my brother','together with them','these clothes','rather than that'],
+ v:['very vivid','visit the village','five voices','valuable advice','lovely view','seven videos','give your view','every evening'],
+ w:['warm water','wait a while','west wind','we will win','which way','wet weather','welcome everyone','walk with me'],
+ f:['fresh fruit','five friends','feel fine','finish the form','four families','first film','free food','Friday forecast'],
+ r:['red report','right road','really ready','river route','read the review','return the bag','raise a question','relaxed reply'],
+ l:['little light','learn to listen','long lane','local library','lovely lake','leave later','look left','listen closely'],
+ sh:['share the story','short show','fresh sheets','she should','quiet shore','shop for shoes','wash the dishes','finish shopping'],
+ s:['six seats','seven students','send soon','simple sentence','sunny Sunday','save some seats','speak slowly','sign the form'],
+ ch:['choose a chair','check the change','cheerful children','chicken and chips','each chapter','watch the match','reach the beach','choose a ticket'],
+ ee:['three green trees','keep these keys','meet at three','read the email','free seats','peaceful street','brief meeting','green beans'],
+ ih:['sit still','six little kids','finish this','pick a picture','visit the city','give him this','drink a bit','listen to it'],
+ ae:['black bag','pack a snack','cat and rat','map and hat','Jack sat','apple sandwich','fantastic match','backpack strap'],
+ eh:['ten red pens','next lesson','fresh bread','seven guests','check the desk','get some rest','send the letter','better weather'],
+ oo:['two blue mugs','move the shoes','food at noon','smooth route','blue moon','new room','choose two','crew flew'],
+ uh:['good book','look and cook','put the book','wooden footrest','full list','quick look','good news','shook his head']
+};
+export function articulationPlan(number,minutes){
+ const old=legacyPlan(number,minutes),phrases=shortPhrases[old.sound.id]||old.sound.words;
+ const offset=Math.floor((number-1)/SOUND_LESSONS.length)%phrases.length;
+ return {...old,lines:phrases.map((_,i)=>phrases[(offset+i)%phrases.length]),slotSeconds:3};
+}
 export function articulationPosition(plan,elapsed){
- const slot=Math.min(plan.lines.length*plan.repetitions-1,Math.max(0,Math.floor(elapsed/plan.slotSeconds)));
- return {line:Math.floor(slot/plan.repetitions),repeat:slot%plan.repetitions+1,remaining:Math.max(0,Math.min(plan.slotSeconds,(slot+1)*plan.slotSeconds-elapsed))};
+ const slot=Math.min(Math.ceil(plan.seconds/plan.slotSeconds)-1,Math.max(0,Math.floor(elapsed/plan.slotSeconds)));
+ return {line:Math.floor(slot/plan.repetitions)%plan.lines.length,repeat:slot%plan.repetitions+1,remaining:Math.max(0,Math.min(plan.slotSeconds,(slot+1)*plan.slotSeconds-elapsed))};
 }
 export function articulationPrompt(number,minutes){
- const p=articulationPlan(number,minutes);return ('Articulation drill · Day '+number+' · '+p.sound.name+' · Repeat each line five times at a comfortable pace. '+p.lines.join(' | ')).slice(0,1000);
+ const p=articulationPlan(number,minutes);return ('Articulation drill · Day '+number+' · '+p.sound.name+' · 3-second cues; repeat each short phrase five times, then cycle. '+p.lines.join(' | ')).slice(0,1000);
 }
+function legacyPrompt(number,minutes){const p=legacyPlan(number,minutes);return ('Articulation drill · Day '+number+' · '+p.sound.name+' · Repeat each line five times at a comfortable pace. '+p.lines.join(' | ')).slice(0,1000);}
 const tokens=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[’‘]/g,"'").match(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu)||[];
 export function transcriptRepetitions(lines,transcript){
  const spoken=tokens(transcript);
@@ -219,5 +243,5 @@ export function transcriptRepetitions(lines,transcript){
  });
 }
 export function validArticulationRecording(record,day){
- return !!record&&(record.kind==='audio'||String(record.mime||'').startsWith('audio/'))&&record.mode==='reading'&&record.prompt===articulationPrompt(day.number,day.minutes.articulation)&&typeof record.transcript==='string'&&!!record.transcript.trim()&&Number.isFinite(Number(record.duration))&&Number(record.duration)>=30&&Number(record.duration)<=articulationPlan(day.number,day.minutes.articulation).seconds+5&&Number.isFinite(Date.parse(record.createdAt))&&Date.parse(record.createdAt)>=Date.parse(day.createdAt);
+ return !!record&&(record.kind==='audio'||String(record.mime||'').startsWith('audio/'))&&record.mode==='reading'&&(record.prompt===articulationPrompt(day.number,day.minutes.articulation)||record.prompt===legacyPrompt(day.number,day.minutes.articulation))&&typeof record.transcript==='string'&&!!record.transcript.trim()&&Number.isFinite(Number(record.duration))&&Number(record.duration)>=30&&Number(record.duration)<=articulationPlan(day.number,day.minutes.articulation).seconds+5&&Number.isFinite(Date.parse(record.createdAt))&&Date.parse(record.createdAt)>=Date.parse(day.createdAt);
 }

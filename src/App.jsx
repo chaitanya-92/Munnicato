@@ -254,7 +254,7 @@ export default function App() {
       !force &&
       ((next !== 'studio' &&
         (phase === 'recording' || phase === 'review' || phase === 'processing')) ||
-        (next !== 'voice' && voiceBusy) ||
+        (voiceBusy && next !== view) ||
         saving ||
         editing)
     ) {
@@ -290,7 +290,7 @@ export default function App() {
       if (next === currentView) {if(value==='topics')window.history.replaceState(null,'','#studio');return;}
       const hasUnsavedVideo =
         next !== 'studio' && ['recording', 'review', 'processing'].includes(currentPhase);
-      const hasUnsavedVoice = next !== 'voice' && currentVoiceBusy;
+      const hasUnsavedVoice = next !== currentView && currentVoiceBusy;
       if (
         ((currentUnsavedSettings || settingsSaving) && next !== 'settings') ||
         hasUnsavedVideo ||

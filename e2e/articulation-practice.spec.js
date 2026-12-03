@@ -17,7 +17,7 @@ test('daily articulation opens a timed microphone session with five repetition c
  const session=page.getByRole('region',{name:'Guided articulation recording'});
  await expect(session.locator('details').first().locator('.articulation-match')).toHaveCount(plan.lines.length);
  await session.getByRole('button',{name:'Start practice & record'}).click();
- await expect(session.getByText(/Sentence 1 of .*Repeat 1 \/ 5/)).toBeVisible();
+ await expect(session.getByText(/Phrase 1 of .*Repeat 1 \/ 5/)).toBeVisible();
  await expect(session.getByRole('progressbar',{name:'Recording progress'})).toHaveAttribute('max',String(plan.seconds));
  await expect(session.getByRole('button',{name:'Stop',exact:true})).toBeEnabled();
  await page.waitForTimeout(1500);

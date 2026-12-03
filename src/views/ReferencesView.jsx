@@ -30,6 +30,8 @@ const sections=[
  ['ESL Conversation Questions','https://www.eslconversationquestions.com/','Question topic design.'],
  ['ESL Conversation Topics','https://eslconversationtopics.com/','Everyday conversation topics.'],
  ['British Council — Discourse markers','https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/d-h/discourse-markers','Speaking functions and discourse markers.'],
+ ['British Council — Grammar lessons','https://learnenglish.britishcouncil.org/free-resources/grammar','Reference for progressive foundation to advanced grammar instruction.'],
+ ['XLRI — XAT question papers','https://xlri.ac.in/academic-programmes/xat-question-papers','Official papers for external exam practice; academy questions are original.'],
  ['Cambridge Grammar — Discourse markers','https://dictionary.cambridge.org/uk/grammar/british-grammar/discourse-markers-so-right-okay','Reference concepts for sentence starters and connectors.']]},
  {title:'Telephonic conversations',description:'Telephone interaction techniques informing original Munnicato lessons. The examples are independently written, not copied from these sources.',items:[
  ['Oxford University Press — Five tips for improving your telephone English','https://learningenglishwithoxford.oup.com/2021/07/19/5-tips-telephone-english/','Clear openings, clarification and preparation.'],
