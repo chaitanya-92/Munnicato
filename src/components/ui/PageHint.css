@@ -20,4 +20,5 @@ body:has(.studio-floating-root,.muni-modal-layer,[aria-modal="true"]) .muni-bott
 /* The floating wrapper must not intercept clicks in its transparent area. */
 .muni-bottom-guide{pointer-events:none}
 .muni-bottom-guide .muni-guide-card,.muni-bottom-guide .muni-guide-trigger,.muni-bottom-guide .muni-guide-settings:focus-visible,.muni-bottom-guide:focus-within .muni-guide-settings{pointer-events:auto}
-.muni-guide-trigger-row{pointer-events:auto}
+.muni-guide-trigger-row{pointer-events:none}
+.muni-bottom-guide .muni-guide-settings:hover{pointer-events:auto}
