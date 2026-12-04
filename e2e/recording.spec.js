@@ -15,7 +15,7 @@ test('mobile sidebar opens, selects a view, and closes without covering content'
     .poll(() => mobileNav.evaluate((node) => Math.round(node.getBoundingClientRect().left)))
     .toBe(0);
   await mobileNav.getByRole('button', { name: /Better Questions/i }).click();
-  await expect(page.getByRole('heading', { name: 'Question Academy' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Better Questions', exact:true })).toBeVisible();
   await expect(mobileNav).toHaveCount(0);
   await page.getByRole('button', { name: 'Open navigation sidebar' }).click();
   await page.getByRole('button', { name: 'Close sidebar' }).click();
