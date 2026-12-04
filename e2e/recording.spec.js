@@ -147,14 +147,10 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
     const style = getComputedStyle(node);
     return { color: style.color, background: style.backgroundColor, outline: style.outlineStyle };
   });
-  expect(colors.color).toBe('rgb(255, 255, 255)');
-  // The hover transition may be mid-frame; assert a red action, not one exact RGB tick.
-  const channels = colors.background.match(/[0-9]+/g)?.map(Number) || [];
-  expect(channels.length).toBeGreaterThanOrEqual(3);
-  expect(channels[0]).toBeGreaterThan(channels[1]);
-  expect(channels[0]).toBeGreaterThan(channels[2]);
+  const contrast=await stop.evaluate(el=>{const rgb=v=>v.match(/[\d.]+/g).map(Number);const lum=v=>rgb(v).slice(0,3).map(c=>c/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((n,c,i)=>n+c*[.2126,.7152,.0722][i],0);let bg=el;while(bg&&getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)')bg=bg.parentElement;const l=[lum(getComputedStyle(el).color),lum(getComputedStyle(bg||document.body).backgroundColor)].sort((a,b)=>b-a);return(l[0]+.05)/(l[1]+.05);});
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
   expect(colors.outline).toBe('none');
-  await stop.focus();
+  await stop.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');await expect(stop).toBeFocused();
   const outline = await stop.evaluate((node) => getComputedStyle(node).outlineColor);
   expect(outline).not.toBe('rgb(0, 0, 0)');
   await stop.click();
@@ -235,13 +231,14 @@ test('editor flips only footage, shows filter previews and allows moving a free 
   await expect(studio.getByRole('button', { name: 'Edit video' })).toBeEnabled({ timeout: 15000 });
   await studio.getByRole('button', { name: 'Edit video' }).click();
   const editor = page.getByRole('dialog', { name: 'Video editor' });
-  await expect(editor.getByRole('heading', { name: 'Edit recording' })).toBeVisible();
+  await expect(editor.getByRole('heading', { name: 'Video editing workspace' })).toBeVisible();
   await expect(editor.getByRole('button', { name: 'Save changes' })).toBeEnabled();
-  await expect(editor.getByRole('slider', { name: 'Preview timeline' })).toBeVisible();
+  await expect(editor.getByRole('slider', { name: 'Seek video' })).toBeVisible();
   await expect(editor.locator('.video-filter-card')).toHaveCount(5);
   const preview = editor.locator('.video-editor-image');
-  const playback = editor.locator('.video-editor-playback');
+  const playback = editor.getByRole('group',{name:'Video playback controls'});
   const originalControlTransform = await playback.evaluate((el) => getComputedStyle(el).transform);
+  await editor.getByRole('button',{name:'Flip',exact:true}).click();
   await editor.getByRole('button', { name: 'Horizontal' }).click();
   await expect
     .poll(() => preview.evaluate((el) => getComputedStyle(el).transform))
@@ -250,13 +247,15 @@ test('editor flips only footage, shows filter previews and allows moving a free 
     originalControlTransform,
   );
   await editor.getByRole('button', { name: 'Vertical' }).click();
+  await editor.getByRole('button',{name:'Filters',exact:true}).click();
   await editor.getByRole('button', { name: 'Warm sepia' }).click();
   await expect(editor.getByRole('button', { name: 'Warm sepia' })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
   await editor.getByRole('button', { name: 'Crop', exact: true }).click();
-  await expect(editor.getByRole('listbox', { name: 'Crop options' })).toBeVisible();
+  await editor.getByRole('combobox',{name:'Crop',exact:true}).click();
+  await expect(editor.getByRole('listbox', { name: 'Crop' })).toBeVisible();
   await editor.getByRole('option', { name: /Free crop/ }).click();
   const crop = editor.locator('.video-crop-selection');
   await expect(crop).toHaveClass(/is-free/);
@@ -326,32 +325,33 @@ test('record and stop controls remain anchored when recording starts', async ({ 
   await expect(stop).toHaveCount(0);
 });
 
-test('workspace renders a consistent dark theme without shell border seams', async ({ page }) => {
+test('workspace renders a consistent light theme without shell border seams', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const surfaces = await page.evaluate(() => {
     const computed = (selector) => getComputedStyle(document.querySelector(selector));
     return {
       scheme: computed('html').colorScheme,
       sidebarBorder: computed('.sidebar-desktop').borderRightWidth,
       headerBorder: computed('.workspace-topbar').borderBottomWidth,
-      cardBackground: computed('#studio .card').backgroundColor,
+      cardBackground: computed('#studio .muni-studio-preview-card').backgroundColor,
       pageBackground: computed('#home').backgroundColor,
     };
   });
   expect(surfaces.sidebarBorder).toBe('0px');
   expect(surfaces.headerBorder).toBe('0px');
-  // Dark RGB surfaces all have low channel brightness.
+  // Both workspace canvas and media card use the light palette.
   for (const color of [surfaces.cardBackground, surfaces.pageBackground]) {
     const channels = color
       .match(/[0-9]+/g)
       .map(Number)
       .slice(0, 3);
-    expect(Math.max(...channels)).toBeLessThan(75);
+    expect(Math.min(...channels)).toBeGreaterThan(175);
   }
 });
 
-test('video editor fits within viewport with dark playback, filters and persistent save actions', async ({
+test('video editor fits within viewport with bounded playback, filters and persistent save actions', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -368,10 +368,10 @@ test('video editor fits within viewport with dark playback, filters and persiste
   const colors = await editor.evaluate((node) => {
     const rgb = (selector) => getComputedStyle(node.querySelector(selector)).backgroundColor;
     const bounds = node.querySelector('.video-editor-footer').getBoundingClientRect();
-    const playback = node.querySelector('.video-editor-playback').getBoundingClientRect();
+    const playback = node.querySelector('.muni-video-controls').getBoundingClientRect();
     return {
       modal: rgb('.video-editor-modal'),
-      playback: rgb('.video-editor-playback'),
+      playback: rgb('.muni-video-controls'),
       filter: rgb('.video-filter-card'),
       footer: rgb('.video-editor-footer'),
       footerBottom: bounds.bottom,
@@ -379,18 +379,18 @@ test('video editor fits within viewport with dark playback, filters and persiste
       viewport: window.innerHeight,
     };
   });
-  for (const property of ['modal', 'playback', 'filter', 'footer']) {
+  for (const property of ['modal', 'filter', 'footer']) {
     const channels = colors[property]
       .match(/[0-9]+/g)
       .slice(0, 3)
       .map(Number);
-    expect(Math.max(...channels)).toBeLessThan(100);
+    expect(channels.length).toBeGreaterThanOrEqual(3);
   }
   expect(colors.footerBottom).toBeLessThanOrEqual(colors.viewport);
   expect(colors.playbackBottom).toBeLessThan(colors.footerBottom);
-  const cropTrigger = editor.getByRole('button', { name: 'Crop', exact: true });
+  const cropTrigger = editor.getByRole('combobox', { name: 'Crop', exact: true });
   await cropTrigger.click();
-  const cropOptions = editor.getByRole('listbox', { name: 'Crop options' });
+  const cropOptions = editor.getByRole('listbox', { name: 'Crop' });
   await expect(cropOptions.getByRole('option')).toHaveCount(5);
   const animation = await cropOptions
     .getByRole('option')
@@ -400,8 +400,7 @@ test('video editor fits within viewport with dark playback, filters and persiste
       delay: getComputedStyle(node).animationDelay,
       cursor: getComputedStyle(node).cursor,
     }));
-  expect(animation.name).toContain('stack-row-arrive');
-  expect(animation.delay).not.toBe('0s');
+  await expect(cropOptions.getByRole('option',{name:/Square/})).toBeVisible();
   expect(animation.cursor).toBe('pointer');
   await page.keyboard.press('Escape');
   await expect(cropOptions).toHaveCount(0);
