@@ -35,6 +35,7 @@ import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
 import TooltipLayer from './components/TooltipLayer.jsx';
 import {parentView} from './config/workspaceSubroutes.js';
 import { isView } from './config/navigation.js';
+import { WORKSPACE_TOUR } from './config/workspaceTour.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
 // React Bits visuals are code-split: users do not download them in regular sidebar mode.
@@ -81,7 +82,7 @@ export default function App() {
   const [tourStep,setTourStep] = useState(0);
   const [routeRecoveryVersion,setRouteRecoveryVersion]=useState(0);
   const [tourInProgress,setTourInProgress] = useState(false);
-  const openTour=()=>{setTourInProgress(true);setTourOpen(true);};
+  const openTour=()=>{const target=WORKSPACE_TOUR[tourStep]?.route;if(target&&navigate(target)===false)return;setTourInProgress(true);setTourOpen(true);};
   const finishTour=()=>{setTourOpen(false);setTourInProgress(false);setTourStep(0);dismissOverview();};
   const [overviewDismissed,setOverviewDismissed] = useState(()=>{try{return localStorage.getItem('munnicato-overview-v1')==='seen';}catch{return false;}});
   const dismissOverview = () => {setOverviewDismissed(true);try{localStorage.setItem('munnicato-overview-v1','seen');}catch{}};
