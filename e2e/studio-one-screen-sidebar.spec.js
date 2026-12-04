@@ -58,6 +58,7 @@ for (const viewport of [
 
       const dimensions = await page.evaluate(() => ({
         mainOverflow: getComputedStyle(document.querySelector('#home')).overflowY,
+        mainScroll: document.querySelector('#home').scrollHeight-document.querySelector('#home').clientHeight,
         documentHeight: document.scrollingElement.scrollHeight,
         viewportHeight: innerHeight,
         captureBottom: document
@@ -67,7 +68,8 @@ for (const viewport of [
           .bottom,
         topbarBottom: document.querySelector('.workspace-topbar').getBoundingClientRect().bottom,
       }));
-      expect(dimensions.mainOverflow).toMatch(/clip|hidden/);
+      expect(dimensions.mainOverflow).toBe('auto');
+      expect(dimensions.mainScroll).toBeLessThanOrEqual(2);
       expect(dimensions.documentHeight).toBeLessThanOrEqual(dimensions.viewportHeight + 12);
       expect(dimensions.captureBottom).toBeLessThanOrEqual(dimensions.viewportHeight - 6);
       expect(dimensions.guideBottom).toBeLessThanOrEqual(dimensions.viewportHeight - 6);
