@@ -33,6 +33,7 @@ import TooltipHelpNudge from './components/TooltipHelpNudge.jsx';
 import TooltipLayer from './components/TooltipLayer.jsx';
 import {parentView} from './config/workspaceSubroutes.js';
 import { isView } from './config/navigation.js';
+import {gamesPath} from './config/pilotNavigation.js';
 import { WORKSPACE_TOUR } from './config/workspaceTour.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
@@ -264,6 +265,9 @@ export default function App() {
     if (next !== 'studio') {
       release();
     }
+    // Keep the guided tour in its existing workspace until its state is portable.
+    const domainPath=import.meta.env.VITE_MFE_GATEWAY==='1'&&!tourInProgress&&!tourOpen?gamesPath(next):null;
+    if(domainPath){window.location.assign(domainPath);return true;}
     if(view==='studio'&&next!=='studio'){setMode('free');setTopic('');setSpeakingTopic(null);}
     if(view==='voice'&&next!=='voice')setVoicePractice(null);
     setMobileNavOpen(false);
