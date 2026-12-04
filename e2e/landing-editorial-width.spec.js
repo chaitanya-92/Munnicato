@@ -22,6 +22,8 @@ for (const width of [1440, 1280]) {
     await mockLanding(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#welcome');
+    await expect(page.locator('.ml-hero-inner')).toBeVisible();
+    await expect(page.locator('.ml-faq')).toBeVisible();
     const geometry = await page.evaluate(() => {
       const selectors = [
         '.ml-hero-inner',
