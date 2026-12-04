@@ -1,3 +1,4 @@
+import {normalizeStyle} from '../../src/config/speakingStyle.js';
 import {validArticulationRecording} from '../../src/config/articulationPractice.js';
 import {dailyGrammarQuiz,gradeDailyGrammarQuiz} from '../../src/config/dailyGrammarQuiz.js';
 import {writingValues,writingRevision,reviseWriting,WRITING_FIELDS,writingAnalysisValues} from '../../src/config/writingPractice.js';
@@ -29,7 +30,7 @@ const dayRef=(r,n)=>r.days.doc(String(n));
 const snapshotValue=s=>s.exists?s.data():null;
 const wrap=fn=>async(req,res,next)=>{try{await fn(req,res);}catch(error){if(error.status===400||error.status===409||error.status===404)return res.status(error.status).json({error:error.message});next(error);}};
 function requireWrite(origin){return (req,res,next)=>req.get('Origin')===origin&&req.get('X-Munnicato-Journey')==='1'?next():res.status(403).json({error:'Invalid learning journey request origin.'});}
-function profileOutput(profile){return profile?{level:profile.level,communication:profile.communication,goal:profile.goal,goals:profile.goals||[profile.goal],minutes:profile.minutes,focus:profile.focus,focuses:profile.focuses||[profile.focus],timezone:profile.timezone,currentDay:profile.currentDay,placement:profile.placement||null}:null;}
+function profileOutput(profile){return profile?{level:profile.level,communication:profile.communication,goal:profile.goal,goals:profile.goals||[profile.goal],minutes:profile.minutes,focus:profile.focus,focuses:profile.focuses||[profile.focus],timezone:profile.timezone,currentDay:profile.currentDay,placement:profile.placement||null,style:profile.style||null}:null;}
 function publicDay(day){
  if(!day)return null;
  const a=day.assignments,grammar=findContent('grammar',a.grammar),listening=findContent('listening',a.listening);
@@ -64,6 +65,8 @@ function validRecording(record,day,min=295){
 }
 export function registerJourneyRoutes(app,guard,origin){
  const write=requireWrite(origin);
+ app.get('/api/journey/style',guard,wrap(async(req,res)=>{res.set('Cache-Control','private, no-store');const r=refs(req),s=snapshotValue(await r.user.collection('preferences').doc('speakingStyle').get());res.json({configured:Boolean(s),style:normalizeStyle(s?.style)});}));
+ app.put('/api/journey/style',guard,write,wrap(async(req,res)=>{const raw=req.body?.style,style=raw===null?null:normalizeStyle(raw);if(raw!==null&&!style)throw bad('Choose a valid speaking style plan.');const r=refs(req),ref=r.user.collection('preferences').doc('speakingStyle');await database().runTransaction(async tx=>{const profile=snapshotValue(await tx.get(r.profile));tx.set(ref,{style,updatedAt:new Date().toISOString()});if(profile)tx.update(r.profile,{style});});res.json({configured:true,style});}));
  app.get('/api/journey/placement',guard,wrap(async(req,res)=>res.json({questions:placementItems()})));
  app.get('/api/journey',guard,wrap(async(req,res)=>{
   const r=refs(req),p=snapshotValue(await r.profile.get());
@@ -81,7 +84,8 @@ export function registerJourneyRoutes(app,guard,origin){
    const existing=snapshotValue(await tx.get(r.profile)),n=existing?.currentDay||1;
    const oldDay=existing?snapshotValue(await tx.get(dayRef(r,n))):null;
    if(existing&&!oldDay)throw bad('Your current assignment is missing.',409);
-   const next={...profile,timezone:existing?.timezone||sameZone(raw.timezone),currentDay:n,placement:result||existing?.placement||null,updatedAt:new Date().toISOString()};
+   const styleDoc=snapshotValue(await tx.get(r.user.collection('preferences').doc('speakingStyle')));
+   const next={...profile,style:normalizeStyle(styleDoc?.style),timezone:existing?.timezone||sameZone(raw.timezone),currentDay:n,placement:result||existing?.placement||null,updatedAt:new Date().toISOString()};
    const day=oldDay||newDay(next,1);
    tx.set(r.profile,next);
    if(!oldDay)tx.create(dayRef(r,1),day);
@@ -162,7 +166,7 @@ export function registerJourneyRoutes(app,guard,origin){
     const record=await readRecord(tx,r,reviewId);
     if(!isVideoWithTranscript(record))throw bad('Review requires a saved video and transcript.');
     if(!['vocal','visual','verbal','priority'].every(key=>validNote(input[key]))||!FOCUS.includes(input.focus))throw bad('Write observations for all three review modes and one priority correction.');
-    entry={done:true,recordingId:reviewId,vocal:note(input.vocal),visual:note(input.visual),verbal:note(input.verbal),priority:note(input.priority),evidence:'learner self-review'};
+    entry={done:true,recordingId:reviewId,vocal:note(input.vocal),visual:note(input.visual),verbal:note(input.verbal),priority:note(input.priority),...(day.style?{styleReview:note(input.styleReview)}:{}),evidence:'learner self-review'};
     day.nextFocus=input.focus;
    }else if(kind==='articulation'){
     const minutes=modern?day.minutes.articulation:5;
@@ -219,14 +223,14 @@ export function registerJourneyRoutes(app,guard,origin){
    const quota=r.user.collection('preferences').doc('writingAnalysisQuota'),old=snapshotValue(await tx.get(quota)),date=new Date().toISOString().slice(0,10),count=old?.date===date?old.count||0:0;
    if(count>=30)return null;
    tx.set(quota,{date,count:count+1});
-   return {kind,level:profile.level,assignedTerms:kind==='vocabulary'?training.lessonSet.words.map(w=>w.word):kind==='expressions'?training.lessonSet.expressions.map(w=>w.text):[],...(kind==='grammar'?{rule:training.grammar.explanation}:{}),...(kind==='questions'?{scenario:training.telephone?.length?{context:training.telephone.at(-1).context,opening:training.telephone.at(-1).say,partnerReplies:training.telephone.at(-1).replies,turn:field||'all',turnRoles:{question:'Opening line',response:'Respond to first partner reply',followup:'Respond to second partner reply'}}:{role:training.question?.role,partnerStatement:training.question?.statement,exampleReply:training.question?.reply,turn:field||'all',turnRoles:{question:'Ask an appropriate opening question',followup:'Ask a relevant follow-up to partnerStatement',response:'Acknowledge and respond to exampleReply'}}}: {})};
+   return {kind,level:profile.level,...(day.style?{styleGoal:{trait:day.style.trait,cue:day.style.cue}}:{}),assignedTerms:kind==='vocabulary'?training.lessonSet.words.map(w=>w.word):kind==='expressions'?training.lessonSet.expressions.map(w=>w.text):[],...(kind==='grammar'?{rule:training.grammar.explanation}:{}),...(kind==='questions'?{scenario:training.telephone?.length?{context:training.telephone.at(-1).context,opening:training.telephone.at(-1).say,partnerReplies:training.telephone.at(-1).replies,turn:field||'all',turnRoles:{question:'Opening line',response:'Respond to first partner reply',followup:'Respond to second partner reply'}}:{role:training.question?.role,partnerStatement:training.question?.statement,exampleReply:training.question?.reply,turn:field||'all',turnRoles:{question:'Ask an appropriate opening question',followup:'Ask a relevant follow-up to partnerStatement',response:'Acknowledge and respond to exampleReply'}}}: {})};
   });
   if(!context)return res.status(429).json({error:'Daily writing analysis limit reached (30 requests). Saving is still available.'});
   try{res.json(await analyzeWriting(values,context));}catch{return res.status(503).json({error:'Writing analysis is temporarily unavailable. Please try again.'});}
  }));
  app.get('/api/journey/history',guard,wrap(async(req,res)=>{
   const r=refs(req),snap=await r.days.orderBy('number','desc').limit(84).get();
-  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,telephoneExchanges:x.progress?.questions?.telephoneIds?.length||0,priority:x.progress?.review?.priority||null,reflection:x.progress?.retry?.reflection||null};})});
+  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,telephoneExchanges:x.progress?.questions?.telephoneIds?.length||0,priority:x.progress?.review?.priority||null,style:x.style?{name:x.style.name,speakerId:x.style.speakerId,trait:x.style.trait}:null,styleReview:x.progress?.review?.styleReview||null,reflection:x.progress?.retry?.reflection||null};})});
  }));
  app.post('/api/journey/advance',guard,write,wrap(async(req,res)=>{
   const r=refs(req);

@@ -36,7 +36,7 @@ export const NAV_ITEMS = [
   {id:'leaderboards',label:'Leaderboards',icon:Trophy,description:'Weekly all-time user rankings game points daily practice active time'},
   {id:'activity-insights',label:'Activity & Insights',icon:Clock,description:'Daily active learning duration game history heatmap time spent'},
   {id:'growth-journal',label:'The Growth Journal',icon:NotebookPen,description:'Private journal self-awareness confidence personality habits goals reflections assessments challenges personal development'},
-  {id:'inspirations',label:'Speaking Inspirations',icon:Sparkles,description:'Study speaker techniques and practise your own delivery'},
+  {id:'inspirations',label:'Speaking Inspirations',icon:Sparkles,description:'Personal speaking style, speaker inspirations, shadowing, masterclass and style progress'},
   {id:'overview',label:'Overview',icon:LayoutDashboard,description:'Today’s training, next steps and saved practice activity'},
   {id:'journey',label:'My Learning Journey',icon:Route,description:'Manage your personalized training plan and placement assessment'},
   {id:'body-language',label:'Body Language',icon:PersonStanding,description:'Posture, gestures, camera presence and visual review'},

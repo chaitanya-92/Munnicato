@@ -2,14 +2,14 @@ import React,{useState,useEffect} from 'react';
 import {Volume2,Square} from 'lucide-react';
 import PronunciationGuide from '../../components/ui/PronunciationGuide.jsx';
 import {googleUtterance} from '../../lib/googleVoices.js';
-export default function DailyLessonCards({items,kind,hidden=false}){
+export default function DailyLessonCards({items,kind,hidden=false,voiceUri}){
  const [playing,setPlaying]=useState(null),[error,setError]=useState('');
  const supported=typeof window!=='undefined'&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window;
  useEffect(()=>()=>{if(supported)window.speechSynthesis.cancel();},[supported]);
  const isWord=kind==='vocabulary',isQuestion=kind==='questions';
  function play(text){
   try{window.speechSynthesis.cancel();setError('');if(playing===text){setPlaying(null);return;}
-   const utterance=googleUtterance(text);utterance.onend=()=>setPlaying(value=>value===text?null:value);utterance.onerror=e=>{setPlaying(value=>value===text?null:value);if(!['canceled','interrupted'].includes(e.error))setError('Reference audio unavailable. Check Settings → Voice.');};
+   const utterance=googleUtterance(text,voiceUri?{uri:voiceUri}:{});utterance.onend=()=>setPlaying(value=>value===text?null:value);utterance.onerror=e=>{setPlaying(value=>value===text?null:value);if(!['canceled','interrupted'].includes(e.error))setError('Reference audio unavailable. Check Settings → Voice.');};
    setPlaying(text);window.speechSynthesis.speak(utterance);
   }catch(e){setPlaying(null);setError(e.message||'Audio unavailable.');}
  }
@@ -19,6 +19,6 @@ export default function DailyLessonCards({items,kind,hidden=false}){
    <div className="daily-lesson-row-title"><span className="journey-meta">{String(i+1).padStart(2,'0')}</span><strong>{isWord?item.word:isQuestion?item.title:item.text}</strong>{isWord&&<PronunciationGuide ipa={item.ipa} compact/>}<button type="button" className="btn btn-outline btn-sm daily-lesson-audio" aria-label={(playing===text?'Stop: ':'Listen: ')+text} disabled={!supported} onClick={()=>play(text)}>{playing===text?<Square size={14}/>:<Volume2 size={15}/>} {playing===text?'Stop':'Listen'}</button></div>
    {!hidden&&<div className="daily-lesson-row-body">{isQuestion?<><p><b>When to ask:</b> {item.when}</p><p><b>Pattern:</b> {item.pattern}</p><div className="daily-real-life"><span className="journey-meta">{item.situation||"Everyday conversation"}</span><p><b>Ask:</b> {item.example}</p>{item.reply&&<p><b>Possible reply:</b> {item.reply}</p>}</div></>:<><p><b>Meaning:</b> {item.meaning}</p>{item.context&&<p><b>When to use:</b> {item.context}{item.register?' · '+item.register:''}</p>}<div className="daily-real-life"><span className="journey-meta">{item.situation||"Sentence usage"}</span><p><b>Example:</b> {item.example}</p>{item.example&&<button type="button" className="btn btn-outline btn-sm" onClick={()=>play(item.example)} disabled={!supported||!item.example}>{playing===item.example?<Square size={13}/>:<Volume2 size={13}/>} {playing===item.example?"Stop":"Hear sentence"}</button>}</div></>}</div>}
   </article>;})}</div>
-  <p className="journey-meta">{isWord&&items.some(item=>item.source==='Compiled dictionary')&&<>Includes dictionary examples. <a href="/vocabulary-licenses.txt" target="_blank" rel="noreferrer">Data sources and licenses</a>. </>}Listen using your British or American English voice preference (Settings → Voice). {isWord?'Sounds-like spelling is approximate; bold syllables indicate main stress. Written guides follow the supplied dictionary transcription and may differ from your selected accent.':''}</p>{error&&<p role="alert">{error}</p>}
+  <p className="journey-meta">{isWord&&items.some(item=>item.source==='Compiled dictionary')&&<>Includes dictionary examples. <a href="/vocabulary-licenses.txt" target="_blank" rel="noreferrer">Data sources and licenses</a>. </>}{voiceUri?'Listen using the style plan’s selected British or American reference voice.':'Listen using your British or American English voice preference (Settings → Voice).'} {isWord?'Sounds-like spelling is approximate; bold syllables indicate main stress. Written guides follow the supplied dictionary transcription and may differ from your selected accent.':''}</p>{error&&<p role="alert">{error}</p>}
  </section>;
 }

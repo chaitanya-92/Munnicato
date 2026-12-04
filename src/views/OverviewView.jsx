@@ -3,7 +3,7 @@ import {ArrowRight,Video,Mic,BookOpen,Lightbulb,Clock,Library,CalendarCheck} fro
 import {Panel} from '../components/ui/Panel.jsx';
 import {WorkspacePage,WorkspacePageHeader} from '../components/workspace/WorkspaceLayout.jsx';
 import useDailyPractice from '../hooks/useDailyPractice.js';
-import {readInspiration} from '../config/speakingInspirations.js';
+import {SPEAKING_INSPIRATIONS,readInspiration} from '../config/speakingInspirations.js';
 import {nextJourneyTask} from '../config/learningJourney.js';
 import {dailyRoutine} from '../config/dailyRoutine.js';
 import {request} from '../lib/api.js';
@@ -20,8 +20,8 @@ function useJourneySummary(connected){
  return {...state,retry:()=>retry(v=>v+1)};
 }
 export default function OverviewView({userId,connected,records=[],loadingRecords,libraryError,refreshRecords,navigate}){
- const inspiration=readInspiration(userId);
  const plan=useDailyPractice(connected),journey=useJourneySummary(connected);
+ const inspiration=journey.data?.profile?SPEAKING_INSPIRATIONS.find(p=>p.id===journey.data.profile.style?.primary):readInspiration(userId);
  const {date,goals,progress}=plan;
  const {tasks,video,completed,next}=dailyRoutine({date,goals,progress,records,recordingsAvailable:!loadingRecords&&!libraryError});
  const ready=connected&&!plan.loading&&!plan.error&&!loadingRecords&&!libraryError;
@@ -46,7 +46,7 @@ export default function OverviewView({userId,connected,records=[],loadingRecords
  </>}
  </Panel>
  <div className="overview-stats">{[[Library,'Saved sessions',records.length],[Clock,'Recorded minutes',minutes],[CalendarCheck,'Videos today',video.total]].map(([Icon,label,value])=><Panel key={label} className="overview-stat"><Icon size={20}/><span>{label}</span><strong className="studio-count-value" key={!connected||loadingRecords||libraryError?'unavailable':value}>{!connected||loadingRecords||libraryError?'—':value}</strong></Panel>)}</div>
- <Panel as="section" className="overview-panel"><div className="overview-heading"><div><h2>Speaking inspiration</h2><p>{inspiration?'Your next optional technique: '+inspiration.name+' · '+inspiration.skill:'Explore a speaker technique and practise it in your own voice.'}</p></div><button className="btn btn-outline" onClick={()=>navigate('inspirations')}>{inspiration?'Open my inspiration':'Explore speakers'} <ArrowRight size={15}/></button></div></Panel>
+ <Panel as="section" className="overview-panel"><div className="overview-heading"><div><h2>Speaking inspiration</h2><p>{inspiration?'Your speaking inspiration: '+inspiration.name+' · '+inspiration.skill:'Explore a speaker technique and practise it in your own voice.'}</p></div><button className="btn btn-outline" onClick={()=>navigate('inspirations')}>{inspiration?'Open my inspiration':'Explore speakers'} <ArrowRight size={15}/></button></div></Panel>
  <section className="overview-panel"><h2>Quick access</h2><div className="overview-shortcuts">{shortcuts.map(([route,label,Icon])=><button className="btn btn-outline" key={route} onClick={()=>navigate(route)}><Icon size={17}/>{label}<ArrowRight size={15}/></button>)}</div></section>
  </WorkspacePage>;
 }

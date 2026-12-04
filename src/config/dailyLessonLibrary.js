@@ -1,3 +1,4 @@
+import {styleLessonSet} from './speakingStyle.js';
 import {JOURNEY_WORDS} from '../data/communicationCurriculum.js';
 import {LIFE_EXPRESSIONS,LIFE_QUESTIONS,WORD_USAGE} from './realLifeLessons.js';
 // Original editorial examples; proficiency bands are provisional, not certified CEFR ratings.
@@ -99,7 +100,7 @@ const wordBank=dedupe([...extra,...JOURNEY_WORDS.map(w=>({...w,ipa:ipa[w.word]})
 const lookupBank=new Map(wordBank.filter(w=>w.meaning&&w.ipa).map(w=>[w.word.toLowerCase(),w]));
 export function dailyWordLookup(word){return lookupBank.get(word)||null;}
 export function curatedDictionaryWords(){return [...lookupBank.values()];}
-export function dailyLessonSet(band,day,dictionaryWords=[]){
+export function dailyLessonSet(band,day,dictionaryWords=[],style=null){
  // The editorial bank comes first; use complete dictionary lessons afterwards.
  // Keep curated examples when a dictionary headword overlaps.
  const seen=new Set(wordBank.map(w=>normalize(w.word)));
@@ -107,5 +108,5 @@ export function dailyLessonSet(band,day,dictionaryWords=[]){
  const words=rotate(extended.filter(x=>x.band===band),day).map(w=>({...w,...(WORD_USAGE[w.word]||{situation:'Dictionary usage'})}));
  const expressions=rotate(LIFE_EXPRESSIONS.filter(x=>x.band===band),day);
  const questionTypes=rotate(LIFE_QUESTIONS,day);
- return {words,expressions,questionTypes};
+ return styleLessonSet({words,expressions,questionTypes},style,wordBank.map(w=>({...w,...(WORD_USAGE[w.word]||{situation:'Original style practice'})})),LIFE_EXPRESSIONS,band);
 }

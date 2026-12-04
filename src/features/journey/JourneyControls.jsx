@@ -37,10 +37,10 @@ function JourneyAnswerSelection({items,value,onChange,ariaLabel,className='',ite
 export function Options({options,value,onChange,disabled=false}){
  return <JourneySelectionList className="journey-options" itemClassName="btn btn-outline" ariaLabel="Choose an answer" value={value} onChange={onChange} disabled={disabled} items={options.map((label,i)=>({value:i,content:String.fromCharCode(65+i)+'. '+label}))}/>;
 }
-export function ListenButton({text,compact=false}){
+export function ListenButton({text,compact=false,voiceUri}){
  const [error,setError]=useState(''),[playing,setPlaying]=useState(false),supported=typeof window!=='undefined'&&'speechSynthesis'in window&&'SpeechSynthesisUtterance'in window;
  useEffect(()=>()=>{if(supported)window.speechSynthesis.cancel();},[text,supported]);
- function play(){try{window.speechSynthesis.cancel();const utterance=googleUtterance(text);utterance.onend=()=>setPlaying(false);utterance.onerror=e=>{setPlaying(false);if(!['canceled','interrupted'].includes(e.error))setError('Google voice playback failed. Check your connection and Settings → Voice.');};setError('');setPlaying(true);window.speechSynthesis.speak(utterance);}catch(error){setPlaying(false);setError(error.message);}}
+ function play(){try{window.speechSynthesis.cancel();const utterance=googleUtterance(text,voiceUri?{uri:voiceUri}:{});utterance.onend=()=>setPlaying(false);utterance.onerror=e=>{setPlaying(false);if(!['canceled','interrupted'].includes(e.error))setError('Google voice playback failed. Check your connection and Settings → Voice.');};setError('');setPlaying(true);window.speechSynthesis.speak(utterance);}catch(error){setPlaying(false);setError(error.message);}}
  function stop(){window.speechSynthesis.cancel();setPlaying(false);}
  return <div className={compact?'journey-listen-compact':undefined}><div className="journey-actions"><button type="button" className="btn btn-outline btn-sm" disabled={!supported} onClick={compact&&playing?stop:play} aria-label={compact?(playing?'Stop: ':'Listen: ')+text:undefined}>{compact&&playing?<Square size={13}/>:<Volume2 size={15}/>} {compact?(playing?'Stop':'Listen'):'Listen to reference'}</button>{!compact&&<button type="button" className="btn btn-ghost btn-sm" disabled={!supported} onClick={stop}><Square size={13}/> Stop</button>}</div>{(!compact||error||!supported)&&<p className="journey-meta">{error||(!supported?'Browser speech is unavailable. Use the transcript for reading practice, not a listening score.':'Google English reference voice; not a human recording.')}</p>}</div>;
 }

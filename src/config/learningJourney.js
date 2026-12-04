@@ -1,3 +1,4 @@
+import {styleAssignment,stylePrompt,styleScenario} from './speakingStyle.js';
 import {growthSchedule,growthBudget} from './growthJournal.js';
 import {telephoneAssignment} from './telephoneConversations.js';
 import {TRAINING_VERSION,TRAINING_TASKS,trainingMinutes,trainingAssignment,trainingUnit} from './dailyTraining.js';
@@ -91,8 +92,10 @@ export function buildTrainingDay(profile,number,catalog,previous=null,history=[]
  const unit=trainingUnit(assignments.unit),minutes=trainingMinutes(profile.minutes);
  const shift=profile.minutes>=60?2:1,target={language:'grammar',listening:'listening',body:'guided',delivery:'guided',presentation:'guided',conversation:'questions'}[day.focus]||'guided';
  if(target!=='grammar'){minutes.grammar-=shift;minutes[target]+=shift;}else{minutes.expressions-=1;minutes.grammar+=1;}
+ const style=styleAssignment(profile.style,number,band);
+ if(style&&style.traits.includes('conversation')&&!assignments.telephoneIds?.length)assignments.questionScenario=styleScenario(style);
  const growth=growthSchedule(number,{...profile,focus:day.focus,goal:day.goal});
- return {...day,curriculumVersion:TRAINING_VERSION,assignments,minutes:growthBudget(minutes,growth,assignments.telephoneAudio,Boolean(assignments.telephoneIds?.length)),prompt,theme:unit.title,reviewRecordingId:null};
+ return {...day,curriculumVersion:TRAINING_VERSION,assignments,minutes:growthBudget(minutes,growth,assignments.telephoneAudio,Boolean(assignments.telephoneIds?.length)),prompt:style?stylePrompt(style):prompt,...(style?{style}:{}),theme:unit.title,reviewRecordingId:null};
 }
 export function readyToAdvance(day){return tasksForDay(day).every(key=>Boolean(day?.progress?.[key]?.done));}
 export const isVideoWithTranscript=r=>Boolean(r&&(r.kind==='video'||r.mime?.startsWith('video/'))&&r.kind!=='audio'&&!r.mime?.startsWith('audio/')&&typeof r.transcript==='string'&&r.transcript.trim()&&Number(r.duration)>=295);
