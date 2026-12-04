@@ -33,7 +33,7 @@ test('public mobile landing paints readable hero without loading workspace data 
   await page.getByRole('button', { name: 'Open navigation menu' }).click();
   await expect(page.getByRole('navigation', { name: 'Mobile website navigation' })).toBeVisible();
   await page.getByRole('button', { name: 'Close navigation menu' }).click();
-  await page.getByRole('button', { name: /Start your first session/ }).click();
+  await page.getByRole('button', { name: /Open your workspace/ }).click();
   await expect(page).toHaveURL(/#studio$/);
   await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
   expect(errors).toEqual([]);
