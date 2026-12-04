@@ -4,6 +4,14 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/games",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/games/favicon.svg",
+      "destination": "/favicon.svg"
+    },
+    {
       "source": "/games/assets/:path*",
       "destination": "/assets/:path*"
     },
