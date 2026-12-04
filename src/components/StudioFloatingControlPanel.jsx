@@ -49,9 +49,16 @@ export default function StudioFloatingControlPanel({
     const scrollport=document.getElementById('home');
     if(!scrollport)return undefined;
     const top=scrollport.scrollTop,left=scrollport.scrollLeft;
+    const shell=scrollport.closest('.workspace-shell');
+    const wasInert=shell?.inert;
     const restore=()=>{if(scrollport.scrollTop!==top||scrollport.scrollLeft!==left)scrollport.scrollTo({top,left,behavior:'instant'});};
+    if(shell)shell.inert=true;
     scrollport.addEventListener('scroll',restore,{passive:true});
-    return()=>{scrollport.removeEventListener('scroll',restore);restore();};
+    return()=>{
+      scrollport.removeEventListener('scroll',restore);
+      if(shell)shell.inert=Boolean(wasInert);
+      restore();
+    };
   },[open,mobile]);
 
   useLayoutEffect(() => {
@@ -182,12 +189,13 @@ export default function StudioFloatingControlPanel({
             aria-label={
               kind === 'devices' ? 'Recording device settings' : 'AI feedback preferences'
             }
-            layout={!reduced}
-            layoutId="studio-control-surface"
+            layout={!reduced&&!mobile}
+            layoutRoot={!mobile}
+            layoutId={mobile?undefined:'studio-control-surface'}
             style={mobile ? undefined : placement || { visibility: 'hidden', left: 0, top: 0 }}
-            initial={reduced ? false : { opacity: 0, y: 8, scale: 0.98 }}
+            initial={reduced ? false : mobile?{opacity:0}:{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.985 }}
+            exit={reduced||mobile ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.985 }}
             transition={reduced ? { duration: 0 } : spring}
           >
             <div className="studio-floating-header">
