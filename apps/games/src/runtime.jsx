@@ -17,6 +17,7 @@ import ProductLoader from '../../../src/components/ui/ProductLoader.jsx';
 import AppToast from '../../../src/components/AppToast.jsx';
 import TooltipLayer from '../../../src/components/TooltipLayer.jsx';
 import useActiveLearning from '../../../src/hooks/useActiveLearning.js';
+import useAccountHeartbeat from '../../../src/hooks/useAccountHeartbeat.js';
 import useToastTimeout from '../../../src/hooks/useToastTimeout.js';
 import {WorkspaceEntrance} from '../../../src/components/motion/PremiumMotion.jsx';
 import './styles.css';
@@ -51,6 +52,7 @@ function GamesRuntime(){
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[capture,setCapture]=useState(false);
  const blocked=useRef(false),current=useRef(view),sequence=useRef(0);
  const [navigationBlocked,setNavigationBlocked]=useState(false);
+ const [accessChanged,setAccessChanged]=useState(false);
  const setBlocked=useCallback(value=>{blocked.current=Boolean(value);setNavigationBlocked(Boolean(value));},[]);
  current.current=view;
  const load=useCallback(async()=>{
@@ -70,6 +72,11 @@ function GamesRuntime(){
   clearPilotHandoff();
  },[]);
  useActiveLearning(Boolean(status?.connected),status?.user?.id,view,capture);
+ useAccountHeartbeat(Boolean(status?.connected),status?.user?.id,()=>{
+  if(blocked.current){setAccessChanged(true);setError('Account access changed. Finish or discard local work before reconnecting.');}
+  else void load();
+ });
+ useEffect(()=>{if(accessChanged&&!navigationBlocked){setAccessChanged(false);void load();}},[accessChanged,navigationBlocked,load]);
  useToastTimeout(error,message,setError,setMessage);
  const navigate=useCallback((next,step=null)=>{
   if(!isView(next))return false;
