@@ -32,9 +32,9 @@ test('video recording waits for permission, finalization, review and retake', as
   const stop = studio.getByRole('button', { name: /Stop recording/i });
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
-  await expect(studio.getByText('Camera off', { exact: true })).toBeVisible();
+  await expect(studio.getByRole('button',{name:'Enable camera',exact:true})).toBeVisible();
   await studio.getByRole('button', { name: 'Enable camera' }).click();
-  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
   await expect(start).toBeEnabled();
   await start.click();
   await expect(start).toBeDisabled();
@@ -43,16 +43,17 @@ test('video recording waits for permission, finalization, review and retake', as
   await page.waitForTimeout(1300);
   await stop.click();
   await expect(stop).toHaveCount(0);
-  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({
+  await expect(studio.getByLabel('Review your recorded video')).toBeVisible({
     timeout: 15000,
   });
-  await expect(studio.locator('video[controls]')).toBeVisible();
+  await expect(studio.getByLabel('Review your recorded video')).toBeVisible();
+  expect(await studio.getByLabel('Review your recorded video').evaluate(el=>el.controls)).toBe(false);
   await expect(start).toHaveCount(0);
   await expect(stop).toHaveCount(0);
   await expect(studio.getByRole('button', { name: 'Edit video' })).toBeEnabled();
-  await expect(studio.getByRole('button', { name: 'Save video to Drive' })).toBeDisabled();
+  await expect(studio.getByRole('button', { name: 'Save to Google Drive' })).toBeDisabled();
   await studio.getByRole('button', { name: 'Retake' }).click();
-  await expect(studio.getByText('Camera off', { exact: true })).toBeVisible();
+  await expect(studio.getByRole('button',{name:'Enable camera',exact:true})).toBeVisible();
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
   expect(errors).toEqual([]);
@@ -62,14 +63,15 @@ test('voice recording finishes and can be discarded without leaving the site', a
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#voice');
-  await page.getByRole('button', { name: 'Start voice recording' }).click();
-  await expect(page.getByText('Recording', { exact: true })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true}).click();
+  await expect(page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Stop recording',exact:true})).toBeEnabled({timeout:15000});
   await page.waitForTimeout(800);
   await page.getByRole('button', { name: 'Stop recording' }).click();
-  await expect(page.getByText('Review audio', { exact: true })).toBeVisible({ timeout: 15000 });
-  await expect(page.locator('audio[controls]')).toBeVisible();
-  await page.getByRole('button', { name: 'Discard and retry' }).click();
-  await expect(page.getByRole('button', { name: 'Start voice recording' })).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Listen before you save.'})).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('slider',{name:'Seek within the voice recording'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Play recording'})).toBeEnabled();
+  await page.getByRole('button', { name: 'Retake' }).click();
+  await expect(page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true})).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -114,14 +116,18 @@ test('recorded video can be uploaded through the authenticated UI and opened in 
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   await studio.getByRole('button', { name: 'Enable camera' }).click();
-  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
   await studio.getByRole('button', { name: /Start recording/i }).click();
   await page.waitForTimeout(1000);
   await studio.getByRole('button', { name: /Stop recording/i }).click();
-  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({
+  await expect(studio.getByLabel('Review your recorded video')).toBeVisible({
     timeout: 15000,
   });
-  await studio.getByRole('button', { name: 'Save video to Drive' }).click();
+  const consent=studio.getByRole('checkbox',{name:/I agree to required transcription/});
+  await expect(consent).not.toBeChecked();
+  await expect(studio.getByRole('button',{name:'Save to Google Drive'})).toBeDisabled();
+  await consent.check();
+  await studio.getByRole('button', { name: 'Save to Google Drive' }).click();
   await expect(page).toHaveURL(/#recordings$/);
   await expect(page.getByText('Free practice').first()).toBeVisible();
   expect(uploaded).toBe(true);
@@ -132,7 +138,7 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   page,
 }) => {
   await page.goto('/#voice');
-  await page.getByRole('button', { name: 'Start voice recording' }).click();
+  await page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true}).click();
   const stop = page.getByRole('button', { name: 'Stop recording' });
   await expect(stop).toBeVisible({ timeout: 15000 });
   await expect(stop).toHaveClass(/voice-stop-button/);
@@ -151,7 +157,7 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   const outline = await stop.evaluate((node) => getComputedStyle(node).outlineColor);
   expect(outline).not.toBe('rgb(0, 0, 0)');
   await stop.click();
-  await expect(page.getByText('Review audio', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading',{name:'Listen before you save.'})).toBeVisible({ timeout: 15000 });
 });
 
 test('studio icon controls are disabled until camera permission and show their labels via tooltips', async ({
@@ -163,11 +169,11 @@ test('studio icon controls are disabled until camera permission and show their l
   const stop = studio.getByRole('button', { name: 'Stop recording' });
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
-  await expect(start.locator('xpath=..')).toHaveAttribute('data-tip', /Enable camera/);
-  await expect(start.locator('.record-circle')).toBeVisible();
+  await expect(studio.getByText('Enable camera first',{exact:true})).toBeVisible();
+  await expect(start).toHaveAccessibleName('Start recording');
   await expect(stop).toBeDisabled();
   await studio.getByRole('button', { name: 'Enable camera' }).click();
-  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
   await expect(start).toBeEnabled();
   await expect(stop).toBeDisabled();
   await start.click();
@@ -210,8 +216,8 @@ test('profile opens on avatar click, shows account information and closes on esc
   await expect(page.getByRole('menuitem', { name: 'Sign out' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu', { name: 'Profile' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Recordings' }).click();
-  await expect(page.getByText('Your recordings could not be loaded.')).toBeVisible();
+  await page.getByRole('button', { name: 'Video Recordings',exact:true }).click();
+  await expect(page.getByText(/Your recordings could not be loaded/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
 });
 
@@ -221,7 +227,7 @@ test('editor flips only footage, shows filter previews and allows moving a free 
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   await studio.getByRole('button', { name: 'Enable camera' }).click();
-  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
   await studio.getByRole('button', { name: 'Start recording' }).click();
   await page.waitForTimeout(1200);
   await studio.getByRole('button', { name: 'Stop recording' }).click();
@@ -265,8 +271,8 @@ test('editor flips only footage, shows filter previews and allows moving a free 
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(editor.getByText(/Saving changes/).first()).toBeVisible({ timeout: 10000 });
   await expect(editor).toHaveCount(0, { timeout: 25000 });
-  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible();
-  await expect(studio.getByRole('button', { name: 'Save video to Drive' })).toBeDisabled();
+  await expect(studio.getByLabel('Review your recorded video')).toBeVisible();
+  await expect(studio.getByRole('button', { name: 'Save to Google Drive' })).toBeDisabled();
 });
 
 test('studio actions use pointer cursors and keep camera preview bounded', async ({ page }) => {
