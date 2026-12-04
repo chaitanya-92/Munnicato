@@ -134,10 +134,8 @@ test('Voice Capsule only starts one microphone capture; real recording state con
   await page.goto('/#voice');
   await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
   await expect(page.getByText('Ready to record', { exact: true }).first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Start voice recording' })).toHaveCount(2);
-  await expect(
-    page.getByRole('checkbox', { name: /Optional AI transcription/i }),
-  ).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Start voice recording' })).toHaveCount(1);
+  await expect(page.getByRole('checkbox', { name: /I agree to required transcription/i })).toHaveCount(0);
   expect(await page.evaluate(() => window.__voiceCalls.permissions)).toBe(0);
   const restingBars = await page
     .locator('.voice-capsule-live-bar')
@@ -146,12 +144,16 @@ test('Voice Capsule only starts one microphone capture; real recording state con
   expect(restingBars).toBeLessThanOrEqual(3);
 
   await page.getByRole('button', { name: 'Start voice recording' }).last().click();
-  await expect(page.getByRole('button', { name: 'Stop voice recording' }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop recording',exact:true })).toBeEnabled();
   expect(await page.evaluate(() => window.__voiceCalls.permissions)).toBe(1);
   expect(await page.evaluate(() => window.__voiceCalls.records)).toBe(1);
   await page.getByRole('button', { name: 'Stop recording', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'Listen before you save.' })).toBeVisible();
+  const consent=page.getByRole('checkbox',{name:/I agree to required transcription/});
+  await expect(consent).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Save to Google Drive' })).toBeDisabled();
+  await consent.check();
   await expect(page.getByRole('button', { name: 'Save to Google Drive' })).toBeEnabled();
   await expect(page.getByRole('slider', { name: 'Seek within the voice recording' })).toBeVisible();
   await expect(page.getByText('Stored locally until you choose to upload.')).toBeVisible();
@@ -214,9 +216,10 @@ test('Drive upload error preserves the local recording and succeeds on retry', a
   });
   await page.goto('/#voice');
   await page.getByRole('button', { name: 'Start voice recording' }).last().click();
-  await expect(page.getByRole('button', { name: 'Stop recording', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop recording', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Stop recording', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Listen before you save.' })).toBeVisible();
+  await page.getByRole('checkbox',{name:/I agree to required transcription/}).check();
   await page.getByRole('button', { name: 'Save to Google Drive' }).click();
   await expect(page.getByRole('alert', { name: 'Google Drive upload problem' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Download a backup' })).toBeVisible();
