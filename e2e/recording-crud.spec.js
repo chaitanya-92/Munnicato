@@ -25,7 +25,7 @@ async function setupLibrary(page, { failDelete = false, failEdit = false } = {})
       body: JSON.stringify({
         connected: true,
         oauthConfigured: true,
-        user: { name: 'Approved tester', email: 'approved@example.com' },
+        user: { id: 'recording-crud-test', name: 'Approved tester', email: 'approved@example.com' },
       }),
     }),
   );
@@ -36,9 +36,10 @@ async function setupLibrary(page, { failDelete = false, failEdit = false } = {})
       body: '{"ready":true}',
     }),
   );
-  await page.route(/\/api\/recordings(?:\/[^/?]+)?$/, (route) => {
+  await page.route('**/api/recordings**', (route) => {
     const { method } = route.request();
     const url = new URL(route.request().url());
+    if (!/^\/api\/recordings(?:\/[^/]+)?$/.test(url.pathname)) return route.fallback();
     if (method === 'GET' && url.pathname === '/api/recordings') {
       return route.fulfill({
         status: 200,
