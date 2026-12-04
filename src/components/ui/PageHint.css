@@ -30,3 +30,10 @@ body:has(.shell-dock) .muni-bottom-guide.muni-guide-inline{bottom:auto}
 .muni-guide-inline .muni-guide-card{position:absolute;bottom:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 32px));}
 .muni-guide-inline .muni-guide-trigger-row{pointer-events:auto}
 .muni-guide-inline .muni-guide-settings:hover{pointer-events:auto}
+
+/* Opacity alone leaves an invisible enabled button in the accessibility tree.
+   Keep the action hidden until hover/focus exposes it, and available on touch. */
+.muni-guide-settings{visibility:hidden}
+.muni-bottom-guide:hover .muni-guide-settings,
+.muni-bottom-guide:focus-within .muni-guide-settings{visibility:visible}
+@media(hover:none){.muni-guide-settings{visibility:visible}}
