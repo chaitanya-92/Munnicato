@@ -17,6 +17,6 @@ test('playground opens all games, filters and completes a quiz; leaderboard rema
  await page.getByRole('button',{name:/Sentence Refinement/}).click();
  for(let i=0;i<5;i++){await page.getByRole('button',{name:'A. Correct',exact:true}).click();await page.getByRole('button',{name:i===4?'Finish & review':'Next',exact:true}).click();}
  await expect(page.getByText('Session complete',{exact:true})).toBeVisible();
- await page.getByRole('button',{name:'Leaderboards',exact:true}).click();await expect(page.getByText('Learner',{exact:true})).toBeVisible();
+ await page.locator('.pg-page').getByRole('button',{name:'Leaderboards',exact:true}).click();await expect(page.getByText('Learner',{exact:true})).toBeVisible();
  await expect(page.getByRole('checkbox',{name:/Show my results/})).not.toBeChecked();
 });
