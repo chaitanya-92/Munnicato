@@ -22,5 +22,5 @@ test('feedback uses shared dropdowns and saves a report',async({page})=>{
  await page.getByRole('button',{name:'Submit feedback'}).click();
  await expect(page.getByText('Thank you! Your feedback has been received.')).toBeVisible();
  await expect(page.getByText('Camera issue',{exact:true})).toBeVisible();
- await expect(page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
+ expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
 });
