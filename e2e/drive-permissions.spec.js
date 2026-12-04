@@ -46,7 +46,8 @@ test('Explicit Drive readiness check explains owner-only API activation', async 
     },
   });
   await page.goto('/#studio');
-  await page.goto('/#settings');
+  await expect(page.getByRole('heading',{name:'Video Recorder',exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Settings',exact:true}).first().click();
   await page.getByRole('button',{name:'Account and integrations',exact:true}).click();
   await page.getByRole('button',{name:'Check Drive access'}).click();
   const note = page.getByRole('alert', { name: 'Google Drive upload problem' });
