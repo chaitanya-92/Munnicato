@@ -104,7 +104,11 @@ for (const viewport of [
       const preview = page.locator('#studio .studio-preview');
       await expect(preview).toBeVisible();
       const devices = page.getByRole('button', { name: 'Devices' });
+      // Establish the initial geometry only after web fonts settle. The
+      // interaction must preserve that geometry, including exact scrollTop.
+      await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
       await devices.scrollIntoViewIfNeeded();
+      await devices.click({trial:true});
       const original = await preview.boundingBox();
       const dockBefore = await dock.boundingBox();
       const scrollBefore=await page.locator('#home').evaluate(el=>el.scrollTop);
