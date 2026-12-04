@@ -100,7 +100,7 @@ export default function StudioFloatingControlPanel({
       if (event.defaultPrevented) return;
       event.preventDefault();
       onCloseRef.current();
-      window.requestAnimationFrame(() => target.current?.focus());
+      window.requestAnimationFrame(() => target.current?.focus({preventScroll:true}));
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -112,7 +112,7 @@ export default function StudioFloatingControlPanel({
 
   useEffect(() => {
     if (!kind) return undefined;
-    const frame = requestAnimationFrame(() => closeRef.current?.focus());
+    const frame = requestAnimationFrame(() => closeRef.current?.focus({preventScroll:true}));
     return () => cancelAnimationFrame(frame);
   }, [kind]);
 
