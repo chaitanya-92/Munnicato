@@ -226,7 +226,7 @@ export default function App() {
     return()=>{alive=false;window.clearInterval(interval);document.removeEventListener('visibilitychange',heartbeat);};
   },[status?.connected,status?.user?.id]);
   useEffect(() => {
-    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing)
+    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing && !(view==='settings'&&(unsavedLearningSettings||learningSettingsSaving)))
       return;
     const preventAccidentalClose = (event) => {
       event.preventDefault();
@@ -234,7 +234,7 @@ export default function App() {
     };
     window.addEventListener('beforeunload', preventAccidentalClose);
     return () => window.removeEventListener('beforeunload', preventAccidentalClose);
-  }, [phase, voiceBusy, saving, editing]);
+  }, [phase, voiceBusy, saving, editing,view,unsavedLearningSettings,learningSettingsSaving]);
   // Route changes reset content only, including sibling learning modules.
   // The sidebar retains its own scroll position and existing selection animation.
   useLayoutEffect(()=>{
