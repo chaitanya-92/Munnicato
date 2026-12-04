@@ -36,7 +36,7 @@ for(const width of [390,1440]){
     await readable(page.locator('.ml-parallax-heading span').first());
     const featureCards=page.locator('.ml-native-card');
     await expect(featureCards).toHaveCount(17);
-    await readable(featureCards.first().locator('strong'));
+    await readable(featureCards.first().locator(':scope > strong'));
     await readable(featureCards.first().locator('.ml-native-description'));
     await readable(page.locator('.muni-wave-head strong'));
     await readable(page.locator('.muni-demo-label').first());
