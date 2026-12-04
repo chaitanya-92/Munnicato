@@ -25,6 +25,8 @@ jobs:
       - run: pnpm build:pilot
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
+      - name: Isolated Games production preview
+        run: pnpm exec playwright test --config playwright.games.config.js --workers=2
       - name: Browser regression suite
         run: pnpm test:e2e --reporter=line,json,html
         env:
