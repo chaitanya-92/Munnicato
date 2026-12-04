@@ -93,7 +93,7 @@ test('audio and video libraries have independent pages without duplicate list re
   await expect(review.getByRole('heading',{name:'Recover missing transcript'})).toBeVisible();
   await expect(review.getByRole('checkbox',{name:/I agree to AI processing/})).not.toBeChecked();
   await expect(review.getByRole('button',{name:'Generate transcript & feedback'})).toBeDisabled();
-  await review.getByRole('button', { name: 'Close recording details' }).click();
+  await review.getByRole('button', { name: 'Close recording details', exact: true }).click();
   await expect(page.locator('audio')).toHaveCount(1);
   await page.getByRole('tab', { name: 'Video recordings' }).click();
   await expect(page).toHaveURL(/#recordings$/);
