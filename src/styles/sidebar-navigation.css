@@ -419,3 +419,9 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
  .workspace-shell[data-theme] .sidebar-mobile-layer.drawer{position:fixed;z-index:1000!important;inset:0}
  .workspace-shell[data-theme] .sidebar-mobile-layer .drawer-toggle:checked~.drawer-side{z-index:1001!important;pointer-events:auto}
 }
+
+/* Symmetric scrollbar reservation keeps the capture column centered on
+   platforms with classic scrollbars as well as macOS overlay scrollbars. */
+@media (min-width:768px){
+ .workspace-shell[data-theme]:has(#studio) #home{scrollbar-gutter:stable both-edges}
+}
