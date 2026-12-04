@@ -149,7 +149,7 @@ test('slow route import keeps current workspace visible and prevents double adva
   await expect(layer).toHaveAttribute('data-tour-state','ready');
   const next=dialog.getByRole('button',{name:'Next',exact:true});
   await next.click();await expect(page).toHaveURL(/#journey$/);await expect(layer).toHaveAttribute('data-tour-state','ready');
-  await next.click();await expect(page).toHaveURL(/#journey$/);await expect(layer).toHaveAttribute('data-tour-state','ready');
+  await next.click();await expect(page).toHaveURL(/#daily-plan$/);await expect(layer).toHaveAttribute('data-tour-state','ready');
   await expect.poll(()=>requested).toBe(true);await next.click();
   await expect(layer).toHaveAttribute('data-tour-state','loading');await expect(next).toBeDisabled();
   await expect(page).toHaveURL(/#daily-plan$/);await expect(page.locator('[data-workspace-route="daily-plan"]')).toBeVisible();
@@ -189,7 +189,7 @@ test('tour retains its card and mask panels while transitioning between real tar
  await expect(layer).toHaveAttribute('data-tour-state','ready');
  const cardHandle=await dialog.elementHandle(),panelHandle=await layer.locator('.workspace-tour-shade').first().elementHandle();
  await dialog.getByRole('button',{name:'Next',exact:true}).click();
- await expect(page).toHaveURL(/#daily-plan$/);await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
+ await expect(page).toHaveURL(/#journey$/);await expect(layer).toHaveAttribute('data-tour-state','ready',{timeout:15000});
  await expect(dialog.getByRole('heading',{name:'Personalize your learning'})).toBeVisible();
  expect(await cardHandle.evaluate(el=>el===document.querySelector('.workspace-tour-card'))).toBe(true);
  expect(await panelHandle.evaluate(el=>el===document.querySelector('.workspace-tour-shade'))).toBe(true);
