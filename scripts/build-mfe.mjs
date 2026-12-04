@@ -9,5 +9,5 @@ if(domain==='games'){
  run(['exec','vite','build','--config','apps/games/vite.config.mjs']);
 }else{
  run(['run','vocabulary:compile']);run(['run','catalog:compile']);
- run(['exec','vite','build','--base','/','--outDir',resolve(root,'apps','core-web','dist'),'--emptyOutDir']);
+ run(['exec','vite','build','--config','apps/core-web/vite.config.mjs']);
 }
