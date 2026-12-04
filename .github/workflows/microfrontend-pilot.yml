@@ -20,7 +20,7 @@ jobs:
           node-version: '22'
       - run: corepack enable
       - run: corepack prepare pnpm@10.11.0 --activate
-      - run: pnpm install --no-frozen-lockfile
+      - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck:pilot
       - run: pnpm build:pilot
       - run: pnpm test
@@ -28,7 +28,7 @@ jobs:
       - name: Browser regression suite
         run: pnpm test:e2e --reporter=line,json,html
         env:
-          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-results.json
+          PLAYWRIGHT_JSON_OUTPUT_FILE: playwright-results.json
           PLAYWRIGHT_HTML_OPEN: never
       - name: Preserve browser diagnostics
         if: always()
