@@ -11,6 +11,15 @@ import './styles/performance.css';
 import './styles/product-loader.css';
 import './styles/landing-shell.css';
 
+// Pilot deep links are translated to the existing guarded workspace router.
+// Cross-application navigation stays disabled until the preview gate passes.
+if (import.meta.env.VITE_MFE_DOMAIN === 'games') {
+  const allowed = new Set(['playground','playground-conversation','playground-speaking','playground-words','playground-reasoning','playground-listening','playground-social','leaderboards','activity-insights']);
+  const segment = window.location.pathname.split('/').filter(Boolean)[1] || 'playground';
+  if (!window.location.hash && allowed.has(segment)) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + '#' + segment);
+  }
+}
 const container = document.getElementById('root');
 
 if (!container) {
