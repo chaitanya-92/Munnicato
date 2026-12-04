@@ -18,12 +18,13 @@ test('legacy dark preferences migrate to light on landing, settings and studio',
 test('vocabulary controls use thin borders with shared selected state',async({page})=>{
  await page.route('**/api/status',route=>route.fulfill({json:{connected:false,oauthConfigured:true,user:null}}));
  await page.goto('/#vocabulary');
- const group=page.getByRole('group',{name:'Pronunciation delivery'});
+ const group=page.getByRole('group',{name:'Vocabulary view'});
  await expect(group).toBeVisible();
- const clear=group.getByRole('button',{name:'Clear',exact:true});
+ const clear=group.getByRole('button',{name:/Full library/});
  await clear.click();
  await expect(clear).toHaveAttribute('aria-pressed','true');
  await expect(clear).toHaveCSS('border-top-width','1px');
  await expect(group.locator('.motion-pill-active')).toHaveCount(1);
- await expect(page.getByRole('button',{name:'Explore word',exact:true}).first()).toHaveCSS('border-top-width','1px');
+ await expect(page.getByRole('searchbox',{name:'Search vocabulary'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Recall meaning',exact:true})).toHaveCSS('border-top-width','1px');
 });
