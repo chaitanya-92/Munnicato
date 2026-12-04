@@ -47,6 +47,10 @@ test('saved recordings show playback error and retry instead of silently staying
   page,
 }) => {
   await mockLibrary(page);
+  // A terminal HTTP error tests the browser error event deterministically; a
+  // 503 may be retried internally by Chromium before dispatching that event.
+  let mediaRequests=0;
+  await page.route('**/api/recordings/'+record.id+'/media',route=>{mediaRequests++;return route.fulfill({status:404,contentType:'application/json',json:{error:'Recording not found'}});});
   await page.goto('/#recordings');
   await page.getByRole('button', { name: 'View recording Free practice' }).click();
   const details = page.getByRole('dialog', { name: 'Recording details' });
@@ -54,7 +58,12 @@ test('saved recordings show playback error and retry instead of silently staying
   await details.getByRole('tab',{name:'Original',exact:true}).click();
   await expect(details.locator('.recording-preview-error')).toBeVisible({timeout:10000});
   await expect(details.locator('.recording-preview-error')).toContainText(/could not be opened|could not be decoded|recording stream was unavailable|preview unavailable/i);
-  await expect(details.getByRole('button', { name: 'Retry' })).toBeVisible();
+  const retry=details.getByRole('button',{name:'Retry',exact:true});
+  await expect(retry).toBeVisible();
+  const previousRequests=mediaRequests;
+  await retry.click();
+  await expect.poll(()=>mediaRequests).toBeGreaterThan(previousRequests);
+  await expect(details.locator('.recording-preview-error')).toBeVisible({timeout:10000});
   await expect(
     details
       .locator('.recording-details-header')
