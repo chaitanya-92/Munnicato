@@ -3,14 +3,14 @@ import SelectionDictionary from './components/workspace/SelectionDictionary.jsx'
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
 import './styles/studio-interactions.css';
-import {StudioMotionProvider} from './components/motion/StudioMotionPolicy.jsx';
-import {studioMotionPolicy} from './components/motion/studioMotionPolicy.js';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { workspaceFamily } from './components/workspace/WorkspaceLayout.jsx';
 import { WorkspaceEntrance } from './components/motion/PremiumMotion.jsx';
 import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
 import WorkspaceRoutes from './components/workspace/WorkspaceRoutes.jsx';
+import WorkspaceShell from './components/workspace/WorkspaceShell.jsx';
+import {prefetchWorkspaceRoute} from './config/workspaceRoutes.js';
 import WorkspaceRouteBoundary from './components/workspace/WorkspaceRouteBoundary.jsx';
 import WorkspaceDialogs from './components/workspace/WorkspaceDialogs.jsx';
 import useBrowserPreferences from './hooks/useBrowserPreferences.js';
@@ -21,11 +21,9 @@ import useVideoStudio from './hooks/useVideoStudio.js';
 import useToastTimeout from './hooks/useToastTimeout.js';
 import { AUTH_ERRORS } from './config/authErrors.js';
 import { request } from './lib/api.js';
-import Header from './components/Header.jsx';
 import { QuickGuideContext } from './components/ui/PageHint.jsx';
 import { MobileProductOverview } from './components/MobileProductOverview.jsx';
 const WorkspaceSpotlightTour = React.lazy(() => import('./components/WorkspaceSpotlightTour.jsx'));
-import Sidebar from './components/Sidebar.jsx';
 import PrivateAccessGate from './components/PrivateAccessGate.jsx';
 import SessionStartup from './components/workspace/SessionStartup.jsx';
 import {sessionView} from './config/sessionView.js';
@@ -42,7 +40,6 @@ import { useUiSelector, useUiSetter } from './store/uiStore.js';
 // Learning routes are loaded only on first visit; the recording studio remains
 // in the startup bundle to keep camera and microphone launch instantaneous.
 const AdminView = React.lazy(()=>import('./views/AdminView.jsx'));
-const DockNavigation = React.lazy(() => import('./components/reactbits/DockNavigation.jsx'));
 
 export default function App() {
   const view = useUiSelector((state) => state.view);
@@ -391,48 +388,83 @@ export default function App() {
   if(accessView==='signin')return <PrivateAccessGate error={error} status={status} destination={view} retry={load}/>;
   if(view==='admin') return <div data-theme={theme}><React.Suspense fallback={<ProductLoader label="Preparing administration"/>}>{status?.admin===true?<><AdminView onExit={()=>navigate('studio')} onLogout={logout}/><AppToast error={error} message={message} onDismiss={dismissToast}/></>:<main className="p-6 max-w-lg mx-auto"><h1 className="text-xl font-semibold">Administrator access required</h1><p className="my-3">This area is available only to authorized administrators.</p><button className="btn btn-primary" onClick={()=>navigate('studio')}>Back to workspace</button><a className="btn btn-ghost" href="/auth/google?next=admin">Sign in with another account</a></main>}</React.Suspense></div>;
   return (
-    <StudioMotionProvider intensity={motionIntensity}>
-    <div
-      data-theme={theme}
-      data-studio-motion={motionIntensity===0?'off':'on'}
-      style={studioMotionPolicy(motionIntensity).css}
-      className={
-        'workspace-shell min-h-screen' +
-        (navigationMode === 'dock' ? ' shell-dock' : sidebarCollapsed ? ' shell-collapsed' : '')
-      }
-      data-tooltips={tooltipEnabled ? 'on' : 'off'}
+    <WorkspaceShell {...{theme,motionIntensity,navigationMode,sidebarCollapsed,tooltipEnabled,view,navigate,status,logout,mobileNavOpen,setMobileNavOpen,setSidebarCollapsed}}
+      onOpenSettingsCategory={category=>{if(navigate('settings')!==false)setSettingsShortcut({category});}}
+      onOpenTour={openTour}
+      tourDisabled={practiceBlocked||phase==='ready'}
+      prefetchRoute={prefetchWorkspaceRoute}
+      overlays={<>
+      <React.Suspense fallback={null}>
+        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
+      </React.Suspense>
+      <TooltipHelpNudge
+        enabled={tooltipEnabled && !tourOpen && !practiceBlocked}
+        onOpenSettings={() => {
+          const result = navigate('settings');
+          if (result !== false) setFocusTooltipSettings(true);
+        }}
+      />
+      <LearningNudgeOverlay
+        settings={{ ...learningSettings, enabled: learningSettings.enabled && !nudgeSuppressed }}
+        paused={
+          !status?.connected ||
+          parentView(view) === 'pronunciation' ||
+          learningSettingsLoading ||
+          Boolean(
+            tourOpen || practiceChoice ||
+            selected ||
+            pendingDelete ||
+            editingRecord ||
+            editing ||
+            mobileNavOpen,
+          ) ||
+          (learningSettings.pauseDuringRecording &&
+            (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
+        }
+        previewVersion={previewNudgeVersion}
+        previewSettings={learningPreviewSettings}
+        onDisable={() => {
+          setNudgeSuppressed(true);
+          setLearningDraft((current) => ({ ...current, enabled: false }));
+          setMessage(
+            'Learning pop-ups paused. Save your preference in Settings to turn them off permanently.',
+          );
+          navigate('settings');
+        }}
+        onOpenSettings={() => navigate('settings')}
+        onOpenLearning={(target) => navigate(target)}
+      />
+      <AppToast error={error} message={message} onDismiss={dismissToast} />
+      {tooltipEnabled && <TooltipLayer />}
+      <SelectionDictionary route={view} enabled={Boolean(status?.connected)&&!tourOpen&&!practiceBlocked&&!['growth-journal','settings','feedback','recordings','audio-recordings','admin','insights'].includes(parentView(view))}/>
+      <WorkspaceDialogs
+        {...{
+          practiceChoice,
+          setPracticeChoice,
+          choosePracticeMedia,
+          editing,
+          videoBlob,
+          seconds,
+          setEditing,
+          applyVideoEdit,
+          selected,
+          setSelected,
+          upsertRecording,
+          confirmDelete,
+          editSavedRecording,
+          editingRecord,
+          setEditingRecord,
+          saveRecordingDetails,
+          pendingDelete,
+          setPendingDelete,
+          setDeleteError,
+          remove,
+          deleting,
+          deleteError,
+        }}
+      />
+      </>}
     >
-      <Header
-        onOpenSettingsCategory={(category) => { if (navigate('settings') !== false) setSettingsShortcut({category}); }}
-        status={status}
-        onOpenTour={openTour}
-        tourDisabled={practiceBlocked || phase==='ready'}
-        logout={logout}
-        navigate={navigate}
-        openSidebar={() => setMobileNavOpen(true)}
-        collapsed={sidebarCollapsed}
-        toggleCollapsed={() => setSidebarCollapsed((previous) => !previous)}
-        navigationMode={navigationMode}
-        view={view}
-      />
-      <Sidebar
-        view={view}
-        navigate={navigate}
-        collapsed={sidebarCollapsed}
-        mobileOpen={mobileNavOpen}
-        setMobileOpen={setMobileNavOpen}
-      />
-      {navigationMode === 'dock' && (
-        <React.Suspense fallback={null}>
-          <DockNavigation
-            view={view}
-            navigate={navigate}
-            intensity={motionIntensity}
-            showLabels={tooltipEnabled}
-          />
-        </React.Suspense>
-      )}
-      <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
         {tourInProgress && !tourOpen && !practiceBlocked && <div className="workspace-tour-resume"><span>Continue exploring Munnicato</span><button type="button" className="btn btn-outline btn-sm" onClick={openTour}>Resume guide</button><button type="button" className="btn btn-ghost btn-sm" onClick={finishTour}>End guide</button></div>}
         {['studio','daily-plan'].includes(view) && !overviewDismissed && !tourInProgress && !practiceBlocked && phase==='idle' && <MobileProductOverview onTour={openTour} onDismiss={dismissOverview}/>}
         {libraryError && ['recordings', 'audio-recordings'].includes(view) && (
@@ -561,77 +593,7 @@ export default function App() {
           </WorkspaceEntrance>
         </React.Suspense>
         </WorkspaceRouteBoundary>
-      </main>
-      <React.Suspense fallback={null}>
-        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
-      </React.Suspense>
-      <TooltipHelpNudge
-        enabled={tooltipEnabled && !tourOpen && !practiceBlocked}
-        onOpenSettings={() => {
-          const result = navigate('settings');
-          if (result !== false) setFocusTooltipSettings(true);
-        }}
-      />
-      <LearningNudgeOverlay
-        settings={{ ...learningSettings, enabled: learningSettings.enabled && !nudgeSuppressed }}
-        paused={
-          !status?.connected ||
-          parentView(view) === 'pronunciation' ||
-          learningSettingsLoading ||
-          Boolean(
-            tourOpen || practiceChoice ||
-            selected ||
-            pendingDelete ||
-            editingRecord ||
-            editing ||
-            mobileNavOpen,
-          ) ||
-          (learningSettings.pauseDuringRecording &&
-            (voiceBusy || saving || ['recording', 'processing', 'review'].includes(phase)))
-        }
-        previewVersion={previewNudgeVersion}
-        previewSettings={learningPreviewSettings}
-        onDisable={() => {
-          setNudgeSuppressed(true);
-          setLearningDraft((current) => ({ ...current, enabled: false }));
-          setMessage(
-            'Learning pop-ups paused. Save your preference in Settings to turn them off permanently.',
-          );
-          navigate('settings');
-        }}
-        onOpenSettings={() => navigate('settings')}
-        onOpenLearning={(target) => navigate(target)}
-      />
-      <AppToast error={error} message={message} onDismiss={dismissToast} />
-      {tooltipEnabled && <TooltipLayer />}
-      <SelectionDictionary route={view} enabled={Boolean(status?.connected)&&!tourOpen&&!practiceBlocked&&!['growth-journal','settings','feedback','recordings','audio-recordings','admin','insights'].includes(parentView(view))}/>
-      <WorkspaceDialogs
-        {...{
-          practiceChoice,
-          setPracticeChoice,
-          choosePracticeMedia,
-          editing,
-          videoBlob,
-          seconds,
-          setEditing,
-          applyVideoEdit,
-          selected,
-          setSelected,
-          upsertRecording,
-          confirmDelete,
-          editSavedRecording,
-          editingRecord,
-          setEditingRecord,
-          saveRecordingDetails,
-          pendingDelete,
-          setPendingDelete,
-          setDeleteError,
-          remove,
-          deleting,
-          deleteError,
-        }}
-      />
-    </div>
-    </StudioMotionProvider>
+
+    </WorkspaceShell>
   );
 }
