@@ -103,27 +103,21 @@ async function mockAccount(page) {
   return { getProgress: () => questionProgress };
 }
 
-test('Atlas Discovery contains wheel movement and hides the ornamental arc', async ({ page }) => {
+test('Retired Atlas redirects to the recorder with contained topic controls', async ({ page }) => {
   await mockAccount(page);
   await page.setViewportSize({ width: 1525, height: 770 });
   await page.goto('/#topics');
-  const arc = page.locator('.atlas-arc');
-  await expect(arc).toBeVisible();
-  await expect(page.locator('.atlas-arc-track')).toBeHidden();
-  await arc.locator('.atlas-arc-surface').focus();
-  const before = await page.evaluate(() => document.scrollingElement.scrollTop);
-  await arc.hover();
-  await page.mouse.wheel(0, 420);
-  await expect
-    .poll(async () => page.evaluate(() => document.scrollingElement.scrollTop))
-    .toBe(before);
-  const viewport = await page.evaluate(() => ({
-    height: document.documentElement.scrollHeight,
-    view: innerHeight,
-    index: getComputedStyle(document.querySelector('.atlas-index-scroll')).overflowY,
-  }));
-  expect(viewport.height).toBeLessThanOrEqual(viewport.view + 20);
-  expect(viewport.index).toBe('auto');
+  await expect(page).toHaveURL(/#studio$/);
+  const topic = page.getByRole('region',{name:'Speaking topic'});
+  await expect(topic).toBeVisible();
+  await expect(page.locator('.atlas-arc')).toHaveCount(0);
+  await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();
+  const first=await topic.locator('p').innerText();
+  await topic.getByRole('button',{name:'New topic',exact:true}).click();
+  await expect(topic.locator('p')).not.toHaveText(first);
+  await topic.getByRole('button',{name:'Clear speaking topic'}).click();
+  await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeEnabled();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 
 test('Question Academy browse, select, answer, submit, review and revisit remain real', async ({
