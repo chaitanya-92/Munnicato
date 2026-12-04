@@ -644,3 +644,10 @@
     transition: none;
   }
 }
+
+/* Keep mobile Studio scroll geometry independent from its portaled sheet.
+   The stable gutter remains reserved; the sheet keeps its own scrolling. */
+@media(max-width:699px){
+ .workspace-shell[data-theme]:has(#studio) #home{overflow-anchor:none}
+ body:has(.studio-floating-root.is-mobile) .workspace-shell[data-theme]:has(#studio) #home{overflow-y:hidden!important;scrollbar-gutter:stable;overscroll-behavior:contain}
+}
