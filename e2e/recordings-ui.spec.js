@@ -43,14 +43,14 @@ async function mockLibrary(page) {
   );
 }
 
-test('saved recordings show playback error and retry instead of silently staying at zero', async ({
+test('corrupt saved recordings show playback error and retry instead of silently staying at zero', async ({
   page,
 }) => {
   await mockLibrary(page);
-  // A terminal HTTP error tests the browser error event deterministically; a
-  // 503 may be retried internally by Chromium before dispatching that event.
+  // A corrupt media response exercises the terminal browser decoder error.
+  // HTTP outages are tested separately, since Chromium may keep retrying them.
   let mediaRequests=0;
-  await page.route('**/api/recordings/'+record.id+'/media',route=>{mediaRequests++;return route.fulfill({status:404,contentType:'application/json',json:{error:'Recording not found'}});});
+  await page.route('**/api/recordings/'+record.id+'/media',route=>{mediaRequests++;return route.fulfill({status:200,contentType:'video/webm',body:Buffer.from('not a valid WebM recording')});});
   await page.goto('/#recordings');
   await page.getByRole('button', { name: 'View recording Free practice' }).click();
   const details = page.getByRole('dialog', { name: 'Recording details' });
