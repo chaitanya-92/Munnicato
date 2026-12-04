@@ -10,6 +10,7 @@ import { WorkspaceEntrance } from './components/motion/PremiumMotion.jsx';
 import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
 import WorkspaceRoutes from './components/workspace/WorkspaceRoutes.jsx';
+import AdministrationRoute from './components/workspace/domains/AdministrationRoute.jsx';
 import WorkspaceShell from './components/workspace/WorkspaceShell.jsx';
 import {prefetchWorkspaceRoute,loadWorkspaceRoute} from './config/workspaceRoutes.js';
 import WorkspaceRouteBoundary from './components/workspace/WorkspaceRouteBoundary.jsx';
@@ -45,7 +46,7 @@ import { useUiSelector, useUiSetter } from './store/uiStore.js';
 // React Bits visuals are code-split: users do not download them in regular sidebar mode.
 // Learning routes are loaded only on first visit; the recording studio remains
 // in the startup bundle to keep camera and microphone launch instantaneous.
-const AdminView = React.lazy(()=>import('./views/AdminView.jsx'));
+
 
 export default function App() {
   const view = useUiSelector((state) => state.view);
@@ -385,7 +386,7 @@ export default function App() {
   if(accessView==='landing')return <PublicLanding status={status} navigate={navigate}/>;
   if(accessView==='checking'||accessView==='unavailable')return <SessionStartup theme={theme} error={accessView==='unavailable'?sessionError:''} retry={load}/>;
   if(accessView==='signin')return <PrivateAccessGate error={error} status={status} destination={view} retry={load}/>;
-  if(view==='admin') return <div data-theme={theme}><React.Suspense fallback={<ProductLoader label="Preparing administration"/>}>{status?.admin===true?<><AdminView onExit={()=>navigate('studio')} onLogout={logout}/><AppToast error={error} message={message} onDismiss={dismissToast}/></>:<main className="p-6 max-w-lg mx-auto"><h1 className="text-xl font-semibold">Administrator access required</h1><p className="my-3">This area is available only to authorized administrators.</p><button className="btn btn-primary" onClick={()=>navigate('studio')}>Back to workspace</button><a className="btn btn-ghost" href="/auth/google?next=admin">Sign in with another account</a></main>}</React.Suspense></div>;
+  if(view==='admin')return <AdministrationRoute {...{status,theme,navigate,logout,error,message,dismissToast}}/>;
   return (
     <WorkspaceShell {...{theme,motionIntensity,navigationMode,sidebarCollapsed,tooltipEnabled,view,navigate,status,logout,mobileNavOpen,setMobileNavOpen,setSidebarCollapsed}}
       onOpenSettingsCategory={category=>{if(navigate('settings')!==false)setSettingsShortcut({category});}}

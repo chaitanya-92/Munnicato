@@ -1,7 +1,7 @@
 name: Microfrontend pilot
 on:
   push:
-    branches: [refactor/modular-typescript-foundation]
+    branches: [refactor/modular-typescript-foundation, refactor/domain-extraction-preparation]
   workflow_dispatch:
 concurrency:
   group: microfrontend-pilot-${{ github.ref }}
@@ -24,6 +24,8 @@ jobs:
       - run: pnpm typecheck:pilot
       - run: pnpm build:pilot
       - run: pnpm test
+      - name: Typed domain contracts
+        run: node --experimental-strip-types --test tests/domain-contracts.test.mjs
       - run: pnpm exec playwright install --with-deps chromium
       - name: Isolated Games production preview
         run: pnpm exec playwright test --config playwright.games.config.js --workers=2
