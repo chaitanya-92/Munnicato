@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gameRouteFromPath,routeOwner,pilotPath} from '../packages/contracts/src/index.ts';
-test('game deep links resolve only owned routes',()=>{
+const {gameRouteFromPath,routeOwner,pilotPath} = Number(process.versions.node.split('.')[0]) >= 22 ? await import('../packages/contracts/src/index.ts') : {};
+test('game deep links resolve only owned routes',{skip:Number(process.versions.node.split('.')[0])<22},()=>{
  assert.equal(gameRouteFromPath('/games'),'playground');
  assert.equal(gameRouteFromPath('/games/leaderboards'),'leaderboards');
  assert.equal(gameRouteFromPath('/games/admin'),undefined);
