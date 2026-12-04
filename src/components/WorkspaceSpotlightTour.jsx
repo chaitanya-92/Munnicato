@@ -2,7 +2,6 @@ import React,{useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {motion,useReducedMotion} from 'motion/react';
 import {ArrowLeft,ArrowRight} from 'lucide-react';
-import {loadWorkspaceRoute} from '../config/workspaceRoutes.js';
 import {WORKSPACE_TOUR,placeTourCard,clipTourRect,tourPointer,spotlightPanels,retainTourGeometry} from '../config/workspaceTour.js';
 import '../styles/workspace-tour.css';
 
@@ -49,17 +48,17 @@ function revealAnchor(anchor){
  // scrollIntoView is permitted here because document scrolling is not locked.
  anchor.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
 }
-async function prepareRoute(route){
+async function prepareRoute(route,loadRoute){
  if(!route)return;
  let timer;
  try{
   await Promise.race([
-   Promise.all([loadWorkspaceRoute(route),route==='speech-training'?import('../features/pronunciation/SpeechTraining.jsx'):Promise.resolve()]),
+   Promise.resolve(loadRoute?.(route)),
    new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('Page load timed out')),WAIT_LIMIT);})
   ]);
  }finally{clearTimeout(timer);}
 }
-export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate,onRetryRoute}){
+export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,onClose,onFinish,onNavigate,onRetryRoute,loadRoute}){
  const reduce=useReducedMotion();
  const [step,setStep]=useState(()=>Math.min(WORKSPACE_TOUR.length-1,Math.max(0,initialStep)));
  const [geometry,setGeometry]=useState({...viewport(),rect:null,key:null,lastRect:null});
@@ -153,14 +152,14 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
   return()=>{active=false;clearTimeout(timer);cancelAnimationFrame(frame);observer?.disconnect();window.removeEventListener('resize',onViewportChange);window.removeEventListener('scroll',onViewportChange,true);window.visualViewport?.removeEventListener('resize',onViewportChange);};
  },[step,view,retry,item,geometryKey]);
  // Preload the next page while the current explanation is being read.
- useEffect(()=>{const next=WORKSPACE_TOUR[step+1]?.route;if(next&&next!==view)void prepareRoute(next).catch(()=>{});},[step,view]);
+ useEffect(()=>{const next=WORKSPACE_TOUR[step+1]?.route;if(next&&next!==view)void prepareRoute(next,loadRoute).catch(()=>{});},[step,view]);
  async function move(next){
   const target=WORKSPACE_TOUR[next];if(!target||lock.current)return;
   lock.current=true;setPending(next);setError('');
   try{
-   await prepareRoute(target.route);
+   await prepareRoute(target.route,loadRoute);
    if(!alive.current)return;
-   if(target.route&&target.route!==viewRef.current&&navigateRef.current(target.route)===false)throw new Error('Save or discard your pending changes before continuing.');
+   if(target.route&&target.route!==viewRef.current&&navigateRef.current(target.route,next)===false)throw new Error('Save or discard your pending changes before continuing.');
    if(next===step&&document.querySelector('#home [data-workspace-route-error]'))onRetryRoute?.();
    setPhase('locating');setStep(next);onStepChange?.(next);setRetry(n=>n+1);
   }catch(cause){if(alive.current)setError(cause.message?.startsWith('Save or discard')?cause.message:'The next page could not be loaded. Your current page is unchanged. Please try again.');}
