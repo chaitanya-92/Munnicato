@@ -11,7 +11,7 @@ test('mobile visitor can explore every walkthrough step and enter the workspace'
   for(let i=0;i<titles.length;i++){
     await expect(tour.getByRole('heading',{name:titles[i],exact:true})).toBeVisible();
     await expect(tour.getByText('Step '+(i+1)+' of '+titles.length,{exact:false})).toBeVisible();
-    if(i<titles.length-1)await tour.getByRole('button',{name:'Next',exact:true}).click();
+    if(i<titles.length-1)await tour.locator('.practice-ai-footer').getByRole('button',{name:'Next',exact:true}).click();
   }
   await tour.getByRole('button',{name:'Finish tour'}).click();
   await expect(tour).toHaveCount(0);
