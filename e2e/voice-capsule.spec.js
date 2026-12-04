@@ -132,7 +132,7 @@ test('Voice Capsule only starts one microphone capture; real recording state con
   await mockAccount(page);
   await installFakeRecorder(page);
   await page.goto('/#voice');
-  await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
   await expect(page.getByText('Ready to record', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Start voice recording' })).toHaveCount(2);
   await expect(
@@ -182,7 +182,7 @@ for (const size of [
     await mockAccount(page);
     await page.setViewportSize(size);
     await page.goto('/#voice');
-    await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(overflow).toBeLessThanOrEqual(2);
     await expect(page.getByRole('button', { name: 'Start voice recording' }).last()).toBeVisible();
