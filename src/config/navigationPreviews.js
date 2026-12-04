@@ -339,3 +339,95 @@ Object.assign(NAVIGATION_PREVIEWS,{
  'vocal-delivery':{kind:'sound',kicker:'Vocal delivery',headline:'Pause · Emphasize',detail:'Comfortable vocal variety',example:'Match delivery to meaning',description:'Practice pauses, stress and expression.'}
 });
 export const hasNavigationPreview=id=>RICH_PREVIEWS.has(id)&&Boolean(NAVIGATION_PREVIEWS[id]);
+
+// Coverage metadata for newly introduced routes; utility hover policy is unchanged.
+Object.assign(NAVIGATION_PREVIEWS,{
+  "playground": {
+    "kind": "plan",
+    "kicker": "Performance Lab",
+    "headline": "Focused communication practice",
+    "detail": "Choose a skill",
+    "example": "Practise in short sessions",
+    "description": "Explore professional speaking, listening and reasoning exercises."
+  },
+  "playground-conversation": {
+    "kind": "chat",
+    "kicker": "Conversation practice",
+    "headline": "Could you clarify your concern?",
+    "detail": "Respond thoughtfully",
+    "example": "Ask a follow-up",
+    "description": "Practise natural dialogue and thoughtful responses."
+  },
+  "playground-speaking": {
+    "kind": "text",
+    "kicker": "Speaking practice",
+    "headline": "Brief your team in one minute",
+    "detail": "Organise your ideas",
+    "example": "Point · reason · example",
+    "description": "Practise concise spoken communication."
+  },
+  "playground-words": {
+    "kind": "word",
+    "kicker": "Verbal precision",
+    "headline": "Nuance",
+    "detail": "Choose the precise expression",
+    "example": "Explain your reasoning",
+    "description": "Practise accurate vocabulary in context."
+  },
+  "playground-reasoning": {
+    "kind": "grammar",
+    "kicker": "Reasoning practice",
+    "headline": "Identify the strongest argument",
+    "detail": "Review the evidence",
+    "example": "Explain the conclusion",
+    "description": "Build coherent sentences and evaluate arguments."
+  },
+  "playground-listening": {
+    "kind": "wave",
+    "kicker": "Active listening",
+    "headline": "Listen to a meeting update",
+    "detail": "Recall the key decision",
+    "example": "Review the details",
+    "description": "Practise attention and spoken comprehension."
+  },
+  "playground-social": {
+    "kind": "chat",
+    "kicker": "Social communication",
+    "headline": "Could we explore another option?",
+    "detail": "Consider both perspectives",
+    "example": "Respond with tact",
+    "description": "Practise negotiation and respectful boundaries."
+  },
+  "leaderboards": {
+    "kind": "chart",
+    "kicker": "Optional rankings",
+    "headline": "Weekly practice",
+    "detail": "Compare eligible results",
+    "example": "Participation is voluntary",
+    "description": "Review public rankings without exposing private recordings."
+  },
+  "activity-insights": {
+    "kind": "chart",
+    "kicker": "Personal activity",
+    "headline": "Active practice time",
+    "detail": "Review daily consistency",
+    "example": "Explore recent sessions",
+    "description": "Review your recorded learning activity."
+  },
+  "reading-academy": {
+    "kind": "text",
+    "kicker": "Reading comprehension",
+    "headline": "Identify the central idea",
+    "detail": "Distinguish evidence and inference",
+    "example": "Read and reflect",
+    "description": "Practise understanding challenging passages."
+  },
+  "grammar-lessons": {
+    "kind": "grammar",
+    "kicker": "Grammar academy",
+    "headline": "Subject and verb agreement",
+    "detail": "Learn the rule",
+    "example": "Apply it in context",
+    "description": "Explore grammar lessons and worked examples."
+  }
+});
