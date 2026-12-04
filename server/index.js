@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import {workspaceReturnPath} from '../src/config/pilotNavigation.js';
 import express from 'express';
 import session from 'express-session';
 import sessionFileStore from 'session-file-store';
@@ -47,8 +48,8 @@ const prod = process.env.NODE_ENV === 'production' || onVercel;
 const frontend = (
   process.env.FRONTEND_URL || (onVercel || prod ? base : 'http://localhost:5173')
 ).replace(/\/$/, '');
-const home = (code, destination) => frontend + '/?' +
-  new URLSearchParams({ auth_error: code }).toString() + '#' + safeDestination(destination);
+const gamesGateway=process.env.MFE_GAMES_ENABLED==='1';
+const home=(code,destination)=>frontend+workspaceReturnPath(safeDestination(destination),gamesGateway,code);
 if (prod && (new URL(base).protocol !== 'https:' || new URL(frontend).protocol !== 'https:'))
   throw Error('Production OAuth requires HTTPS BASE_URL and FRONTEND_URL');
 if (prod && (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32))
@@ -219,7 +220,7 @@ app.get('/auth/google/callback', async (req, res) => {
       req.session.tokens = tokens;
       req.session.user=user;
       req.session.authenticatedAt=authenticatedAt;
-      req.session.save((saveErr) => res.redirect(saveErr ? home('session_error', destination) : frontend + '/#' + workspaceDestination));
+      req.session.save((saveErr) => res.redirect(saveErr ? home('session_error', destination) : frontend + workspaceReturnPath(workspaceDestination,gamesGateway)));
     });
   } catch (error) {
     console.error('Google login failed:', error?.code || error?.name || 'unknown');
