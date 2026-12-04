@@ -21,6 +21,7 @@ const social=[
  ['Someone turns down an invitation.','No worries. Maybe another time.','You owe me an explanation.','Accept it for them.','Respect their choice.'],
  ['A classmate asks for help while you are busy.','I can help after my deadline.','I must cancel all my work.','You are wasting my time.','Offer a realistic boundary.']
 ];
+const emotionalContexts=[social[3],['A teammate becomes quiet after their proposal is rejected.','They may feel disappointed; invite their perspective.','They are definitely angry.','They do not care.','Avoid assuming an emotion from a single cue.'],['A client asks several questions after a pricing change.','They may need clarity; ask what concerns them.','They are trying to insult you.','They have accepted the price.','Clarify the concern before interpreting intent.'],['A colleague speaks unusually quickly before presenting.','They may be nervous or excited; offer support if appropriate.','They are certainly dishonest.','They are definitely bored.','Speech pace alone cannot establish emotion.'],['A friend gives a short reply after a long day.','They may be tired; check in without pressure.','They dislike you.','They must be hiding something.','Consider context and ask rather than assume.']];
 const paragraphs=[
  ['The bus service was unreliable.','Residents asked for a more frequent timetable.','The council tested extra buses on busy routes.','Waiting times fell during the trial.'],
  ['A library began offering digital resources.','Some readers struggled to use them.','Staff arranged short training sessions.','More visitors were able to access the resources.'],
@@ -29,13 +30,18 @@ const paragraphs=[
  ['A school introduced a new reading club.','Initially, few students attended.','Students suggested choosing books together.','Participation increased after the change.']
 ];
 const listening=[
+ ['At the planning meeting, Nisha will own the budget review by Thursday, while Omar will confirm vendor availability on Friday.','Who owns the budget review?','Nisha',['Omar','The vendor','The chair']],
+ ['The client approved the prototype, but asked us to postpone launch until the security review is complete.','What must happen before launch?','Security review',['Prototype approval','Budget increase','New design']],
+ ['At the networking event, Priya mentioned that she leads operations and is exploring sustainable packaging.','What is Priya exploring?','Sustainable packaging',['Recruitment','Financial reporting','Website design']],
+ ['Daniel will send the revised proposal on Wednesday; the decision meeting remains on Monday next week.','When is the decision meeting?','Monday next week',['Wednesday','Friday','Tuesday']],
+ ['The team agreed to keep the current deadline but reduce the initial scope to the essential features.','What changed?','Initial scope',['Deadline','Team size','Budget']],
  ['The train leaves at seven forty from platform three.','Which platform?','Three',['Two','Four','Five']],
  ['Maya moved the meeting from Tuesday to Thursday because her flight was delayed.','What day is the meeting now?','Thursday',['Tuesday','Monday','Friday']],
  ['Please bring two notebooks and a blue pen to the workshop.','What colour is the pen?','Blue',['Black','Red','Green']],
  ['The shop closes at six on weekdays but stays open until eight on Saturdays.','When does it close on Saturdays?','Eight',['Six','Seven','Five']],
  ['I ordered tea, but my friend asked for coffee and a sandwich.','What did the friend order to drink?','Coffee',['Tea','Water','Juice']]
 ];
-const topics=['What makes a friendship last?','Describe a decision you changed your mind about.','What makes a city pleasant to live in?','Should people learn a new skill every year?','What does it mean to listen well?','Explain a mistake that taught you something.','Would you prefer a predictable or adventurous life?','What makes a good teacher?'];
+const topics=['Brief a colleague on a delayed project: explain the issue, impact and next step.','Explain a difficult decision to someone who disagrees.','Introduce yourself to a new professional contact in one minute.','Summarise a recent lesson and how you would apply it at work.','Explain a complex idea to an audience unfamiliar with your field.','What makes a friendship last?','Describe a decision you changed your mind about.','What makes a city pleasant to live in?','Should people learn a new skill every year?','What does it mean to listen well?','Explain a mistake that taught you something.','Would you prefer a predictable or adventurous life?','What makes a good teacher?'];
 const scenes=[{title:'A rainy railway platform',scene:'rain'},{title:'A quiet hilltop at sunset',scene:'hill'},{title:'A bookshop on a busy street',scene:'books'}];
 const forbidden=[['Smartphone','phone','screen','call','mobile','internet'],['Music','song','sound','sing','listen','instrument'],['Airport','plane','flight','travel','ticket','pilot'],['Library','book','read','shelf','study','borrow'],['Coffee','drink','cup','cafe','hot','bean']];
 const groups=[
@@ -56,9 +62,9 @@ const chatStarters={
  'question-master':['I left my previous job to start a small business.','I decided to take a year off to travel.'],
  'awkward-silence':['We have been standing in the queue for a while. I guess it is quiet today.','Well, that is pretty much everything about my weekend.'],
  'role-reversal':['You are the customer and I am the shopkeeper. How can I help?','You are the interviewer today. Ask me about my experience.'],
- 'assertiveness':['Could you finish my assignment tonight? I know you have your own work.','Can you stay late again today?'],
+ 'assertiveness':['Could you take on this extra deliverable today even though your schedule is full?','Can you stay late again today?'],
  'debate-arena':['I think working from home is better for everyone. Do you disagree?','I believe examinations should be replaced with projects.'],
- 'negotiation':['I can sell this used bicycle for 5,000 rupees. What is your offer?','I need the work delivered tomorrow, but your deadline is Friday.'],
+ 'negotiation':['Our budget is fixed, but we need additional deliverables. What trade-offs can we explore?','I need the work delivered tomorrow, but your deadline is Friday.','We both need the same specialist next week. How can we agree on priorities?'],
  'first-impressions':['Hi! I am new to this group. Tell me a little about yourself.','Nice to meet you. What brings you here?'],
  'interview-roulette':['Tell me about a time you handled a difficult problem.','What is a skill you have learned recently?'],
  'difficult-conversations':['I felt ignored during our discussion yesterday. Can we talk about it?','I am disappointed that the agreed work is not finished yet.']
@@ -74,8 +80,8 @@ export function makeRound(id,seed){
  if(engine==='speech'){
   let prompt=pick(topics,r),reference='',avoid=[],scene=null;
   if(id==='story-builder')prompt='Tell a story using: '+shuffle(words,r).slice(0,5).map(w=>w.word).join(', ');
-  if(id==='sell-this')prompt='Convince someone to buy or use '+pick(['a notebook','a reusable bottle','a bicycle','a desk lamp','a library membership'],r)+'.';
-  if(id==='explain-five')prompt='Explain '+pick(['inflation','the internet','a rainbow','a budget','gravity'],r)+' to a five-year-old.';
+  if(id==='sell-this')prompt='Convince someone to buy or use '+pick(['a new team workflow','a reusable bottle','a professional development course','a community initiative','a project proposal'],r)+'.';
+  if(id==='explain-five')prompt='Explain '+pick(['inflation','cloud computing','compound interest','a project budget','data privacy'],r)+' to an adult who is unfamiliar with the subject. Avoid jargon and use one concrete example.';
   if(id==='forbidden-words'){const f=pick(forbidden,r);prompt='Describe '+f[0]+' without saying it or these words: '+f.slice(1).join(', ');avoid=f.map(x=>x.toLowerCase());}
   if(id==='rapid-fire')prompt=shuffle(topics,r).slice(0,4).map((x,i)=>(i+1)+'. '+x).join('\n');
   if(id==='picture-story'){scene=pick(scenes,r);prompt='Tell a story about this scene: '+scene.title;}
@@ -94,7 +100,7 @@ export function makeRound(id,seed){
   if(['grammar-battle','sentence-surgeon'].includes(id)){const x=pick(GRAMMAR_EXERCISES,r);return q(id==='sentence-surgeon'?'Repair: '+x.incorrect:'Choose the standard sentence.',x.correct,[x.incorrect],x.explanation,r);}
   if(id==='odd-sentence'||id==='missing-sentence'){const a=pick(paragraphs,r);if(id==='odd-sentence')return q('Which sentence does not belong?', 'The moon orbits the Earth.',a.slice(0,3),'The other sentences share one topic.',r,{passage:'Choose the unrelated sentence.'});return q(a[0]+' '+a[1]+' _____ '+a[3],a[2],pick(paragraphs.filter(x=>x!==a),r).slice(0,3),'The missing sentence links the problem to its result.',r);}
   if(game.category==='reasoning'){if(id==='reading-sprint'){const p=pick(RC_PASSAGES,r),x=pick(p.questions,r);return q(x[0],x[1][x[2]],x[1].filter((_,i)=>i!==x[2]),x[3],r,{passage:p.passage});}const target={ 'summary-master':['rc-topic','rc-summary'],'inference-detective':['rc-inference','rc-contrast'],'argument-master':['rc-argument','rc-strengthen']}[id];const x=pick(RC_LESSONS.filter(x=>target?.includes(x.id)),r);return q(x.question,x.options[x.correct],x.options.filter((_,i)=>i!==x.correct),x.why,r,{passage:x.example});}
-  const x=id==='emotion-detective'?social[3]:pick(social.filter((_,i)=>i!==3),r);return q(x[0],x[1],[x[2],x[3]],x[4],r);
+  const x=id==='emotion-detective'?pick(emotionalContexts,r):pick(social.filter((_,i)=>i!==3),r);return q(x[0],x[1],[x[2],x[3]],x[4],r);
  };
  const questions=[];const used=new Set();
  for(let i=0;i<50&&questions.length<5;i++){const question=makeQuestion();const key=question.prompt+'|'+(question.audio||'')+'|'+question.choices[question.correct];if(!used.has(key)){used.add(key);questions.push(question);}}
