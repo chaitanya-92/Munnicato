@@ -14,6 +14,10 @@ test('gateway serves Games assets through the same origin as Core',async({reques
  const core=await request.get('/');
  expect(core.ok()).toBe(true);
  expect(await core.text()).not.toBe(body);
+ const coreManifest=await request.get('/core-domain-modules.json');
+ expect(coreManifest.ok()).toBe(true);
+ const modules=(await coreManifest.json()).modules;
+ expect(modules.some(path=>/^views\/Playground(?:Activity)?View\.jsx$|^features\/playground\/GameEngines\.jsx$/.test(path))).toBe(false);
 });
 test('core and games navigate both ways through one origin',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -53,4 +57,41 @@ test('game cards contain their descriptions and metadata at desktop and mobile s
   }).map(card=>card.textContent));
   expect(clipped).toEqual([]);
  }
+});
+
+test('walkthrough advances from Core to Games and back without restarting',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'tour-gateway-qa',name:'QA'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));
+ await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
+ await page.route('**/api/playground/me',r=>r.fulfill({json:{stats,weekStats:stats,public:false,alias:'',history:[],recent:[]}}));
+ await page.route('**/api/playground/heartbeat',r=>r.fulfill({json:{credited:0}}));
+ await page.goto('/?tour=11#insights');
+ const tour=page.getByRole('dialog',{name:'Munnicato walkthrough',exact:true});
+ await expect(tour.getByText('Step 12 of 13',{exact:true})).toBeVisible();
+ await expect(tour.getByRole('button',{name:'Next',exact:true})).toBeEnabled({timeout:18000});
+ await tour.getByRole('button',{name:'Previous',exact:true}).click();
+ await expect(page).toHaveURL('http://localhost:4173/games/playground');
+ await expect(tour.getByText('Step 11 of 13',{exact:true})).toBeVisible();
+ await expect(tour.getByRole('button',{name:'Next',exact:true})).toBeEnabled({timeout:18000});
+ await tour.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page).toHaveURL('http://localhost:4173/#insights');
+ await expect(tour.getByText('Step 12 of 13',{exact:true})).toBeVisible();
+ await tour.getByRole('button',{name:'Skip tour',exact:true}).click();
+ await expect(tour).toHaveCount(0);expect(errors).toEqual([]);
+});
+test('Games profile opens the requested Core settings category',async({page})=>{
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'settings-gateway-qa',name:'QA'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));
+ await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
+ await page.route('**/api/playground/me',r=>r.fulfill({json:{stats,weekStats:stats,public:false,alias:'',history:[],recent:[]}}));
+ await page.route('**/api/playground/heartbeat',r=>r.fulfill({json:{credited:0}}));
+ await page.goto('/games/playground');
+ await page.getByRole('button',{name:'Open profile'}).click();
+ await page.getByRole('menuitem',{name:'Workspace appearance',exact:true}).click();
+ await expect(page).toHaveURL('http://localhost:4173/#settings');
+ await expect(page.locator('.theme-palette-preview')).toBeVisible();
 });
