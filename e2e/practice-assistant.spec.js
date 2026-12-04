@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-test('mobile visitor can explore the product and build a personalized prompt',async({page})=>{
+test('mobile visitor can explore every walkthrough step and enter the workspace',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.route('**/api/status',route=>route.fulfill({json:{connected:false,oauthConfigured:true,accessMode:'public'}}));
   await page.goto('/#welcome');
@@ -7,14 +7,13 @@ test('mobile visitor can explore the product and build a personalized prompt',as
   await page.getByRole('button',{name:'Take a quick tour'}).click();
   const tour=page.getByRole('dialog',{name:'Munnicato walkthrough'});
   await expect(tour).toBeVisible();
-  for(let i=0;i<6;i++) await tour.locator('button.btn-primary').and(tour.getByRole('button',{name:'Next',exact:true})).click();
-  await tour.getByRole('button',{name:'Build a practice prompt'}).click();
-  const assistant=page.getByRole('dialog',{name:'Practice with AI'});
-  await assistant.getByRole('button',{name:'Job interview'}).click();
-  await assistant.getByRole('button',{name:'Continue'}).click();
-  await assistant.getByRole('button',{name:'Generate prompt'}).click();
-  await expect(assistant.getByRole('textbox',{name:'Your personalized prompt'})).toHaveValue(/mock interview/i);
-  await expect(assistant.getByRole('link',{name:'Open ChatGPT'})).toHaveAttribute('href','https://chatgpt.com/');
-  await assistant.getByRole('button',{name:'Close practice assistant'}).click();
-  await expect(assistant).toHaveCount(0);
+  const titles=['Start in Daily Practice','Personalize your learning','Explore extra practice','Record yourself','Review how you speak','Study a speaker technique','Track your progress'];
+  for(let i=0;i<titles.length;i++){
+    await expect(tour.getByRole('heading',{name:titles[i],exact:true})).toBeVisible();
+    await expect(tour.getByText('Step '+(i+1)+' of '+titles.length,{exact:false})).toBeVisible();
+    if(i<titles.length-1)await tour.getByRole('button',{name:'Next',exact:true}).click();
+  }
+  await tour.getByRole('button',{name:'Finish tour'}).click();
+  await expect(tour).toHaveCount(0);
+  await expect(page.getByRole('region',{name:'Munnicato overview'})).toBeVisible();
 });
