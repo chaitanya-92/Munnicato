@@ -85,6 +85,8 @@ importers:
         specifier: 5.8.3
         version: 5.8.3
 
+  apps/administration: {}
+
   apps/core-web:
     dependencies:
       '@munnicato/contracts':

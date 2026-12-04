@@ -1,7 +1,7 @@
 name: Microfrontend pilot
 on:
   push:
-    branches: [refactor/modular-typescript-foundation, refactor/domain-extraction-preparation]
+    branches: [refactor/modular-typescript-foundation, refactor/domain-extraction-preparation, refactor/standalone-administration]
   workflow_dispatch:
 concurrency:
   group: microfrontend-pilot-${{ github.ref }}
@@ -23,6 +23,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck:pilot
       - run: pnpm build:pilot
+      - run: pnpm --filter @munnicato/administration build
       - run: pnpm test
       - name: Typed domain contracts
         run: node --experimental-strip-types --test tests/domain-contracts.test.mjs
@@ -31,6 +32,8 @@ jobs:
         run: pnpm exec playwright test --config playwright.games.config.js --workers=2
       - name: Single-origin gateway preview
         run: pnpm exec playwright test --config playwright.gateway.config.js --workers=2
+      - name: Isolated Administration production preview
+        run: pnpm exec playwright test --config playwright.administration.config.js --workers=2
       - name: Browser regression suite
         run: pnpm test:e2e --reporter=line,json,html
         env:
