@@ -158,6 +158,8 @@ test('studio, sidebar and device controls fit desktop and mobile without horizon
     await page.locator('.studio-capture-dock').getByRole('button',{name:'Devices',exact:true}).click();
     await expect(page.getByRole('combobox', { name: 'Camera device' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Microphone device' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog',{name:'Recording device settings'})).toHaveCount(0);
     await expect
       .poll(() =>
         page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
@@ -210,21 +212,12 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
   await expect(page.getByRole('heading', { name: 'Video Recordings',exact:true })).toBeVisible();
 });
 
-test('Studio starts near sidebar with consistent gutter across desktop widths', async ({
-  page,
-}) => {
-  for (const width of [1024, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/#studio');
-  await expect(page.locator('#studio')).toBeVisible();
-    const gutter = await page.evaluate(() => {
-      const sidebar = document.querySelector('.sidebar-desktop');
-      const studio = document.querySelector('#studio');
-      return studio.getBoundingClientRect().left - sidebar.getBoundingClientRect().right;
-    });
-    expect(gutter).toBeGreaterThanOrEqual(12);
-    expect(gutter).toBeLessThanOrEqual(40);
-  }
+test('Studio is centered inside the workspace with contained gutters across desktop widths',async({page})=>{
+ for(const width of [1024,1440,1920]){
+  await page.setViewportSize({width,height:900});await page.goto('/#studio');await expect(page.locator('#studio')).toBeVisible();
+  const g=await page.evaluate(()=>{const side=document.querySelector('.sidebar-desktop').getBoundingClientRect(),main=document.querySelector('#home').getBoundingClientRect(),studio=document.querySelector('#studio').getBoundingClientRect(),capture=document.querySelector('#studio .muni-studio-column').getBoundingClientRect();return {mainGap:main.left-side.right, left:studio.left-main.left,right:main.right-studio.right,captureCenter:capture.left+capture.width/2,studioCenter:studio.left+studio.width/2,overflow:document.documentElement.scrollWidth-innerWidth};});
+  expect(g.mainGap).toBeGreaterThanOrEqual(0);expect(g.mainGap).toBeLessThanOrEqual(40);expect(g.left).toBeGreaterThanOrEqual(0);expect(g.right).toBeGreaterThanOrEqual(0);expect(Math.abs(g.left-g.right)).toBeLessThanOrEqual(4);expect(Math.abs(g.captureCenter-g.studioCenter)).toBeLessThanOrEqual(4);expect(g.overflow).toBeLessThanOrEqual(1);
+ }
 });
 
 test('Sidebar navigation labels and compact icons remain aligned', async ({ page }) => {
@@ -506,31 +499,14 @@ test('connected account uses a discreet Drive status beside clickable profile', 
   await expect(page.getByRole('menu',{name:'Profile'})).toContainText('Google Drive connected');
 });
 
-test('Insights daily sessions use readable dark surfaces in both empty and completed states', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#insights');
-  const rows = page.locator('.insights-session-row');
-  await expect(rows).toHaveCount(5);
-  for (const row of await rows.all()) {
-    const colors = await row.evaluate((node) => {
-      const style = getComputedStyle(node);
-      return { background: style.backgroundColor, text: style.color };
-    });
-    const channels = (value) =>
-      value
-        .match(/[0-9]+/g)
-        .slice(0, 3)
-        .map(Number);
-    expect(Math.max(...channels(colors.background))).toBeLessThan(80);
-    expect(Math.min(...channels(colors.text))).toBeGreaterThan(175);
-  }
-  const header = page.locator('.workspace-topbar');
-  const sidebar = page.locator('.sidebar-desktop');
-  expect(await header.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-    await sidebar.evaluate((el) => getComputedStyle(el).backgroundColor),
-  );
+test('Insights practice modes are readable in the current light workspace',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/#insights');
+ const panel=page.locator('.insight-observatory-panel').filter({has:page.getByRole('heading',{name:'Practice modes',exact:true})});const rows=panel.locator('.insight-slot');await expect(rows).toHaveCount(5);
+ for(const row of await rows.all()){
+  const ratio=await row.evaluate(el=>{const parse=c=>(c.match(/[\d.]+/g)||[]).map(Number);const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);const fg=parse(getComputedStyle(el).color);let bg=el;while(bg&&getComputedStyle(bg).backgroundColor==='rgba(0, 0, 0, 0)')bg=bg.parentElement;const l=[lum(fg),lum(parse(getComputedStyle(bg||document.body).backgroundColor))].sort((a,b)=>b-a);return (l[0]+.05)/(l[1]+.05);});
+  expect(ratio).toBeGreaterThanOrEqual(4.5);
+ }
+ const header=page.locator('.workspace-topbar'),sidebar=page.locator('.sidebar-desktop');expect(await header.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe(await sidebar.evaluate(el=>getComputedStyle(el).backgroundColor));
 });
 
 test('interactive controls use pointer cursors across every workspace page', async ({ page }) => {
@@ -587,7 +563,7 @@ test('enabled click targets really receive pointer hits across workspace routes'
     'recordings',
   ]) {
     await page.goto('/#' + route);
-    await expect(page.locator('.workspace-topbar')).toBeVisible();
+    await expect(page.locator('[data-workspace-route="'+route+'"]')).toBeVisible();
     const targets = await page.evaluate(() => {
       const nodes = [
         ...document.querySelectorAll(
@@ -614,6 +590,8 @@ test('enabled click targets really receive pointer hits across workspace routes'
           if (getComputedStyle(node).visibility !== 'visible') return null;
           const x = b.left + b.width / 2;
           const y = b.top + b.height / 2;
+          // A row clipped by its own scrollport cannot be clicked until scrolled into view.
+          for(let p=node.parentElement;p;p=p.parentElement){const style=getComputedStyle(p),r=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(style.overflowY)&&(y<r.top||y>=r.bottom))return null;if(/auto|scroll|hidden|clip/.test(style.overflowX)&&(x<r.left||x>=r.right))return null;}
           const hit = document.elementFromPoint(x, y);
           return {
             name: (node.getAttribute('aria-label') || node.textContent || '').trim().slice(0, 60),
@@ -630,36 +608,14 @@ test('enabled click targets really receive pointer hits across workspace routes'
   }
 });
 
-test('real pointer-hand SVG appears on hover across all workspace pages', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 900 });
-  for (const route of [
-    'studio',
-    'voice',
-    'coach',
-    'vocabulary',
-    'questions',
-    'insights',
-    'recordings',
-  ]) {
-    await page.goto('/#' + route);
-    const button = page.locator('.sidebar-desktop .sidebar-nav-item').first();
-    await expect(button).toBeVisible();
-    await button.hover();
-    const hand = page.getByTestId('pointer-hand');
-    await expect(hand, 'No visible hand over sidebar on #' + route).toHaveClass(/is-visible/);
-    await expect(page.locator('html')).toHaveAttribute('data-munnicato-pointer-hand', 'true');
-    const state = await hand.evaluate((node) => ({
-      opacity: getComputedStyle(node).opacity,
-      visibility: getComputedStyle(node).visibility,
-      pointerEvents: getComputedStyle(node).pointerEvents,
-    }));
-    expect(state).toEqual({ opacity: '1', visibility: 'visible', pointerEvents: 'none' });
-    await page.mouse.move(1100, 820);
-    await expect(hand, 'Hand did not disappear over plain canvas on #' + route).not.toHaveClass(
-      /is-visible/,
-    );
-    await expect(page.locator('html')).not.toHaveAttribute('data-munnicato-pointer-hand', 'true');
-  }
+test('native pointer cursor reaches real navigation targets across workspace pages',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});
+ for(const route of ['studio','voice','coach','vocabulary','questions','insights','recordings']){
+  await page.goto('/#'+route);await expect(page.locator('[data-workspace-route="'+route+'"]')).toBeVisible();
+  const button=page.locator('.sidebar-desktop .sidebar-nav-item').first();await button.hover();await expect(button).toHaveCSS('cursor','pointer');await button.click({trial:true});
+  const hit=await button.evaluate(el=>{const r=el.getBoundingClientRect(),node=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return el.contains(node)&&getComputedStyle(node).cursor==='pointer';});expect(hit).toBe(true);
+  await expect(page.getByTestId('pointer-hand')).toHaveCount(0);
+ }
 });
 
 test('disabled studio recording controls never trigger the pointer hand', async ({ page }) => {
@@ -670,5 +626,6 @@ test('disabled studio recording controls never trigger the pointer hand', async 
   await expect(start).toBeDisabled();
   const box = await start.boundingBox();
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.getByTestId('pointer-hand')).not.toHaveClass(/is-visible/);
+  await expect(start).toHaveCSS('cursor','not-allowed');
+  await expect(page.getByTestId('pointer-hand')).toHaveCount(0);
 });
