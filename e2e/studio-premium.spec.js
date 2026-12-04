@@ -85,7 +85,7 @@ test('Device options open and close, and AI consent is explicitly opt-in', async
   await expect(information.getByRole('checkbox')).toHaveCount(0);
   await page.getByRole('button',{name:'Close AI feedback preferences'}).click();
   await expect(information).toHaveCount(0);
-  const devices = page.getByRole('button', { name: 'Devices' });
+  const devices = page.getByLabel('Recording controls',{exact:true}).getByRole('button', { name: 'Devices', exact:true });
   await devices.click();
   await expect(page.getByRole('combobox', { name: 'Camera device' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Microphone device' })).toBeVisible();
