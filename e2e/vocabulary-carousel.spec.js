@@ -51,6 +51,15 @@ async function mockSession(page) {
       body: JSON.stringify(state),
     });
   });
+  await page.route('**/api/daily-practice/*',route=>{
+    if(route.request().method()==='PATCH'){
+      const body=route.request().postDataJSON();
+      expect(body.kind).toBe('words');
+      dailyWrites++;
+      state.practicedWords=body.done?[...new Set([...state.practicedWords,body.id])]:state.practicedWords.filter(id=>id!==body.id);
+    }
+    return route.fulfill({json:{goals:{words:10},progress:{words:state.practicedWords,phrases:[],questions:[]}}});
+  });
   return {
     dailyWrites: () => dailyWrites,
     preferencesWrites: () => preferencesWrites,
@@ -58,75 +67,35 @@ async function mockSession(page) {
   };
 }
 
-test('vocabulary replacement is unique, persisted and local-only; studied cards turn to next words', async ({
-  page,
-}) => {
-  const api = await mockSession(page);
-  await page.goto('/#vocabulary');
-  const cards = page.locator('.vocabulary-stack-card');
-  await expect(cards).toHaveCount(3);
-  const words = () => cards.locator('h2').allTextContents();
-  const original = await words();
-  expect(new Set(original).size).toBe(3);
-
-  await page.getByRole('button', { name: 'Replace all three vocabulary cards' }).click();
-  await expect.poll(async () => (await words()).join('|')).not.toBe(original.join('|'));
-  const replaced = await words();
-  expect(new Set(replaced).size).toBe(3);
-  expect(replaced.every((name) => !original.includes(name))).toBe(true);
-  expect(api.dailyWrites()).toBe(0);
-  expect(api.preferencesWrites()).toBe(0);
-
-  await page.reload();
-  await expect(cards).toHaveCount(3);
-  expect(await words()).toEqual(replaced);
-
-  await page
-    .getByRole('button', { name: /^Mark practiced/ })
-    .first()
-    .click();
-  await expect.poll(() => api.dailyWrites()).toBe(1);
-  const current = (await words())[0];
-  await page.getByRole('button', { name: 'Next word after ' + current }).click();
-  await expect.poll(async () => (await words())[0]).not.toBe(current);
-  expect(new Set(await words()).size).toBe(3);
-  expect(api.dailyWrites()).toBe(1);
-  expect(api.getState().practicedWords).toContain(current.toLowerCase());
+test('ten daily words are unique, stable and advance after a saved practice',async({page})=>{
+  const api=await mockSession(page);await page.goto('/#vocabulary');
+  const rows=page.locator('.vocab-word-rows [data-scroll-selection-row]'),detail=page.locator('.vocab-word-detail');
+  await expect(rows).toHaveCount(10);const names=await rows.locator('strong').allTextContents();expect(new Set(names).size).toBe(10);
+  await rows.nth(2).click();await expect(detail.locator('h2')).toHaveText(names[2]);expect(api.dailyWrites()).toBe(0);expect(api.preferencesWrites()).toBe(0);
+  await page.reload();await expect(rows.locator('strong')).toHaveText(names);
+  await rows.nth(2).click();await detail.getByRole('button',{name:'Mark practiced',exact:true}).click();await expect.poll(()=>api.dailyWrites()).toBe(1);
+  await expect(detail.locator('h2')).toHaveText(names[3]);expect(api.getState().practicedWords).toEqual([names[2].toLowerCase()]);
+  await page.reload();await rows.nth(2).click();await expect(detail.getByRole('button',{name:'Undo practice',exact:true})).toBeVisible();expect(api.dailyWrites()).toBe(1);
 });
 
-test('pronunciation uses selectable installed browser voice and delivery profile', async ({
-  page,
-}) => {
-  const api = await mockSession(page);
-  await page.goto('/#vocabulary');
-  const voice = page.getByRole('combobox', { name: 'Pronunciation voice' });
-  const delivery = page.getByRole('button', { name: 'Clear', exact:true });
-  await expect(voice).toContainText(/Google voice|No Google voices available/);
-  await delivery.click();
-  expect(await page.evaluate(() => localStorage.getItem('munnicato-pronunciation-delivery'))).toBe(
-    'clear',
-  );
-  expect(api.preferencesWrites()).toBe(0);
+test('pronunciation delivery is explicitly saved locally in Voice settings',async({page})=>{
+ const api=await mockSession(page);await page.addInitScript(()=>{
+  Object.defineProperty(window.speechSynthesis,'getVoices',{configurable:true,value:()=>[{name:'Google US English',lang:'en-US',voiceURI:'google-us',localService:false}]});
+ });
+ await page.goto('/#settings');await page.getByRole('button',{name:'Voice',exact:true}).click();
+ const voice=page.getByRole('combobox',{name:'Google voice'}),speed=page.getByRole('combobox',{name:'Speaking speed'});
+ await expect(voice).toContainText('Automatic');await speed.click();await page.getByRole('option',{name:'Clear · slower',exact:true}).click();
+ await expect(page.getByText('Unsaved voice preferences',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Save settings',exact:true}).click();await expect(page.getByText('Voice preferences saved. Applied to future playback.')).toBeVisible();
+ expect(await page.evaluate(()=>localStorage.getItem('munnicato-pronunciation-delivery'))).toBe('clear');expect(api.preferencesWrites()).toBe(0);
+ await page.reload();await page.getByRole('button',{name:'Voice',exact:true}).click();await expect(speed).toContainText('Clear');
 });
 
-test('Conversation Atlas index exposes every topic and selects ideas without an old carousel', async ({
-  page,
-}) => {
-  await mockSession(page);
-  await page.setViewportSize({ width: 1450, height: 900 });
-  await page.goto('/#topics');
-  const index = page.getByRole('complementary', { name: 'Conversation index' });
-  await expect(index).toBeVisible();
-  await expect(index.locator('.atlas-index-row')).toHaveCount(66);
-  await expect(page.locator('.topics-idea-carousel')).toHaveCount(0);
-  const canvas = page.locator('.atlas-canvas-body h2');
-  const initial = await canvas.textContent();
-  await page.getByRole('button', { name: 'Next conversation' }).click();
-  await expect(canvas).not.toHaveText(initial);
-  const chosen = index.locator('.atlas-index-row').nth(4);
-  const selectedTitle = await chosen.locator('.atlas-index-label strong').textContent();
-  await chosen.locator('.atlas-index-select').click();
-  await expect(canvas).toHaveText(selectedTitle);
+test('legacy Conversation Atlas opens the current recorder and suggests distinct topics',async({page})=>{
+ await mockSession(page);await page.goto('/#topics');await expect(page).toHaveURL(/#studio$/);
+ const topic=page.getByRole('region',{name:'Speaking topic'});await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();
+ const previous=await topic.locator('p').innerText();await topic.getByRole('button',{name:'New topic',exact:true}).click();await expect(topic.locator('p')).not.toHaveText(previous);
+ await expect(page.locator('.topics-idea-carousel')).toHaveCount(0);await topic.getByRole('button',{name:'Clear speaking topic'}).click();await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeVisible();
 });
 
 test('every DaisyUI dropdown opens downward and constrains its own scrolling', async ({ page }) => {
@@ -154,6 +123,7 @@ test('every DaisyUI dropdown opens downward and constrains its own scrolling', a
 test('sidebar/navbar seam is removed in desktop shell', async ({ page }) => {
   await mockSession(page);
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const values = await page.evaluate(() => ({
     sidebarRight: getComputedStyle(document.querySelector('.sidebar-desktop')).borderRightWidth,
     brandBottom: getComputedStyle(document.querySelector('.sidebar-desktop .sidebar-header'))
@@ -163,39 +133,16 @@ test('sidebar/navbar seam is removed in desktop shell', async ({ page }) => {
   expect(values).toEqual({ sidebarRight: '0px', brandBottom: '0px', navbarBottom: '0px' });
 });
 
-test('mark practiced affects only the clicked word, not its neighboring cards', async ({
-  page,
-}) => {
-  const api = await mockSession(page);
-  await page.goto('/#vocabulary');
-  const cards = page.locator('.vocabulary-stack-card');
-  await expect(cards).toHaveCount(3);
-  const names = await cards.locator('h2').allTextContents();
-  const mark = (index) =>
-    cards.nth(index).getByRole('button', { name: 'Mark practiced ' + names[index] });
-
-  await mark(0).click();
-  await expect(cards.nth(0).getByText('Practiced', { exact: true })).toBeVisible();
-  await expect(mark(1)).toBeEnabled();
-  await expect(mark(2)).toBeEnabled();
-  await expect(cards.nth(1).getByText('New word', { exact: true })).toBeVisible();
-  await expect(cards.nth(2).getByText('New word', { exact: true })).toBeVisible();
-  expect(api.getState().practicedWords).toEqual([names[0].toLowerCase()]);
-
-  await mark(1).click();
-  await expect(cards.nth(1).getByText('Practiced', { exact: true })).toBeVisible();
-  await expect(cards.nth(2).getByText('New word', { exact: true })).toBeVisible();
-  expect(api.getState().practicedWords.sort()).toEqual(
-    [names[0], names[1]].map((x) => x.toLowerCase()).sort(),
-  );
-
-  await cards
-    .nth(0)
-    .getByRole('button', { name: 'Undo practice for ' + names[0] })
-    .click();
-  await expect(cards.nth(0).getByText('New word', { exact: true })).toBeVisible();
-  await expect(cards.nth(1).getByText('Practiced', { exact: true })).toBeVisible();
-  expect(api.getState().practicedWords).toEqual([names[1].toLowerCase()]);
+test('mark and undo affect only the selected daily word',async({page})=>{
+ const api=await mockSession(page);await page.goto('/#vocabulary');
+ const rows=page.locator('.vocab-word-rows [data-scroll-selection-row]'),detail=page.locator('.vocab-word-detail');
+ await expect(rows).toHaveCount(10);const names=await rows.locator('strong').allTextContents();
+ const mark=async i=>{await rows.nth(i).click();await expect(detail.locator('h2')).toHaveText(names[i]);await detail.getByRole('button',{name:'Mark practiced',exact:true}).click()};
+ await mark(0);await expect.poll(()=>api.dailyWrites()).toBe(1);expect(api.getState().practicedWords).toEqual([names[0].toLowerCase()]);
+ await rows.nth(2).click();await expect(detail.getByRole('button',{name:'Mark practiced',exact:true})).toBeEnabled();
+ await mark(1);await expect.poll(()=>api.dailyWrites()).toBe(2);expect(api.getState().practicedWords).toEqual(names.slice(0,2).map(n=>n.toLowerCase()));
+ await rows.nth(0).click();await detail.getByRole('button',{name:'Undo practice',exact:true}).click();await expect.poll(()=>api.dailyWrites()).toBe(3);
+ expect(api.getState().practicedWords).toEqual([names[1].toLowerCase()]);await rows.nth(1).click();await expect(detail.getByRole('button',{name:'Undo practice',exact:true})).toBeVisible();
 });
 
 test('pronunciation dropdown includes only Google English voices, never novelty voices', async ({
@@ -225,14 +172,15 @@ test('pronunciation dropdown includes only Google English voices, never novelty 
       value: () => voices,
     });
   });
-  await page.goto('/#vocabulary');
-  const picker = page.getByRole('combobox', { name: 'Pronunciation voice' });
-  await expect(picker).toContainText('Recommended Google voice');
+  await page.goto('/#settings');
+  await page.getByRole('button',{name:'Voice',exact:true}).click();
+  const picker = page.getByRole('combobox', { name: 'Google voice' });
+  await expect(picker).toContainText('Automatic');
   await picker.click();
-  const options = page.getByRole('listbox', { name: 'Pronunciation voice' });
+  const options = page.getByRole('listbox', { name: 'Google voice' });
   await expect(options.getByRole('option', { name: /Google US English/ })).toBeVisible();
   await expect(options.getByRole('option', { name: /Google UK English Female/ })).toBeVisible();
-  await expect(options.getByRole('option')).toHaveCount(3);
+  await expect(options.getByRole('option')).toHaveCount(5);
   await expect(options).not.toContainText('Cellos');
   await expect(options).not.toContainText('Boing');
   await expect(options).not.toContainText('es-ES');
