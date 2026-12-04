@@ -163,7 +163,7 @@ test('Coaching Studio shows no invented baseline and routes real audio practice'
 }) => {
   await mockAccount(page);
   await page.goto('/#coach');
-  await expect(page.getByRole('heading', { name: /Coaching Studio/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Communication Coach/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: /Establish your baseline/ })).toBeVisible();
   await expect(page.locator('.coaching-training-hero .radial-progress')).toHaveCount(0);
   await page.getByRole('button', { name: /Begin baseline/ }).click();
