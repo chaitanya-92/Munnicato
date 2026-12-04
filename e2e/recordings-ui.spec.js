@@ -87,23 +87,28 @@ test('recording deletion requires confirmation and cancel does not delete', asyn
       '.delete-confirm-cancel',
       '.delete-confirm-action',
     ];
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const rgba=value=>{ctx.clearRect(0,0,1,1);ctx.fillStyle='#000';ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data];};
+    const blend=(fg,bg)=>fg.slice(0,3).map((c,i)=>c*fg[3]/255+bg[i]*(1-fg[3]/255));
+    const lum=rgb=>rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
     return selectors.map((selector) => {
       const element = node.querySelector(selector);
       const style = getComputedStyle(element);
+      const layers=[];for(let p=element;p;p=p.parentElement)layers.push(rgba(getComputedStyle(p).backgroundColor));
+      const background=layers.reverse().reduce((bg,fg)=>blend(fg,bg),[255,255,255]);
+      const foreground=blend(rgba(style.color),background);
+      const l=[lum(background),lum(foreground)].sort((a,b)=>b-a);
       return {
         selector,
         background: style.backgroundColor,
         foreground: style.color,
         cursor: style.cursor,
+        contrast:(l[0]+.05)/(l[1]+.05),
       };
     });
   });
   for (const color of modalColors) {
-    const channels = color.background
-      .match(/[0-9]+/g)
-      .slice(0, 3)
-      .map(Number);
-    expect(channels.length,color.selector).toBeGreaterThanOrEqual(3);
+    expect(color.contrast,color.selector+' readable text').toBeGreaterThanOrEqual(4.5);
     expect(
       color.cursor === 'pointer' ||
         color.selector.includes('modal') ||
