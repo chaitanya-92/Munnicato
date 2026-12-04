@@ -1,0 +1,42 @@
+// Presentation-only curation: server IDs and historical records remain stable.
+type Focus = { title: string; benefit: string };
+export const professionalGames: Readonly<Record<string, Focus>> = {
+ 'random-conversation': {title:'Conversation Navigator',benefit:'Build conversational flexibility'},
+ 'what-to-say': {title:'Think on Your Feet',benefit:'Respond thoughtfully to unexpected situations'},
+ 'keep-going': {title:'Conversation Flow',benefit:'Maintain natural dialogue'},
+ 'question-master': {title:'Question Mastery',benefit:'Ask purposeful follow-up questions'},
+ 'awkward-silence': {title:'Conversation Recovery',benefit:'Navigate pauses with composure'},
+ 'conversation-detective': {title:'Communication Insight',benefit:'Recognise and repair communication errors'},
+ 'role-reversal': {title:'Perspective Shift',benefit:'Consider alternative viewpoints'},
+ 'just-a-minute': {title:'The One-Minute Brief',benefit:'Organise a concise spoken response'},
+ 'story-builder': {title:'Storytelling Lab',benefit:'Connect ideas into a coherent narrative'},
+ 'sell-this': {title:'Persuasion Practice',benefit:'Present a compelling value proposition'},
+ 'explain-five': {title:'The Clarity Challenge',benefit:'Explain complex ideas simply'},
+ 'filler-challenge': {title:'Filler-Free Practice',benefit:'Notice habitual verbal fillers'},
+ 'rapid-fire': {title:'Articulation Sprint',benefit:'Practise spontaneous responses'},
+ 'word-association': {title:'Association Flow',benefit:'Connect related concepts'},
+ 'vocabulary-sprint': {title:'Verbal Precision',benefit:'Recall accurate meanings'},
+ 'word-upgrade': {title:'Expression Refinement',benefit:'Choose more precise language'},
+ 'context-master': {title:'Contextual Vocabulary',benefit:'Select language appropriate to context'},
+ 'sentence-surgeon': {title:'Sentence Refinement',benefit:'Repair grammatical errors'},
+ 'para-jumble': {title:'Logical Sequencing',benefit:'Organise ideas coherently'},
+ 'summary-master': {title:'Executive Summary',benefit:'Identify essential information'},
+ 'inference-detective': {title:'Read Between the Lines',benefit:'Distinguish evidence from inference'},
+ 'argument-master': {title:'Argument Analysis',benefit:'Evaluate reasoning'},
+ 'listen-recall': {title:'Active Listening',benefit:'Recall important spoken details'},
+ 'shadowing': {title:'Vocal Delivery',benefit:'Practise rhythm and pronunciation'},
+ 'minimal-pair': {title:'Sound Discrimination',benefit:'Distinguish similar speech sounds'},
+ 'listen-retell': {title:'Listening & Synthesis',benefit:'Retell spoken information accurately'},
+ 'detail-detective': {title:'Meeting Recall',benefit:'Retain details from spoken exchanges'},
+ 'social-dilemma': {title:'Social Judgment',benefit:'Choose constructive responses'},
+ 'assertiveness': {title:'Assertive Communication',benefit:'Set respectful boundaries'},
+ 'debate-arena': {title:'Argument Architect',benefit:'Respond to counterarguments'},
+ 'negotiation': {title:'Negotiation Lab',benefit:'Explore mutually beneficial agreements'},
+ 'emotion-detective': {title:'Emotional Context',benefit:'Consider plausible emotional cues'},
+ 'first-impressions': {title:'Professional Introductions',benefit:'Practise introducing yourself'},
+ 'interview-roulette': {title:'Interview Readiness',benefit:'Respond to unexpected interview questions'},
+ 'difficult-conversations': {title:'Difficult Conversations',benefit:'Navigate disagreement and feedback'},
+};
+export function curateGames<T extends {id:string;title:string;description:string}>(games:readonly T[]) {
+ return games.filter(game=>Object.hasOwn(professionalGames,game.id)).map(game=>({...game,title:professionalGames[game.id].title,benefit:professionalGames[game.id].benefit}));
+}
