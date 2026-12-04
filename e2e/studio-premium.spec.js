@@ -60,6 +60,10 @@ for (const viewport of [
         page.getByRole('region', { name: 'Speaking topic' }),
       ).toBeVisible();
       await expect(page.getByRole('button',{name:'Suggest topic',exact:true})).toBeVisible();
+      if(viewport.width<768){
+        await page.getByRole('button',{name:'Enable camera',exact:true}).click();
+        await expect(page.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
+      }
       const ratio = await page.locator('#studio .studio-preview').evaluate((el) => {
         const { width, height } = el.getBoundingClientRect();
         return width / height;
