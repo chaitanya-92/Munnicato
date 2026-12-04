@@ -14,9 +14,8 @@ for(const viewport of [{width:1440,height:760},{width:390,height:844}])test('qui
  await page.route('**/api/word-lookup/serendipitous',r=>{calls++;return r.fulfill({json:{phonetics:[{text:'/ˌsɛrənˈdɪpɪtəs/'}],senses:[{part:'noun',definition:'Occurring by a happy chance.',example:'It was a serendipitous meeting.'},{part:'verb',definition:'Unexpectedly fortunate.'}],license:null}});});
  await page.goto('/#daily-plan');
  const title=page.getByRole('heading',{name:day.theme,exact:true});
- await title.evaluate(el=>{el.textContent='serendipitous';});
  await title.scrollIntoViewIfNeeded();
- await title.evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const i=node.textContent.toLowerCase().indexOf('serendipitous');if(i>=0){const range=document.createRange();range.setStart(node,i);range.setEnd(node,i+13);window.getSelection().removeAllRanges();window.getSelection().addRange(range);break;}}});
+ await title.evaluate(el=>{el.textContent='serendipitous';const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const i=node.textContent.toLowerCase().indexOf('serendipitous');if(i>=0){const range=document.createRange();range.setStart(node,i);range.setEnd(node,i+13);window.getSelection().removeAllRanges();window.getSelection().addRange(range);break;}}});
  const popup=page.getByRole('region',{name:'Dictionary for serendipitous'});
  await expect(popup.getByText('Occurring by a happy chance.')).toBeVisible();
  await expect(popup.getByRole('link',{name:'Search Google'})).toHaveAttribute('href',/google\.com\/search\?q=serendipitous/);
