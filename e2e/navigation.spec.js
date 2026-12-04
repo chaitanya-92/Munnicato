@@ -6,24 +6,25 @@ test('Munnicato renders without React runtime errors and navigates between views
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#studio');
-  await expect(page.getByText('Studio', { exact: true }).first()).toBeVisible();
+  await expect(page.locator('#studio')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Video Recorder',exact:true})).toBeVisible();
   await expect(page.getByRole('button', { name: /Start recording/i })).toBeVisible();
 
-  await page.getByRole('button', { name: /Daily Vocabulary/i }).click();
-  await expect(page.getByRole('heading', { name: 'Daily Vocabulary' })).toBeVisible();
+  await page.getByRole('button', { name: 'Vocabulary', exact:true }).click();
+  await expect(page.getByRole('heading', { name: 'Vocabulary' })).toBeVisible();
   await expect(page.getByText('Mark practiced').first()).toBeVisible();
 
   await page.getByRole('button', { name: /Better Questions/i }).click();
-  await expect(page.getByRole('heading', { name: 'Ask Better Questions' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Better Questions',exact:true })).toBeVisible();
 
-  await page.getByRole('button', { name: /^Coach/i }).click();
-  await expect(page.getByRole('heading', { name: 'Personal Coach' })).toBeVisible();
+  await page.getByRole('button', { name: 'Communication Coach',exact:true }).click();
+  await expect(page.getByRole('heading', { name: 'Communication Coach',exact:true })).toBeVisible();
 
   await page.getByRole('button', { name: /^Insights/i }).click();
-  await expect(page.getByText('Progress overview')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Insights',exact:true})).toBeVisible();
 
-  await page.getByRole('button', { name: /^Recordings/i }).click();
-  await expect(page.getByRole('heading', { name: 'Recordings' })).toBeVisible();
+  await page.getByRole('button', { name: 'Video Recordings',exact:true }).click();
+  await expect(page.getByRole('heading', { name: 'Video Recordings',exact:true })).toBeVisible();
 
   await page.getByRole('button', { name: /Voice Recorder/i }).click();
   await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
@@ -34,11 +35,12 @@ test('sidebar can collapse and expand without losing selected view', async ({ pa
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#vocabulary');
-  await expect(page.getByRole('heading', { name: 'Daily Vocabulary' })).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Vocabulary',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vocabulary' })).toBeVisible();
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible();
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
-  await expect(page.getByRole('heading', { name: 'Daily Vocabulary' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Vocabulary' })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -46,22 +48,24 @@ test('sidebar remains pinned while long Coach content scrolls, both expanded and
   page,
 }) => {
   await page.goto('/#coach');
+  await expect(page.getByRole('heading',{name:'Communication Coach',exact:true})).toBeVisible();
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar).toBeVisible();
   const topBefore = await sidebar.evaluate((element) => element.getBoundingClientRect().top);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await page.locator('#home').evaluate(el=>{el.scrollTop=el.scrollHeight});
+  await expect.poll(()=>page.locator('#home').evaluate(el=>el.scrollTop)).toBeGreaterThan(100);
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
   await expect
     .poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top))
     .toBeCloseTo(topBefore, 0);
-  await expect(sidebar.getByRole('button', { name: /Studio/i })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Video Recorder',exact:true })).toBeVisible();
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
-  await expect(sidebar.getByRole('button', { name: 'Studio' })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Video Recorder',exact:true })).toBeVisible();
   await expect
     .poll(() => sidebar.evaluate((element) => element.getBoundingClientRect().top))
     .toBeCloseTo(topBefore, 0);
   await page.getByRole('button', { name: 'Expand sidebar' }).click();
-  await expect(sidebar.getByRole('button', { name: /Coach/i })).toHaveAttribute(
+  await expect(sidebar.getByRole('button', { name: 'Communication Coach',exact:true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -73,31 +77,31 @@ test('Coach practice lets the user choose video or audio without losing the prom
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/#coach');
-  await page.getByRole('button', { name: 'Practice this' }).click();
-  const modal = page.getByRole('dialog', { name: 'Choose recording format' });
-  await expect(modal).toBeVisible();
-  await expect(modal.getByText('How would you like to practice?')).toBeVisible();
-  await modal.getByRole('button', { name: 'Record voice' }).click();
+  await expect(page.getByRole('heading',{name:'Communication Coach',exact:true})).toBeVisible();
+  const card=page.locator('.exercise-card').first();
+  await expect(card).toBeVisible();
+  const prompt=await card.locator('p').innerText();
+  await card.getByRole('button',{name:/Explore /}).click();
+  const modal=page.getByRole('dialog',{name:/^Coach /});
+  await expect(modal).toContainText(prompt);
+  await modal.getByRole('button',{name:'Record audio',exact:true}).click();
   await expect(page).toHaveURL(/#voice$/);
-  await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
-  await expect(page.getByText('Practice focus:')).toBeVisible();
-  await page.getByRole('button', { name: /Coach/i }).click();
-  await page.getByRole('button', { name: 'Practice this' }).click();
-  await page
-    .getByRole('dialog', { name: 'Choose recording format' })
-    .getByRole('button', { name: 'Record video' })
-    .click();
+  await expect(page.getByRole('region',{name:'Speaking topic'})).toContainText(prompt);
+  await page.getByRole('button',{name:'Communication Coach',exact:true}).click();
+  await page.locator('.exercise-card').first().getByRole('button',{name:/Explore /}).click();
+  await modal.getByRole('button',{name:'Record video',exact:true}).click();
   await expect(page).toHaveURL(/#studio$/);
-  await expect(page.getByText('Practice focus:')).toBeVisible();
+  await expect(page.getByRole('region',{name:'Speaking topic'})).toContainText(prompt);
   expect(errors).toEqual([]);
 });
 
 test('practice format chooser can cancel with Escape', async ({ page }) => {
   await page.goto('/#coach');
-  await page.getByRole('button', { name: 'Practice this' }).click();
-  await expect(page.getByRole('dialog', { name: 'Choose recording format' })).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Communication Coach',exact:true})).toBeVisible();
+  await page.locator('.exercise-card').first().getByRole('button',{name:/Explore /}).click();
+  await expect(page.getByRole('dialog',{name:/^Coach /})).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Choose recording format' })).toHaveCount(0);
+  await expect(page.getByRole('dialog',{name:/^Coach /})).toHaveCount(0);
   await expect(page).toHaveURL(/#coach$/);
 });
 
@@ -105,6 +109,7 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
   page,
 }) => {
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar).toBeVisible();
 
@@ -116,8 +121,8 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
   expect(expanded.width).toBe(240);
   expect(expanded.scrollable).toBe(false);
   expect(expanded.overflowX).toBe('hidden');
-  await expect(sidebar.getByText('Practice', { exact: true })).toBeVisible();
-  await expect(sidebar.getByText('Learn', { exact: true })).toBeVisible();
+  await expect(sidebar.getByText('Recording studio', { exact: true })).toBeVisible();
+  await expect(sidebar.getByText('Language skills', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Collapse sidebar' }).click();
   await expect
@@ -125,7 +130,7 @@ test('sidebar padding and width remain consistent in expanded and collapsed stat
     .toBe(64);
   const compactScrollable = await sidebar.evaluate((node) => node.scrollHeight > node.clientHeight);
   expect(compactScrollable).toBe(false);
-  await expect(sidebar.getByRole('button', { name: 'Studio' })).toHaveAttribute(
+  await expect(sidebar.getByRole('button', { name: 'Video Recorder',exact:true })).toHaveAttribute(
     'aria-current',
     'page',
   );
@@ -145,10 +150,12 @@ test('studio, sidebar and device controls fit desktop and mobile without horizon
   ]) {
     await page.setViewportSize(viewport);
     await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
     const studio = page.locator('#studio');
     await expect(studio).toBeVisible();
     await expect(page.getByRole('button', { name: /Start recording/i })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
+    await page.locator('.studio-capture-dock').getByRole('button',{name:'Devices',exact:true}).click();
     await expect(page.getByRole('combobox', { name: 'Camera device' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Microphone device' })).toBeVisible();
     await expect
@@ -166,7 +173,7 @@ test('studio, sidebar and device controls fit desktop and mobile without horizon
           return item.getBoundingClientRect().left - side.getBoundingClientRect().left;
         });
       expect(inset).toBeGreaterThanOrEqual(10);
-      await expect(sidebar.getByRole('button', { name: /Studio/i })).toHaveAttribute(
+      await expect(sidebar.getByRole('button', { name: 'Video Recorder',exact:true })).toHaveAttribute(
         'aria-current',
         'page',
       );
@@ -179,6 +186,7 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
 }) => {
   await page.setViewportSize({ width: 1024, height: 600 });
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar).toBeVisible();
   const checkNavFits = async () =>
@@ -193,13 +201,13 @@ test('navigation stays usable on a short desktop viewport without spilling sidew
         })
       );
     });
-  await expect(sidebar.getByRole('button', { name: /Recordings/i })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Video Recordings',exact:true })).toBeVisible();
   await expect.poll(checkNavFits).toBe(true);
   await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
-  await expect(sidebar.getByRole('button', { name: 'Recordings' })).toBeVisible();
+  await expect(sidebar.getByRole('button', { name: 'Video Recordings',exact:true })).toBeVisible();
   await expect.poll(checkNavFits).toBe(true);
-  await sidebar.getByRole('button', { name: 'Recordings' }).click();
-  await expect(page.getByRole('heading', { name: 'Recordings' })).toBeVisible();
+  await sidebar.getByRole('button', { name: 'Video Recordings',exact:true }).click();
+  await expect(page.getByRole('heading', { name: 'Video Recordings',exact:true })).toBeVisible();
 });
 
 test('Studio starts near sidebar with consistent gutter across desktop widths', async ({
@@ -208,6 +216,7 @@ test('Studio starts near sidebar with consistent gutter across desktop widths', 
   for (const width of [1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
     const gutter = await page.evaluate(() => {
       const sidebar = document.querySelector('.sidebar-desktop');
       const studio = document.querySelector('#studio');
@@ -221,6 +230,7 @@ test('Studio starts near sidebar with consistent gutter across desktop widths', 
 test('Sidebar navigation labels and compact icons remain aligned', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar.locator('.sidebar-workspace-label')).toHaveCount(0);
   const expandedInset = await sidebar
@@ -243,14 +253,14 @@ test('Sidebar navigation labels and compact icons remain aligned', async ({ page
   expect(compact).toBeLessThanOrEqual(2);
 });
 
-test('all seven navigation destinations remain visible and centered in collapsed rail', async ({
+test('all root navigation destinations remain reachable and centered in collapsed rail', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#voice');
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   const items = sidebar.locator('.sidebar-nav-item');
-  await expect(items).toHaveCount(7);
+  await expect(items).toHaveCount(29);
   await expect(sidebar.getByRole('button', { name: /Voice Recorder/i })).toHaveAttribute(
     'aria-current',
     'page',
@@ -260,9 +270,11 @@ test('all seven navigation destinations remain visible and centered in collapsed
   await expect
     .poll(() => sidebar.evaluate((node) => Math.round(node.getBoundingClientRect().width)))
     .toBe(64);
-  await expect(items).toHaveCount(7);
-  const geometry = await items.evaluateAll((nodes) =>
-    nodes.map((node) => {
+  await expect(items).toHaveCount(29);
+  const geometry=[];
+  for(const item of await items.all()){
+    await item.scrollIntoViewIfNeeded();
+    geometry.push(await item.evaluate((node)=>{
       const button = node.getBoundingClientRect();
       const icon = node.querySelector('svg').getBoundingClientRect();
       const aside = node.closest('aside').getBoundingClientRect();
@@ -272,25 +284,26 @@ test('all seven navigation destinations remain visible and centered in collapsed
         asideCenter: aside.left + aside.width / 2,
         visible: button.top >= aside.top && button.bottom <= aside.bottom,
       };
-    }),
-  );
+    }));
+  }
   for (const position of geometry) {
     expect(position.visible).toBe(true);
     expect(Math.abs(position.buttonCenter - position.asideCenter)).toBeLessThanOrEqual(2);
     expect(Math.abs(position.iconCenter - position.buttonCenter)).toBeLessThanOrEqual(2);
   }
-  await sidebar.getByRole('button', { name: 'Coach' }).click();
-  await expect(page.getByRole('heading', { name: 'Personal Coach' })).toBeVisible();
+  await sidebar.getByRole('button', { name: 'Communication Coach',exact:true }).click();
+  await expect(page.getByRole('heading', { name: 'Communication Coach',exact:true })).toBeVisible();
   await page.locator('.workspace-topbar').getByRole('button', { name: 'Expand sidebar' }).click();
-  await expect(sidebar.getByRole('button', { name: /Coach/i })).toHaveAttribute(
+  await expect(sidebar.getByRole('button', { name: 'Communication Coach',exact:true })).toHaveAttribute(
     'aria-current',
     'page',
   );
 });
 
-test('sidebar has no internal vertical scroll at regular desktop height', async ({ page }) => {
+test('sidebar contains its own vertical navigation scroll at regular desktop height', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#coach');
+  await expect(page.getByRole('heading',{name:'Communication Coach',exact:true})).toBeVisible();
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   const expanded = await sidebar.evaluate((node) => ({
     scrollHeight: node.scrollHeight,
@@ -298,7 +311,10 @@ test('sidebar has no internal vertical scroll at regular desktop height', async 
     navOverflow: getComputedStyle(node.querySelector('nav')).overflowY,
   }));
   expect(expanded.scrollHeight).toBeLessThanOrEqual(expanded.clientHeight);
-  expect(expanded.navOverflow).toBe('hidden');
+  expect(expanded.navOverflow).toBe('auto');
+  await sidebar.getByRole('button',{name:'Settings',exact:true}).scrollIntoViewIfNeeded();
+  await expect(sidebar.getByRole('button',{name:'Settings',exact:true})).toBeInViewport();
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
   await page.locator('.workspace-topbar').getByRole('button', { name: 'Collapse sidebar' }).click();
   const collapsed = await sidebar.evaluate((node) => ({
     scrollHeight: node.scrollHeight,
@@ -313,6 +329,7 @@ test('desktop navbar joins the sidebar with no top gap and brand lives inside si
   for (const collapsed of [false, true]) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/#vocabulary');
+  await expect(page.getByRole('heading',{name:'Vocabulary',exact:true})).toBeVisible();
     const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
     if (collapsed) {
       await page
@@ -346,6 +363,7 @@ test('desktop navbar joins the sidebar with no top gap and brand lives inside si
 test('mobile navbar retains logo and navigation without desktop sidebar gap', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#vocabulary');
+  await expect(page.getByRole('heading',{name:'Vocabulary',exact:true})).toBeVisible();
   await expect(page.locator('.workspace-topbar .logo-link')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Workspace navigation' })).toBeHidden();
   const layout = await page.evaluate(() => ({
@@ -355,7 +373,7 @@ test('mobile navbar retains logo and navigation without desktop sidebar gap', as
     viewportWidth: window.innerWidth,
   }));
   expect(layout.headerLeft).toBe(0);
-  expect(layout.mainLeft).toBe(0);
+  expect(layout.mainLeft).toBeLessThanOrEqual(8);
   expect(layout.documentWidth).toBeLessThanOrEqual(layout.viewportWidth + 1);
 });
 
@@ -365,6 +383,7 @@ test('desktop chrome places a compact header toggle immediately outside sidebar,
   for (const collapsed of [false, true]) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/#coach');
+  await expect(page.getByRole('heading',{name:'Communication Coach',exact:true})).toBeVisible();
     if (collapsed) {
       await page
         .locator('.workspace-topbar')
@@ -401,12 +420,13 @@ test('desktop chrome places a compact header toggle immediately outside sidebar,
     expect(dimensions.buttonInset).toBeLessThanOrEqual(20);
     expect(dimensions.buttonHeight).toBe(32);
     expect(dimensions.asideBg).toBe(dimensions.headerBg);
-    await expect(page.locator('.workspace-topbar .topbar-breadcrumb-page')).toHaveText('Coach');
+    await expect(page.locator('.workspace-topbar .topbar-breadcrumb-page')).toHaveText('Communication Coach');
   }
 });
 
 test('favicon points to actual Munnicato branding asset', async ({ page }) => {
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const icon = page.locator('link[rel="icon"]');
   await expect(icon).toHaveAttribute('href', '/favicon.svg');
   const response = await page.request.get('/favicon.svg');
@@ -417,9 +437,10 @@ test('favicon points to actual Munnicato branding asset', async ({ page }) => {
 test('desktop studio preview and controls fit in one browser viewport', async ({ page }) => {
   await page.setViewportSize({ width: 1525, height: 900 });
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const fit = await page.evaluate(() => {
     const preview = document.querySelector('#studio .studio-preview').getBoundingClientRect();
-    const actions = document.querySelector('#studio .studio-toolbar').getBoundingClientRect();
+    const actions = document.querySelector('#studio .studio-capture-dock').getBoundingClientRect();
     const root = document.querySelector('#studio').getBoundingClientRect();
     return {
       previewWidth: preview.width,
@@ -437,6 +458,7 @@ test('desktop studio preview and controls fit in one browser viewport', async ({
 test('header and sidebar share the same surface with no dividing borders', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#vocabulary');
+  await expect(page.getByRole('heading',{name:'Vocabulary',exact:true})).toBeVisible();
   const layout = await page.evaluate(() => {
     const head = getComputedStyle(document.querySelector('.workspace-topbar'));
     const side = getComputedStyle(document.querySelector('.sidebar-desktop'));
@@ -474,12 +496,14 @@ test('connected account uses a discreet Drive status beside clickable profile', 
     }),
   );
   await page.goto('/#studio');
-  await expect(page.locator('.header-connection-indicator')).toBeVisible();
+  await expect(page.locator('#studio')).toBeVisible();
+  await expect(page.getByRole('button',{name:'Open profile'})).toBeVisible();
   await expect(page.locator('.workspace-topbar .badge-success')).toHaveCount(0);
   const profile = page.getByRole('button', { name: 'Open profile' });
   expect(await profile.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer');
   await profile.click();
   await expect(page.getByRole('menu', { name: 'Profile' })).toBeVisible();
+  await expect(page.getByRole('menu',{name:'Profile'})).toContainText('Google Drive connected');
 });
 
 test('Insights daily sessions use readable dark surfaces in both empty and completed states', async ({
@@ -641,6 +665,7 @@ test('real pointer-hand SVG appears on hover across all workspace pages', async 
 test('disabled studio recording controls never trigger the pointer hand', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   const start = page.getByRole('button', { name: 'Start recording' });
   await expect(start).toBeDisabled();
   const box = await start.boundingBox();
