@@ -311,6 +311,8 @@ test('record and stop controls remain anchored when recording starts', async ({ 
   const start = studio.getByRole('button', { name: 'Start recording' });
   const stop = studio.getByRole('button', { name: 'Stop recording', exact:true });
   await expect(start).toBeEnabled();
+  await page.evaluate(()=>document.fonts.ready.then(()=>undefined));
+  await start.click({trial:true});
   const before = await Promise.all([start.boundingBox(), stop.boundingBox()]);
   await start.click();
   await expect(stop).toBeEnabled();
