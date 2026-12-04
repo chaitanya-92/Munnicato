@@ -1,0 +1,15 @@
+{
+  "framework": "vite",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/games/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/games/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
