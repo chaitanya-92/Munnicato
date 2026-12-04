@@ -36,10 +36,23 @@ export default function StudioFloatingControlPanel({
   const panelRef = useRef(null);
   const closeRef = useRef(null);
   const [placement, setPlacement] = useState(null);
-  const [mobile, setMobile] = useState(false);
+  const [mobile, setMobile] = useState(()=>window.innerWidth<700);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const target = kind === 'devices' ? deviceTriggerRef : aiTriggerRef;
+
+  const open=Boolean(kind);
+  // One scroll snapshot per mobile sheet, not per Devices/AI content change.
+  // Preserve the user's location while the fixed portal owns interaction.
+  useLayoutEffect(()=>{
+    if(!open||!mobile)return undefined;
+    const scrollport=document.getElementById('home');
+    if(!scrollport)return undefined;
+    const top=scrollport.scrollTop,left=scrollport.scrollLeft;
+    const restore=()=>{if(scrollport.scrollTop!==top||scrollport.scrollLeft!==left)scrollport.scrollTo({top,left,behavior:'instant'});};
+    scrollport.addEventListener('scroll',restore,{passive:true});
+    return()=>{scrollport.removeEventListener('scroll',restore);restore();};
+  },[open,mobile]);
 
   useLayoutEffect(() => {
     if (!kind) return undefined;
@@ -131,10 +144,10 @@ export default function StudioFloatingControlPanel({
         last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        last.focus();
+        last.focus({preventScroll:true});
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({preventScroll:true});
       }
     };
     document.addEventListener('keydown', onTab);
@@ -196,7 +209,7 @@ export default function StudioFloatingControlPanel({
                 }
                 onClick={() => {
                   onClose();
-                  requestAnimationFrame(() => target.current?.focus());
+                  requestAnimationFrame(() => target.current?.focus({preventScroll:true}));
                 }}
               >
                 <X size={17} aria-hidden="true" />
