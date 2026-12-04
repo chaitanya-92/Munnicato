@@ -649,5 +649,6 @@
    The stable gutter remains reserved; the sheet keeps its own scrolling. */
 @media(max-width:699px){
  .workspace-shell[data-theme]:has(#studio) #home{overflow-anchor:none}
- body:has(.studio-floating-root.is-mobile) .workspace-shell[data-theme]:has(#studio) #home{overflow-y:hidden!important;scrollbar-gutter:stable;overscroll-behavior:contain}
+ /* Keep overflow-y unchanged: toggling the scrollbar can reflow the underlying page. */
+ body:has(.studio-floating-root.is-mobile) .workspace-shell[data-theme]:has(#studio) #home{overscroll-behavior:contain;touch-action:none}
 }
