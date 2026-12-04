@@ -16,6 +16,10 @@
       "destination": "/assets/:path*"
     },
     {
+      "source": "/games/domain-modules.json",
+      "destination": "/domain-modules.json"
+    },
+    {
       "source": "/games/:path*",
       "destination": "/index.html"
     }
