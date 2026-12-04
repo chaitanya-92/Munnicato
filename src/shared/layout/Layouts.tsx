@@ -13,8 +13,8 @@ export function PageContainer({className,...props}:BlockProps) {
  return <div {...props} className={cx('muni-layout-container',className)} />;
 }
 type HeadingProps = Omit<ComponentPropsWithoutRef<'header'>,'title'> & {title:ReactNode;description?:ReactNode;eyebrow?:ReactNode;actions?:ReactNode};
-export function PageHeader({title,description,eyebrow,actions,className,...props}:HeadingProps) {
- return <header {...props} className={cx('muni-workspace-header',className)}><div className="muni-section-heading">{eyebrow&&<div className="muni-page-kicker">{eyebrow}</div>}<h1 className="muni-page-heading">{title}</h1>{description&&<p className="muni-page-description">{description}</p>}</div>{actions&&<PageToolbar>{actions}</PageToolbar>}</header>;
+export function PageHeader({title,description,eyebrow,actions,className,id,...props}:HeadingProps) {
+ return <header {...props} className={cx('muni-workspace-header',className)}><div className="muni-section-heading">{eyebrow&&<div className="muni-page-kicker">{eyebrow}</div>}<h1 id={id} className="muni-page-heading">{title}</h1>{description&&<p className="muni-page-description">{description}</p>}</div>{actions&&<PageToolbar>{actions}</PageToolbar>}</header>;
 }
 export function SectionHeader({title,description,eyebrow,actions,className,...props}:HeadingProps) {
  return <header {...props} className={cx('muni-section-heading',className)}>{eyebrow&&<div className="muni-page-kicker">{eyebrow}</div>}<h2>{title}</h2>{description&&<p>{description}</p>}{actions}</header>;
