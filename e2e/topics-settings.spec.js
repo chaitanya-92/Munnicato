@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import {SPEAKING_TOPICS,pickRandomTopic} from '../src/config/speakingTopics.js';
 
 test('speaking topics reach the existing voice recorder without becoming coach prompts', async ({
   page,
@@ -118,12 +119,14 @@ test('account settings can enable, preview and disable recurring learning cards'
   await expect(preview).toHaveCount(0);
 });
 
-test('expanded topic library filters across pages and caps rendered index',async({page})=>{
+test('all 330 topics remain reachable through the recorder suggestion pool',async({page})=>{
+ expect(SPEAKING_TOPICS).toHaveLength(330);expect(new Set(SPEAKING_TOPICS.map(t=>t.id)).size).toBe(330);
+ expect(new Set(SPEAKING_TOPICS.map((_,i)=>pickRandomTopic(SPEAKING_TOPICS,null,()=>(i+.5)/330).id)).size).toBe(330);
  await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'topic-expanded-test',name:'Tester'}}}));
- await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
- await page.goto('/#topics');await expect(page.locator('.atlas-index-count')).toHaveText('330');
- expect(await page.locator('.atlas-index-row').count()).toBeLessThanOrEqual(40);
- const pager=page.locator('.atlas-index-pagination');const next=pager.getByRole('button',{name:'Next',exact:true});if(await next.isEnabled()){const before=await page.locator('.atlas-canvas-body h2').textContent();await next.click();await expect(page.locator('.atlas-canvas-body h2')).not.toHaveText(before);}
- await page.getByRole('combobox',{name:'Topic category'}).click();await page.getByRole('option',{name:'Interviews',exact:true}).click();await expect(page.locator('.atlas-index-count')).toHaveText('12');
- await page.getByRole('combobox',{name:'Topic difficulty'}).click();await page.getByRole('option',{name:'Hard',exact:true}).click();await expect(page.locator('.atlas-index-count')).toHaveText('4');
+ await page.route('**/api/settings',r=>r.fulfill({json:{}}));await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.goto('/#topics');await expect(page).toHaveURL(/#studio$/);const topic=page.getByRole('region',{name:'Speaking topic'});
+ await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();await expect(topic.locator('small')).not.toBeEmpty();
+ const titles=new Set([await topic.locator('p').innerText()]);for(let i=0;i<5;i++){const previous=await topic.locator('p').innerText();await topic.getByRole('button',{name:'New topic',exact:true}).click();await expect(topic.locator('p')).not.toHaveText(previous);titles.add(await topic.locator('p').innerText());}
+ expect(titles.size).toBeGreaterThan(1);await expect(page.locator('.atlas-index-row')).toHaveCount(0);
+ await topic.getByRole('button',{name:'Clear speaking topic'}).click();await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeEnabled();
 });
