@@ -62,7 +62,12 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await setup(page);
  await page.route('**/api/dictionary/*',r=>r.fulfill({json:{phonetics:[{text:'/kəˌmjuːnɪˈkeɪʃən/',audio:null}],senses:[{part:'noun',definition:'The exchange of information.',example:'Clear communication helps a team.'}],license:'https://creativecommons.org/licenses/by-sa/3.0/'}}));
  await page.goto('/#vocabulary');
+ const guide=page.getByRole('button',{name:'Quick guide',exact:true});
+ await expect(guide).toHaveAttribute('aria-expanded','false');
+ await guide.click();
  await expect(page.getByRole('region',{name:'How to learn a word'})).toBeVisible();
+ await page.getByRole('button',{name:'Close guide',exact:true}).click();
+ await expect(guide).toHaveAttribute('aria-expanded','false');
  await page.getByRole('button',{name:/Full library/}).click();
  await page.getByRole('searchbox',{name:'Search vocabulary'}).fill('communication');
  await expect(page.getByRole('heading',{name:'communication',exact:true})).toBeVisible();
@@ -87,6 +92,9 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
   await expect(page.locator('.muni-bottom-guide')).toHaveCount(0);
  }
  await page.evaluate(()=>{window.location.hash='vocabulary'});
+ const guide=page.getByRole('button',{name:'Quick guide',exact:true});
+ await expect(guide).toHaveCount(1);
+ await guide.click();
  await expect(page.getByRole('region',{name:'How to learn a word'})).toHaveCount(1);
  });
 
