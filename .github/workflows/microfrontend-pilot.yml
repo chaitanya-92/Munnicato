@@ -3,6 +3,9 @@ on:
   push:
     branches: [refactor/modular-typescript-foundation]
   workflow_dispatch:
+concurrency:
+  group: microfrontend-pilot-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -22,5 +25,20 @@ jobs:
       - run: pnpm build:pilot
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - name: Browser regression suite
+        run: pnpm test:e2e --reporter=line,json,html
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: playwright-results.json
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Preserve browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression-report
+          path: |
+            playwright-results.json
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
 
