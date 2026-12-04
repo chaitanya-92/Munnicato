@@ -21,11 +21,10 @@ for (const width of [1440, 1280]) {
   test('Landing content uses one 1080px editorial grid at ' + width + 'px', async ({ page }) => {
     await mockLanding(page);
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({reducedMotion:'reduce'});
     await page.goto('/#welcome');
     await expect(page.locator('.ml-hero-inner')).toBeVisible();
     await expect(page.locator('.ml-faq')).toBeVisible();
-    // Measure final layout, not the reveal animation's transient scale.
-    await page.emulateMedia({reducedMotion:'reduce'});
     const geometry = await page.evaluate(() => {
       const selectors = [
         '.ml-hero-inner',
