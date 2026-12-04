@@ -53,9 +53,9 @@ export default function WorkspaceDialogs({
           />
         </React.Suspense>
       )}
-      {selected && (
+      {selected && !editingRecord && !pendingDelete && (
         <RecordingDetails
-          key={selected.id}
+          key={'review:'+selected.id}
           record={selected}
           onUpdate={record=>{upsertRecording(record);setSelected(record);}}
           close={() => setSelected(null)}
@@ -63,9 +63,9 @@ export default function WorkspaceDialogs({
           edit={editSavedRecording}
         />
       )}
-      {editingRecord && (
+      {editingRecord && !pendingDelete && (
         <RecordingEditDialog
-          key={editingRecord.id}
+          key={'edit:'+editingRecord.id}
           record={editingRecord}
           onClose={() => setEditingRecord(null)}
           onSave={saveRecordingDetails}
@@ -73,7 +73,7 @@ export default function WorkspaceDialogs({
       )}
       {pendingDelete && (
         <DeleteConfirm
-          key={pendingDelete.id}
+          key={'delete:'+pendingDelete.id}
           record={pendingDelete}
           cancel={() => {
             setPendingDelete(null);
