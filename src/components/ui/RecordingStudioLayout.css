@@ -134,3 +134,9 @@
    --muni-capture-width: clamp(340px, calc((100dvh - 505px) * 16 / 9), 660px);
  }
 }
+
+/* On narrow screens, keep live/review footage at its real aspect ratio.
+   The permission and recovery copy can still grow naturally before capture. */
+@media(max-width:767px){
+ .workspace-shell[data-theme] #studio.studio-clear-flow.muni-recording-studio .studio-preview:not(.is-camera-off):not(:fullscreen){aspect-ratio:16/9;min-height:0!important;height:auto!important;max-height:none!important}
+}
