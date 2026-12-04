@@ -56,8 +56,8 @@ test('landing page renders lightweight React Bits animations with functional wor
   await expect(page.getByTestId('landing-page')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Speak with clarity/i })).toBeVisible();
   await expect(page.locator('.ml-journey-step')).toHaveCount(4);
-  await expect(page.locator('.ml-bento-card')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: /Start your first session/ })).toBeVisible();
+  await expect(page.locator('.ml-native-card')).toHaveCount(17);
+  await expect(page.getByRole('button', { name: /Open your workspace/ })).toBeVisible();
   await expect(page.getByText('WAVEFORM PLAYER')).toBeVisible();
   await expect(page.getByText('DELIVERY INSTRUMENT')).toBeVisible();
   await expect(page.getByText('PRACTICE DIMENSIONS')).toBeVisible();
@@ -98,7 +98,7 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.locator('.settings-save-dock')).toHaveCount(0);
   console.log('[dock] navigating Insights');
-  await dock.getByRole('button', { name: 'Insights' }).click({ timeout: 5000 });
+  await dock.getByRole('button', { name: 'Insights',exact:true }).click({ timeout: 5000 });
   console.log('[dock] Insights selected');
   await expect(page).toHaveURL(/#insights$/);
   await expect(page.getByText('Total recordings')).toBeVisible();
@@ -128,18 +128,17 @@ test('Studio keeps a disabled pre-permission start; Voice Capsule offers working
   await page.goto('/#studio');
   const start = page.getByRole('button', { name: 'Start recording' });
   await expect(start).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Stop recording' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Stop recording',exact:true })).toBeDisabled();
   expect(
     await start.evaluate((node) => parseFloat(getComputedStyle(node).borderRadius)),
   ).toBeLessThanOrEqual(12);
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
-  await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
-  const voice = page.locator('.voice-capsule-main-button');
-  await expect(voice).toBeEnabled();
-  await expect(voice).toContainText('Start voice recording');
-  const capsule = page.locator('.voice-capsule-pill');
-  await expect(capsule).toBeEnabled();
-  await expect(capsule).toHaveAttribute('aria-label', 'Start voice recording');
+  await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
+  const voice = page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true});
+  await expect(voice).toBeEnabled();await voice.click();
+  const stop=page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Stop recording',exact:true});
+  await expect(stop).toBeEnabled();await stop.click();
+  await expect(page.getByRole('button',{name:'Play recording'})).toBeVisible();
 });
 
 test('word wheel supports infinite navigation and selecting a unique visible vocabulary card', async ({
