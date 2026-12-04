@@ -66,7 +66,7 @@ test('voice recording finishes and can be discarded without leaving the site', a
   await page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true}).click();
   await expect(page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Stop recording',exact:true})).toBeEnabled({timeout:15000});
   await page.waitForTimeout(800);
-  await page.getByRole('button', { name: 'Stop recording' }).click();
+  await page.getByRole('button', { name: 'Stop recording', exact:true }).click();
   await expect(page.getByRole('heading',{name:'Listen before you save.'})).toBeVisible({ timeout: 15000 });
   await expect(page.getByRole('slider',{name:'Seek within the voice recording'})).toBeVisible();
   await expect(page.getByRole('button',{name:'Play recording'})).toBeEnabled();
@@ -139,7 +139,7 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
 }) => {
   await page.goto('/#voice');
   await page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true}).click();
-  const stop = page.getByRole('button', { name: 'Stop recording' });
+  const stop = page.getByRole('button', { name: 'Stop recording', exact:true });
   await expect(stop).toBeVisible({ timeout: 15000 });
   await expect(stop).toHaveClass(/voice-stop-button/);
   const colors = await stop.evaluate((node) => {
@@ -166,7 +166,7 @@ test('studio icon controls are disabled until camera permission and show their l
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   const start = studio.getByRole('button', { name: 'Start recording' });
-  const stop = studio.getByRole('button', { name: 'Stop recording' });
+  const stop = studio.getByRole('button', { name: 'Stop recording', exact:true });
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
   await expect(studio.getByText('Enable camera first',{exact:true})).toBeVisible();
@@ -230,7 +230,7 @@ test('editor flips only footage, shows filter previews and allows moving a free 
   await expect(studio.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
   await studio.getByRole('button', { name: 'Start recording' }).click();
   await page.waitForTimeout(1200);
-  await studio.getByRole('button', { name: 'Stop recording' }).click();
+  await studio.getByRole('button', { name: 'Stop recording', exact:true }).click();
   await expect(studio.getByRole('button', { name: 'Edit video' })).toBeEnabled({ timeout: 15000 });
   await studio.getByRole('button', { name: 'Edit video' }).click();
   const editor = page.getByRole('dialog', { name: 'Video editor' });
@@ -280,7 +280,7 @@ test('studio actions use pointer cursors and keep camera preview bounded', async
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   const start = studio.getByRole('button', { name: 'Start recording' });
-  const stop = studio.getByRole('button', { name: 'Stop recording' });
+  const stop = studio.getByRole('button', { name: 'Stop recording', exact:true });
   await expect(start).toBeDisabled();
   await expect(stop).toBeDisabled();
   const previewWidth = await studio
@@ -309,7 +309,7 @@ test('record and stop controls remain anchored when recording starts', async ({ 
   const studio = page.locator('#studio');
   await studio.getByRole('button', { name: 'Enable camera' }).click();
   const start = studio.getByRole('button', { name: 'Start recording' });
-  const stop = studio.getByRole('button', { name: 'Stop recording' });
+  const stop = studio.getByRole('button', { name: 'Stop recording', exact:true });
   await expect(start).toBeEnabled();
   const before = await Promise.all([start.boundingBox(), stop.boundingBox()]);
   await start.click();
@@ -360,7 +360,7 @@ test('video editor fits within viewport with dark playback, filters and persiste
   await expect(studio.getByRole('button', { name: 'Start recording' })).toBeEnabled();
   await studio.getByRole('button', { name: 'Start recording' }).click();
   await page.waitForTimeout(900);
-  await studio.getByRole('button', { name: 'Stop recording' }).click();
+  await studio.getByRole('button', { name: 'Stop recording', exact:true }).click();
   await studio.getByRole('button', { name: 'Edit video' }).click();
   const editor = page.getByRole('dialog', { name: 'Video editor' });
   await expect(editor.getByRole('button', { name: 'Save changes' })).toBeVisible();
