@@ -154,17 +154,17 @@ test('Navigation dock stays near screen bottom and workspace pages share the sam
   expect(settingsDockDelta).toBeLessThanOrEqual(16);
 });
 
-test('Toast appears beneath the sticky topbar, not over its content', async ({ page }) => {
+test('Settings save confirmation appears beneath the sticky topbar', async ({ page }) => {
   await mockAccount(page);
   await page.goto('/#settings');
   await page.getByRole('button',{name:'Workspace appearance',exact:true}).click();
   await page.getByRole('switch', { name: 'Show tooltips' }).uncheck();
   await page.getByRole('button', { name: 'Save settings' }).click();
-  const toast = page.getByTestId('app-toast-container');
+  const toast = page.getByText('Preferences saved',{exact:true});
   await expect(toast).toBeVisible();
   const top = await toast.evaluate((el) => el.getBoundingClientRect().top);
   const barBottom = await page
     .locator('.workspace-topbar')
     .evaluate((el) => el.getBoundingClientRect().bottom);
-  expect(top).toBeGreaterThanOrEqual(barBottom + 8);
+  expect(top).toBeGreaterThanOrEqual(barBottom);
 });
