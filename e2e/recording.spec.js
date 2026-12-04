@@ -15,7 +15,7 @@ test('mobile sidebar opens, selects a view, and closes without covering content'
     .poll(() => mobileNav.evaluate((node) => Math.round(node.getBoundingClientRect().left)))
     .toBe(0);
   await mobileNav.getByRole('button', { name: /Better Questions/i }).click();
-  await expect(page.getByRole('heading', { name: 'Ask Better Questions' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Question Academy' })).toBeVisible();
   await expect(mobileNav).toHaveCount(0);
   await page.getByRole('button', { name: 'Open navigation sidebar' }).click();
   await page.getByRole('button', { name: 'Close sidebar' }).click();
@@ -141,7 +141,8 @@ test('voice stop control has readable text, no dark ring and keyboard focus visi
   await page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true}).click();
   const stop = page.getByRole('button', { name: 'Stop recording', exact:true });
   await expect(stop).toBeVisible({ timeout: 15000 });
-  await expect(stop).toHaveClass(/voice-stop-button/);
+  await expect(stop).toBeEnabled();
+  await expect(stop).toHaveClass(/btn-outline/);
   const colors = await stop.evaluate((node) => {
     const style = getComputedStyle(node);
     return { color: style.color, background: style.backgroundColor, outline: style.outlineStyle };
@@ -217,7 +218,7 @@ test('profile opens on avatar click, shows account information and closes on esc
   await page.keyboard.press('Escape');
   await expect(page.getByRole('menu', { name: 'Profile' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Video Recordings',exact:true }).click();
-  await expect(page.getByText(/Your recordings could not be loaded/)).toBeVisible();
+  await expect(page.getByText(/Unable to load recordings/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible();
 });
 
