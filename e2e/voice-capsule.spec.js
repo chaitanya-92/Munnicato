@@ -195,9 +195,10 @@ test('Drive upload error preserves the local recording and succeeds on retry', a
   await mockAccount(page);
   await installFakeRecorder(page);
   let uploads = 0;
+  const recovered={id:'recovered-voice',kind:'audio',mime:'audio/wav',title:'Voice recording',duration:1,createdAt:new Date().toISOString(),transcript:'Recovered voice recording.'};
   await page.route('**/api/recordings', (route) => {
     if (route.request().method() === 'GET') {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+      return route.fulfill({json:uploads>=2?[recovered]:[]});
     }
     uploads += 1;
     return route.fulfill({
@@ -206,12 +207,7 @@ test('Drive upload error preserves the local recording and succeeds on retry', a
       body:
         uploads === 1
           ? JSON.stringify({ error: 'Temporary Drive failure. Please retry.' })
-          : JSON.stringify({
-              id: 'recovered-voice',
-              type: 'audio',
-              title: 'Voice recording',
-              duration: 1,
-            }),
+          : JSON.stringify(recovered),
     });
   });
   await page.goto('/#voice');
@@ -227,7 +223,8 @@ test('Drive upload error preserves the local recording and succeeds on retry', a
   expect(uploads).toBe(1);
 
   await page.getByRole('button', { name: 'Retry saving' }).click();
-  await expect(page.getByText('Saved to Google Drive', { exact: true }).first()).toBeVisible();
   await expect(page).toHaveURL(/#audio-recordings/);
+  await expect(page.getByRole('heading',{name:'Audio Recordings',exact:true})).toBeVisible();
+  await expect(page.getByText('Voice recording',{exact:true}).first()).toBeVisible();
   expect(uploads).toBe(2);
 });
