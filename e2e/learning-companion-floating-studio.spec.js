@@ -103,9 +103,11 @@ for (const viewport of [
       const dock = page.locator('#studio .studio-capture-dock');
       const preview = page.locator('#studio .studio-preview');
       await expect(preview).toBeVisible();
+      const devices = page.getByRole('button', { name: 'Devices' });
+      await devices.scrollIntoViewIfNeeded();
       const original = await preview.boundingBox();
       const dockBefore = await dock.boundingBox();
-      const devices = page.getByRole('button', { name: 'Devices' });
+      const scrollBefore=await page.locator('#home').evaluate(el=>el.scrollTop);
       const feedback = page.getByRole('button', { name: 'Transcription information' });
       await devices.click();
       const panel = page.getByRole('dialog', { name: 'Recording device settings' });
@@ -129,6 +131,7 @@ for (const viewport of [
       await expect(feedback).toBeFocused();
       const after = await preview.boundingBox();
       const dockAfter = await dock.boundingBox();
+      expect(await page.locator('#home').evaluate(el=>el.scrollTop)).toBe(scrollBefore);
       expect(Math.abs(after.width - original.width)).toBeLessThan(2);
       expect(Math.abs(after.height - original.height)).toBeLessThan(2);
       expect(Math.abs(dockAfter.y - dockBefore.y)).toBeLessThan(2);
