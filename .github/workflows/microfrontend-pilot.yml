@@ -1,7 +1,7 @@
 name: Microfrontend pilot
 on:
   push:
-    branches: [refactor/modular-typescript-foundation]
+    branches: [refactor/modular-typescript-foundation, refactor/domain-extraction-preparation]
   workflow_dispatch:
 concurrency:
   group: microfrontend-pilot-${{ github.ref }}
