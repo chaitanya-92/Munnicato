@@ -51,6 +51,7 @@ test('saved recordings show playback error and retry instead of silently staying
   await page.getByRole('button', { name: 'View recording Free practice' }).click();
   const details = page.getByRole('dialog', { name: 'Recording details' });
   await expect(details).toBeVisible();
+  await details.getByRole('tab',{name:'Original',exact:true}).click();
   await expect(details.locator('.recording-preview-error')).toBeVisible({timeout:10000});
   await expect(details.locator('.recording-preview-error')).toContainText(/could not be opened|could not be decoded|recording stream was unavailable|preview unavailable/i);
   await expect(details.getByRole('button', { name: 'Retry' })).toBeVisible();
