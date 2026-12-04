@@ -14,7 +14,7 @@ test('search opens a nested learning module and preserves it across reload',asyn
  await expect(page).toHaveURL(/#conversation-responses$/);
  await expect(page.getByRole('combobox',{name:'Expression section'})).toContainText('Quick responses');
  await page.reload();await expect(page.getByRole('combobox',{name:'Expression section'})).toContainText('Quick responses');
- await page.getByRole('button',{name:'Response practice',exact:true}).last().click();
+ await page.getByRole('group',{name:'Conversation Toolkit view'}).getByRole('button',{name:'Response practice',exact:true}).click();
  await expect(page).toHaveURL(/#conversation-quiz$/);
  await page.goBack();await expect(page.getByRole('combobox',{name:'Expression section'})).toContainText('Quick responses');
 });
@@ -44,7 +44,7 @@ test('sidebar rows keep one animated surface and module navigation resets only c
  await expect(row.locator('..')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
  await expect(nav.locator('.menu')).toHaveCount(0);
  await page.evaluate(()=>{window.scrollTo(0,450);document.getElementById('home').scrollTop=450;});
- await page.getByRole('button',{name:'Full expression library',exact:true}).click();
+ await page.getByRole('group',{name:'Conversation Toolkit view'}).getByRole('button',{name:'Full expression library',exact:true}).click();
  await expect(page).toHaveURL(/#conversation-library$/);
  await expect.poll(()=>page.evaluate(()=>({window:window.scrollY,main:document.getElementById('home').scrollTop}))).toEqual({window:0,main:0});
  await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
