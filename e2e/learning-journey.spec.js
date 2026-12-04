@@ -11,9 +11,9 @@ test('new journey offers self-placement and assessment; standalone academies hav
  await page.getByRole('button',{name:'Start placement screening'}).click();await expect(page.getByText('Choose a word',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'A. help',exact:true}).click();await expect(page.getByRole('button',{name:'Continue to goals'})).toBeEnabled();await page.getByRole('button',{name:'Continue to goals'}).click();await expect(page.getByRole('button',{name:'Create plan & start Day 1'})).toBeEnabled();
  await page.route('**/api/journey/academy/body',r=>r.fulfill({json:{items:[{id:'body-posture',title:'Comfortable posture',band:0,instruction:'Sit comfortably.',action:'Practice an introduction.',review:'What changed?'}],profile:null,progress:{}}}));
- await page.goto('/#body-language');await expect(page.getByRole('heading',{name:'Body Language Studio'})).toBeVisible();await expect(page.getByRole('button',{name:'Record this practice'})).toBeVisible();
+ await page.goto('/#body-language');await expect(page.getByRole('heading',{name:'Body Language Studio'})).toBeVisible();await page.getByRole('button',{name:'Start guided practice'}).click();await expect(page.getByRole('button',{name:'Record this practice'})).toBeVisible();
  await page.route('**/api/journey/academy/presentation',r=>r.fulfill({json:{items:[{id:'present-opening',title:'Clear opening',band:0,instruction:'Explain your topic.',action:'Rehearse a talk.',review:'Was it clear?'}],profile:null,progress:{}}}));
- await page.goto('/#presentations');await expect(page.getByRole('heading',{name:'Presentation Skills',exact:true})).toBeVisible();await expect(page.getByRole('textbox',{name:'Opening and audience'})).toBeVisible();
+ await page.goto('/#presentations');await expect(page.getByRole('heading',{name:'Presentation Skills',exact:true})).toBeVisible();await page.getByRole('button',{name:'Start guided practice'}).click();await expect(page.getByRole('textbox',{name:'Opening and audience'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
 
@@ -39,7 +39,9 @@ for(const size of [{width:1440,height:720},{width:1280,height:800},{width:390,he
   await expect(grid.getByText('Day 12 · Practice 12')).toBeAttached();
   await grid.getByText('Day 12 · Practice 12').scrollIntoViewIfNeeded();
   await expect(grid.getByText('Day 12 · Practice 12')).toBeInViewport();
-  await grid.getByRole('link',{name:'CEFR framework'}).scrollIntoViewIfNeeded();
-  await expect(grid.getByRole('link',{name:'CEFR framework'})).toBeInViewport();
+  await grid.getByRole('button',{name:"Open today's practice"}).scrollIntoViewIfNeeded();
+  await expect(grid.getByRole('button',{name:"Open today's practice"})).toBeInViewport();
+  await grid.getByRole('button',{name:"Open today's practice"}).click();
+  await expect(page).toHaveURL(/#daily-plan$/);
  });
 }
