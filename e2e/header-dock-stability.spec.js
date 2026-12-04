@@ -26,7 +26,7 @@ async function mockWorkspace(page) {
   );
 }
 
-test('account header stays neutral while session checks; no Sign in/Profile flicker on refresh', async ({
+test('session verification hides account controls until the authenticated workspace is ready', async ({
   page,
 }) => {
   await mockWorkspace(page);
@@ -50,18 +50,18 @@ test('account header stays neutral while session checks; no Sign in/Profile flic
   });
   await page.goto('/#studio');
   const slot = page.locator('.workspace-topbar .topbar-account-slot');
-  await expect(slot).toHaveAttribute('aria-busy', 'true');
-  await expect(page.getByRole('status', { name: 'Checking your sign-in status' })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Sign in/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
-  const widthBefore = await slot.evaluate((node) => node.getBoundingClientRect().width);
-  releaseStatus();
+  try {
+    await expect(page.getByText('Preparing your workspace',{exact:true})).toBeVisible();
+    await expect(slot).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /Sign in/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Open profile' })).toHaveCount(0);
+  } finally { releaseStatus(); }
   await expect(page.getByRole('button', { name: 'Open profile' })).toBeVisible();
   await expect(slot).toHaveAttribute('aria-busy', 'false');
   await expect(page.getByRole('link', { name: /Sign in/ })).toHaveCount(0);
-  const widthAfter = await slot.evaluate((node) => node.getBoundingClientRect().width);
   expect(statusCalls).toBeGreaterThanOrEqual(1);
-  expect(widthAfter).toBe(widthBefore);
+  const widthAfter = await slot.evaluate((node) => node.getBoundingClientRect().width);
+  expect(widthAfter).toBeGreaterThan(0);
 });
 
 test('confirmed anonymous state exposes Sign in only after authentication check', async ({
@@ -103,7 +103,7 @@ test('dock pointer hover has no second white outline; active surface remains vis
   await page.getByRole('button', { name: 'Floating dock' }).click();
   const nav = page.getByRole('navigation', { name: 'Dock navigation' });
   await expect(nav).toBeVisible();
-  const hovered = nav.getByRole('button', { name: 'Speaking Topics' });
+  const hovered = nav.getByRole('button', { name: 'Video Recorder', exact: true });
   await hovered.hover();
   const border = await hovered.evaluate((node) => {
     const styles = getComputedStyle(node);
