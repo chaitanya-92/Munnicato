@@ -17,9 +17,10 @@ import {
 } from 'motion/react';
 import { SlidingIndicator } from '../motion/PremiumMotion.jsx';
 import { SIDEBAR_GROUPS, navigationItem, containsRoute } from '../../config/navigation.js';
-import { prefetchWorkspaceRoute } from '../../config/workspaceRoutes.js';
+import { useRoutePrefetch } from '../workspace/RoutePrefetchContext.jsx';
 
 function DockItem({ entry, pointer, selected, navigate, intensity, showLabels, hovered, onHover }) {
+  const prefetchWorkspaceRoute=useRoutePrefetch();
   const buttonRef = useRef(null);
   const reduce = useReducedMotion();
   const scaleTarget = useTransform(pointer, (x) => {
