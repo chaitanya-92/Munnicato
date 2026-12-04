@@ -1,0 +1,27 @@
+{
+  "framework": "vite",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/admin/favicon.svg",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/admin/domain-modules.json",
+      "destination": "/domain-modules.json"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}
