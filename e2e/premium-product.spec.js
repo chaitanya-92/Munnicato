@@ -11,6 +11,6 @@ test('settings categories and isolated preview do not enable reminders',async({p
 test('empty insights displays baseline without synthetic graph',async({page})=>{
   await session(page);await page.goto('/#insights');await expect(page.getByRole('button',{name:'Record first baseline'})).toBeVisible();await expect(page.locator('.insight-chart-area svg')).toHaveCount(0);
 });
-test('question wall is controllable in Studio',async({page})=>{
-  await session(page);await page.goto('/#studio');await page.getByRole('button',{name:'Explore moving questions'}).click();await expect(page.getByRole('region',{name:'Practice question inspiration'})).toBeVisible();await page.getByRole('button',{name:'Pause moving questions'}).click();await expect(page.locator('.question-wall-viewport')).toHaveAttribute('data-static','true');
+test('speaking topic suggestions are controllable in Studio',async({page})=>{
+ await session(page);await page.goto('/#studio');const topic=page.getByRole('region',{name:'Speaking topic'});await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();const first=await topic.locator('p').innerText();await topic.getByRole('button',{name:'New topic',exact:true}).click();await expect(topic.locator('p')).not.toHaveText(first);await topic.getByRole('button',{name:'Clear speaking topic'}).click();await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeEnabled();await expect(page.getByRole('button',{name:'Start recording',exact:true})).toBeDisabled();
 });
