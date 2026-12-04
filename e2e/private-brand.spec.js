@@ -25,10 +25,11 @@ test('private sign-in header displays a high contrast logo on the dark top bar',
   page,
 }) => {
   await page.goto('/#studio');
+  await expect(page.locator('.sidebar-brand .brand-wordmark')).toBeVisible();
   const colors = await page.evaluate(() => {
     // Exercise the same reusable Logo component and the production-only
     // private-access-header styles without bypassing production authentication.
-    const logo = document.querySelector('.sidebar-brand > div');
+    const logo = document.querySelector('.sidebar-brand .brand-wordmark')?.parentElement;
     if (!logo) throw new Error('Shared Logo component was not rendered');
     const header = document.createElement('header');
     header.className = 'private-access-header';
