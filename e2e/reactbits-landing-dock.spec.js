@@ -68,7 +68,7 @@ test('landing page renders lightweight React Bits animations with functional wor
   await page.getByRole('button', { name: 'See how it works' }).click();
   const tour=page.getByRole('dialog',{name:'Munnicato walkthrough'});
   await expect(tour).toBeVisible();
-  await tour.getByRole('button',{name:'Next',exact:true}).click();
+  await tour.locator('.practice-ai-footer').getByRole('button',{name:'Next',exact:true}).click();
   await expect(tour.getByRole('heading',{name:'Personalize your learning'})).toBeVisible();
   await tour.getByRole('button',{name:'Close walkthrough'}).click();
   await expect(tour).toHaveCount(0);
