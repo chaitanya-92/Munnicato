@@ -1,5 +1,5 @@
 import {WORKSPACE_TOUR} from './workspaceTour.js';
-const categories=new Set(['companion','learning','practice','voice','appearance','navigation','account']);
+const categories=new Set(['companion','content','practice','voice','appearance','navigation','account']);
 export function readTourStep(search,route){
  const raw=new URLSearchParams(search).get('tour');
  if(raw===null||!/^\d{1,2}$/.test(raw))return null;
