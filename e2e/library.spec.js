@@ -80,7 +80,7 @@ test('authenticated library can search, review, seek transcript and delete a rec
   await dialog.locator('video').evaluate((node) => {
     node.dataset.reviewInstance = 'original-player';
   });
-  const close = dialog.getByRole('button', { name: 'Close recording details' });
+  const close = dialog.getByRole('button', { name: 'Close recording details', exact: true });
   await expect
     .poll(() =>
       close.evaluate((node) => {
