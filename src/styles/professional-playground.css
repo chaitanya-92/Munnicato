@@ -32,3 +32,17 @@
 @media(max-width:700px){.pg-professional .pg-hero{min-height:0}.pg-professional .pg-catalog{grid-template-columns:1fr}.pg-professional .pg-engine{padding:16px}}
 @media(prefers-reduced-motion:reduce){.pg-professional .pg-icon::before,.pg-professional .pg-icon::after,.pg-professional .pg-option{transition:none}.pg-professional .pg-game-card:hover .pg-icon::before,.pg-professional .pg-game-card:hover .pg-icon::after{transform:none}}
 [data-studio-motion="off"] .pg-professional .pg-icon::before,[data-studio-motion="off"] .pg-professional .pg-icon::after{transition:none;transform:none}
+
+.pg-professional .pg-session-label{display:flex;align-items:center;gap:8px;color:var(--muni-muted,#65796f);font-size:11px;letter-spacing:.12em;font-weight:600}
+.pg-professional .pg-status-dot{width:8px;height:8px;border-radius:50%;background:#286d59}
+.pg-professional .pg-speaking-clock{display:grid;gap:12px;justify-items:center;padding:24px;border-radius:16px;background:radial-gradient(ellipse at center,#e5eee7,var(--muni-surface,#fff))}
+.pg-professional .pg-speaking-clock progress{max-width:260px}
+.pg-professional .pg-timer{font-size:clamp(36px,6vw,64px);font-weight:500;letter-spacing:-.045em}
+.pg-professional .pg-chat{max-height:min(42vh,420px);padding:8px;gap:14px}
+.pg-professional .pg-bubble{line-height:1.6}
+.pg-professional .pg-panel,.pg-professional .pg-stats>div{border-radius:16px;padding:16px}
+.pg-professional .pg-rank{min-height:48px;padding:12px}
+.pg-professional .pg-rank:nth-child(-n+3)>strong:first-child{color:#286d59;font-size:18px}
+.pg-professional .pg-rank-you{outline:1px solid #8ab49c;outline-offset:-1px}
+.pg-professional .pg-privacy{background:var(--muni-surface-secondary,#e8efe7)}
+.pg-professional .pg-chat-form textarea{min-height:80px;border-radius:12px}
