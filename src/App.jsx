@@ -1,4 +1,5 @@
 import useActiveLearning from './hooks/useActiveLearning.js';
+import useAccountHeartbeat from './hooks/useAccountHeartbeat.js';
 import SelectionDictionary from './components/workspace/SelectionDictionary.jsx';
 import ProductLoader from './components/ui/ProductLoader.jsx';
 import './styles/workspace-route.css';
@@ -213,18 +214,7 @@ export default function App() {
 
   useActiveLearning(status?.connected,status?.user?.id,view,phase==='recording'||voiceBusy);
   useToastTimeout(error, message, setError, setMessage);
-  useEffect(()=>{
-    if(!status?.connected)return;
-    let alive=true,inFlight=false,last=0;
-    const heartbeat=async()=>{
-      if(!alive||inFlight||document.visibilityState!=='visible'||Date.now()-last<4*60*1000)return;
-      last=Date.now();inFlight=true;
-      try{await request('/api/activity',{method:'POST'});}catch(cause){if(alive&&(cause.httpStatus===401||cause.httpStatus===403))void load();}finally{inFlight=false;}
-    };
-    const interval=window.setInterval(heartbeat,5*60*1000);
-    document.addEventListener('visibilitychange',heartbeat);
-    return()=>{alive=false;window.clearInterval(interval);document.removeEventListener('visibilitychange',heartbeat);};
-  },[status?.connected,status?.user?.id]);
+  useAccountHeartbeat(status?.connected,status?.user?.id,load);
   useEffect(() => {
     if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing && !(view==='settings'&&(unsavedLearningSettings||learningSettingsSaving)))
       return;
