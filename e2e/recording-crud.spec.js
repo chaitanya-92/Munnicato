@@ -103,7 +103,7 @@ test('recording edit saves title and notes while preserving original prompt', as
   await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit recording details' });
+  const editor = page.getByRole('dialog', { name: 'Edit recording details', exact: true });
   await expect(editor).toBeVisible();
   await editor.getByLabel('Recording title').fill('My improved speech');
   await editor.getByLabel('Personal notes').fill('Keep an even pace.');
@@ -114,11 +114,11 @@ test('recording edit saves title and notes while preserving original prompt', as
   expect(requests.edits).toEqual([{ title: 'My improved speech', notes: 'Keep an even pace.' }]);
 
   await page.getByRole('button', { name: 'View recording My improved speech' }).click();
-  const details = page.getByRole('dialog', { name: 'Recording details' });
+  const details = page.getByRole('dialog', { name: 'Recording details', exact: true });
   await expect(details.getByText('Speak about a recent challenge.')).toBeVisible();
   await expect(details.getByText('Keep an even pace.')).toBeVisible();
   await details.getByRole('button', { name: 'Edit details' }).click();
-  await expect(page.getByRole('dialog', { name: 'Edit recording details' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Edit recording details', exact: true })).toBeVisible();
   await expect(details).toHaveCount(0);
 });
 
@@ -129,7 +129,7 @@ test('unsaved metadata changes require explicit confirmation before discard', as
   await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit recording details' });
+  const editor = page.getByRole('dialog', { name: 'Edit recording details', exact: true });
   await editor.getByLabel('Recording title').fill('Unsaved name');
   await editor.getByRole('button', { name: 'Cancel' }).click();
   const confirm = page.getByRole('dialog', { name: 'Discard unsaved changes' });
@@ -177,7 +177,7 @@ test('failed update and deletion keep the recording and display retryable errors
   await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit recording details' });
+  const editor = page.getByRole('dialog', { name: 'Edit recording details', exact: true });
   await editor.getByLabel('Recording title').fill('Do not lose this');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(editor.getByRole('alert')).toContainText('Could not save recording details.');
@@ -207,7 +207,7 @@ test('recording review opens in transcript mode and retains playback tabs', asyn
   await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'View recording First practice' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Recording details' });
+  const dialog = page.getByRole('dialog', { name: 'Recording details', exact: true });
   await expect(dialog.getByRole('tab', { name: 'Transcript' })).toHaveAttribute('aria-selected', 'true');
   await expect(dialog.getByText('No transcript available')).toBeVisible();
   await dialog.getByRole('tab', { name: 'Watch muted' }).click();
