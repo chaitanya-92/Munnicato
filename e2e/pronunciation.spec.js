@@ -31,11 +31,11 @@ test('pronunciation drills navigate, filter, show mouth guides and start without
   await expect(page.getByRole('heading', { name: 'Pronunciation Studio' })).toBeVisible();
   const soundPicker=page.getByRole('button',{name:/Choose a sound/});
   if(await soundPicker.getAttribute('aria-expanded')==='false')await soundPicker.click();
-  await expect(page.getByRole('button', { name: /Airy TH/ })).toBeVisible();
+  await expect(page.locator('.pron-sound-row').filter({hasText:'Airy TH'})).toBeVisible();
   await expect(page.getByRole('img', { name: /Side mouth illustration/ })).toBeVisible();
   expect(await page.evaluate(() => window.deviceRequests)).toBe(0);
   await page.getByRole('button', { name: 'Vowels', exact: true }).click();
-  await page.getByRole('button', { name: /Open A/ }).click();
+  await page.locator('.pron-sound-row').filter({hasText:'Open A'}).click();
   await expect(page.getByText('Low and forward')).toBeVisible();
   await page.getByRole('button', { name: 'Mouth gym', exact: true }).click();
   await page.getByRole('button', { name: 'Vocal projection drills' }).click();

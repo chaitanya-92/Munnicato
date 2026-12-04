@@ -8,10 +8,11 @@ import SearchField from './ui/SearchField.jsx';
 import SelectControl from './ui/SelectControl.jsx';
 import Logo from './Logo.jsx';
 import SidebarHoverPreview from './SidebarHoverPreview.jsx';
-import { prefetchWorkspaceRoute } from '../config/workspaceRoutes.js';
+import { useRoutePrefetch } from './workspace/RoutePrefetchContext.jsx';
 
 // The existing indicator remains shared across every visible row.
 function SidebarNode({node,view,collapsed,searching,openNodes,setOpenNodes,navigate,onNavigated,depth=0}){
+ const prefetchWorkspaceRoute=useRoutePrefetch();
  const item=navigationItem(node.id),Icon=item.icon;
  const hasChildren=node.children.length>0,expanded=!collapsed&&hasChildren&&(searching||Boolean(openNodes[node.id]));
  const branchActive=containsRoute(node,view);

@@ -22,7 +22,7 @@ test('everyday questions are directly visible, filterable and launch a real prac
  await page.getByRole('button',{name:'Practise: Who is responsible for this?'}).click();const dialog=page.getByRole('dialog',{name:'Choose recording format'});await expect(dialog).toBeVisible();await expect(dialog).toContainText('Who is responsible for this?');await dialog.getByRole('button',{name:'Cancel'}).click();await expect(dialog).toHaveCount(0);
 });
 test('profile appearance shortcut opens the correct category',async({page})=>{
- await session(page);await page.goto('/#studio');await page.getByRole('button',{name:'Open profile'}).click();await page.getByRole('menuitem',{name:'Theme and appearance'}).click();await expect(page).toHaveURL(/#settings$/);await expect(page.getByRole('radio',{name:'Dark theme'})).toBeVisible();
+ await session(page);await page.goto('/#studio');await page.getByRole('button',{name:'Open profile'}).click();await page.getByRole('menuitem',{name:'Workspace appearance'}).click();await expect(page).toHaveURL(/#settings$/);await expect(page.getByRole('switch',{name:'Show tooltips'})).toBeVisible();await expect(page.locator('.theme-palette-preview')).toHaveCount(1);
 });
 
 test('dropdown has a single moving highlight while selection remains committed only on activation',async({page})=>{
@@ -35,11 +35,11 @@ test('dropdown has a single moving highlight while selection remains committed o
  await expect(newest).toHaveAttribute('aria-selected','true');
  await expect(list.locator('.motion-pill-active')).toHaveCount(1);
  await oldest.hover();
- await expect(oldest.locator('.motion-pill-active')).toHaveCount(1);
+ await expect(oldest).toHaveAttribute('data-motion-hover','true');await expect(list.locator('.muni-dropdown-moving-hover')).toHaveCount(1);await expect(newest.locator('.motion-pill-active')).toHaveCount(1);
  await expect(newest).toHaveAttribute('aria-selected','true');
  await expect(trigger).toContainText('Newest');
  await page.keyboard.press('End');
- await expect(list.getByRole('option',{name:'Longest'}).locator('.motion-pill-active')).toHaveCount(1);
+ await expect(list.getByRole('option',{name:'Longest'})).toHaveAttribute('data-active','true');
  await page.keyboard.press('Enter');
  await expect(trigger).toContainText('Longest');
  await expect(list).toHaveCount(0);
@@ -51,7 +51,7 @@ test('question tabs share a moving selected indicator without hover navigation',
  const tenses=nav.getByRole('button',{name:'Question Tenses'});
  await expect(everyday.locator('.motion-pill-active')).toHaveCount(1);
  await tenses.hover();
- await expect(tenses.locator('.motion-pill-hover')).toHaveCount(1);
+ await expect(tenses).toHaveAttribute('data-motion-hover','true');await expect(nav.locator('.muni-tab-moving-hover')).toHaveCount(1);
  await expect(everyday).toHaveAttribute('aria-current','page');
  await tenses.click();
  await expect(nav.locator('.motion-pill-active')).toHaveCount(1);
@@ -72,7 +72,7 @@ for(const [route,label,clearLabel] of [
  ['audio-recordings','Search recordings','Clear search'],
  ['questions','Search everyday questions','Clear question search'],
  ['coach','Search coaching exercises','Clear exercise search'],
- ['speaking-topics','Search speaking topics','Clear search'],
+ ['vocabulary-library','Search vocabulary','Clear search'],
 ]) test('common search clears and restores focus on '+route,async({page})=>{
  await session(page);await page.goto('/#'+route);
  const input=page.getByRole('searchbox',{name:label});

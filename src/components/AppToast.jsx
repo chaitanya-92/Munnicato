@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 /**
  * One notification surface, anchored to the REAL navbar bottom rather than
  * guessing at 64px. Responsive theme switches, sticky scrolling and safe-area
- * changes must never leave a 10–15px gap or cover navigation actions.
+ * changes must preserve a small safe gutter and never cover navigation actions.
  */
 function AppToast({ error, message, onDismiss }) {
   const containerRef = useRef(null);
@@ -13,7 +13,7 @@ function AppToast({ error, message, onDismiss }) {
     const navbar = document.querySelector('.workspace-topbar');
     if (!toast || !navbar) return undefined;
     const align = () => {
-      const bottom = Math.max(0, Math.round(navbar.getBoundingClientRect().bottom));
+      const bottom = Math.max(0, Math.ceil(navbar.getBoundingClientRect().bottom)) + 8;
       toast.style.setProperty('top', bottom + 'px', 'important');
       toast.style.setProperty('inset-block-start', bottom + 'px', 'important');
     };

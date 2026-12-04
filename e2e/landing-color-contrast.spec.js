@@ -34,7 +34,10 @@ for(const width of [390,1440]){
       await readable(pill);
     }
     await readable(page.locator('.ml-parallax-heading span').first());
-    await readable(page.locator('.ml-bento-video-center'));
+    const featureCards=page.locator('.ml-native-card');
+    await expect(featureCards).toHaveCount(17);
+    await readable(featureCards.first().locator(':scope > strong'));
+    await readable(featureCards.first().locator('.ml-native-description'));
     await readable(page.locator('.muni-wave-head strong'));
     await readable(page.locator('.muni-demo-label').first());
     await expect(page.locator('.ml-feature-row').first()).toHaveCSS('border-top-color','rgb(220, 229, 220)');

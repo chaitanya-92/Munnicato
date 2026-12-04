@@ -1,0 +1,48 @@
+name: Microfrontend pilot
+on:
+  push:
+    branches: [refactor/modular-typescript-foundation]
+  workflow_dispatch:
+concurrency:
+  group: microfrontend-pilot-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: corepack enable
+      - run: corepack prepare pnpm@10.11.0 --activate
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck:pilot
+      - run: pnpm build:pilot
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Isolated Games production preview
+        run: pnpm exec playwright test --config playwright.games.config.js --workers=2
+      - name: Single-origin gateway preview
+        run: pnpm exec playwright test --config playwright.gateway.config.js --workers=2
+      - name: Browser regression suite
+        run: pnpm test:e2e --reporter=line,json,html
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: playwright-results.json
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Preserve browser diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-regression-report
+          path: |
+            playwright-results.json
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+

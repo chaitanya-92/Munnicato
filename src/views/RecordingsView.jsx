@@ -78,11 +78,15 @@ export default function RecordingsView({
                 transition={{ duration: policy.duration(220) }}
                 className="card bg-base-100 border border-base-300 video-session-card"
               >
-                <RecordingMedia
-                  record={r}
-                  audioOnly={r.kind === 'audio' || r.mime?.startsWith('audio/')}
-                  compact
-                />
+                {activeReviewId === r.id ? (
+                  <div className="recording-media is-compact is-video" aria-hidden="true" />
+                ) : (
+                  <RecordingMedia
+                    record={r}
+                    audioOnly={r.kind === 'audio' || r.mime?.startsWith('audio/')}
+                    compact
+                  />
+                )}
                 <div className="card-body p-3 gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="card-title text-sm">{r.title}</h3>

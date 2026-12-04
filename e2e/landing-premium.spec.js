@@ -1,12 +1,12 @@
 import { test, expect } from '@playwright/test';
 
-test('landing contains a floating navbar, real Bento links and a four-stage practice flow', async ({
+test('landing contains a floating navbar, real feature carousel links and a four-stage practice flow', async ({
   page,
 }) => {
   await page.goto('/#welcome');
   await expect(page.getByTestId('landing-page')).toBeVisible();
   await expect(page.locator('.ml-floating-header')).toBeVisible();
-  await expect(page.locator('.ml-bento-card')).toHaveCount(6);
+  await expect(page.locator('.ml-native-card')).toHaveCount(17);
   await expect(page.locator('.ml-journey-step')).toHaveCount(4);
   await expect(page.locator('.ml-metrics, .ml-map-section, .muni-globe-panel')).toHaveCount(0);
   await expect(

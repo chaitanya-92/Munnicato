@@ -1,9 +1,11 @@
 import {parentView} from './workspaceSubroutes.js';
 import { lazy } from 'react';
 const loaders = {
-  playground:()=>import('../views/PlaygroundView.jsx'),
-  leaderboards:()=>import('../views/PlaygroundActivityView.jsx'),
-  'activity-insights':()=>import('../views/PlaygroundActivityView.jsx'),
+  ...(import.meta.env.VITE_MFE_GATEWAY==='1'?{}:{
+    playground:()=>import('../views/PlaygroundView.jsx'),
+    leaderboards:()=>import('../views/PlaygroundActivityView.jsx'),
+    'activity-insights':()=>import('../views/PlaygroundActivityView.jsx'),
+  }),
   'reading-academy':()=>import('../views/EnglishAcademyView.jsx'),
   'grammar-lessons':()=>import('../views/EnglishAcademyView.jsx'),
   'growth-journal':()=>import('../views/GrowthJournalView.jsx'),

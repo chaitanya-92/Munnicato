@@ -17,7 +17,11 @@
     "vocabulary:compile": "node scripts/compile-vocabulary.mjs",
     "prebuild": "npm run vocabulary:compile && npm run catalog:compile",
     "predev": "npm run vocabulary:compile && npm run catalog:compile",
-    "catalog:compile": "node scripts/compile-learning-catalog.mjs"
+    "catalog:compile": "node scripts/compile-learning-catalog.mjs",
+    "build:pilot": "turbo run build --filter=@munnicato/core-web --filter=@munnicato/games --concurrency=1",
+    "typecheck:pilot": "turbo run typecheck --filter='./apps/*' --filter='./packages/*'",
+    "verify:pilot": "pnpm typecheck:pilot && pnpm build:pilot && pnpm test && pnpm exec playwright test --config playwright.games.config.js --workers=4 && pnpm exec playwright test --config playwright.gateway.config.js --workers=4 && pnpm test:e2e --workers=8",
+    "preview:pilot": "concurrently -k \"env MFE_GAMES_ENABLED=1 BASE_URL=http://localhost:3000 FRONTEND_URL=http://localhost:4173 node server/index.js\" \"pnpm exec vite preview --config apps/games/vite.config.mjs\" \"pnpm exec vite preview --config apps/core-web/vite.config.mjs\""
   },
   "engines": {
     "node": ">=20"
@@ -45,6 +49,11 @@
   },
   "devDependencies": {
     "prettier": "^3.6.2",
-    "@playwright/test": "^1.56.1"
-  }
+    "@playwright/test": "^1.56.1",
+    "typescript": "5.8.3",
+    "turbo": "2.5.4",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  },
+  "packageManager": "pnpm@10.11.0"
 }

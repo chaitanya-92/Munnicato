@@ -412,3 +412,16 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
 }
 .workspace-shell[data-theme] #home .workspace-page-frame>.grammar-page .muni-workspace-header{margin:0 0 4px}
 .workspace-shell[data-theme] #home .pron-clear-main{align-content:start}
+
+/* A modal navigation drawer must cover the sticky workspace chrome. */
+@media(max-width:767px){
+ .workspace-shell[data-theme]:has(.sidebar-mobile-layer .drawer-toggle:checked) .workspace-topbar{z-index:20!important;pointer-events:none}
+ .workspace-shell[data-theme] .sidebar-mobile-layer.drawer{position:fixed;z-index:1000!important;inset:0}
+ .workspace-shell[data-theme] .sidebar-mobile-layer .drawer-toggle:checked~.drawer-side{z-index:1001!important;pointer-events:auto}
+}
+
+/* Symmetric scrollbar reservation keeps the capture column centered on
+   platforms with classic scrollbars as well as macOS overlay scrollbars. */
+@media (min-width:768px){
+ .workspace-shell[data-theme]:has(#studio) #home{scrollbar-gutter:stable both-edges}
+}

@@ -92,7 +92,9 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
         if (account.current !== owner) return;
       }
       setLibraryError(
-        'Unable to refresh recordings. Your previously loaded sessions are still available.',
+        loadedAccount.current === owner
+          ? 'Unable to refresh recordings. Your previously loaded sessions are still available.'
+          : 'Unable to load recordings. Retry to retrieve your saved sessions.',
       );
     } finally {
       if (requestId === libraryRequestId.current) setLoadingRecords(false);

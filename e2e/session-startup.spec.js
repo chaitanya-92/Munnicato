@@ -6,7 +6,7 @@ test('refresh waits for verified session without flashing sign-in',async({page})
  await page.route('**/api/activity',r=>r.fulfill({json:{ok:true}}));
  await page.route('**/api/daily-practice/**',r=>r.fulfill({json:{goals:{grammar:5},progress:{grammarAnswers:{}}}}));
  await page.goto('/#grammar',{waitUntil:'domcontentloaded'});
- try{await expect(page.getByText('Preparing your workspace',{exact:true})).toBeVisible();await expect(page.getByText('INVITE-ONLY WORKSPACE',{exact:true})).toHaveCount(0);await expect(page.getByRole('heading',{name:'Daily Grammar',exact:true})).toHaveCount(0);}finally{release();}
- await expect(page.getByRole('heading',{name:'Daily Grammar',exact:true})).toBeVisible();
+ try{await expect(page.getByText('Preparing your workspace',{exact:true})).toBeVisible();await expect(page.getByText('INVITE-ONLY WORKSPACE',{exact:true})).toHaveCount(0);await expect(page.getByRole('heading',{name:'Grammar',exact:true})).toHaveCount(0);}finally{release();}
+ await expect(page.getByRole('heading',{name:'Grammar',exact:true})).toBeVisible();
  await expect(page).toHaveURL(/#grammar$/);
 });

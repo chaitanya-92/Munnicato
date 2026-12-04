@@ -201,3 +201,11 @@
   .ml-page .ml-floating-header .ml-header-inner,
   .ml-page .ml-floating-header .ml-pill-navigation .motion-pill-item.btn { transition: none; }
 }
+
+/* At the narrowest supported viewport, reserve space for the full wordmark. */
+@media(max-width:340px){
+ .ml-page .ml-floating-header .ml-header-inner,.ml-page .ml-floating-header.is-compact .ml-header-inner{column-gap:5px;padding-inline:7px}
+ .ml-page .ml-floating-header .ml-brand .muni-logo{gap:4px}
+ .ml-page .ml-floating-header .ml-brand .brand-mark{width:24px;height:24px;flex-shrink:0}
+ .ml-page .ml-floating-header .ml-mobile-menu-toggle{width:36px;height:40px}
+}

@@ -25,7 +25,7 @@ async function setupLibrary(page, { failDelete = false, failEdit = false } = {})
       body: JSON.stringify({
         connected: true,
         oauthConfigured: true,
-        user: { name: 'Approved tester', email: 'approved@example.com' },
+        user: { id: 'recording-crud-test', name: 'Approved tester', email: 'approved@example.com' },
       }),
     }),
   );
@@ -36,10 +36,12 @@ async function setupLibrary(page, { failDelete = false, failEdit = false } = {})
       body: '{"ready":true}',
     }),
   );
-  await page.route(/\/api\/recordings(?:\/[^/?]+)?$/, (route) => {
-    const { method } = route.request();
+  await page.route('**/api/recordings', route=>route.fulfill({json:recordings}));
+  await page.route('**/api/recordings/'+original.id, (route) => {
+    const method = route.request().method();
     const url = new URL(route.request().url());
-    if (method === 'GET' && url.pathname === '/api/recordings') {
+
+    if (method === 'GET') {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
@@ -83,6 +85,8 @@ async function setupLibrary(page, { failDelete = false, failEdit = false } = {})
 test('recording library has a new-recording action with voice/video choices', async ({ page }) => {
   await setupLibrary(page);
   await page.goto('/#recordings');
+  await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'New recording' }).first().click();
   const chooser = page.getByRole('dialog', { name: 'Choose recording format' });
   await expect(chooser).toBeVisible();
@@ -95,9 +99,11 @@ test('recording library has a new-recording action with voice/video choices', as
 test('recording edit saves title and notes while preserving original prompt', async ({ page }) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
+  await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit recording details' });
+  const editor = page.getByRole('dialog', { name: 'Edit recording details', exact: true });
   await expect(editor).toBeVisible();
   await editor.getByLabel('Recording title').fill('My improved speech');
   await editor.getByLabel('Personal notes').fill('Keep an even pace.');
@@ -108,20 +114,22 @@ test('recording edit saves title and notes while preserving original prompt', as
   expect(requests.edits).toEqual([{ title: 'My improved speech', notes: 'Keep an even pace.' }]);
 
   await page.getByRole('button', { name: 'View recording My improved speech' }).click();
-  const details = page.getByRole('dialog', { name: 'Recording details' });
+  const details = page.getByRole('dialog', { name: 'Recording details', exact: true });
   await expect(details.getByText('Speak about a recent challenge.')).toBeVisible();
   await expect(details.getByText('Keep an even pace.')).toBeVisible();
   await details.getByRole('button', { name: 'Edit details' }).click();
-  await expect(page.getByRole('dialog', { name: 'Edit recording details' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Edit recording details', exact: true })).toBeVisible();
   await expect(details).toHaveCount(0);
 });
 
 test('unsaved metadata changes require explicit confirmation before discard', async ({ page }) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
+  await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit recording details' });
+  const editor = page.getByRole('dialog', { name: 'Edit recording details', exact: true });
   await editor.getByLabel('Recording title').fill('Unsaved name');
   await editor.getByRole('button', { name: 'Cancel' }).click();
   const confirm = page.getByRole('dialog', { name: 'Discard unsaved changes' });
@@ -141,6 +149,8 @@ test('delete is protected by confirmation; cancel keeps recording, confirm remov
 }) => {
   const requests = await setupLibrary(page);
   await page.goto('/#recordings');
+  await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete recording confirmation' });
@@ -161,11 +171,13 @@ test('delete is protected by confirmation; cancel keeps recording, confirm remov
 test('failed update and deletion keep the recording and display retryable errors', async ({
   page,
 }) => {
-  await setupLibrary(page, { failDelete: true, failEdit: true });
+  const requests = await setupLibrary(page, { failDelete: true, failEdit: true });
   await page.goto('/#recordings');
+  await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'More actions for First practice' }).click();
   await page.getByRole('button', { name: 'Edit recording First practice' }).click();
-  const editor = page.getByRole('dialog', { name: 'Edit recording details' });
+  const editor = page.getByRole('dialog', { name: 'Edit recording details', exact: true });
   await editor.getByLabel('Recording title').fill('Do not lose this');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(editor.getByRole('alert')).toContainText('Could not save recording details.');
@@ -180,6 +192,9 @@ test('failed update and deletion keep the recording and display retryable errors
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete recording confirmation' });
   await confirmation.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(confirmation.getByRole('alert')).toContainText('Google Drive is temporarily unavailable.');
+  expect(requests.edits).toEqual([{title:'Do not lose this',notes:''}]);
+  expect(requests.deletes).toEqual(['/api/recordings/'+original.id]);
   await expect(confirmation).toBeVisible();
   await expect(page.getByText('First practice').first()).toBeVisible();
   await confirmation.getByRole('button', { name: 'Cancel' }).click();
@@ -189,8 +204,10 @@ test('failed update and deletion keep the recording and display retryable errors
 test('recording review opens in transcript mode and retains playback tabs', async ({ page }) => {
   await setupLibrary(page);
   await page.goto('/#recordings');
+  await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
+  await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
   await page.getByRole('button', { name: 'View recording First practice' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Recording details' });
+  const dialog = page.getByRole('dialog', { name: 'Recording details', exact: true });
   await expect(dialog.getByRole('tab', { name: 'Transcript' })).toHaveAttribute('aria-selected', 'true');
   await expect(dialog.getByText('No transcript available')).toBeVisible();
   await dialog.getByRole('tab', { name: 'Watch muted' }).click();

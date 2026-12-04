@@ -136,7 +136,7 @@ export default function VideoPlayer({
   }, [mediaRef, src]);
   return (
     <div ref={fullscreenRef} className={['muni-video-player', compact ? 'is-compact' : '', listenOnly ? 'is-listen-only' : '', playerClassName].filter(Boolean).join(' ')}>
-      <video {...videoProps} ref={mediaRef} src={src} className={className} muted={forceMuted || muted} controls={false} playsInline disablePictureInPicture disableRemotePlayback controlsList="nodownload noremoteplayback" data-muni-playback onContextMenu={event => event.preventDefault()} onPlay={event => {
+      <video {...videoProps} ref={mediaRef} src={src} className={className} muted={forceMuted || muted} controls={false} playsInline disablePictureInPicture disableRemotePlayback controlsList="nodownload noplaybackrate noremoteplayback" data-muni-playback onContextMenu={event => event.preventDefault()} onPlay={event => {
         document.querySelectorAll('video[data-muni-playback]').forEach(other => { if (other !== event.currentTarget) other.pause(); });
         onPlay?.(event);
       }} onError={event => { setFailed(true); onError?.(event); }} />

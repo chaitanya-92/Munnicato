@@ -23,7 +23,7 @@ test('practice routes avoid loading private recording metadata until it is neede
   await expect(page.getByRole('button', { name: 'Enable camera' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Open profile' })).toBeVisible();
   expect(libraryReads).toBe(0);
-  await page.getByRole('button', { name: 'Pronunciation Studio' }).click();
+  await page.getByRole('button', { name: 'Pronunciation Studio', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Pronunciation Studio' })).toBeVisible();
   expect(libraryReads).toBe(0);
   await page.getByRole('button', { name: 'Video Recordings' }).click();

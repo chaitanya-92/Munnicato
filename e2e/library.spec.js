@@ -73,12 +73,14 @@ test('authenticated library can search, review, seek transcript and delete a rec
   const dialog = page.getByRole('dialog').first();
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText('Speaking statistics')).toBeVisible();
-  await expect(dialog.getByText('AI feedback unavailable')).toBeVisible();
+  await expect(dialog.getByRole('heading',{name:'Coaching feedback not yet generated'})).toBeVisible();
+  await expect(dialog.getByRole('checkbox',{name:/I agree to AI processing/})).not.toBeChecked();
+  await expect(dialog.getByRole('button',{name:'Retry analysis'})).toBeDisabled();
   await expect(dialog.locator('video')).toHaveCount(1);
   await dialog.locator('video').evaluate((node) => {
     node.dataset.reviewInstance = 'original-player';
   });
-  const close = dialog.getByRole('button', { name: 'Close recording details' });
+  const close = dialog.getByRole('button', { name: 'Close recording details', exact: true });
   await expect
     .poll(() =>
       close.evaluate((node) => {

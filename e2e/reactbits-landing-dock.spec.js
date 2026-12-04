@@ -56,8 +56,8 @@ test('landing page renders lightweight React Bits animations with functional wor
   await expect(page.getByTestId('landing-page')).toBeVisible();
   await expect(page.getByRole('heading', { name: /Speak with clarity/i })).toBeVisible();
   await expect(page.locator('.ml-journey-step')).toHaveCount(4);
-  await expect(page.locator('.ml-bento-card')).toHaveCount(6);
-  await expect(page.getByRole('button', { name: /Start your first session/ })).toBeVisible();
+  await expect(page.locator('.ml-native-card')).toHaveCount(17);
+  await expect(page.getByRole('button', { name: /Open your workspace/ })).toBeVisible();
   await expect(page.getByText('WAVEFORM PLAYER')).toBeVisible();
   await expect(page.getByText('DELIVERY INSTRUMENT')).toBeVisible();
   await expect(page.getByText('PRACTICE DIMENSIONS')).toBeVisible();
@@ -66,7 +66,12 @@ test('landing page renders lightweight React Bits animations with functional wor
   await expect(page.locator('#landing-transform')).toBeVisible();
   await expect(page.getByText('YOUR GROWTH ENGINE')).toBeVisible();
   await page.getByRole('button', { name: 'See how it works' }).click();
-  await expect(page.locator('#landing-pipeline')).toBeInViewport();
+  const tour=page.getByRole('dialog',{name:'Munnicato walkthrough'});
+  await expect(tour).toBeVisible();
+  await tour.locator('.practice-ai-footer').getByRole('button',{name:'Next',exact:true}).click();
+  await expect(tour.getByRole('heading',{name:'Personalize your learning'})).toBeVisible();
+  await tour.getByRole('button',{name:'Close walkthrough'}).click();
+  await expect(tour).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -98,7 +103,7 @@ test('sidebar and motion dock are mutually exclusive with persistent browser-onl
   await page.getByRole('button', { name: 'Save settings' }).click();
   await expect(page.locator('.settings-save-dock')).toHaveCount(0);
   console.log('[dock] navigating Insights');
-  await dock.getByRole('button', { name: 'Insights' }).click({ timeout: 5000 });
+  await dock.getByRole('button', { name: 'Insights',exact:true }).click({ timeout: 5000 });
   console.log('[dock] Insights selected');
   await expect(page).toHaveURL(/#insights$/);
   await expect(page.getByText('Total recordings')).toBeVisible();
@@ -128,36 +133,24 @@ test('Studio keeps a disabled pre-permission start; Voice Capsule offers working
   await page.goto('/#studio');
   const start = page.getByRole('button', { name: 'Start recording' });
   await expect(start).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Stop recording' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Stop recording',exact:true })).toBeDisabled();
   expect(
     await start.evaluate((node) => parseFloat(getComputedStyle(node).borderRadius)),
   ).toBeLessThanOrEqual(12);
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
-  await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
-  const voice = page.locator('.voice-capsule-main-button');
-  await expect(voice).toBeEnabled();
-  await expect(voice).toContainText('Start voice recording');
-  const capsule = page.locator('.voice-capsule-pill');
-  await expect(capsule).toBeEnabled();
-  await expect(capsule).toHaveAttribute('aria-label', 'Start voice recording');
+  await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
+  const voice = page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Start voice recording',exact:true});
+  await expect(voice).toBeEnabled();await voice.click();
+  const stop=page.getByRole('group',{name:'Capture controls'}).getByRole('button',{name:'Stop recording',exact:true});
+  await expect(stop).toBeEnabled();await page.waitForTimeout(1200);await stop.click();
+  await expect(page.getByRole('button',{name:'Play recording'})).toBeVisible();
 });
 
-test('word wheel supports infinite navigation and selecting a unique visible vocabulary card', async ({
-  page,
-}) => {
-  await mockWorkspace(page);
-  await page.goto('/#vocabulary');
-  const cards = page.locator('.vocabulary-stack-card h2');
-  const before = await cards.allTextContents();
-  await page.getByRole('button', { name: 'Explore word wheel' }).click();
-  const wheel = page.getByRole('group', { name: 'Circular vocabulary selector' });
-  await expect(wheel).toBeVisible();
-  await page.getByRole('button', { name: 'Next vocabulary word' }).click();
-  const chosen = await page.locator('.reactbits-infinite-detail h3').innerText();
-  await page.getByRole('button', { name: 'Use in first card' }).click();
-  await expect(page.locator('#vocabulary-word-wheel')).toHaveCount(0);
-  const after = await cards.allTextContents();
-  expect(after[0]).toBe(chosen);
-  expect(new Set(after).size).toBe(3);
-  expect(after.length).toBe(before.length);
+test('vocabulary browser exposes unique paginated lessons and selects the visible word',async({page})=>{
+ await mockWorkspace(page);await page.goto('/#vocabulary-library');
+ const rows=page.locator('.vocab-word-rows [data-scroll-selection-row]');
+ await expect(rows).toHaveCount(20);const names=await rows.locator('strong').allTextContents();expect(new Set(names).size).toBe(20);
+ await page.getByRole('button',{name:'Next page',exact:true}).click();await expect(rows).toHaveCount(20);const next=await rows.locator('strong').allTextContents();expect(new Set(next).size).toBe(20);expect(next.every(word=>!names.includes(word))).toBe(true);
+ await rows.nth(3).click();await expect(page.locator('.vocab-word-title h2')).toHaveText(next[3]);await expect(rows.nth(3)).toHaveAttribute('aria-current','true');
+ await page.getByRole('button',{name:'Previous page',exact:true}).click();await expect(rows.locator('strong')).toHaveText(names);
 });

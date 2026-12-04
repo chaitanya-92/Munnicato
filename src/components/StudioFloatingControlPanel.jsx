@@ -36,10 +36,30 @@ export default function StudioFloatingControlPanel({
   const panelRef = useRef(null);
   const closeRef = useRef(null);
   const [placement, setPlacement] = useState(null);
-  const [mobile, setMobile] = useState(false);
+  const [mobile, setMobile] = useState(()=>window.innerWidth<700);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const target = kind === 'devices' ? deviceTriggerRef : aiTriggerRef;
+
+  const open=Boolean(kind);
+  // One scroll snapshot per mobile sheet, not per Devices/AI content change.
+  // Preserve the user's location while the fixed portal owns interaction.
+  useLayoutEffect(()=>{
+    if(!open||!mobile)return undefined;
+    const scrollport=document.getElementById('home');
+    if(!scrollport)return undefined;
+    const top=scrollport.scrollTop,left=scrollport.scrollLeft;
+    const shell=scrollport.closest('.workspace-shell');
+    const wasInert=shell?.inert;
+    const restore=()=>{if(scrollport.scrollTop!==top||scrollport.scrollLeft!==left)scrollport.scrollTo({top,left,behavior:'instant'});};
+    if(shell)shell.inert=true;
+    scrollport.addEventListener('scroll',restore,{passive:true});
+    return()=>{
+      scrollport.removeEventListener('scroll',restore);
+      if(shell)shell.inert=Boolean(wasInert);
+      restore();
+    };
+  },[open,mobile]);
 
   useLayoutEffect(() => {
     if (!kind) return undefined;
@@ -100,7 +120,7 @@ export default function StudioFloatingControlPanel({
       if (event.defaultPrevented) return;
       event.preventDefault();
       onCloseRef.current();
-      window.requestAnimationFrame(() => target.current?.focus());
+      window.requestAnimationFrame(() => target.current?.focus({preventScroll:true}));
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -112,7 +132,7 @@ export default function StudioFloatingControlPanel({
 
   useEffect(() => {
     if (!kind) return undefined;
-    const frame = requestAnimationFrame(() => closeRef.current?.focus());
+    const frame = requestAnimationFrame(() => closeRef.current?.focus({preventScroll:true}));
     return () => cancelAnimationFrame(frame);
   }, [kind]);
 
@@ -131,10 +151,10 @@ export default function StudioFloatingControlPanel({
         last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        last.focus();
+        last.focus({preventScroll:true});
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({preventScroll:true});
       }
     };
     document.addEventListener('keydown', onTab);
@@ -169,12 +189,13 @@ export default function StudioFloatingControlPanel({
             aria-label={
               kind === 'devices' ? 'Recording device settings' : 'AI feedback preferences'
             }
-            layout={!reduced}
-            layoutId="studio-control-surface"
+            layout={!reduced&&!mobile}
+            layoutRoot={!mobile}
+            layoutId={mobile?undefined:'studio-control-surface'}
             style={mobile ? undefined : placement || { visibility: 'hidden', left: 0, top: 0 }}
-            initial={reduced ? false : { opacity: 0, y: 8, scale: 0.98 }}
+            initial={reduced ? false : mobile?{opacity:0}:{ opacity: 0, y: 8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.985 }}
+            exit={reduced||mobile ? { opacity: 0 } : { opacity: 0, y: 5, scale: 0.985 }}
             transition={reduced ? { duration: 0 } : spring}
           >
             <div className="studio-floating-header">
@@ -196,7 +217,7 @@ export default function StudioFloatingControlPanel({
                 }
                 onClick={() => {
                   onClose();
-                  requestAnimationFrame(() => target.current?.focus());
+                  requestAnimationFrame(() => target.current?.focus({preventScroll:true}));
                 }}
               >
                 <X size={17} aria-hidden="true" />

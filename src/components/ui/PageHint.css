@@ -16,3 +16,24 @@ body:has(.studio-floating-root,.muni-modal-layer,[aria-modal="true"]) .muni-bott
 .muni-guide-card{max-height:calc(100dvh - 190px);overflow-y:auto}
 
 .muni-guide-trigger-row{display:flex;align-items:center;gap:6px}.muni-guide-settings{display:inline-flex;align-items:center;justify-content:center;gap:5px;width:auto;padding:0 10px;font-size:12px;white-space:nowrap;height:34px;flex:none;border:1px solid var(--muni-border,#d5e1d7);border-radius:8px;background:var(--muni-surface,#fff);color:var(--muni-accent,#286d58);cursor:pointer;opacity:0;pointer-events:none;transform:translateX(4px);transition:opacity .16s,transform .16s}.muni-bottom-guide:hover .muni-guide-settings,.muni-bottom-guide:focus-within .muni-guide-settings{opacity:1;pointer-events:auto;transform:none}@media(hover:none){.muni-guide-settings{opacity:1;pointer-events:auto;transform:none}}@media(prefers-reduced-motion:reduce){.muni-guide-settings{transition:none;transform:none}}
+
+/* The floating wrapper must not intercept clicks in its transparent area. */
+.muni-bottom-guide{pointer-events:none}
+.muni-bottom-guide .muni-guide-card,.muni-bottom-guide .muni-guide-trigger,.muni-bottom-guide .muni-guide-settings:focus-visible,.muni-bottom-guide:focus-within .muni-guide-settings{pointer-events:auto}
+.muni-guide-trigger-row{pointer-events:none}
+.muni-bottom-guide .muni-guide-settings:hover{pointer-events:auto}
+
+/* In a bounded learning workspace, reserve a real footer slot for the guide.
+   A closed guide must never overlay the learner's Next/Save actions. */
+.muni-bottom-guide.muni-guide-inline{position:relative;inset:auto;align-self:flex-end;justify-self:end;margin-left:auto;z-index:33;max-width:100%;flex:0 0 auto;pointer-events:none}
+body:has(.shell-dock) .muni-bottom-guide.muni-guide-inline{bottom:auto}
+.muni-guide-inline .muni-guide-card{position:absolute;bottom:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 32px));}
+.muni-guide-inline .muni-guide-trigger-row{pointer-events:auto}
+.muni-guide-inline .muni-guide-settings:hover{pointer-events:auto}
+
+/* Opacity alone leaves an invisible enabled button in the accessibility tree.
+   Keep the action hidden until hover/focus exposes it, and available on touch. */
+.muni-guide-settings{visibility:hidden}
+.muni-bottom-guide:hover .muni-guide-settings,
+.muni-bottom-guide:focus-within .muni-guide-settings{visibility:visible}
+@media(hover:none){.muni-guide-settings{visibility:visible}}

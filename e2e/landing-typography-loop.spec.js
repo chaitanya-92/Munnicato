@@ -37,8 +37,8 @@ test('landing has a seamless skills/logo loop and opens the real voice recorder'
   await expect(loop).toBeVisible();
   await expect(loop.locator('.ml-logo-loop-group')).toHaveCount(2);
   await expect(loop.locator('.ml-logo-loop-item')).toHaveCount(16);
-  await expect(page.locator('.ml-voice-pill')).toHaveCount(2);
-  const pill = page.locator('.ml-voice-pill--hero');
+  await expect(page.locator('.ml-voice-pill')).toHaveCount(1);
+  const pill = page.locator('.ml-voice-pill--feature');
   await expect(pill).toHaveAttribute(
     'aria-label',
     'Open the voice recorder for five-minute practice',
@@ -48,7 +48,7 @@ test('landing has a seamless skills/logo loop and opens the real voice recorder'
   expect(errors).toEqual([]);
 });
 
-test('landing headings are restrained, flow has no outer card, and refresh starts at top', async ({
+test('landing headings are restrained, workflow has a consistent light surface, and refresh starts at top', async ({
   page,
 }) => {
   await mockLanding(page);
@@ -68,8 +68,8 @@ test('landing headings are restrained, flow has no outer card, and refresh start
     background: getComputedStyle(node).backgroundColor,
     border: getComputedStyle(node).borderTopWidth,
   }));
-  expect(style.background).toBe('rgba(0, 0, 0, 0)');
-  expect(style.border).toBe('0px');
+  expect(style.background).toBe('rgb(255, 255, 255)');
+  expect(style.border).toBe('1px');
   await page.evaluate(() => window.scrollTo(0, 1700));
   await page.reload();
   await expect(heading).toBeVisible();
@@ -84,7 +84,7 @@ test('compact mobile layout avoids horizontal scroll and motion stops on reduced
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#welcome');
-  await expect(page.locator('.ml-voice-pill--hero')).toBeVisible();
+  await expect(page.locator('.ml-voice-pill--feature')).toBeVisible();
   await expect(page.locator('.ml-logo-loop')).toBeVisible();
   const computed = await page
     .locator('.ml-logo-loop-track')

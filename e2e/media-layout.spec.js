@@ -87,6 +87,7 @@ test('two compact Settings actions appear only when changed, above viewport edge
   await page.goto('/#settings');
   const dock = page.locator('.settings-save-dock');
   await expect(dock).toHaveCount(0);
+  await page.getByRole('button',{name:'Workspace appearance',exact:true}).click();
   await page.getByRole('switch', { name: 'Show tooltips' }).uncheck();
   await expect(dock).toBeVisible();
   await expect(page.getByRole('group', { name: 'Save learning settings' })).toBeVisible();

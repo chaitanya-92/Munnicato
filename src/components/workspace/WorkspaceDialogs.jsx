@@ -30,7 +30,11 @@ export default function WorkspaceDialogs({
   deleting,
   deleteError,
 }) {
+  // A recording review, edit, and deletion are mutually exclusive. Key the
+  // boundary by dialog purpose so a lazy edit cannot retain the review portal.
+  const recordingDialogKey = pendingDelete ? 'delete:'+pendingDelete.id : editingRecord ? 'edit:'+editingRecord.id : selected ? 'review:'+selected.id : 'closed';
   return (
+    <>
     <React.Suspense
       fallback={
         <ProductLoader variant="dialog" label="Preparing recording workspace" />
@@ -53,9 +57,11 @@ export default function WorkspaceDialogs({
           />
         </React.Suspense>
       )}
-      {selected && (
+    </React.Suspense>
+    <React.Suspense key={recordingDialogKey} fallback={<ProductLoader variant="dialog" label="Preparing recording workspace" />}>
+      {selected && !editingRecord && !pendingDelete && (
         <RecordingDetails
-          key={selected.id}
+          key={'review:'+selected.id}
           record={selected}
           onUpdate={record=>{upsertRecording(record);setSelected(record);}}
           close={() => setSelected(null)}
@@ -63,9 +69,9 @@ export default function WorkspaceDialogs({
           edit={editSavedRecording}
         />
       )}
-      {editingRecord && (
+      {editingRecord && !pendingDelete && (
         <RecordingEditDialog
-          key={editingRecord.id}
+          key={'edit:'+editingRecord.id}
           record={editingRecord}
           onClose={() => setEditingRecord(null)}
           onSave={saveRecordingDetails}
@@ -73,7 +79,7 @@ export default function WorkspaceDialogs({
       )}
       {pendingDelete && (
         <DeleteConfirm
-          key={pendingDelete.id}
+          key={'delete:'+pendingDelete.id}
           record={pendingDelete}
           cancel={() => {
             setPendingDelete(null);
@@ -85,5 +91,6 @@ export default function WorkspaceDialogs({
         />
       )}
     </React.Suspense>
+    </>
   );
 }

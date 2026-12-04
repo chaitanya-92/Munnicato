@@ -1,4 +1,4 @@
-import React,{useCallback,useEffect,useRef,useState} from 'react';
+import React,{useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {Gamepad2,Shuffle,ArrowRight,ArrowLeft,MessageCircle,Mic,BookOpen,Brain,Headphones,Users,Trophy,Search,Clock,CheckCircle2} from 'lucide-react';
 import {motion,useReducedMotion} from 'motion/react';
 import {useStudioMotion} from '../components/motion/StudioMotionPolicy.jsx';
@@ -16,10 +16,14 @@ const engines={quiz:QuizGame,listen:QuizGame,wordle:WordleGame,order:OrderGame,g
 function Result({game,round,result,onAgain,onExit}){
  return <div className="pg-engine pg-result" role="status"><CheckCircle2 size={36}/><h2>Session complete</h2><p>{result.counted?'Your game has been added to your activity.':'Private or unranked practice completed.'}</p>{!['speech','chat','listen'].includes(round.engine)&&<div className="pg-score">{result.points} <span>/ 100 points</span></div>}{result.rankedPoints!==result.points&&<p>Ranked points: {result.rankedPoints}</p>}{result.results?.map((x,i)=><div key={i} className={'pg-review '+(x.ok?'pg-right':'pg-wrong')}><strong>{i+1}. {x.ok?'Correct':'Review this answer'}</strong><p>{round.questions[i].prompt}</p><p>Answer: {round.questions[i].choices[x.correct]}</p><p>{x.why}</p></div>)}{result.answer&&<p className="pg-passage">{result.answer}</p>}{result.evidence&&<div className="pg-passage"><strong>Transcript feedback</strong><p>{result.evidence.wordCount} recognised words.</p>{game.id==='forbidden-words'&&<p>Recognised forbidden words: {result.evidence.recognizedForbidden.join(', ')||'None detected'}.</p>}<p>{result.evidence.feedback||'No coaching feedback returned.'}</p></div>}<div className="pg-controls"><button className="btn btn-outline" onClick={onExit}>Back to library</button><button className="btn btn-primary" onClick={onAgain}>Practise again</button></div></div>;
 }
-export default function PlaygroundView({view,category='all',navigate,connected,onPendingChange}){
+export default function PlaygroundView({view,category='all',navigate,connected,onPendingChange,onNavigationBlockChange}){
  const [query,setQuery]=useState(''),[game,setGame]=useState(null),[round,setRound]=useState(null),[result,setResult]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[captureBusy,setCaptureBusy]=useState(false),[stats,setStats]=useState(null);
  const lock=useRef(false),alive=useRef(true),reduced=useReducedMotion(),policy=useStudioMotion();
  useEffect(()=>{alive.current=true;if(connected)gameRequest('/me').then(x=>{if(alive.current)setStats(x.stats);}).catch(()=>{});return()=>{alive.current=false;};},[connected]);
+ useLayoutEffect(()=>{
+  onNavigationBlockChange?.(Boolean(busy||captureBusy||(round&&!result)));
+  return()=>onNavigationBlockChange?.(false);
+ },[busy,captureBusy,round,result,onNavigationBlockChange]);
  const pendingChange=useCallback(v=>{setCaptureBusy(v);onPendingChange?.(v);},[onPendingChange]);
  async function start(g){if(lock.current||captureBusy)return;lock.current=true;setBusy(true);setError('');try{const r=await gameRequest('/start','POST',{game:g.id});if(alive.current){setGame(g);setRound(r);setResult(null);}}catch(e){if(alive.current)setError(e.message);}finally{lock.current=false;if(alive.current)setBusy(false);}}
  async function finish(answers,extra={}){if(lock.current)return false;lock.current=true;setBusy(true);setError('');try{const r=await gameRequest('/round/'+round.id+'/finish','POST',{answers,...extra});if(alive.current){setResult(r);setCaptureBusy(false);onPendingChange?.(false);gameRequest('/me').then(x=>{if(alive.current)setStats(x.stats);}).catch(()=>{});}return true;}catch(e){if(alive.current)setError(e.message);return false;}finally{lock.current=false;if(alive.current)setBusy(false);}}

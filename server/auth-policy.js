@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 
 export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 export const ACCESS_MODE = process.env.ACCESS_MODE === 'public' ? 'public' : 'invite';
-const WORKSPACE_ROUTES = new Set(['admin','inspirations','overview','journey','body-language','presentations','listening','conversation-practice','vocal-delivery','daily-plan','daily-extras','studio','voice','coach','pronunciation','topics','vocabulary','grammar','questions','telephonic-conversations','growth-journal','insights','recordings','audio-recordings','feedback','settings',...WORKSPACE_SUBROUTES.map(x=>x.id)]);
+const WORKSPACE_ROUTES = new Set(['reading-academy','grammar-lessons','references','playground','leaderboards','activity-insights','admin','inspirations','overview','journey','body-language','presentations','listening','conversation-practice','vocal-delivery','daily-plan','daily-extras','studio','voice','coach','pronunciation','topics','vocabulary','grammar','questions','telephonic-conversations','growth-journal','insights','recordings','audio-recordings','feedback','settings',...WORKSPACE_SUBROUTES.map(x=>x.id)]);
 export function safeDestination(value) {
   return typeof value === 'string' && WORKSPACE_ROUTES.has(value) ? value : 'daily-plan';
 }

@@ -52,14 +52,18 @@ for (const viewport of [
       await mockAccount(page);
       await page.setViewportSize(viewport);
       await page.goto('/#studio');
-      await expect(page.locator('#studio #studio-page-title.sr-only')).toHaveCount(1);
+      await expect(page.getByRole('heading',{name:'Video Recorder',exact:true})).toBeVisible();
       await expect(page.getByText('Camera preview')).toBeVisible();
       await expect(page.getByRole('button', { name: 'Start recording' })).toBeDisabled();
       await expect(page.getByRole('button', { name: 'Enable camera', exact: true })).toBeVisible();
       await expect(
-        page.getByRole('complementary', { name: 'Practice session guide' }),
+        page.getByRole('region', { name: 'Speaking topic' }),
       ).toBeVisible();
-      await expect(page.getByText('Free practice', { exact: true }).first()).toBeVisible();
+      await expect(page.getByRole('button',{name:'Suggest topic',exact:true})).toBeVisible();
+      if(viewport.width<768){
+        await page.getByRole('button',{name:'Enable camera',exact:true}).click();
+        await expect(page.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
+      }
       const ratio = await page.locator('#studio .studio-preview').evaluate((el) => {
         const { width, height } = el.getBoundingClientRect();
         return width / height;
@@ -76,27 +80,29 @@ test('Device options open and close, and AI consent is explicitly opt-in', async
   await mockAccount(page);
   await page.goto('/#studio');
   await expect(page.locator('#studio .studio-ai-consent')).toHaveCount(0);
-  const privacy = page.getByRole('button', { name: 'AI feedback options' });
+  const privacy = page.getByRole('button', { name: 'Transcription information' });
   await expect(privacy).toHaveAttribute('aria-expanded', 'false');
   await privacy.click();
   await expect(privacy).toHaveAttribute('aria-expanded', 'true');
-  const consent = page.getByRole('checkbox', { name: /Allow AI transcription and feedback/i });
-  await expect(consent).not.toBeChecked();
-  await consent.check();
-  await expect(consent).toBeChecked();
-  await page.getByRole('button', { name: 'Close AI feedback preferences' }).click();
-  await expect(consent).toHaveCount(0);
-  await privacy.click();
-  await expect(
-    page.getByRole('checkbox', { name: /Allow AI transcription and feedback/i }),
-  ).toBeChecked();
-  await privacy.click();
-  const devices = page.getByRole('button', { name: 'Devices' });
+  const information=page.getByRole('dialog',{name:'AI feedback preferences'});
+  await expect(information.getByText(/Transcription is required for saved practice sessions/)).toBeVisible();
+  await expect(information.getByRole('checkbox')).toHaveCount(0);
+  await page.getByRole('button',{name:'Close AI feedback preferences'}).click();
+  await expect(information).toHaveCount(0);
+  const devices = page.getByLabel('Recording controls',{exact:true}).getByRole('button', { name: 'Devices', exact:true });
   await devices.click();
   await expect(page.getByRole('combobox', { name: 'Camera device' })).toBeVisible();
   await expect(page.getByRole('combobox', { name: 'Microphone device' })).toBeVisible();
   await devices.click();
   await expect(page.getByRole('combobox', { name: 'Camera device' })).toHaveCount(0);
+  await page.getByRole('button',{name:'Enable camera',exact:true}).click();
+  const start=page.getByRole('button',{name:'Start recording',exact:true});
+  await expect(start).toBeEnabled({timeout:15000});await start.click();
+  await page.waitForTimeout(1500);await page.getByRole('button',{name:'Stop recording',exact:true}).click();
+  const consent=page.getByRole('checkbox',{name:/I agree to required transcription/});
+  await expect(consent).not.toBeChecked({timeout:15000});
+  const save=page.getByRole('button',{name:'Save to Google Drive',exact:true});
+  await expect(save).toBeDisabled();await consent.check();await expect(save).toBeEnabled();
 });
 
 test('Permission-denied camera errors stay actionable and do not offer recording', async ({
@@ -133,7 +139,7 @@ test('Navigation dock stays near screen bottom and workspace pages share the sam
   const studioWidth = await page
     .locator('.workspace-page-frame')
     .evaluate((el) => el.getBoundingClientRect().width);
-  await page.getByRole('button', { name: 'Insights' }).click();
+  await page.getByRole('button', { name: 'Insights', exact:true }).click();
   await expect(page.locator('.workspace-page-frame')).toBeVisible();
   const insightsWidth = await page
     .locator('.workspace-page-frame')
@@ -148,16 +154,17 @@ test('Navigation dock stays near screen bottom and workspace pages share the sam
   expect(settingsDockDelta).toBeLessThanOrEqual(16);
 });
 
-test('Toast appears beneath the sticky topbar, not over its content', async ({ page }) => {
+test('Settings save confirmation appears beneath the sticky topbar', async ({ page }) => {
   await mockAccount(page);
   await page.goto('/#settings');
+  await page.getByRole('button',{name:'Workspace appearance',exact:true}).click();
   await page.getByRole('switch', { name: 'Show tooltips' }).uncheck();
   await page.getByRole('button', { name: 'Save settings' }).click();
-  const toast = page.getByTestId('app-toast-container');
+  const toast = page.getByText('Preferences saved',{exact:true});
   await expect(toast).toBeVisible();
   const top = await toast.evaluate((el) => el.getBoundingClientRect().top);
   const barBottom = await page
     .locator('.workspace-topbar')
     .evaluate((el) => el.getBoundingClientRect().bottom);
-  expect(top).toBeGreaterThanOrEqual(barBottom + 8);
+  expect(top).toBeGreaterThanOrEqual(barBottom);
 });

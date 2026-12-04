@@ -1,0 +1,27 @@
+{
+  "framework": "vite",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/games",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/games/favicon.svg",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/games/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/games/domain-modules.json",
+      "destination": "/domain-modules.json"
+    },
+    {
+      "source": "/games/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

@@ -134,3 +134,20 @@
    --muni-capture-width: clamp(340px, calc((100dvh - 505px) * 16 / 9), 660px);
  }
 }
+
+/* On narrow screens, keep live/review footage at its real aspect ratio.
+   The permission and recovery copy can still grow naturally before capture. */
+@media(max-width:767px){
+ .workspace-shell[data-theme] #studio.studio-clear-flow.muni-recording-studio .studio-preview:not(.is-camera-off):not(:fullscreen){aspect-ratio:16/9;min-height:0!important;height:auto!important;max-height:none!important}
+}
+
+/* Capture-phase headings must not remeasure their rows when status copy changes.
+   Use an explicit line-height and row size while retaining wrapping on narrow screens. */
+.workspace-shell[data-theme] #studio.muni-recording-studio:is([data-phase=ready],[data-phase=recording]) .muni-studio-preview-header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;grid-auto-rows:minmax(22px,auto);padding-block:0 4px;min-height:26px}
+.workspace-shell[data-theme] #studio.muni-recording-studio .muni-studio-preview-header>span:first-child{line-height:14px;min-width:0}
+.workspace-shell[data-theme] #studio.muni-recording-studio .muni-studio-status{line-height:12px;box-sizing:border-box}
+@media(min-width:768px){
+ .workspace-shell[data-theme] #studio.muni-recording-studio:is([data-phase=ready],[data-phase=recording]) .muni-studio-header{min-height:48px;align-items:center}
+ .workspace-shell[data-theme] #studio.muni-recording-studio:is([data-phase=ready],[data-phase=recording]) .muni-studio-header>div{flex:1;min-width:0}
+ .workspace-shell[data-theme] #studio.muni-recording-studio:is([data-phase=ready],[data-phase=recording]) .muni-studio-topic{min-height:52px}
+}

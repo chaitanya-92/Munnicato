@@ -119,6 +119,7 @@ export default function StudioCaptureDock({
             className={
               'btn btn-ghost studio-dock-settings' + (panelKind === 'devices' ? ' is-open' : '')
             }
+            onPointerDown={event=>{if(event.button===0&&window.innerWidth<700)event.preventDefault();}}
             onClick={() => setPanelKind((old) => (old === 'devices' ? null : 'devices'))}
             aria-expanded={panelKind === 'devices'}
             aria-controls="studio-floating-controls"
@@ -140,6 +141,7 @@ export default function StudioCaptureDock({
           aria-expanded={panelKind === 'consent'}
           aria-controls="studio-floating-controls"
           disabled={saving}
+          onPointerDown={event=>{if(event.button===0&&window.innerWidth<700)event.preventDefault();}}
           onClick={() => setPanelKind((old) => (old === 'consent' ? null : 'consent'))}
           title="Required transcription information"
         >

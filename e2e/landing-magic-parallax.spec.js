@@ -26,17 +26,17 @@ async function mockLanding(page) {
   );
 }
 
-test('landing refresh starts flush with navbar, with no blank top strip', async ({ page }) => {
+test('landing refresh preserves floating navbar inset without a blank layout strip', async ({ page }) => {
   await mockLanding(page);
   await page.goto('/#welcome');
   const header = page.locator('.ml-header');
   await expect(header).toBeVisible();
   let top = await header.evaluate((node) => node.getBoundingClientRect().top);
-  expect(Math.abs(top)).toBeLessThanOrEqual(1);
+  expect(top).toBe(16);
   await page.reload();
   await expect(header).toBeVisible();
   top = await header.evaluate((node) => node.getBoundingClientRect().top);
-  expect(Math.abs(top)).toBeLessThanOrEqual(1);
+  expect(top).toBe(16);
   const spacing = await page.evaluate(() => ({
     shellPadding: getComputedStyle(document.querySelector('.landing-shell')).paddingTop,
     pagePadding: getComputedStyle(document.querySelector('.ml-page')).paddingTop,

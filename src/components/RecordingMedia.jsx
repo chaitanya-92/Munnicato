@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   AudioLines,
@@ -64,7 +64,8 @@ export default function RecordingMedia({
     setAudioMuted(Boolean(muted));
   }, [muted]);
 
-  useEffect(() => {
+  // Reset the previous source before paint, not after a fast cached media error.
+  useLayoutEffect(() => {
     setActivated(false);
     setState(audioOnly ? 'idle' : 'loading');
     setPlaying(false);

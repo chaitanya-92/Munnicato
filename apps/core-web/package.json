@@ -1,0 +1,13 @@
+{
+  "name": "@munnicato/core-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-mfe.mjs core",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@munnicato/navigation": "workspace:*",
+    "@munnicato/contracts": "workspace:*"
+  }
+}

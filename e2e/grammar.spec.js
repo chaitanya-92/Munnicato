@@ -28,8 +28,9 @@ test('daily grammar saves first answers, survives reload and links to daily goal
  await page.getByRole('option',{name:'Articles & countability'}).click();
  await expect(category).toContainText('Articles & countability');
  await page.getByRole('searchbox',{name:'Search grammar mistakes'}).fill('university');
- await expect(page.getByText('She is a university student.',{exact:true})).toBeVisible();
- await expect(page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
+ await expect(page.getByRole('region',{name:'Selected lesson'}).getByText('She is a university student.',{exact:true})).toBeVisible();
+ expect(await page.locator('body').evaluate(el=>el.scrollWidth<=innerWidth+1)).toBe(true);
  await page.getByRole('button',{name:'Daily goals',exact:true}).click();
+ await expect(page).toHaveURL(/#daily-extras$/);
  await expect(page.locator('.daily-progress-card').filter({hasText:'Grammar'}).locator('.muni-workspace-count strong')).toHaveText('1 / 5');
 });

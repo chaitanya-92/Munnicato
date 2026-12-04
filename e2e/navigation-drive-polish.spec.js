@@ -64,7 +64,7 @@ test('opening recorder pages never automatically checks Drive; settings check is
   await expect.poll(() => count.value).toBe(0);
 
   await page.getByRole('button', { name: 'Voice Recorder' }).click();
-  await expect(page.getByRole('heading', { name: 'Voice Capsule Studio' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Voice Recorder' })).toBeVisible();
   await expect.poll(() => count.value).toBe(0);
 
   await page.getByRole('button', { name: 'Settings', exact: true }).first().click();
@@ -76,7 +76,7 @@ test('opening recorder pages never automatically checks Drive; settings check is
   await expect.poll(() => count.value).toBe(1);
   await expect(page.getByText('Drive ready')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Studio', exact: true }).click();
+  await page.getByRole('button', { name: 'Video Recorder', exact: true }).click();
   await expect(page.getByText('Camera preview')).toBeVisible();
   expect(count.value).toBe(1);
 });
