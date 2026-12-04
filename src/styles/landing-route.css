@@ -209,7 +209,7 @@
 
 /* Compact workflow illustrations without scaling text or adding scrollports. */
 @media(min-width:981px){
- .ml-page :is(.ml-pipeline-inner,.ml-transform-frame){max-width:960px}
+ .ml-page :is(.ml-pipeline-inner,.ml-transform-frame){max-width:var(--ml-editorial-width)}
  .ml-page :is(.ml-pipeline-intro,.ml-transform-heading){margin-bottom:20px}
  .ml-page :is(.ml-pipeline-intro,.ml-transform-heading) h2{font-size:clamp(28px,3vw,40px);line-height:1.15;margin-block:10px}
  .ml-page :is(.ml-pipeline-intro,.ml-transform-heading) p{font-size:14px;line-height:1.5}
