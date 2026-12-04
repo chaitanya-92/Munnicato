@@ -10,7 +10,7 @@ import AppToast from './components/AppToast.jsx';
 import PublicLanding from './components/workspace/PublicLanding.jsx';
 import WorkspaceRoutes from './components/workspace/WorkspaceRoutes.jsx';
 import WorkspaceShell from './components/workspace/WorkspaceShell.jsx';
-import {prefetchWorkspaceRoute} from './config/workspaceRoutes.js';
+import {prefetchWorkspaceRoute,loadWorkspaceRoute} from './config/workspaceRoutes.js';
 import WorkspaceRouteBoundary from './components/workspace/WorkspaceRouteBoundary.jsx';
 import WorkspaceDialogs from './components/workspace/WorkspaceDialogs.jsx';
 import useBrowserPreferences from './hooks/useBrowserPreferences.js';
@@ -34,6 +34,10 @@ import TooltipLayer from './components/TooltipLayer.jsx';
 import {parentView} from './config/workspaceSubroutes.js';
 import { isView } from './config/navigation.js';
 import {gamesPath} from './config/pilotNavigation.js';
+import {readTourStep,tourPath,readSettingsCategory,clearPilotHandoff} from './config/pilotHandoff.js';
+const pilotEnabled=import.meta.env.VITE_MFE_GATEWAY==='1';
+const initialTour=()=>pilotEnabled?readTourStep(window.location.search,window.location.hash.slice(1)):null;
+const prepareTourRoute=route=>Promise.all([loadWorkspaceRoute(route),route==='speech-training'?import('./features/pronunciation/SpeechTraining.jsx'):Promise.resolve()]);
 import { WORKSPACE_TOUR } from './config/workspaceTour.js';
 import { useUiSelector, useUiSetter } from './store/uiStore.js';
 
@@ -76,16 +80,16 @@ export default function App() {
   });
   const [quickGuideEnabled,setQuickGuideEnabled]=useState(()=>{try{return localStorage.getItem('munnicato-quick-guide')!=='off'}catch{return true}});
   function updateQuickGuide(enabled){setQuickGuideEnabled(enabled);try{localStorage.setItem('munnicato-quick-guide',enabled?'on':'off')}catch{}}
-  const [tourOpen,setTourOpen] = useState(false);
-  const [tourStep,setTourStep] = useState(0);
+  const [tourOpen,setTourOpen] = useState(()=>initialTour()!==null);
+  const [tourStep,setTourStep] = useState(()=>initialTour()??0);
   const [routeRecoveryVersion,setRouteRecoveryVersion]=useState(0);
-  const [tourInProgress,setTourInProgress] = useState(false);
-  const openTour=()=>{const target=WORKSPACE_TOUR[tourStep]?.route;if(target&&navigate(target)===false)return;setTourInProgress(true);setTourOpen(true);};
+  const [tourInProgress,setTourInProgress] = useState(()=>initialTour()!==null);
+  const openTour=()=>{const target=WORKSPACE_TOUR[tourStep]?.route;if(target&&navigate(target,false,tourStep)===false)return;setTourInProgress(true);setTourOpen(true);};
   const finishTour=()=>{setTourOpen(false);setTourInProgress(false);setTourStep(0);dismissOverview();};
   const [overviewDismissed,setOverviewDismissed] = useState(()=>{try{return localStorage.getItem('munnicato-overview-v1')==='seen';}catch{return false;}});
   const dismissOverview = () => {setOverviewDismissed(true);try{localStorage.setItem('munnicato-overview-v1','seen');}catch{}};
   const [focusTooltipSettings, setFocusTooltipSettings] = useState(false);
-  const [settingsShortcut, setSettingsShortcut] = useState(null);
+  const [settingsShortcut, setSettingsShortcut] = useState(()=>{const category=pilotEnabled?readSettingsCategory(window.location.search,window.location.hash.slice(1)):null;return category?{category}:null;});
   const [dailyLibraryEntry,setDailyLibraryEntry]=useState(null);
   const [trainingReturn,setTrainingReturn]=useState(false);
   const [practiceChoice, setPracticeChoice] = useState(null),
@@ -243,7 +247,7 @@ export default function App() {
     window.history.scrollRestoration='manual';
     return()=>{window.history.scrollRestoration=previous;};
   },[]);
-  const navigate = (next, force = false) => {
+  const navigate = (next, force = false, handoffStep = null) => {
     if(next==='topics')next='studio';
     if (!isView(next)) return false;
     if (next === view) return true;
@@ -265,9 +269,8 @@ export default function App() {
     if (next !== 'studio') {
       release();
     }
-    // Keep the guided tour in its existing workspace until its state is portable.
-    const domainPath=import.meta.env.VITE_MFE_GATEWAY==='1'&&!tourInProgress&&!tourOpen?gamesPath(next):null;
-    if(domainPath){window.location.assign(domainPath);return true;}
+    const domainPath=pilotEnabled?gamesPath(next):null;
+    if(domainPath){window.location.assign(tourPath(domainPath,handoffStep));return true;}
     if(view==='studio'&&next!=='studio'){setMode('free');setTopic('');setSpeakingTopic(null);}
     if(view==='voice'&&next!=='voice')setVoicePractice(null);
     setMobileNavOpen(false);
@@ -317,6 +320,7 @@ export default function App() {
       if (next !== 'studio') {
         release();
       }
+      if(pilotEnabled&&gamesPath(next)){window.location.replace(gamesPath(next));return;}
       if(currentView==='studio'&&next!=='studio'){setMode('free');setTopic('');setSpeakingTopic(null);}
       if(currentView==='voice'&&next!=='voice')setVoicePractice(null);
       setMobileNavOpen(false);
@@ -344,6 +348,7 @@ export default function App() {
       url.searchParams.delete('auth_error');
       window.history.replaceState({}, '', url.pathname + url.search + url.hash);
     }
+    if(pilotEnabled)clearPilotHandoff();
     load();
   }, []);
   const logout = async () => {
@@ -399,7 +404,7 @@ export default function App() {
       prefetchRoute={prefetchWorkspaceRoute}
       overlays={<>
       <React.Suspense fallback={null}>
-        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} onNavigate={target=>navigate(target)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
+        {tourOpen && !practiceBlocked && <WorkspaceSpotlightTour view={view} initialStep={tourStep} onStepChange={setTourStep} onClose={finishTour} onFinish={finishTour} loadRoute={prepareTourRoute} onNavigate={(target,step)=>navigate(target,false,step)} onRetryRoute={()=>setRouteRecoveryVersion(n=>n+1)}/>}
       </React.Suspense>
       <TooltipHelpNudge
         enabled={tooltipEnabled && !tourOpen && !practiceBlocked}
