@@ -29,6 +29,6 @@ test('telephone library supports filtering, lesson navigation and persisted prac
  await page.reload();
  await expect(page.getByRole('heading',{name:'Telephonic Conversations',exact:true})).toBeVisible();
  await expect(page.getByText('practised',{exact:true})).toBeVisible();
- await page.getByRole('textbox',{name:'Search telephone lessons'}).fill('billing');
+ await page.getByRole('searchbox',{name:'Search telephone lessons'}).fill('billing');
  await expect(page.getByRole('heading',{name:'Report a billing mistake'})).toBeVisible();
 });
