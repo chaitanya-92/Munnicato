@@ -102,10 +102,11 @@ for (const viewport of [
       await page.goto('/#studio');
       const dock = page.locator('#studio .studio-capture-dock');
       const preview = page.locator('#studio .studio-preview');
+      await expect(preview).toBeVisible();
       const original = await preview.boundingBox();
       const dockBefore = await dock.boundingBox();
       const devices = page.getByRole('button', { name: 'Devices' });
-      const feedback = page.getByRole('button', { name: 'AI feedback options' });
+      const feedback = page.getByRole('button', { name: 'Transcription information' });
       await devices.click();
       const panel = page.getByRole('dialog', { name: 'Recording device settings' });
       await expect(panel).toBeVisible();
@@ -121,10 +122,8 @@ for (const viewport of [
       await expect(ai).toBeVisible();
       await expect(panel).toHaveCount(0);
       await expect(page.locator('.studio-floating-panel')).toHaveCount(1);
-      const consent = ai.getByRole('checkbox', { name: /Allow AI transcription and feedback/ });
-      await expect(consent).not.toBeChecked();
-      await consent.check();
-      await expect(consent).toBeChecked();
+      await expect(ai.getByText(/Transcription is required for saved practice sessions/)).toBeVisible();
+      await expect(ai.getByRole('checkbox')).toHaveCount(0);
       await page.keyboard.press('Escape');
       await expect(ai).toHaveCount(0);
       await expect(feedback).toBeFocused();
@@ -146,7 +145,7 @@ test('Studio panel closes on an outside click without changing the recording UI'
   await page.goto('/#studio');
   await page.getByRole('button', { name: 'Devices' }).click();
   await expect(page.getByRole('dialog', { name: 'Recording device settings' })).toBeVisible();
-  await page.locator('#studio .studio-preview-label').click();
+  await page.getByRole('heading',{name:'Video Recorder',exact:true}).click();
   await expect(page.getByRole('dialog', { name: 'Recording device settings' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Start recording' })).toBeDisabled();
 });
