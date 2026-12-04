@@ -205,8 +205,8 @@ test('sidebar omits redundant WORKSPACE label and retains navigation categories'
   await page.goto('/#recordings');
   const sidebar = page.getByRole('complementary', { name: 'Workspace navigation' });
   await expect(sidebar.locator('.sidebar-workspace-label')).toHaveCount(0);
-  await expect(sidebar.getByText('Practice', { exact: true })).toBeVisible();
-  await expect(sidebar.getByText('Learn', { exact: true })).toBeVisible();
+  await expect(sidebar.getByText('Recording studio', { exact: true })).toBeVisible();
+  await expect(sidebar.getByText('Language skills', { exact: true })).toBeVisible();
   await expect(sidebar.getByText('Your activity', { exact: true })).toBeVisible();
 });
 
@@ -346,5 +346,5 @@ test('refresh uses the same skeleton, then preserves previous recordings on fail
   releaseRefresh();
   await expect(page.getByRole('status', { name: 'Loading your recordings' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'View recording Free practice' })).toBeVisible();
-  await expect(page.getByText(/recordings could not be loaded/)).toBeVisible();
+  await expect(page.getByText(/Unable to refresh recordings/)).toBeVisible();
 });
