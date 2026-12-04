@@ -47,23 +47,50 @@ test('corrupt saved recordings show playback error and retry instead of silently
   page,
 }) => {
   await mockLibrary(page);
-  // A corrupt media response exercises the terminal browser decoder error.
-  // HTTP outages are tested separately, since Chromium may keep retrying them.
+  // The HTTP retry contract is exercised separately below. Feed a corrupt
+  // Blob to the real HTMLVideoElement to test the browser's decoder/error
+  // event independently of Chromium's intercepted range-request behavior.
   let mediaRequests=0;
-  await page.route('**/api/recordings/'+record.id+'/media',route=>{mediaRequests++;return route.fulfill({status:200,contentType:'video/webm',body:Buffer.from('not a valid WebM recording')});});
+  await page.route('**/api/recordings/'+record.id+'/media',route=>{
+    mediaRequests++;
+    return route.fulfill({status:503,contentType:'application/json',json:{error:'Temporary media outage'}});
+  });
   await page.goto('/#recordings');
-  await page.getByRole('button', { name: 'View recording Free practice' }).click();
-  const details = page.getByRole('dialog', { name: 'Recording details' });
+  await page.getByRole('button', { name: 'View recording Free practice',exact:true }).click();
+  const details = page.getByRole('dialog', { name: 'Recording details',exact:true });
   await expect(details).toBeVisible();
   await details.getByRole('tab',{name:'Original',exact:true}).click();
-  await expect(details.locator('.recording-preview-error')).toBeVisible({timeout:10000});
-  await expect(details.locator('.recording-preview-error')).toContainText(/could not be opened|could not be decoded|recording stream was unavailable|preview unavailable/i);
+  const video=details.locator('video.recording-video');
+  await expect(video).toHaveCount(1);
+  const mediaUrl='/api/recordings/'+record.id+'/media';
+  await expect(video).toHaveAttribute('src',mediaUrl);
+  await expect.poll(()=>mediaRequests).toBeGreaterThan(0);
+
+  const decodeCorruptMedia=async()=>{
+    await video.evaluate(async element=>{
+      const url=URL.createObjectURL(new Blob(['not a valid WebM recording'],{type:'video/webm'}));
+      try{
+        await new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>{element.removeEventListener('error',onError);reject(new Error('Browser did not reject corrupt media'));},5000);
+          function onError(){clearTimeout(timeout);resolve();}
+          element.addEventListener('error',onError,{once:true});
+          element.src=url;
+          element.load();
+        });
+      }finally{URL.revokeObjectURL(url);}
+    });
+    await expect.poll(()=>video.evaluate(el=>el.error?.code)).toBeGreaterThan(0);
+    await expect(details.locator('.recording-preview-error')).toBeVisible({timeout:5000});
+    await expect(details.locator('.recording-preview-error')).toContainText(/could not be opened|could not be decoded|recording stream was unavailable|preview unavailable/i);
+  };
+  await decodeCorruptMedia();
   const retry=details.getByRole('button',{name:'Retry',exact:true});
   await expect(retry).toBeVisible();
   const previousRequests=mediaRequests;
   await retry.click();
+  await expect(video).toHaveAttribute('src',mediaUrl);
   await expect.poll(()=>mediaRequests).toBeGreaterThan(previousRequests);
-  await expect(details.locator('.recording-preview-error')).toBeVisible({timeout:10000});
+  await decodeCorruptMedia();
   await expect(
     details
       .locator('.recording-details-header')
