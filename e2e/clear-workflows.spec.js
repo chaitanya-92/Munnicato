@@ -97,8 +97,9 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await expect(wordProgress(page)).toHaveCount(0);
  await page.getByRole('combobox',{name:'Word combination category'}).click();
  await page.getByRole('option',{name:'Work & meetings',exact:true}).click();
- await expect(page.getByRole('heading',{name:'raise a concern',exact:true})).toBeVisible();
+ await expect(page.getByRole('combobox',{name:'Word combination category'})).toContainText('Work & meetings');
  await page.getByRole('searchbox',{name:'Search word combinations'}).fill('raise a concern');
+ await expect(page.getByRole('heading',{name:'raise a concern',exact:true})).toBeVisible();
  await expect(page.locator('.combination-card')).toHaveCount(1);
  await expect(page.getByText("I'd like to raise a concern about the timeline.",{exact:true})).toBeVisible();
  await page.getByRole('button',{name:"Today's words",exact:true}).click();
