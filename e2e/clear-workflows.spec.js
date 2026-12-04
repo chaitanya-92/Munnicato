@@ -111,9 +111,13 @@ test('vocabulary displays sourced meanings, examples and written pronunciation',
  await page.locator('[aria-label="Vocabulary view"]').getByRole('button',{name:'Conversation Toolkit',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Conversation Toolkit',exact:true})).toBeVisible();
  await page.getByRole('group',{name:'Conversation Toolkit view'}).getByRole('button',{name:'Full expression library',exact:true}).click();
+ await expect(page).toHaveURL(/#conversation-library$/);
  await page.getByRole('combobox',{name:'Expression section'}).click();await page.getByRole('option',{name:'Quick responses',exact:true}).click();
+ await expect(page).toHaveURL(/#conversation-responses$/);
+ await expect(page.getByRole('combobox',{name:'Expression section'})).toContainText('Quick responses');
  await page.getByRole('searchbox',{name:'Search expressions'}).fill('Exactly!');
- await expect(page.getByRole('heading',{name:'Exactly!',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:/^\d+ Exactly! Agreement$/}).click();
+ await expect(page.getByRole('region',{name:'Selected lesson'}).getByRole('heading',{name:'Exactly!',exact:true})).toBeVisible();
  await page.getByRole('group',{name:'Conversation Toolkit view'}).getByRole('button',{name:'Response practice',exact:true}).click();
  await page.getByRole('group',{name:'Choose a response'}).getByRole('button',{name:'Exactly!',exact:true}).click();
  await expect(page.getByText('Correct — this matches the intended response.',{exact:true})).toBeVisible();
