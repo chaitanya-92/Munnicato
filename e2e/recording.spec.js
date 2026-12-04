@@ -379,13 +379,18 @@ test('video editor fits within viewport with bounded playback, filters and persi
       viewport: window.innerHeight,
     };
   });
-  for (const property of ['modal', 'filter', 'footer']) {
-    const channels = colors[property]
-      .match(/[0-9]+/g)
-      .slice(0, 3)
-      .map(Number);
-    expect(channels.length).toBeGreaterThanOrEqual(3);
-  }
+  await expect(editor).toHaveAttribute('data-theme','munnicato-light');
+  const ratios=await editor.evaluate(root=>{
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=1;const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    const rgba=value=>{ctx.clearRect(0,0,1,1);ctx.fillStyle='#000';ctx.fillStyle=value;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data];};
+    const blend=(fg,bg)=>fg.slice(0,3).map((c,i)=>c*fg[3]/255+bg[i]*(1-fg[3]/255));
+    const lum=rgb=>rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((sum,x,i)=>sum+x*[.2126,.7152,.0722][i],0);
+    return ['.video-editor-heading h2','.video-editor-footer .btn-primary'].map(selector=>{
+      const el=root.querySelector(selector),layers=[];for(let p=el;p;p=p.parentElement)layers.push(rgba(getComputedStyle(p).backgroundColor));
+      const bg=layers.reverse().reduce((b,f)=>blend(f,b),[255,255,255]);const fg=blend(rgba(getComputedStyle(el).color),bg);const l=[lum(bg),lum(fg)].sort((a,b)=>b-a);return {selector,ratio:(l[0]+.05)/(l[1]+.05)};
+    });
+  });
+  for(const item of ratios)expect(item.ratio,item.selector+' text contrast').toBeGreaterThanOrEqual(4.5);
   expect(colors.footerBottom).toBeLessThanOrEqual(colors.viewport);
   expect(colors.playbackBottom).toBeLessThan(colors.footerBottom);
   const cropTrigger = editor.getByRole('combobox', { name: 'Crop', exact: true });
