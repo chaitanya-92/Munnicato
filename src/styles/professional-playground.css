@@ -46,3 +46,9 @@
 .pg-professional .pg-rank-you{outline:1px solid #8ab49c;outline-offset:-1px}
 .pg-professional .pg-privacy{background:var(--muni-surface-secondary,#e8efe7)}
 .pg-professional .pg-chat-form textarea{min-height:80px;border-radius:12px}
+
+/* Grid rows must grow with descriptions, not shrink to fit the catalog viewport. */
+.pg-professional .pg-catalog{grid-auto-rows:max-content;align-items:stretch}
+.pg-professional .pg-game-card{height:auto;min-height:0;max-height:none;grid-template-rows:auto 1fr;align-content:start;white-space:normal}
+.pg-professional .pg-game-card>div{min-height:0;overflow-wrap:anywhere}
+.pg-professional .pg-game-card .pg-muted{display:block;white-space:normal}
