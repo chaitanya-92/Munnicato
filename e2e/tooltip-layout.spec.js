@@ -51,8 +51,9 @@ test('vocabulary cards keep real readable widths, not one letter per line', asyn
   await mockApp(page);
   await page.setViewportSize({ width: 1500, height: 900 });
   await page.goto('/#vocabulary');
-  const cards = page.locator('.vocabulary-stack-card');
-  await expect(cards).toHaveCount(3);
+  const cards = page.locator('.vocab-word-detail');
+  await expect(cards).toHaveCount(1);
+  await expect(page.locator('.vocab-word-list')).toBeVisible();
   const dimensions = await cards.evaluateAll((nodes) =>
     nodes.map((node) => ({
       width: node.getBoundingClientRect().width,
@@ -104,6 +105,7 @@ test('five deliberate tooltip visits offer a short bottom opt-out card', async (
     sessionStorage.setItem('munnicato-sidebar', 'collapsed');
   });
   await page.goto('/#coach');
+  await expect(page.getByRole('heading',{name:'Communication Coach',exact:true})).toBeVisible();
   // Sidebar icons deliberately have no tooltip; five actual tooltip visits
   // still trigger the opt-out suggestion across other site controls.
   await expect(page.locator('.sidebar-desktop .sidebar-nav-entry.tooltip')).toHaveCount(0);
@@ -152,7 +154,7 @@ test('Settings action dock stays at bottom while toast stays below navbar', asyn
   await expect(page.getByText('Preferences saved', {exact:true})).toBeVisible();
 });
 
-test('theme and navigation changes expose only two actions; discard restores preview', async ({
+test('tooltip and navigation changes expose only two actions; discard restores preferences', async ({
   page,
 }) => {
   await mockApp(page);
@@ -162,12 +164,14 @@ test('theme and navigation changes expose only two actions; discard restores pre
   await expect(actions).toHaveCount(0);
 
   // Browser UI settings preview immediately but are tracked for discard.
-  await page.getByRole('radio', { name: 'Light theme' }).check({ force: true });
+  const toggle=page.getByRole('switch',{name:'Show tooltips'});
+  await expect(toggle).toBeChecked();await toggle.uncheck();
   await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato-light');
   await expect(actions).toBeVisible();
   await expect(actions.getByRole('button')).toHaveCount(2);
   await actions.getByRole('button', { name: 'Discard changes' }).click();
-  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato');
+  await expect(toggle).toBeChecked();
+  await expect(page.locator('.workspace-shell')).toHaveAttribute('data-theme', 'munnicato-light');
   await expect(actions).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Navigation and layout', exact: true }).click();
@@ -183,6 +187,7 @@ test('theme and navigation changes expose only two actions; discard restores pre
 test('tooltip at viewport edge is clamped and never blocks the mouse', async ({ page }) => {
   await mockApp(page);
   await page.goto('/#studio');
+  await expect(page.locator('#studio')).toBeVisible();
   await page.evaluate(() => {
     const btn = document.createElement('button');
     btn.id = 'edge-tooltip-test';
