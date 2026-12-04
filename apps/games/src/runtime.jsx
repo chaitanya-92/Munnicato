@@ -1,6 +1,7 @@
 import React,{lazy,Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {isGameRoute,gameRouteFromPath,pilotPath} from '@munnicato/contracts';
+import {readTourStep,tourPath,settingsPath,clearPilotHandoff} from '../../../src/config/pilotHandoff.js';
 import {isView} from '../../../src/config/navigation.js';
 import {parentView,selectionFor} from '../../../src/config/workspaceSubroutes.js';
 import {uiStore,uiActions,useUiSelector,useUiSetter} from '../../../src/store/uiStore.js';
@@ -31,6 +32,8 @@ import '../../../src/styles/studio-interactions.css';
 const loadGame=()=>import('../../../src/views/PlaygroundView.jsx');
 const loadActivity=()=>import('../../../src/views/PlaygroundActivityView.jsx');
 const Game=lazy(loadGame),Activity=lazy(loadActivity);
+const Tour=lazy(()=>import('../../../src/components/WorkspaceSpotlightTour.jsx'));
+const prepareTourRoute=route=>isGameRoute(route)?(parentView(route)==='playground'?loadGame():loadActivity()):Promise.resolve();
 function prefetchRoute(route){
  if(!isGameRoute(route)||navigator.connection?.saveData||/(^|-)2g$/.test(navigator.connection?.effectiveType||''))return;
  void (parentView(route)==='playground'?loadGame():loadActivity()).catch(()=>{});
@@ -42,6 +45,8 @@ function GamesRuntime(){
  const navigationMode=useUiSelector(s=>s.navigationMode),tooltipEnabled=useUiSelector(s=>s.tooltipEnabled);
  const sidebarCollapsed=useUiSelector(s=>s.sidebarCollapsed),setSidebarCollapsed=useUiSetter('setSidebarCollapsed');
  const mobileNavOpen=useUiSelector(s=>s.mobileNavOpen),setMobileNavOpen=useUiSetter('setMobileNavOpen');
+ const [tourStep,setTourStep]=useState(()=>readTourStep(location.search,view));
+ const [recoveryVersion,setRecoveryVersion]=useState(0);
  const [status,setStatus]=useState(null),[checking,setChecking]=useState(true),[sessionError,setSessionError]=useState('');
  const [error,setError]=useState(''),[message,setMessage]=useState(''),[capture,setCapture]=useState(false);
  const blocked=useRef(false),current=useRef(view),sequence=useRef(0);
@@ -62,14 +67,15 @@ function GamesRuntime(){
  useEffect(()=>{
   const url=new URL(location.href),code=url.searchParams.get('auth_error');
   if(code){setError(AUTH_ERRORS[code]||'Sign-in failed. Please retry.');url.searchParams.delete('auth_error');history.replaceState(null,'',url);}
+  clearPilotHandoff();
  },[]);
  useActiveLearning(Boolean(status?.connected),status?.user?.id,view,capture);
  useToastTimeout(error,message,setError,setMessage);
- const navigate=useCallback(next=>{
+ const navigate=useCallback((next,step=null)=>{
   if(!isView(next))return false;
   if(next===current.current)return true;
   if(blocked.current){setError(blockedMessage);return false;}
-  if(!isGameRoute(next)){location.assign(pilotPath(next));return true;}
+  if(!isGameRoute(next)){location.assign(tourPath(pilotPath(next),step));return true;}
   current.current=next;setView(next);setMobileNavOpen(false);
   history.pushState(null,'',pilotPath(next));return true;
  },[setView,setMobileNavOpen]);
@@ -96,11 +102,11 @@ function GamesRuntime(){
  if(!status?.connected)return <PrivateAccessGate status={status} error={error} destination={view} retry={load}/>;
  return <WorkspaceShell {...{theme,motionIntensity,navigationMode,sidebarCollapsed,tooltipEnabled,view,navigate,status,logout,mobileNavOpen,setMobileNavOpen,setSidebarCollapsed}}
    prefetchRoute={prefetchRoute} tourDisabled={navigationBlocked||capture||mobileNavOpen}
-   onOpenTour={()=>navigate('daily-plan')} onOpenSettingsCategory={()=>navigate('settings')}
-   overlays={<><AppToast error={error} message={message} onDismiss={()=>{setError('');setMessage('');}}/>{tooltipEnabled&&<TooltipLayer/>}</>}>
-  <WorkspaceRouteBoundary route={view} recoveryVersion={0} onBack={()=>navigate('daily-plan')}>
+   onOpenTour={()=>{if(!blocked.current)location.assign(tourPath('/#daily-plan',0));}} onOpenSettingsCategory={category=>{if(!blocked.current)location.assign(settingsPath(category));else setError(blockedMessage);}}
+   overlays={<>{tourStep!==null&&!navigationBlocked&&<Suspense fallback={null}><Tour view={view} initialStep={tourStep} loadRoute={prepareTourRoute} onStepChange={setTourStep} onClose={()=>setTourStep(null)} onFinish={()=>setTourStep(null)} onNavigate={navigate} onRetryRoute={()=>setRecoveryVersion(v=>v+1)}/></Suspense>}<AppToast error={error} message={message} onDismiss={()=>{setError('');setMessage('');}}/>{tooltipEnabled&&<TooltipLayer/>}</>}>
+  <WorkspaceRouteBoundary route={view} recoveryVersion={recoveryVersion} onBack={()=>navigate('daily-plan')}>
    <Suspense fallback={<ProductLoader label="Preparing this workspace"/>}>
-    <WorkspaceEntrance key={parentView(view)} className="workspace-page-frame" data-workspace-route={view} data-layout-family="dashboard" intensity={motionIntensity} disabled={navigationBlocked}>
+    <WorkspaceEntrance key={parentView(view)} className="workspace-page-frame" data-workspace-route={view} data-layout-family="dashboard" intensity={motionIntensity} disabled={navigationBlocked||tourStep!==null}>
      {parentView(view)==='playground'?<Game key={status.user.id} view={view} category={selectionFor(view).category||'all'} connected navigate={navigate} onPendingChange={setCapture} onNavigationBlockChange={setBlocked}/>:<Activity key={view+':'+status.user.id} leaderboard={view==='leaderboards'} connected navigate={navigate} onNavigationBlockChange={setBlocked}/>}
     </WorkspaceEntrance>
    </Suspense>
