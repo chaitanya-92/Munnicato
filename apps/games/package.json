@@ -1,0 +1,13 @@
+{
+  "name": "@munnicato/games",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-mfe.mjs games",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@munnicato/navigation": "workspace:*",
+    "@munnicato/contracts": "workspace:*"
+  }
+}
