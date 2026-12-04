@@ -7,7 +7,7 @@ test('mobile visitor can explore the product and build a personalized prompt',as
   await page.getByRole('button',{name:'Take a quick tour'}).click();
   const tour=page.getByRole('dialog',{name:'Munnicato walkthrough'});
   await expect(tour).toBeVisible();
-  for(let i=0;i<6;i++) await tour.getByRole('button',{name:'Next',exact:true}).click();
+  for(let i=0;i<6;i++) await tour.locator('button.btn-primary').and(tour.getByRole('button',{name:'Next',exact:true})).click();
   await tour.getByRole('button',{name:'Build a practice prompt'}).click();
   const assistant=page.getByRole('dialog',{name:'Practice with AI'});
   await assistant.getByRole('button',{name:'Job interview'}).click();
