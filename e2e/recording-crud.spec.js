@@ -38,7 +38,7 @@ async function setupLibrary(page, { failDelete = false, failEdit = false } = {})
   );
   await page.route('**/api/recordings', route=>route.fulfill({json:recordings}));
   await page.route('**/api/recordings/'+original.id, (route) => {
-    const { method } = route.request();
+    const method = route.request().method();
     const url = new URL(route.request().url());
 
     if (method === 'GET') {
@@ -171,7 +171,7 @@ test('delete is protected by confirmation; cancel keeps recording, confirm remov
 test('failed update and deletion keep the recording and display retryable errors', async ({
   page,
 }) => {
-  await setupLibrary(page, { failDelete: true, failEdit: true });
+  const requests = await setupLibrary(page, { failDelete: true, failEdit: true });
   await page.goto('/#recordings');
   await expect(page.getByRole('heading',{name:'Video Recordings',exact:true})).toBeVisible();
   await expect(page.getByRole('button',{name:'View recording First practice',exact:true})).toBeVisible();
@@ -192,6 +192,9 @@ test('failed update and deletion keep the recording and display retryable errors
   await page.getByRole('button', { name: 'Delete recording First practice' }).click();
   const confirmation = page.getByRole('dialog', { name: 'Delete recording confirmation' });
   await confirmation.getByRole('button', { name: 'Delete permanently' }).click();
+  await expect(confirmation.getByRole('alert')).toContainText('Google Drive is temporarily unavailable.');
+  expect(requests.edits).toEqual([{title:'Do not lose this',notes:''}]);
+  expect(requests.deletes).toEqual(['/api/recordings/'+original.id]);
   await expect(confirmation).toBeVisible();
   await expect(page.getByText('First practice').first()).toBeVisible();
   await confirmation.getByRole('button', { name: 'Cancel' }).click();
