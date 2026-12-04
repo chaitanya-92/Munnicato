@@ -1,5 +1,7 @@
 import React from 'react';
 import SectionHeading from '../ui/SectionHeading.jsx';
+import {PageHeader,PageToolbar} from '../../shared/layout/Layouts.tsx';
+import {layoutForRoute} from '../../shared/layout/routeLayout.ts';
 import {Panel} from '../ui/Panel.jsx';
 
 const layouts = {
@@ -14,7 +16,7 @@ const layouts = {
 };
 export function workspaceFamily(view){return layouts[view]||'learning'}
 export function WorkspacePageHeader({title,description,eyebrow,actions,className='',...props}){
- return <header className={'muni-workspace-header '+className} {...props}><SectionHeading level="h1" title={title} description={description} eyebrow={eyebrow} titleClassName="muni-page-heading" descriptionClassName="muni-page-description"/>{actions&&<div className="muni-workspace-toolbar">{actions}</div>}</header>;
+ return <PageHeader {...{title,description,eyebrow,actions,className}} {...props}/>;
 }
 /** Low-emphasis metadata that does not reserve a separate progress row. */
 export function WorkspaceCount({label,value,detail}){
@@ -23,7 +25,7 @@ export function WorkspaceCount({label,value,detail}){
 export function WorkspaceSection({children,title,description,className='',...props}){
  return <section className={'muni-workspace-section '+className} {...props}>{title&&<SectionHeading title={title} description={description}/ >}{children}</section>;
 }
-export function WorkspaceToolbar({children,className='',...props}){return <div className={'muni-workspace-toolbar '+className} {...props}>{children}</div>}
+export function WorkspaceToolbar({children,className='',...props}){return <PageToolbar className={className} {...props}>{children}</PageToolbar>}
 export function WorkspaceGrid({children,className='',...props}){return <div className={'muni-workspace-grid '+className} {...props}>{children}</div>}
 export function ContextPanel({children,className='',...props}){return <Panel className={'muni-workspace-context '+className} {...props}>{children}</Panel>}
 export function WorkspacePage({children,family='learning',className='',...props}){return <div className={'muni-workspace-page '+className} data-layout-family={family} {...props}>{children}</div>}
@@ -31,3 +33,5 @@ export const StudioWorkspace=props=><WorkspacePage {...props} family="studio"/>;
 export const LearningWorkspace=props=><WorkspacePage {...props} family="learning"/>;
 export const LibraryWorkspace=props=><WorkspacePage {...props} family="library"/>;
 export const SettingsWorkspace=props=><WorkspacePage {...props} family="management"/>;
+
+export {layoutForRoute};
