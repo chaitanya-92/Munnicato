@@ -22,3 +22,11 @@ body:has(.studio-floating-root,.muni-modal-layer,[aria-modal="true"]) .muni-bott
 .muni-bottom-guide .muni-guide-card,.muni-bottom-guide .muni-guide-trigger,.muni-bottom-guide .muni-guide-settings:focus-visible,.muni-bottom-guide:focus-within .muni-guide-settings{pointer-events:auto}
 .muni-guide-trigger-row{pointer-events:none}
 .muni-bottom-guide .muni-guide-settings:hover{pointer-events:auto}
+
+/* In a bounded learning workspace, reserve a real footer slot for the guide.
+   A closed guide must never overlay the learner's Next/Save actions. */
+.muni-bottom-guide.muni-guide-inline{position:relative;inset:auto;align-self:flex-end;justify-self:end;margin-left:auto;z-index:33;max-width:100%;flex:0 0 auto;pointer-events:none}
+body:has(.shell-dock) .muni-bottom-guide.muni-guide-inline{bottom:auto}
+.muni-guide-inline .muni-guide-card{position:absolute;bottom:calc(100% + 8px);right:0;width:min(310px,calc(100vw - 32px));}
+.muni-guide-inline .muni-guide-trigger-row{pointer-events:auto}
+.muni-guide-inline .muni-guide-settings:hover{pointer-events:auto}
