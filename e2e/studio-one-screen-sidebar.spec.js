@@ -47,13 +47,13 @@ for (const viewport of [
       await page.goto('/#studio');
 
       await expect(page.locator('#studio .studio-page-heading')).toHaveCount(0);
-      await expect(page.locator('#studio #studio-page-title.sr-only')).toHaveCount(1);
+      await expect(page.getByRole('heading',{name:'Video Recorder',exact:true})).toBeVisible();
       await expect(page.getByRole('button', { name: 'Enable camera', exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: 'Start recording' })).toBeVisible();
-      await expect(page.getByRole('button', { name: 'AI feedback options' })).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Transcription information' })).toBeVisible();
       await expect(page.locator('#studio .studio-ai-consent')).toHaveCount(0);
       await expect(
-        page.getByRole('complementary', { name: 'Practice session guide' }),
+        page.getByRole('region', { name: 'Speaking topic' }),
       ).toBeVisible();
 
       const dimensions = await page.evaluate(() => ({
@@ -63,7 +63,7 @@ for (const viewport of [
         captureBottom: document
           .querySelector('#studio .studio-capture-dock')
           .getBoundingClientRect().bottom,
-        guideBottom: document.querySelector('#studio .studio-session-guide').getBoundingClientRect()
+        guideBottom: document.querySelector('#studio .muni-studio-topic').getBoundingClientRect()
           .bottom,
         topbarBottom: document.querySelector('.workspace-topbar').getBoundingClientRect().bottom,
       }));
@@ -83,30 +83,14 @@ for (const viewport of [
   );
 }
 
-test('Session Guide closes completely, reopens, and remembers the choice during a browser session', async ({
-  page,
-}) => {
-  await mockAccount(page);
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/#studio');
-  await page.getByRole('button', { name: 'Close session guide' }).click();
-  await expect(page.getByRole('complementary', { name: 'Practice session guide' })).toHaveCount(0);
-  await expect(page.locator('#studio .studio-workspace-grid')).toHaveAttribute(
-    'data-guide-open',
-    'false',
-  );
-  const reopen = page.getByRole('button', { name: 'Show session guide' });
-  await expect(reopen).toBeVisible();
-  await expect(reopen).toBeFocused();
-
-  await page.reload();
-  await expect(page.getByRole('complementary', { name: 'Practice session guide' })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Show session guide' }).click();
-  await expect(page.getByRole('complementary', { name: 'Practice session guide' })).toBeVisible();
-  await expect(page.locator('#studio .studio-workspace-grid')).toHaveAttribute(
-    'data-guide-open',
-    'true',
-  );
+test('Topic selection is replaceable, clearable and never requests camera access',async({page})=>{
+ await mockAccount(page);await page.setViewportSize({width:1440,height:900});await page.goto('/#studio');
+ const topic=page.getByRole('region',{name:'Speaking topic'});
+ await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();
+ const before=await topic.locator('p').innerText();await topic.getByRole('button',{name:'New topic',exact:true}).click();await expect(topic.locator('p')).not.toHaveText(before);
+ await topic.getByRole('button',{name:'Clear speaking topic'}).click();await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeEnabled();
+ await expect(page.getByRole('button',{name:'Start recording',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'Enable camera',exact:true})).toBeVisible();
+ await page.reload();await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeEnabled();
 });
 
 test('Expanded and collapsed sidebar keep icons centered with a single borderless active surface', async ({
@@ -152,13 +136,14 @@ test('Expanded and collapsed sidebar keep icons centered with a single borderles
   await expect(active).toHaveCSS('border-top-width', '0px');
 });
 
-test('Mobile keeps a natural scroll and the Studio guide remains dismissible', async ({ page }) => {
+test('Mobile keeps a natural scroll and the speaking topic remains clearable', async ({ page }) => {
   await mockAccount(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#studio');
-  await expect(page.getByRole('button', { name: 'Close session guide' })).toBeVisible();
-  await page.getByRole('button', { name: 'Close session guide' }).click();
-  await expect(page.getByRole('button', { name: 'Show session guide' })).toBeVisible();
+  const topic=page.getByRole('region',{name:'Speaking topic'});
+  await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();
+  await topic.getByRole('button',{name:'Clear speaking topic'}).click();
+  await expect(topic.getByRole('button',{name:'Suggest topic',exact:true})).toBeEnabled();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(2);
 });
