@@ -18,12 +18,14 @@ async function mockLanding(page) {
 }
 
 for (const width of [1440, 1280]) {
-  test('Landing content uses one 1180px editorial grid at ' + width + 'px', async ({ page }) => {
+  test('Landing content uses one 1080px editorial grid at ' + width + 'px', async ({ page }) => {
     await mockLanding(page);
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/#welcome');
     await expect(page.locator('.ml-hero-inner')).toBeVisible();
     await expect(page.locator('.ml-faq')).toBeVisible();
+    // Measure final layout, not the reveal animation's transient scale.
+    await page.emulateMedia({reducedMotion:'reduce'});
     const geometry = await page.evaluate(() => {
       const selectors = [
         '.ml-hero-inner',
@@ -44,7 +46,7 @@ for (const width of [1440, 1280]) {
     });
     for (const block of geometry) {
       expect(block.missing, block.selector + ' is missing').not.toBe(true);
-      expect(block.width, block.selector + ' exceeds the content grid').toBeLessThanOrEqual(1182);
+      expect(block.width, block.selector + ' exceeds the content grid').toBeLessThanOrEqual(1082);
       expect(
         Math.abs(block.left - geometry[0].left),
         block.selector + ' left gutter misaligned',
