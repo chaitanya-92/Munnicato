@@ -32,7 +32,7 @@ async function mockSession(page, preflight) {
   );
 }
 
-test('Studio checks Drive before recording and explains owner-only API activation', async ({
+test('Explicit Drive readiness check explains owner-only API activation', async ({
   page,
 }) => {
   await mockSession(page, {
@@ -46,6 +46,9 @@ test('Studio checks Drive before recording and explains owner-only API activatio
     },
   });
   await page.goto('/#studio');
+  await page.goto('/#settings');
+  await page.getByRole('button',{name:'Account and integrations',exact:true}).click();
+  await page.getByRole('button',{name:'Check Drive access'}).click();
   const note = page.getByRole('alert', { name: 'Google Drive upload problem' });
   await expect(note).toBeVisible();
   await expect(note.getByText('Google Drive connection needs attention')).toBeVisible();
@@ -104,21 +107,20 @@ test('failed upload preserves playable clip and backup link with retry action', 
   await page.goto('/#studio');
   const studio = page.locator('#studio');
   await studio.getByRole('button', { name: 'Enable camera' }).click();
-  await expect(studio.getByText('Camera ready', { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(studio.getByRole('button',{name:'Start recording',exact:true})).toBeEnabled({timeout:15000});
   await studio.getByRole('button', { name: 'Start recording' }).click();
   await page.waitForTimeout(1400);
   await studio.getByRole('button', { name: 'Stop recording' }).click();
-  await expect(studio.getByText('Review recording', { exact: true })).toBeVisible({
-    timeout: 15000,
-  });
-  await studio.getByRole('button', { name: 'Save video to Drive' }).click();
+  await expect(studio.getByLabel('Review your recorded video')).toBeVisible({timeout:15000});
+  await studio.getByRole('checkbox',{name:/I agree to required transcription/}).check();
+  await studio.getByRole('button', { name: 'Save to Google Drive' }).click();
 
   const note = studio.getByRole('alert', { name: 'Google Drive upload problem' });
   await expect(note).toBeVisible();
   const backup = note.getByRole('link', { name: 'Download a backup' });
   await expect(backup).toHaveAttribute('download', /unsaved/);
   await expect(backup).toHaveAttribute('href', /^blob:/);
-  await expect(studio.locator('video[controls]')).toBeVisible();
+  await expect(studio.getByLabel('Review your recorded video')).toBeVisible();
 
   await note.getByRole('button', { name: 'Retry saving' }).click();
   await expect(page).toHaveURL(/#recordings$/);
