@@ -71,6 +71,29 @@ test('saved recordings show playback error and retry instead of silently staying
   ).toBeVisible();
 });
 
+test('temporary media outage offers recovery even if the browser retries the stream', async ({page}) => {
+  // The slow-preview policy intentionally waits 20 seconds for Drive before
+  // offering recovery. Allow enough time to verify that policy without sleeps.
+  test.setTimeout(45000);
+  await mockLibrary(page);
+  let attempts=0;
+  await page.route('**/api/recordings/'+record.id+'/media',route=>{
+    attempts++;
+    return route.fulfill({status:503,contentType:'application/json',json:{error:'Temporary media outage'}});
+  });
+  await page.goto('/#recordings');
+  await page.getByRole('button',{name:'View recording Free practice',exact:true}).click();
+  const details=page.getByRole('dialog',{name:'Recording details'});
+  await details.getByRole('tab',{name:'Original',exact:true}).click();
+  await expect.poll(()=>attempts).toBeGreaterThan(0);
+  const recovery=details.getByRole('button',{name:'Retry',exact:true}).or(details.getByRole('button',{name:'Retry preview',exact:true}));
+  await expect(recovery).toBeVisible({timeout:25000});
+  const before=attempts;
+  await recovery.click();
+  await expect.poll(()=>attempts).toBeGreaterThan(before);
+  await expect(details.getByRole('button',{name:'Close recording details',exact:true})).toBeVisible();
+});
+
 test('recording deletion requires confirmation and cancel does not delete', async ({ page }) => {
   await mockLibrary(page);
   let deleted = false;
