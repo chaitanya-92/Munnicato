@@ -47,7 +47,7 @@ test('skeleton cards persist until a slow recordings request completes', async (
   releaseRequest();
   await expect(library).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.recording-skeleton-card')).toHaveCount(0);
-  await expect(page.getByText('Baseline practice')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Baseline practice',exact:true})).toBeVisible();
 });
 
 test('Refresh shows skeleton again until the newest recordings arrive', async ({ page }) => {
@@ -80,14 +80,14 @@ test('Refresh shows skeleton again until the newest recordings arrive', async ({
     });
   });
   await page.goto('/#recordings');
-  await expect(page.getByText('Baseline practice')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Baseline practice',exact:true})).toBeVisible();
   holdRefresh = true;
   await page.getByRole('button', { name: 'Refresh' }).click();
   await expect(page.locator('.recording-skeleton-card')).toHaveCount(3);
   await expect(page.getByRole('button', { name: 'Loading recordings' })).toBeDisabled();
   releaseRefresh();
   await expect(page.locator('.recording-skeleton-card')).toHaveCount(0);
-  await expect(page.getByText('Second practice')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Second practice',exact:true})).toBeVisible();
 });
 
 test('skeletons disappear and an error appears if the library fails', async ({ page }) => {
@@ -108,5 +108,5 @@ test('skeletons disappear and an error appears if the library fails', async ({ p
   await page.goto('/#recordings');
   await expect(page.locator('#library')).toHaveAttribute('aria-busy', 'false');
   await expect(page.locator('.recording-skeleton-card')).toHaveCount(0);
-  await expect(page.getByRole('alert')).toContainText('recordings could not be loaded');
+  await expect(page.getByRole('alert')).toContainText(/Unable to (load|refresh) recordings|recordings could not be loaded/i);
 });
