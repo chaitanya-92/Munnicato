@@ -189,7 +189,7 @@ export default function WorkspaceSpotlightTour({view,initialStep=0,onStepChange,
    {error&&<small role="alert">{error}</small>}
    {phase==='error'&&pending===null&&<div className="workspace-tour-recovery"><button type="button" className="btn btn-outline btn-sm" onClick={()=>move(step)}>Retry step</button>{step<total-1&&<button type="button" className="btn btn-ghost btn-sm" onClick={()=>move(step+1)}>Skip this step</button>}</div>}
    <div className="workspace-tour-dots" role="progressbar" aria-label="Tour progress" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step+1}>{WORKSPACE_TOUR.map((s,i)=><span key={s.id} className={i===step?'is-current':i<step?'is-done':''}/>)}</div>
-   <div className="workspace-tour-actions"><button type="button" className="btn btn-outline btn-sm" disabled={step===0||pending!==null} onClick={()=>move(step-1)}><ArrowLeft size={15}/> Previous</button><button type="button" className="btn btn-primary btn-sm" disabled={pending!==null||(!ready&&step!==total-1)} onClick={()=>step===total-1?onFinish():move(step+1)}>{step===total-1?'Finish tour':'Next'}<ArrowRight size={15}/></button></div>
+   <div className="workspace-tour-actions"><button type="button" className="btn btn-outline btn-sm" disabled={step===0||pending!==null} onClick={()=>move(step-1)}><ArrowLeft size={15}/> Previous</button><button type="button" className="btn btn-primary btn-sm" disabled={pending!==null||!ready} onClick={()=>step===total-1?onFinish():move(step+1)}>{step===total-1?'Finish tour':'Next'}<ArrowRight size={15}/></button></div>
   </motion.section>
  </div>,document.body);
 }
