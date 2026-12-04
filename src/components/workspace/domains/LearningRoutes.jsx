@@ -1,105 +1,12 @@
 import React from 'react';
 import {parentView,selectionFor} from '../../../config/workspaceSubroutes.js';
-import {EnglishAcademyView,ReferencesView,TelephoneConversationsView,SpeakingInspirationsView,CommunicationAcademyView,VocabularyView,GrammarView} from '../../../config/workspaceRoutes.js';
+import {EnglishAcademyView,ReferencesView,TelephoneConversationsView,SpeakingInspirationsView,VocabularyView,GrammarView} from '../../../config/domain-loaders/learning.js';
+import {CommunicationAcademyView} from '../../../config/domain-loaders/academy.js';
 export default function LearningRoutes({navigation,session,studio,preferences,library}){
-  const {view:route,navigate,logout,dailyLibraryEntry,openLearningLibrary}=navigation;
+  const {view:route,navigate}=navigation;
   const view=parentView(route),selection=selectionFor(route);
-  const {
-    status,
-    voicePractice,
-    setVoiceBusy,
-    setSpeakingTopic,
-    setStudioTopic,
-    setVoicePractice,
-    setPracticeChoice,
-    launchPracticeMedia,
-  } = session;
-  const {
-    cameraBusy,
-    error,
-    chosen,
-    topic,
-    speakingTopic,
-    phase,
-    videoBlob,
-    videoUrl,
-    audioUrl,
-    exportKind,
-    stream,
-    player,
-    seconds,
-    timer,
-    duration,
-    openCamera,
-    start,
-    release,
-    finish,
-    retake,
-    saving,
-    uploadStatus,
-    save,
-    uploadFailure,
-    setEditing,
-    aiConsent,
-    setAiConsent,
-    cameraId,
-    setCameraId,
-    cameras,
-    micId,
-    setMicId,
-    mics,
-  } = studio;
-  const {
-    learningDraft,
-    learningSettings,
-    learningSettingsLoading,
-    learningSettingsSaving,
-    learningSettingsError,
-    sidebarCollapsed,
-    setSidebarCollapsed,
-    navigationMode,
-    setNavigationMode,
-    motionIntensity,
-    setMotionIntensity,
-    theme,
-    setTheme,
-    tooltipDraft,
-    tooltipEnabled,
-    browserPrefsDirty,
-    setTooltipDraft,
-    quickGuideEnabled,
-    updateQuickGuide,
-    settingsShortcut,
-    setSettingsShortcut,
-    focusTooltipSettings,
-    setFocusTooltipSettings,
-    setLearningDraft,
-    saveLearningSettings,
-    discardBrowserPrefs,
-    setLearningSettingsError,
-    setLearningPreviewSettings,
-    setPreviewNudgeVersion,
-  } = preferences;
-  const {
-    records,
-    setRecords,
-    setMessage,
-    setSelected,
-    selected,
-    todays,
-    avg,
-    pageRecords,
-    filteredRecords,
-    search,
-    setSearch,
-    visibleCount,
-    setVisibleCount,
-    refreshRecords,
-    loadingRecords,
-    libraryError,
-    editSavedRecording,
-    confirmDelete,
-  } = library;
+  const {status, setPracticeChoice, launchPracticeMedia} = session;
+
   return <>
       {['reading-academy','grammar-lessons'].includes(view)&&<EnglishAcademyView key={view} view={view} navigate={navigate}/>}
       {view==='references'&&<ReferencesView/>}

@@ -1,105 +1,11 @@
 import React from 'react';
 import {parentView,selectionFor} from '../../../config/workspaceSubroutes.js';
-import {PlaygroundView,PlaygroundActivityView} from '../../../config/workspaceRoutes.js';
+import {PlaygroundView,PlaygroundActivityView} from '../../../config/domain-loaders/games.js';
 export default function GamesRoutes({navigation,session,studio,preferences,library}){
-  const {view:route,navigate,logout,dailyLibraryEntry,openLearningLibrary}=navigation;
+  const {view:route,navigate}=navigation;
   const view=parentView(route),selection=selectionFor(route);
-  const {
-    status,
-    voicePractice,
-    setVoiceBusy,
-    setSpeakingTopic,
-    setStudioTopic,
-    setVoicePractice,
-    setPracticeChoice,
-    launchPracticeMedia,
-  } = session;
-  const {
-    cameraBusy,
-    error,
-    chosen,
-    topic,
-    speakingTopic,
-    phase,
-    videoBlob,
-    videoUrl,
-    audioUrl,
-    exportKind,
-    stream,
-    player,
-    seconds,
-    timer,
-    duration,
-    openCamera,
-    start,
-    release,
-    finish,
-    retake,
-    saving,
-    uploadStatus,
-    save,
-    uploadFailure,
-    setEditing,
-    aiConsent,
-    setAiConsent,
-    cameraId,
-    setCameraId,
-    cameras,
-    micId,
-    setMicId,
-    mics,
-  } = studio;
-  const {
-    learningDraft,
-    learningSettings,
-    learningSettingsLoading,
-    learningSettingsSaving,
-    learningSettingsError,
-    sidebarCollapsed,
-    setSidebarCollapsed,
-    navigationMode,
-    setNavigationMode,
-    motionIntensity,
-    setMotionIntensity,
-    theme,
-    setTheme,
-    tooltipDraft,
-    tooltipEnabled,
-    browserPrefsDirty,
-    setTooltipDraft,
-    quickGuideEnabled,
-    updateQuickGuide,
-    settingsShortcut,
-    setSettingsShortcut,
-    focusTooltipSettings,
-    setFocusTooltipSettings,
-    setLearningDraft,
-    saveLearningSettings,
-    discardBrowserPrefs,
-    setLearningSettingsError,
-    setLearningPreviewSettings,
-    setPreviewNudgeVersion,
-  } = preferences;
-  const {
-    records,
-    setRecords,
-    setMessage,
-    setSelected,
-    selected,
-    todays,
-    avg,
-    pageRecords,
-    filteredRecords,
-    search,
-    setSearch,
-    visibleCount,
-    setVisibleCount,
-    refreshRecords,
-    loadingRecords,
-    libraryError,
-    editSavedRecording,
-    confirmDelete,
-  } = library;
+  const {status, setVoiceBusy} = session;
+
   return <>
       {view==='playground'&&<PlaygroundView key={status?.user?.id||'guest'} view={route} category={selection.category||'all'} navigate={navigate} connected={status?.connected} onPendingChange={setVoiceBusy}/>}
       {['leaderboards','activity-insights'].includes(view)&&<PlaygroundActivityView key={view+':'+(status?.user?.id||'guest')} leaderboard={view==='leaderboards'} navigate={navigate} connected={status?.connected}/>}
