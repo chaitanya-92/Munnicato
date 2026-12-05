@@ -1,7 +1,7 @@
 name: Microfrontend pilot
 on:
   push:
-    branches: [refactor/modular-typescript-foundation, refactor/domain-extraction-preparation, refactor/standalone-administration]
+    branches: [refactor/modular-typescript-foundation, refactor/domain-extraction-preparation, refactor/standalone-administration, refactor/all-domain-entrypoints]
   workflow_dispatch:
 concurrency:
   group: microfrontend-pilot-${{ github.ref }}
@@ -34,6 +34,10 @@ jobs:
         run: pnpm exec playwright test --config playwright.gateway.config.js --workers=2
       - name: Isolated Administration production preview
         run: pnpm exec playwright test --config playwright.administration.config.js --workers=2
+      - name: Build all six independent domains
+        run: pnpm build:all-domains
+      - name: Six-domain gateway browser tests
+        run: pnpm test:all-domains --workers=2
       - name: Browser regression suite
         run: pnpm test:e2e --reporter=line,json,html
         env:

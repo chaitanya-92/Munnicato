@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { needsRecordingLibrary } from '../config/recordingRoutes.js';
 import { request } from '../lib/api.js';
 
-export default function useRecordingLibrary({ view, setError, setMessage }) {
+export default function useRecordingLibrary({ view, setError, setMessage, requireIdentity=false }) {
   const [pendingDelete, setPendingDelete] = useState(null),
     [editingRecord, setEditingRecord] = useState(null),
     [deleting, setDeleting] = useState(false),
@@ -41,7 +41,7 @@ export default function useRecordingLibrary({ view, setError, setMessage }) {
     if(!status?.connected)setSessionChecking(true);
     try {
       const data = await request('/api/status');
-      if(typeof data?.connected!=='boolean')throw Error('Invalid session response');
+      if(typeof data?.connected!=='boolean'||(requireIdentity&&data.connected&&(typeof data.user?.id!=='string'||!data.user.id)))throw Error('Invalid session response');
       if (requestId !== statusRequestId.current) return;
       const nextAccount = data.connected ? data.user?.id || 'connected' : null;
       if (account.current !== nextAccount) {

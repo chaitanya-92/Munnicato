@@ -21,7 +21,9 @@
     "build:pilot": "turbo run build --filter=@munnicato/core-web --filter=@munnicato/games --concurrency=1",
     "typecheck:pilot": "turbo run typecheck --filter='./apps/*' --filter='./packages/*'",
     "verify:pilot": "pnpm typecheck:pilot && pnpm build:pilot && pnpm test && pnpm exec playwright test --config playwright.games.config.js --workers=4 && pnpm exec playwright test --config playwright.gateway.config.js --workers=4 && pnpm test:e2e --workers=8",
-    "preview:pilot": "concurrently -k \"env MFE_GAMES_ENABLED=1 BASE_URL=http://localhost:3000 FRONTEND_URL=http://localhost:4173 node server/index.js\" \"pnpm exec vite preview --config apps/games/vite.config.mjs\" \"pnpm exec vite preview --config apps/core-web/vite.config.mjs\""
+    "preview:pilot": "concurrently -k \"env MFE_GAMES_ENABLED=1 BASE_URL=http://localhost:3000 FRONTEND_URL=http://localhost:4173 node server/index.js\" \"pnpm exec vite preview --config apps/games/vite.config.mjs\" \"pnpm exec vite preview --config apps/core-web/vite.config.mjs\"",
+    "build:all-domains": "node scripts/build-all-domains.mjs",
+    "test:all-domains": "playwright test --config playwright.all-domains.config.js"
   },
   "engines": {
     "node": ">=20"

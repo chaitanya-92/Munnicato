@@ -1,0 +1,9 @@
+{
+  "name": "@munnicato/learning",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-domain.mjs learning",
+    "typecheck": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "@munnicato/studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../../scripts/build-domain.mjs studio",
+    "typecheck": "tsc --noEmit"
+  }
+}

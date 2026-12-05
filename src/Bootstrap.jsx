@@ -6,7 +6,7 @@ import { request } from './lib/api.js';
 import { uiStore, uiActions } from './store/uiStore.js';
 import { applyDocumentTheme } from './lib/themePreference.js';
 import { isView } from './config/navigation.js';
-import {gamesPath} from './config/pilotNavigation.js';
+import {coreExternalPath} from './config/experimentalDomainRouting.js';
 
 const loadLanding = () => import('./views/LandingPage.jsx');
 const Landing = lazy(loadLanding);
@@ -66,7 +66,7 @@ export default function Bootstrap() {
   }, [mode === 'workspace',retryVersion]);
   const open = useCallback((route) => {
     if (!isView(route) || route === 'welcome') return;
-    const path=import.meta.env.VITE_MFE_GATEWAY==='1'?gamesPath(route):null;
+    const path=coreExternalPath(route);
     if(path){window.location.assign(path);return;}
     uiStore.dispatch(uiActions.setView(route));
     window.history.pushState(null, '', '#' + route);

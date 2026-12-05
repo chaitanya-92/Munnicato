@@ -1,0 +1,2 @@
+import {createDomainConfig} from '../../scripts/domain-vite-config.mjs';
+export default createDomainConfig({rootUrl:new URL('.',import.meta.url),domain:'learning',prefix:'/learn',port:4176,ownedViews:["EnglishAcademyView","ReferencesView","TelephoneConversationsView","SpeakingInspirationsView","VocabularyView","GrammarView","CommunicationAcademyView"],forbiddenPatterns:[/^features\/playground\//]});
