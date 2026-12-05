@@ -44,7 +44,7 @@ test('shared selection highlights cannot paint over the desktop window',async({p
  const escaped=await page.locator('.motion-pill-indicator').evaluateAll(nodes=>nodes.filter(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0;}).length);
  expect(escaped).toBe(0);
  await page.getByRole('button',{name:/Full library/}).click();
- await expect(page.getByRole('textbox',{name:'Search vocabulary'})).toBeVisible();
+ await expect(page.getByRole('searchbox',{name:'Search vocabulary'})).toBeVisible();
  await nav.getByRole('button',{name:'Daily practice',exact:true}).click();
  await expect(page.getByRole('heading',{name:"Today's practice"})).toBeVisible();
 });
@@ -113,4 +113,16 @@ test('daily curriculum provides actual lessons and requires evidence',async({pag
  await expect(page.getByRole('textbox',{name:'Your own sentence'})).toHaveValue('I can explain the idea clearly.');
  await page.keyboard.press('Control+k');
  await expect(page.getByRole('dialog',{name:'Go to a module'})).toBeVisible();
+});
+
+test('maintenance preferences remain opt-in and persist',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
+ await expect(page.getByRole('heading',{name:'Settings & data'})).toBeVisible();
+ const backup=page.getByRole('checkbox',{name:'Daily automatic local backup'});
+ await expect(backup).not.toBeChecked();
+ await backup.check();
+ await page.reload();
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
+ await expect(backup).toBeChecked();
 });

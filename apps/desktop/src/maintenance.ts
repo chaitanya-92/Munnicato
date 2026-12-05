@@ -17,7 +17,7 @@ export function useMaintenance(busy:boolean):string{
  if(!live||running||document.visibilityState!=='visible')return;
  running=true;
  try{
- const prefs=normalizePreferences(await readState(preferencesKey));
+ const prefs=normalizePreferences(await readState<Partial<Preferences>>(preferencesKey));
  const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
  if(prefs.backup){const backups:string[]=await listBackups();const latest=Number(backups[0]?.slice(7)||0);
  if(backups.length<7&&now.getTime()-latest>=86400000)await createBackup();}

@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   curriculum-and-webkit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -24,17 +24,20 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run vocabulary:compile && pnpm run catalog:compile
+      - run: pnpm exec tsc -p apps/desktop/tsconfig.json
       - run: node --test tests/offline-progress.test.js tests/offline-curriculum.test.js
       - run: pnpm exec vite build --config apps/desktop/vite.config.mjs
       - run: pnpm exec playwright install --with-deps webkit
-      - run: pnpm exec playwright test --config apps/desktop/playwright.config.mjs
+      - run: pnpm exec playwright test --config apps/desktop/playwright.config.mjs --reporter=list,html
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: always()
         with:
           name: desktop-test-results
           path: |
             test-results/
             apps/desktop/test-results/
+            playwright-report/
+            apps/desktop/playwright-report/
           if-no-files-found: ignore
   native-macos:
     runs-on: macos-14
@@ -48,5 +51,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: rustup target add aarch64-apple-darwin
-      - run: pnpm dlx @tauri-apps/cli@2 build --target aarch64-apple-darwin --bundles app
+      - run: pnpm dlx @tauri-apps/cli@2 build --target aarch64-apple-darwin --bundles app,dmg
         working-directory: apps/desktop
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-macos-development-dmg
+          path: apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error

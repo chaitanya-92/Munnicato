@@ -18,6 +18,7 @@ export default mergeConfig(offlineShared, defineConfig({
    if (!importer || !source.startsWith('.')) return null;
    return adapters.get(resolve(dirname(importer.split('?')[0]),source)) || null;
  }}],
+ optimizeDeps:{entries:['index.html']},
  server:{host:'127.0.0.1',port:1420,strictPort:true,fs:{allow:[repo]},proxy:{}},
  build:{outDir:resolve(root,'dist'),emptyOutDir:true,target:'safari15.4'},
  define:{'import.meta.env.VITE_MFE_GATEWAY':JSON.stringify('0')},
