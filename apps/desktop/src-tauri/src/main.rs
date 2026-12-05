@@ -1,6 +1,8 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod storage;
 fn main() {
     tauri::Builder::default()
+        .invoke_handler(tauri::generate_handler![storage::state_get,storage::state_put,storage::state_list,storage::media_list,storage::media_begin,storage::media_append,storage::media_commit,storage::media_read,storage::media_delete,storage::media_metadata,storage::backup_create])
         .run(tauri::generate_context!())
         .expect("failed to start Munnicato Desktop");
 }

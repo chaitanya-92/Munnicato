@@ -3,6 +3,7 @@ import {localDay} from '../../../src/config/dailyPractice.js';
 import {publicTraining,trainingAssignment,trainingMinutes,TRAINING_TASKS} from '../../../src/config/dailyTraining.js';
 import {telephoneAssignment} from '../../../src/config/telephoneConversations.js';
 import {COMMUNICATION_DRILLS,LISTENING_LESSONS} from '../../../src/data/communicationCurriculum.js';
+import {dailyLessonSet} from '../../../src/config/dailyLessonLibrary.js';
 import {SPEAKING_TOPICS} from '../../../src/config/speakingTopics.js';
 import {styleAssignment,stylePrompt} from '../../../src/config/speakingStyle.js';
 export const LABELS={vocabulary:'Vocabulary',expressions:'Expressions',grammar:'Grammar',questions:'Questions Academy',articulation:'Articulation',listening:'Listening & comprehension',guided:'Communication skills',record:'Five-minute recording',review:'Self-review'};
@@ -14,6 +15,12 @@ export function makeSession(journey,style,date=localDay()){
  const chosen=journey?journey.style||null:styleAssignment(style,number,band);
  const assignments={...trainingAssignment(band,number),...telephoneAssignment(band,number)};
  const curriculum=publicTraining({assignments,number,style:chosen});
+ // Retain the complete curated lesson set, not bare word lists.
+ const complete=curriculum.lessonSet.words.filter(x=>x.ipa&&x.meaning&&x.example);
+ const seen=new Set(complete.map(x=>x.word));
+ for(let d=1;complete.length<10&&d<=84;d++){for(const x of dailyLessonSet(band,number+d).words){if(x.ipa&&x.meaning&&x.example&&!seen.has(x.word)&&complete.length<10){seen.add(x.word);complete.push(x);}}}
+ curriculum.lessonSet.words=complete;
+ if(complete.length!==10||curriculum.lessonSet.expressions.length!==10||curriculum.lessonSet.questionTypes.length!==10)throw Error('Incomplete curriculum — daily practice requires ten complete lessons per language category.');
  const pool=LISTENING_LESSONS.filter(x=>x.band===band),listening=pool[(number-1)%pool.length];
  const kind=focusKinds[Math.floor(((number-1)%84)/7)],drills=COMMUNICATION_DRILLS.filter(x=>x.band===band&&x.kind===(kind==='listening'?'conversation':kind));
  const drill=drills[(number-1)%drills.length];

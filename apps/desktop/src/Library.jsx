@@ -1,9 +1,9 @@
 import React,{useEffect,useState} from 'react';
 import {Search,RefreshCw} from 'lucide-react';
-import {listRecordings,deleteRecording,saveRecording} from './storage.js';
+import {listRecordings,deleteRecording,saveRecording,loadRecordingBlob} from './storage.js';
 function Entry({record,refresh}){
  const [url,setUrl]=useState(''),[mode,setMode]=useState('closed'),[error,setError]=useState(''),[note,setNote]=useState(''),[played,setPlayed]=useState(false),[saving,setSaving]=useState(false);
- useEffect(()=>{setPlayed(false);setNote('');if(mode==='closed')return;const next=URL.createObjectURL(record.blob);setUrl(next);return()=>URL.revokeObjectURL(next);},[record.blob,mode]);
+ useEffect(()=>{setPlayed(false);setNote('');if(mode==='closed')return;let live=true,next='';setUrl('');loadRecordingBlob(record).then(blob=>{if(live){next=URL.createObjectURL(blob);setUrl(next);}}).catch(e=>{if(live)setError(e.message);});return()=>{live=false;if(next)URL.revokeObjectURL(next);};},[record.id,record.blob,mode]);
  const ext=record.mime?.includes('mp4')?(record.kind==='audio'?'m4a':'mp4'):record.mime?.includes('ogg')?'ogg':'webm';
  const fullReady=Date.now()-Date.parse(record.createdAt)>=86400000;
  async function markReview(){if(!played||note.trim().split(/\s+/).length<3||saving)return;setSaving(true);try{await saveRecording({...record,review:{...record.review,[mode]:{at:new Date().toISOString(),note:note.trim()}}});refresh();setMode('closed');}catch(e){setError(e.message);}finally{setSaving(false);}}
