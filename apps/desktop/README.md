@@ -1,34 +1,34 @@
-# Munnicato Offline (development preview)
-
-Independent desktop entry point in the existing monorepo. No cloud authentication, AI model, cloud API or sync. The existing web build is unchanged. Shared vocabulary, grammar, English academy, Questions Academy, communication drills, speaking inspirations, telephone and pronunciation views are reused; the desktop has a self-reported 12-week learning checklist and written placement assessment. Games, global leaderboards and AI are deliberately excluded. local recording and journal use device-only IndexedDB. Storage is not SQLite yet. Recordings are not automatically backed up or synced; export important originals. Some shared lesson interactions (online dictionary, cloud assessments, remote media) are not available. Existing online recordings are not imported.
+# Munnicato Offline — production candidate (not yet verified)
+Independent Tauri application in the original monorepo. The web build is unchanged. No AI, games, account, global leaderboard, cloud sync or mandatory network access.
 
 ## macOS Apple Silicon
-From the repository root with Node 22+, pnpm 10, Xcode command-line tools and Rust installed:
+From the repository root, with Node 22+, pnpm 10, Rust and Xcode command-line tools:
 ```sh
+git fetch origin
+git switch feat/offline-desktop
+git pull --ff-only
 pnpm install --frozen-lockfile
 pnpm run vocabulary:compile
 pnpm run catalog:compile
+pnpm exec node --test tests/offline-progress.test.js tests/offline-curriculum.test.js
 cd apps/desktop
 pnpm dlx @tauri-apps/cli@2 dev
-# Native package (macOS only):
-pnpm dlx @tauri-apps/cli@2 build --target aarch64-apple-darwin
 ```
-The dev command runs the desktop Vite entry on localhost; the packaged build embeds frontend assets. DMG output is under src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/. An unsigned package is for local development; public distribution requires signing/notarization. Windows packaging is not configured.
-
-## Acceptance checks before release
-- Native macOS build and first launch with Wi-Fi off; no sign-in, cloud API or AI.
-- Camera/microphone permission prompt, recording and playback with actual hardware.
-- Save, quit, reopen, play all three review modes and export originals.
-- Daily vocabulary and grammar completion survives restart; telephone reflections persist.
-- Verify pronunciation audio uses installed local voices; disable remote-only shared actions and verify no external requests.
-- Confirm storage persistence and quota behavior; add native filesystem storage, backup/restore, test all essential learning modules, native storage and Windows packaging. The offline journey is intentionally manual; it does not use cloud AI scoring. External reference links and videos are not bundled.
-
-This is an implementation preview, not a verified production release.
-
-## Desktop UI smoke check (WebKit)
-From the repository root, after dependency and content setup:
+The first native launch copies existing IndexedDB progress/recordings to SQLite and app-owned media files. Legacy data is not deleted. Do not clear website/app data before migration. The first build with bundled SQLite needs Rust dependency downloads; the installed application does not.
+ 
+## Check and package
+From repository root:
 ```sh
+pnpm exec vite build --config apps/desktop/vite.config.mjs
 pnpm exec playwright install webkit
 pnpm exec playwright test --config apps/desktop/playwright.config.mjs
+cd apps/desktop
+pnpm dlx @tauri-apps/cli@2 build --target aarch64-apple-darwin
 ```
-The native window must also be checked on the actual Mac. Startup errors now have a visible recovery surface; development errors display the module or rendering error. Native media permission and recording still need hardware checks.
+DMG output: src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/. Signing/notarization needs the owner's Apple credentials.
+ 
+Daily curriculum is level-specific editorial content supplemented with complete practical dictionary and conversation lessons. Written assessment and key-based questions are objective; speaking observations and recall ratings are self-reported. Some themes recur deliberately. Offline system voices must be installed; external speaking-inspiration videos and online dictionary requests are not included.
+ 
+Native backups are created via Settings & data. Restore merges missing entries only, never overwrites existing ones. Copy backup folders outside the Mac for protection from hardware failure. Existing data, private recordings and backups are not sent to any service.
+ 
+See PRODUCTION.md for the remaining acceptance gates and known limitations. Native compile, migration, backup/restore and hardware recording tests must pass before release. Browser previews retain IndexedDB.

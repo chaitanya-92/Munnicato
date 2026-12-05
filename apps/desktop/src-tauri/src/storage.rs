@@ -113,18 +113,21 @@ fn restore_backup(app:AppHandle,name:String)->Result<String>{
  let src=Connection::open_with_flags(base.join("practice.sqlite3"),rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;
  let check:String=src.query_row("PRAGMA integrity_check",[],|r|r.get(0)).map_err(err)?;if check!="ok"{return Err("Backup database is not intact".into())}
  let mut states=src.prepare("SELECT key,value FROM state").map_err(err)?;let mut records=src.prepare("SELECT id,value FROM recordings").map_err(err)?;
- let mut c=db(&app)?;let tx=c.transaction().map_err(err)?;let mut restored=0;let mut media=0;
+ let mut c=db(&app)?;let tx=c.transaction().map_err(err)?;let mut restored=0;let mut media=0;let mut files=RestoreFiles{paths:Vec::new(),committed:false};
  for row in states.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?{let (k,v)=row.map_err(err)?;key_ok(&k)?;let _:Value=serde_json::from_str(&v).map_err(err)?;restored+=tx.execute("INSERT OR IGNORE INTO state(key,value) VALUES(?1,?2)",params![k,v]).map_err(err)?;}
  for row in records.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?{let(id,raw)=row.map_err(err)?;let value:Value=serde_json::from_str(&raw).map_err(err)?;validate_record(&id,&value)?;
  let existing:Option<String>=tx.query_row("SELECT id FROM recordings WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;if existing.is_some(){continue}
  let from=base.join("media").join(format!("{}.media",id));let size=fs::metadata(&from).map_err(err)?.len();if value.get("size").and_then(Value::as_u64)!=Some(size){return Err("Backup recording size mismatch".into())}
  let to=media_path(&app,&id,false)?;if to.exists(){return Err("An unindexed local media file already exists; existing files were not overwritten".into())}
- let temp=media_path(&app,&id,true)?;fs::copy(from,&temp).map_err(err)?;fs::File::open(&temp).map_err(err)?.sync_all().map_err(err)?;fs::rename(&temp,&to).map_err(err)?;
+ let temp=media_path(&app,&id,true)?;fs::copy(from,&temp).map_err(err)?;fs::File::open(&temp).map_err(err)?.sync_all().map_err(err)?;fs::rename(&temp,&to).map_err(err)?;files.paths.push(to);
  tx.execute("INSERT INTO recordings(id,value) VALUES(?1,?2)",params![id,raw]).map_err(err)?;media+=1;
  }
- tx.commit().map_err(err)?;Ok(format!("Restored {} missing practice entries and {} recordings. Existing data was kept.",restored,media))
+ tx.commit().map_err(err)?;files.committed=true;Ok(format!("Restored {} missing practice entries and {} recordings. Existing data was kept.",restored,media))
 }
 #[tauri::command]
 pub async fn backup_restore(app:AppHandle,name:String)->Result<String>{
  tauri::async_runtime::spawn_blocking(move||restore_backup(app,name)).await.map_err(err)?
 }
+
+struct RestoreFiles{paths:Vec<PathBuf>,committed:bool}
+impl Drop for RestoreFiles{fn drop(&mut self){if !self.committed{for p in &self.paths{let _=fs::remove_file(p);}}}}

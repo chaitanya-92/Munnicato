@@ -12,7 +12,7 @@ for(const level of ['A1','B1','C1']){
    assert.ok(expressions.every(x=>x.text&&x.meaning&&x.example&&x.context));
    assert.ok(questionTypes.every(x=>x.example&&x.reply&&x.pattern));
    assert.equal(session.curriculum.grammar.quiz.length,5);
-   assert.ok(session.listening?.passage&&session.drill?.action&&session.prompt);
+   assert.ok(session.listening?.passage&&session.reading?.passage&&session.reading?.strategy?.rule&&session.drill?.action&&session.prompt);
    assert.equal(Object.values(session.allocation).reduce((a,b)=>a+b,0),60);
    assert.equal(doneSteps(session,{}).length,0);
   }
