@@ -212,3 +212,38 @@ test('studio uses shared dropdowns with keyboard navigation and bounded menus',a
   await expect(page.locator('.offline-recording-studio select')).toHaveCount(0);
  }
 });
+
+test('both studios show full topic text, support shuffle and custom editing',async({page})=>{
+ await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ const longTopic='Explain how a conversation can become more meaningful when both people listen carefully, ask thoughtful follow-up questions, and respond with genuine curiosity instead of preparing their next answer.';
+ for(const name of ['Voice recorder','Video recorder']){
+  await nav.getByRole('button',{name,exact:true}).click();
+  const topic=page.getByRole('region',{name:'Speaking topic',exact:true});
+  await expect(topic).toBeVisible();
+  const text=topic.locator('.studio-topic-text');
+  const before=await text.textContent();
+  await topic.getByRole('button',{name:'Suggest topic',exact:true}).click();
+  await expect(text).not.toHaveText(before);
+  await topic.getByRole('button',{name:'Edit topic',exact:true}).click();
+  await topic.getByRole('textbox',{name:'Custom speaking topic'}).fill(longTopic);
+  await topic.getByRole('button',{name:'Apply topic'}).click();
+  await expect(text).toHaveText(longTopic);
+  expect(await text.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)).toBe(true);
+  const box=await text.boundingBox(),preview=await page.locator('.offline-preview').boundingBox();
+  expect(box.y+box.height).toBeLessThan(preview.y);
+  await page.setViewportSize({width:850,height:650});
+  expect(await text.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1)).toBe(true);
+  await page.setViewportSize({width:1280,height:850});
+ }
+});
+test('assigned daily practice topic is preserved in recorder',async({page})=>{
+ await page.goto('/');
+ await page.locator('.training-step').filter({hasText:'Five-minute recording'}).click();
+ const expected=await page.locator('.training-body .training-example').first().textContent();
+ await page.getByRole('button',{name:'Open video studio'}).click();
+ const topic=page.getByRole('region',{name:'Speaking topic',exact:true});
+ await expect(topic.locator('.studio-topic-text')).toHaveText(expected);
+ await expect(topic.getByText('Assigned speaking topic')).toBeVisible();
+ await expect(topic.getByRole('button',{name:'Suggest topic'})).toHaveCount(0);
+});

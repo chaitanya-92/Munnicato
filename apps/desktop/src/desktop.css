@@ -286,3 +286,21 @@ html[data-munnicato-desktop] .preferences-restore-controls>.muni-select{flex:1;m
 html[data-munnicato-desktop] .offline-library-filter{width:150px;flex:0 0 150px}
 @keyframes desktop-dropdown-in{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){html[data-munnicato-desktop] .muni-select-list{animation:none}html[data-munnicato-desktop] .muni-select-trigger,html[data-munnicato-desktop] .muni-popover-option{transition:none}}
+
+/* Full speaking prompt belongs beside the capture surface, not a clipped setup input. */
+.studio-topic{flex:none;min-width:0;display:grid;gap:6px;padding:11px 13px;border:1px solid #d6e5da;background:#f2f7f3;border-radius:10px}
+.studio-topic-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.studio-topic-label{display:flex;align-items:center;gap:6px;color:var(--offline-accent);font-size:11px;font-weight:650;letter-spacing:.025em}
+.studio-topic-label svg{flex:none}
+.studio-topic-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
+.studio-topic .studio-topic-actions .btn{min-height:28px;height:auto;padding:4px 7px;font-size:11px;gap:5px;border-radius:6px}
+.studio-topic .studio-topic-text{font-size:clamp(15px,1.45vw,19px);font-weight:600;line-height:1.45;color:var(--offline-ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;min-width:0;margin:0;animation:studio-topic-reveal 150ms ease-out}
+.studio-topic>small{font-size:11px;line-height:1.4;color:var(--offline-muted)}
+.studio-topic-editor{display:grid;gap:7px;min-width:0}
+.studio-topic-editor textarea{resize:vertical;min-height:70px;line-height:1.5;font-size:14px}
+.studio-config .studio-setup-hint{font-size:12px;line-height:1.5;color:var(--offline-muted)}
+.studio-capture .offline-preview{min-height:clamp(180px,29vh,340px)}
+.studio-capture .offline-preview video{max-height:clamp(180px,43vh,440px)}
+.studio-capture .offline-actions{flex-wrap:wrap}
+@keyframes studio-topic-reveal{from{opacity:.65;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.studio-topic .studio-topic-text{animation:none}}
