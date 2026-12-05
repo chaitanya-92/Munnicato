@@ -1,0 +1,30 @@
+import {test,expect} from '@playwright/test';
+test('desktop starts and exposes essential practice without games or cloud login',async({page})=>{
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:"Today's practice"})).toBeVisible();
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ await expect(nav.getByRole('button',{name:'Video recorder',exact:true})).toBeVisible();
+ await expect(nav.getByRole('button',{name:/games|leaderboard/i})).toHaveCount(0);
+ await expect(page.getByText('Unable to open the workspace.')).toHaveCount(0);
+ expect(errors).toEqual([]);
+});
+test('sidebar, subroutes, studio and local library render without a blank screen',async({page})=>{
+ await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ await expect(page.getByRole('heading',{name:"Today's practice"})).toBeVisible();
+ await page.getByRole('button',{name:'Collapse sidebar'}).click();
+ await expect(page.getByRole('button',{name:'Expand sidebar'})).toBeVisible();
+ await page.getByRole('button',{name:'Expand sidebar'}).click();
+ await page.getByRole('textbox',{name:'Search practice modules'}).fill('vocabulary');
+ await expect(nav.getByRole('button',{name:'Vocabulary & expressions'})).toBeVisible();
+ await page.getByRole('textbox',{name:'Search practice modules'}).clear();
+ await nav.getByRole('button',{name:'Video recorder',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Video studio'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Start recording'})).toBeDisabled();
+ await nav.getByRole('button',{name:'Local recordings',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Local recordings'})).toBeVisible();
+ await nav.getByRole('button',{name:'Grammar practice',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Grammar',exact:true}).first()).toBeVisible();
+ await expect(page.getByText('This practice page could not open')).toHaveCount(0);
+});

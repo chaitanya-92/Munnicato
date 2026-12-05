@@ -1,4 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {Mic,Video,Square,Shuffle,ShieldCheck} from 'lucide-react';
 import {SPEAKING_TOPICS} from '../../../src/config/speakingTopics.js';
 import {saveRecording} from './storage.js';
 export default function Recorder({kind,prompt,onSaved,onBusy}){
@@ -33,10 +34,10 @@ export default function Recorder({kind,prompt,onSaved,onBusy}){
    catch(e){setError('Local save failed: '+e.message);setPhase('review');}
  }
  function discard(){release();setBlob(null);setUrl('');setPhase('idle');}
- return <section className="offline-panel"><h2>{kind==='video'?'Video studio':'Voice studio'}</h2><p>Five-minute private practice. No transcription or AI. Saved recordings stay on this device.</p>
- <label>Topic <input value={title} onChange={e=>setTitle(e.target.value)} disabled={active||phase==='saving'}/></label><button className="btn btn-outline btn-sm" disabled={phase!=='idle'} onClick={()=>setTitle(SPEAKING_TOPICS[Math.floor(Math.random()*SPEAKING_TOPICS.length)].title)}>Suggest topic</button>
- <div className="offline-preview">{kind==='video'&&stream&&<video ref={preview} autoPlay muted playsInline style={{transform:'scaleX(-1)'}}/>}{kind==='video'&&blob&&<video src={url} controls playsInline/>}{kind==='audio'&&blob&&<audio src={url} controls/>}{!blob&&(!stream||kind==='audio')&&<strong>{active?'Recording…':'Private '+kind+' practice'}</strong>}</div>
- <p role="status">{seconds} / 300 seconds · {phase}</p>{error&&<p role="alert">{error}</p>}
+ return <section className="offline-panel offline-recording-studio"><h2>{kind==='video'?'Video studio':'Voice studio'}</h2><p>Five-minute private practice. No transcription or AI. Saved recordings stay on this device.</p>
+ <label>Topic <input value={title} onChange={e=>setTitle(e.target.value)} disabled={active||phase==='saving'}/></label><button className="btn btn-outline btn-sm" disabled={phase!=='idle'} onClick={()=>setTitle(SPEAKING_TOPICS[Math.floor(Math.random()*SPEAKING_TOPICS.length)].title)}><Shuffle size={15}/> Suggest topic</button>
+ <div className="offline-preview">{kind==='video'&&stream&&<video ref={preview} autoPlay muted playsInline style={{transform:'scaleX(-1)'}}/>}{kind==='video'&&blob&&<video src={url} controls playsInline/>}{kind==='audio'&&blob&&<audio src={url} controls/>}{!blob&&(!stream||kind==='audio')&&<div style={{display:'grid',justifyItems:'center',gap:10}}>{kind==='video'?<Video size={42} strokeWidth={1.3}/>:<Mic size={42} strokeWidth={1.3}/>}<strong>{active?'Recording…':'Private '+kind+' practice'}</strong></div>}</div>
+ <div className="offline-actions" role="status"><strong style={{fontVariantNumeric:'tabular-nums',fontSize:20}}>{String(Math.floor(seconds/60)).padStart(2,'0')}:{String(seconds%60).padStart(2,'0')} / 05:00</strong><span>{phase==='idle'?'Ready to set up':phase}</span><progress className="progress progress-primary" max={300} value={seconds} style={{flex:1,minWidth:80}}/></div>{error&&<p role="alert">{error}</p>}
  <div className="offline-actions">{phase==='idle'&&<button className="btn btn-primary" onClick={enable}>Enable {kind==='video'?'camera & mic':'microphone'}</button>}
  <button className="btn btn-primary" disabled={phase!=='ready'} onClick={start}>Start recording</button><button className="btn btn-outline" disabled={!active} onClick={()=>recorder.current?.stop()}>Stop recording</button>
  {phase==='ready'&&<button className="btn btn-ghost" onClick={discard}>Turn off</button>}{phase==='review'&&<><button className="btn btn-primary" onClick={save}>Save locally</button><button className="btn btn-outline" onClick={discard}>Discard</button></>}{phase==='saving'&&<span>Saving locally…</span>}</div></section>;

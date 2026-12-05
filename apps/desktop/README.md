@@ -24,3 +24,11 @@ The dev command runs the desktop Vite entry on localhost; the packaged build emb
 - Confirm storage persistence and quota behavior; add native filesystem storage, backup/restore, test all essential learning modules, native storage and Windows packaging. The offline journey is intentionally manual; it does not use cloud AI scoring. External reference links and videos are not bundled.
 
 This is an implementation preview, not a verified production release.
+
+## Desktop UI smoke check (WebKit)
+From the repository root, after dependency and content setup:
+```sh
+pnpm exec playwright install webkit
+pnpm exec playwright test --config apps/desktop/playwright.config.mjs
+```
+The native window must also be checked on the actual Mac. Startup errors now have a visible recovery surface; development errors display the module or rendering error. Native media permission and recording still need hardware checks.
