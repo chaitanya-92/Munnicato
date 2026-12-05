@@ -12,7 +12,7 @@ for(const status of [{connected:false,oauthConfigured:true},{connected:true,admi
   let requests=0;
   await page.route('**/api/status',r=>r.fulfill({json:status}));
   await page.route('**/api/admin/**',r=>{requests++;return r.fulfill({status:403,json:{error:'Forbidden'}});});
-  await page.goto('/admin');
+  await page.goto('/admin/');
   const name=!status.connected?'Administrator sign in':status.admin?'Unable to connect':'Administrator access required';
   await expect(page.getByRole('heading',{name,exact:true})).toBeVisible();
   expect(requests).toBe(0);
@@ -28,7 +28,7 @@ test('confirmed admin mutation retains the backend security header',async({page}
  await owner(page);
  let changes=0;
  await page.route('**/api/admin/users/2/access',r=>{changes++;expect(r.request().method()).toBe('PATCH');expect(r.request().headers()['x-munnicato-admin']).toBe('1');expect(r.request().postDataJSON()).toEqual({suspended:true,reason:'Account misuse review'});return r.fulfill({json:{ok:true}});});
- await page.goto('/admin');
+ await page.goto('/admin/');
  await expect(page.getByRole('heading',{name:'Administration',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Suspend',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Suspend account'});
@@ -44,7 +44,7 @@ test('confirmed admin mutation retains the backend security header',async({page}
 test('a stale privileged session fails closed when server rejects admin access',async({page})=>{
  await owner(page);
  await page.route('**/api/admin/overview',r=>r.fulfill({status:403,json:{error:'Administrator access required'}}));
- await page.goto('/admin');
+ await page.goto('/admin/');
  await expect(page.getByRole('heading',{name:'Administrator access required',exact:true})).toBeVisible();
  await expect(page.getByRole('button',{name:'Suspend',exact:true})).toHaveCount(0);
 });

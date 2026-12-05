@@ -8,10 +8,12 @@ export function createDomainConfig({rootUrl,domain,prefix,port,ownedViews,forbid
  const normalize=value=>value.replaceAll('\\','/');
  const source=normalize(resolve(repository,'src'))+'/';
  const owned=new Set(ownedViews.map(name=>'views/'+name+'.jsx'));
+ // Vite serves its base directory with a trailing slash; canonical public paths may omit it.
+ const canonicalBase={name:'munnicato-canonical-base',configurePreviewServer(server){server.middlewares.use((req,res,next)=>{const [path,query]=String(req.url||'').split('?');if(path===prefix){req.url=prefix+'/'+(query?'?'+query:'');}next();});}};
  const proxy={'/api':'http://localhost:3000','/auth':'http://localhost:3000'};
  return defineConfig({
   root,base:prefix+'/',publicDir:resolve(repository,'public'),
-  plugins:[tailwindcss(),{
+  plugins:[canonicalBase,tailwindcss(),{
    name:'munnicato-'+domain+'-boundary',
    generateBundle(_options,bundle){
     const modules=new Set();
