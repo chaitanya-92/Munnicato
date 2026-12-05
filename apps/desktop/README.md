@@ -10,7 +10,7 @@ git pull --ff-only
 pnpm install --frozen-lockfile
 pnpm run vocabulary:compile
 pnpm run catalog:compile
-pnpm exec node --test tests/offline-progress.test.js tests/offline-curriculum.test.js
+pnpm exec node --test tests/offline-*.test.js
 cd apps/desktop
 pnpm dlx @tauri-apps/cli@2 dev
 ```
@@ -22,6 +22,8 @@ From repository root:
 pnpm exec vite build --config apps/desktop/vite.config.mjs
 pnpm exec playwright install webkit
 pnpm exec playwright test --config apps/desktop/playwright.config.mjs
+pnpm exec playwright test --config apps/desktop/playwright.package.config.mjs
+cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
 cd apps/desktop
 pnpm dlx @tauri-apps/cli@2 build --target aarch64-apple-darwin
 ```
@@ -32,3 +34,6 @@ Daily curriculum is level-specific editorial content supplemented with complete 
 Native backups are created via Settings & data. Restore merges missing entries only, never overwrites existing ones. Copy backup folders outside the Mac for protection from hardware failure. Existing data, private recordings and backups are not sent to any service.
  
 See PRODUCTION.md for the remaining acceptance gates and known limitations. Native compile, migration, backup/restore and hardware recording tests must pass before release. Browser previews retain IndexedDB.
+
+## Personal Mac acceptance
+Open Settings & data, create a backup, export it to a folder outside the app, and run Check storage integrity. Test import with a copy of a backup (missing data only). Record a short test video and a five-minute practice video, quit and reopen, then check playback and staged review. Test interrupted recording recovery using a disposable test clip, not important data. Check the reminder picker and installed local English voice. Install the DMG, quit the development app, disconnect Wi-Fi and launch the installed app. Check all learning modules and data persistence. Run bash apps/desktop/benchmark-mac.sh with the installed app path. No Apple developer signing is required for personal local use; follow macOS security prompts for your own built app.

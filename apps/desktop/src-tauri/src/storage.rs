@@ -231,3 +231,26 @@ pub async fn storage_check(app:AppHandle)->Result<String>{
  }Ok(format!("SQLite integrity passed; {} recording files verified by size.",count))
  }).await.map_err(err)?
 }
+
+#[cfg(test)]
+mod tests {
+ use super::*;
+ #[test]
+ fn rejects_unsafe_identifiers_and_backup_names(){
+  assert!(id_ok("abc/../../file").is_err());assert!(id_ok("550e8400-e29b-41d4-a716-446655440000").is_ok());
+  assert!(!backup_name("backup-../other"));assert!(!backup_name("backup-123.partial"));assert!(backup_name("backup-1796490000000"));
+ }
+ #[test]
+ fn snapshot_verifies_database_and_media_sizes(){
+  let nonce=SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+  let base=std::env::temp_dir().join(format!("munnicato-snapshot-test-{}-{}",std::process::id(),nonce));
+  struct Cleanup(PathBuf);impl Drop for Cleanup{fn drop(&mut self){let _=fs::remove_dir_all(&self.0);}}
+  fs::create_dir_all(base.join("media")).unwrap();let _cleanup=Cleanup(base.clone());
+  let c=Connection::open(base.join("practice.sqlite3")).unwrap();c.execute_batch("CREATE TABLE recordings(id TEXT PRIMARY KEY,value TEXT NOT NULL)").unwrap();
+  let id="550e8400-e29b-41d4-a716-446655440000";
+  let v=serde_json::json!({"id":id,"kind":"video","title":"Test","size":3});
+  c.execute("INSERT INTO recordings(id,value) VALUES(?1,?2)",params![id,v.to_string()]).unwrap();drop(c);
+  let path=base.join("media").join(format!("{}.media",id));fs::write(&path,[1,2,3]).unwrap();
+  assert!(verify_snapshot(&base).is_ok());fs::write(&path,[1,2]).unwrap();assert!(verify_snapshot(&base).is_err());fs::remove_file(path).unwrap();assert!(verify_snapshot(&base).is_err());
+ }
+}
