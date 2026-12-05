@@ -156,9 +156,12 @@ test('reminder calendar and time picker save a future daily start date',async({p
  const day=panel.locator('.preferences-calendar-grid button:not(:disabled)').first();
  const date=await day.getAttribute('aria-label');
  await day.click();
- await panel.getByLabel('Reminder hour',{exact:true}).selectOption('5');
- await panel.getByLabel('Reminder minute',{exact:true}).selectOption('30');
- await panel.getByLabel('AM or PM',{exact:true}).selectOption('AM');
+ await panel.getByRole('combobox',{name:'Reminder hour',exact:true}).click();
+ await page.getByRole('option',{name:'05',exact:true}).click();
+ await panel.getByRole('combobox',{name:'Reminder minute',exact:true}).click();
+ await page.getByRole('option',{name:'30',exact:true}).click();
+ await panel.getByRole('combobox',{name:'AM or PM',exact:true}).click();
+ await page.getByRole('option',{name:'AM',exact:true}).click();
  await panel.getByRole('button',{name:'Apply',exact:true}).click();
  await expect(page.getByText('Preferences saved',{exact:true})).toBeVisible();
  await expect(trigger).toContainText('5:30 AM');
@@ -167,7 +170,8 @@ test('reminder calendar and time picker save a future daily start date',async({p
  await expect(trigger).toContainText('5:30 AM');
  await trigger.click();
  await expect(panel.getByRole('button',{name:date,exact:true})).toHaveAttribute('aria-pressed','true');
- await panel.getByLabel('Reminder hour',{exact:true}).selectOption('6');
+ await panel.getByRole('combobox',{name:'Reminder hour',exact:true}).click();
+ await page.getByRole('option',{name:'06',exact:true}).click();
  await panel.getByRole('button',{name:'Cancel',exact:true}).click();
  await expect(trigger).toContainText('5:30 AM');
 });
@@ -185,4 +189,26 @@ test('practice reminder respects the start date and local time',async({page})=>{
    ];
  });
  expect(cases).toEqual([false,false,true,false,true]);
+});
+
+test('studio uses shared dropdowns with keyboard navigation and bounded menus',async({page})=>{
+ await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ for(const name of ['Video recorder','Voice recorder']){
+  await nav.getByRole('button',{name,exact:true}).click();
+  const duration=page.getByRole('combobox',{name:'Session duration'});
+  await expect(duration).toHaveText('5 minutes');
+  await duration.click();
+  const list=page.getByRole('listbox',{name:'Session duration'});
+  await expect(list).toBeVisible();
+  const bounds=await list.boundingBox(),viewport=page.viewportSize();
+  expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y+bounds.height).toBeLessThanOrEqual(viewport.height+1);
+  await duration.press('End');await duration.press('Enter');
+  await expect(duration).toHaveText('10 minutes');
+  await duration.click();await duration.press('Escape');await expect(list).toHaveCount(0);
+  await page.getByRole('combobox',{name:'Microphone',exact:true}).click();
+  await page.getByRole('option',{name:'System default',exact:true}).click();
+  if(name==='Video recorder'){await page.getByRole('combobox',{name:'Camera',exact:true}).click();await page.getByRole('option',{name:'System default',exact:true}).click();}
+  await expect(page.locator('.offline-recording-studio select')).toHaveCount(0);
+ }
 });
