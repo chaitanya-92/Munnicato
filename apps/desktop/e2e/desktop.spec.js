@@ -70,3 +70,33 @@ test('learning journey uses selectable level and time cards',async({page})=>{
  await page.getByRole('button',{name:'Start my learning journey'}).click();
  await expect(page.getByRole('heading',{name:/Day 1 —/})).toBeVisible();
 });
+
+test('academy uses the available desktop height and keeps lesson navigation reachable',async({page})=>{
+ await page.setViewportSize({width:1280,height:850});
+ await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ for(const name of ['Grammar academy','Reading & comprehension']){
+   await nav.getByRole('button',{name,exact:true}).click();
+   const browser=page.locator('.lesson-browser');
+   await expect(browser).toBeVisible();
+   const box=await browser.boundingBox();
+   expect(box.height).toBeGreaterThan(440);
+   const detail=page.locator('.lesson-browser-body');
+   expect((await detail.boundingBox()).height).toBeGreaterThan(300);
+   const footer=page.locator('.lesson-browser-detail .lesson-browser-nav');
+   await expect(footer.getByRole('button',{name:'Next lesson'})).toBeVisible();
+   await detail.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+   await footer.getByRole('button',{name:'Next lesson'}).click();
+   await expect(footer.locator('span')).toHaveText(/^2 \/ /);
+   expect(await detail.evaluate(el=>el.scrollTop)).toBe(0);
+ }
+});
+test('compact window and reduced motion preserve readable lessons',async({page})=>{
+ await page.setViewportSize({width:800,height:600});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/');
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Grammar academy',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Grammar Academy'})).toBeVisible();
+ await expect(page.locator('.academy-lesson h2')).toBeVisible();
+ await expect(page.locator('.lesson-browser-detail').getByRole('button',{name:'Next lesson'})).toBeEnabled();
+});
