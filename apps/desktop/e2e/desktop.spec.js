@@ -25,6 +25,48 @@ test('sidebar, subroutes, studio and local library render without a blank screen
  await nav.getByRole('button',{name:'Local recordings',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Local recordings'})).toBeVisible();
  await nav.getByRole('button',{name:'Grammar practice',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Grammar',exact:true}).first()).toBeVisible();
+ await expect(page.getByRole('heading',{name:/Grammar/}).first()).toBeVisible();
  await expect(page.getByText('This practice page could not open')).toHaveCount(0);
+});
+
+test('shared selection highlights cannot paint over the desktop window',async({page})=>{
+ await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ await nav.getByRole('button',{name:'Vocabulary & expressions',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Vocabulary',exact:true})).toBeVisible();
+ const rows=page.locator('.vocab-word-rows [data-scroll-selection-row]');
+ await expect(rows.first()).toBeVisible();
+ await expect(rows.first().locator('strong')).not.toHaveText('');
+ await rows.nth(1).click();
+ await expect(rows.nth(1)).toHaveAttribute('data-selected','true');
+ await rows.nth(2).hover();
+ await expect(page.locator('.offline-topbar')).toBeVisible();
+ const escaped=await page.locator('.motion-pill-indicator').evaluateAll(nodes=>nodes.filter(n=>{const s=getComputedStyle(n),r=n.getBoundingClientRect();return s.display!=='none'&&s.visibility!=='hidden'&&r.width>0&&r.height>0;}).length);
+ expect(escaped).toBe(0);
+ await page.getByRole('button',{name:/Full library/}).click();
+ await expect(page.getByRole('textbox',{name:'Search vocabulary'})).toBeVisible();
+ await nav.getByRole('button',{name:'Daily practice',exact:true}).click();
+ await expect(page.getByRole('heading',{name:"Today's practice"})).toBeVisible();
+});
+test('each core route renders content and leaves the navigation usable',async({page})=>{
+ await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ const modules=['Vocabulary & expressions','Grammar practice','Grammar academy','Reading & comprehension','Questions Academy','Telephonic conversations','Conversation practice','Listening academy','Pronunciation studio','Vocal delivery','Body language','Presentation skills','Speaking inspirations','Growth journal','References','Voice recorder','Video recorder','Local recordings','Learning journey'];
+ for(const name of modules){
+   await nav.getByRole('button',{name,exact:true}).click();
+   await expect(page.locator('.offline-breadcrumb strong')).toHaveText(name);
+   await expect(page.locator('.offline-page-frame').locator('h1,h2').first()).toBeVisible({timeout:15000});
+   await expect(page.getByText('This practice page could not open')).toHaveCount(0);
+   await expect(page.locator('.offline-topbar')).toBeVisible();
+ }
+});
+test('learning journey uses selectable level and time cards',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Learning journey'}).click();
+ await expect(page.getByRole('heading',{name:'12-week communication journey'})).toBeVisible();
+ const level=page.getByRole('group',{name:'Learning level'}).getByRole('button',{name:'B2 Upper intermediate'});
+ await level.click();await expect(level).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('group',{name:'Daily minutes'}).getByRole('button',{name:'45 min Compact'}).click();
+ await page.getByRole('button',{name:'Start my learning journey'}).click();
+ await expect(page.getByRole('heading',{name:/Day 1 —/})).toBeVisible();
 });

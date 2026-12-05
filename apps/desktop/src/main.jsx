@@ -1,5 +1,6 @@
 // Keep the HTML startup surface visible until the React workspace actually mounts.
 // Dynamic imports make module failures recoverable instead of leaving a blank window.
+document.documentElement.dataset.munnicatoDesktop='true';
 const status=document.getElementById('desktop-startup-status');
 const detail=document.getElementById('desktop-startup-detail');
 const retry=document.getElementById('desktop-startup-retry');
