@@ -3,6 +3,10 @@ import { readState, writeState } from './storage.js';
 import { normalizeGoals } from '../../../src/config/dailyPractice.js';
 import { gradeGrammar } from '../../../src/config/grammar.js';
 import { DEFAULT_LEARNING_SETTINGS, validateLearningSettings } from '../../../src/config/learningNudges.js';
+import { COMMUNICATION_DRILLS, LISTENING_LESSONS } from '../../../src/data/communicationCurriculum.js';
+import { publicQuestion } from '../../../src/config/learningJourney.js';
+import { normalizeStyle } from '../../../src/config/speakingStyle.js';
+import { questionApi, dailyLearningApi } from './questions.js';
 import { telephoneLesson } from '../../../src/config/telephoneConversations.js';
 import { emptyProgress, applyProgress } from './progress.js';
 const queues=new Map();
@@ -16,6 +20,37 @@ export async function request(path,options={}){
  const method=String(options.method||'GET').toUpperCase();
  if(options.signal?.aborted)throw new DOMException('Aborted','AbortError');
  const body=options.body?JSON.parse(options.body):{};
+ if(path.startsWith('/api/question-academy')) return serialize('questions',()=>questionApi(path,method,body));
+ if(path.startsWith('/api/daily-learning/')) return serialize('daily-learning',()=>dailyLearningApi(path,method,body));
+ if(path==='/api/journey/style'){
+   if(method==='GET'){const value=await readState('style');return {configured:value!==undefined,style:value||null};}
+   if(method==='PUT'){const style=body.style===null?null:normalizeStyle(body.style);if(body.style!==null&&!style)throw Error('Choose a valid speaking style.');await writeState('style',style);return {configured:true,style};}
+ }
+ if(path==='/api/journey/history'&&method==='GET')return {days:(await readState('journey'))?.history||[]};
+ const academy=/^\/api\/journey\/academy\/(body|presentation|listening|conversation|delivery)$/.exec(path);
+ if(academy){
+   const kind=academy[1],key='academy:'+kind+':'+new Date().toLocaleDateString('en-CA');
+   return serialize(key,async()=>{
+     const items=kind==='listening'?LISTENING_LESSONS:COMMUNICATION_DRILLS.filter(x=>x.kind===kind);
+     const progress=(await readState(key))||{};
+     if(method==='GET')return {items:kind==='listening'?items.map(publicQuestion):items,profile:(await readState('journey'))?.profile||null,progress};
+     const item=items.find(x=>x.id===body.id);
+     if(method!=='POST'||!item)throw Error('Unknown practice lesson.');
+     if(progress[item.id]?.done)return {result:progress[item.id]};
+     let result;
+     if(kind==='listening'){
+       if(!Number.isInteger(body.answer)||body.answer<0||body.answer>=item.options.length)throw Error('Choose an answer.');
+       const correct=body.answer===item.correct;
+       result={answer:body.answer,correct,firstCorrect:progress[item.id]?.firstCorrect??correct,done:correct,explanation:item.explanation,mode:body.mode==='reading'?'reading':'listening'};
+     }else{
+       const reflection=String(body.reflection||'').trim();
+       if(reflection.length<3)throw Error('Write a practice reflection.');
+       result={done:true,reflection:reflection.slice(0,600),evidence:'self-reported practice'};
+     }
+     result={...result,lessonId:item.id,updatedAt:new Date().toISOString()};
+     await writeState(key,{...progress,[item.id]:result});return {result};
+   });
+ }
  const daily=/^\/api\/daily-practice\/(\d{4}-\d{2}-\d{2})(\/goals)?$/.exec(path);
  if(daily){
    const key='daily:'+daily[1];

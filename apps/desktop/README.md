@@ -1,6 +1,6 @@
 # Munnicato Offline (development preview)
 
-Independent desktop entry point in the existing monorepo. No cloud authentication, AI model, cloud API or sync. The existing web build is unchanged. Shared vocabulary, grammar, English academy, telephone and pronunciation views are reused; local recording and journal use device-only IndexedDB. Storage is not SQLite yet. Recordings are not automatically backed up or synced; export important originals. Some shared lesson interactions (online dictionary, cloud assessments, remote media) are not available. Existing online recordings are not imported.
+Independent desktop entry point in the existing monorepo. No cloud authentication, AI model, cloud API or sync. The existing web build is unchanged. Shared vocabulary, grammar, English academy, Questions Academy, communication drills, speaking inspirations, telephone and pronunciation views are reused; the desktop has a self-reported 12-week learning checklist and written placement assessment. Games, global leaderboards and AI are deliberately excluded. local recording and journal use device-only IndexedDB. Storage is not SQLite yet. Recordings are not automatically backed up or synced; export important originals. Some shared lesson interactions (online dictionary, cloud assessments, remote media) are not available. Existing online recordings are not imported.
 
 ## macOS Apple Silicon
 From the repository root with Node 22+, pnpm 10, Xcode command-line tools and Rust installed:
@@ -21,6 +21,6 @@ The dev command runs the desktop Vite entry on localhost; the packaged build emb
 - Save, quit, reopen, play all three review modes and export originals.
 - Daily vocabulary and grammar completion survives restart; telephone reflections persist.
 - Verify pronunciation audio uses installed local voices; disable remote-only shared actions and verify no external requests.
-- Confirm storage persistence and quota behavior; add native filesystem storage, backup/restore, complete offline modules (games, question academy, full learning journey, assessments, listening, body language, presentation, inspirations), Windows packaging and release testing before claiming full parity.
+- Confirm storage persistence and quota behavior; add native filesystem storage, backup/restore, test all essential learning modules, native storage and Windows packaging. The offline journey is intentionally manual; it does not use cloud AI scoring. External reference links and videos are not bundled.
 
 This is an implementation preview, not a verified production release.

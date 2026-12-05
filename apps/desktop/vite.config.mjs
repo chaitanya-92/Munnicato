@@ -5,10 +5,12 @@ import shared from '../../vite.config.js';
 const root = fileURLToPath(new URL('.', import.meta.url));
 const repo = resolve(root, '../..');
 const adapters = new Map([
+ [resolve(repo,'src/lib/googleVoices.js'),resolve(root,'src/localVoices.js')],
  [resolve(repo,'src/lib/api.js'),resolve(root,'src/localApi.js')],
  [resolve(repo,'src/features/vocabulary/useVocabularySpeech.js'),resolve(root,'src/localSpeech.js')],
 ]);
-export default mergeConfig(shared, defineConfig({
+const {server: _webServer, ...offlineShared}=shared;
+export default mergeConfig(offlineShared, defineConfig({
  root,
  publicDir: resolve(repo,'public'),
  plugins: [{name:'offline-adapters',enforce:'pre',resolveId(source,importer){

@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {PRACTICE_MODES} from '../../../src/config/practice.js';
+import {SPEAKING_TOPICS} from '../../../src/config/speakingTopics.js';
 import {saveRecording} from './storage.js';
 export default function Recorder({kind,prompt,onSaved,onBusy}){
  const [stream,setStream]=useState(null),[phase,setPhase]=useState('idle'),[blob,setBlob]=useState(null),[url,setUrl]=useState(''),[seconds,setSeconds]=useState(0),[error,setError]=useState(''),[title,setTitle]=useState(prompt||'Daily speaking practice');
@@ -34,7 +34,7 @@ export default function Recorder({kind,prompt,onSaved,onBusy}){
  }
  function discard(){release();setBlob(null);setUrl('');setPhase('idle');}
  return <section className="offline-panel"><h2>{kind==='video'?'Video studio':'Voice studio'}</h2><p>Five-minute private practice. No transcription or AI. Saved recordings stay on this device.</p>
- <label>Topic <input value={title} onChange={e=>setTitle(e.target.value)} disabled={active||phase==='saving'}/></label><button className="btn btn-outline btn-sm" disabled={phase!=='idle'} onClick={()=>setTitle(PRACTICE_MODES[Math.floor(Math.random()*PRACTICE_MODES.length)].prompt)}>Suggest topic</button>
+ <label>Topic <input value={title} onChange={e=>setTitle(e.target.value)} disabled={active||phase==='saving'}/></label><button className="btn btn-outline btn-sm" disabled={phase!=='idle'} onClick={()=>setTitle(SPEAKING_TOPICS[Math.floor(Math.random()*SPEAKING_TOPICS.length)].title)}>Suggest topic</button>
  <div className="offline-preview">{kind==='video'&&stream&&<video ref={preview} autoPlay muted playsInline style={{transform:'scaleX(-1)'}}/>}{kind==='video'&&blob&&<video src={url} controls playsInline/>}{kind==='audio'&&blob&&<audio src={url} controls/>}{!blob&&(!stream||kind==='audio')&&<strong>{active?'Recording…':'Private '+kind+' practice'}</strong>}</div>
  <p role="status">{seconds} / 300 seconds · {phase}</p>{error&&<p role="alert">{error}</p>}
  <div className="offline-actions">{phase==='idle'&&<button className="btn btn-primary" onClick={enable}>Enable {kind==='video'?'camera & mic':'microphone'}</button>}
