@@ -29,6 +29,10 @@
     "targets": [
       "app",
       "dmg"
+    ],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.icns"
     ]
   }
 }
