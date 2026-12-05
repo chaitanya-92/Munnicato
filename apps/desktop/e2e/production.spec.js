@@ -5,6 +5,8 @@ test('compiled curriculum audit includes real dictionary and inspiration profile
  await info.attach('curriculum-audit.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
  console.log(JSON.stringify(report));
  expect(report.checked).toBeGreaterThanOrEqual(252);
+ expect(report.standalone.counts.telephone).toBeGreaterThanOrEqual(180);
+ expect(report.standalone.counts['new worked examples']).toBe(18);
  expect(report.failures).toEqual([]);
 });
 test('exact item resumption, focus mode and revision workflow persist',async({page})=>{

@@ -1,3 +1,4 @@
+import {auditStandalone} from './standaloneAudit.js';
 import {makeSession} from './trainingModel.js';
 import {VOCABULARY_LIBRARY} from '../../../src/config/vocabularyLibrary.js';
 import {SPEAKING_INSPIRATIONS} from '../../../src/config/speakingInspirations.js';
@@ -33,5 +34,6 @@ export function auditCurriculum(){
  for(const speaker of SPEAKING_INSPIRATIONS)for(const [band,level] of ['A1','B1','C1'].entries()){
   try{const style=styleAssignment(defaultStyle(speaker.id),1,band);check(makeSession({number:1,profile:{level,minutes:60},style},null,'2026-12-05',VOCABULARY_LIBRARY),level+' '+speaker.id);}catch(e){failures.push(speaker.id+': '+String(e));}
  }
- return {checked,bands,failures,librarySize:VOCABULARY_LIBRARY.length,scope:'Structural audit of actual compiled content; editorial correctness and usefulness still require review.'};
+ const standalone=auditStandalone();failures.push(...standalone.failures);
+ return {checked,bands,failures,standalone,librarySize:VOCABULARY_LIBRARY.length,scope:'Structural audit of actual compiled content; editorial correctness and usefulness still require review.'};
 }

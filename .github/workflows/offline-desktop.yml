@@ -2,9 +2,9 @@ name: Offline desktop acceptance
 on:
   push:
     branches: [feat/offline-desktop]
-    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
+    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
   pull_request:
-    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
+    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
   workflow_dispatch:
 permissions:
   contents: read
