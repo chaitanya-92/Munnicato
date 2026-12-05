@@ -26,3 +26,10 @@ test('retention intervals and evidence gates',()=>{
  assert.equal(nextReviewDate('2026-12-31','again',5),'2027-01-01');
  assert.equal(nextReviewDate('2026-12-05','remembered',2),'2026-12-12');
 });
+
+test('84 daily transfer scenarios are distinct and sound practice is structured',async()=>{
+ const {scenarioForDay,articulationForDay}=await import('../apps/desktop/src/deliberatePractice.js');
+ const situations=Array.from({length:84},(_,i)=>scenarioForDay(i+1).situation);
+ assert.equal(new Set(situations).size,84);
+ for(let day=1;day<=84;day++){const x=articulationForDay(day);assert.ok(x.title&&x.cue&&x.sentence&&x.pairs.length>=3);}
+});

@@ -1,4 +1,5 @@
 // Shared editorial curriculum; no generated or AI-rated learning content.
+import {scenarioForDay,articulationForDay} from './deliberatePractice.js';
 import {localDay} from '../../../src/config/dailyPractice.js';
 import {publicTraining,trainingAssignment,trainingUnit,trainingMinutes,TRAINING_TASKS} from '../../../src/config/dailyTraining.js';
 import {telephoneAssignment} from '../../../src/config/telephoneConversations.js';
@@ -43,7 +44,7 @@ export function makeSession(journey,style,date=localDay(),dictionary=[]){
  const topicPool=SPEAKING_TOPICS.filter(x=>x.difficulty===['Easy','Medium','Hard'][band]);
  const topic=topicPool[(number-1)%topicPool.length]||SPEAKING_TOPICS[(number-1)%SPEAKING_TOPICS.length];
  const readingUnit=trainingUnit(assignments.unit),reading={...readingUnit,strategy:RC_LESSONS[(number-1)%RC_LESSONS.length]};
- return {version:2,number,date,level,minutes,band,reading,allocation:trainingMinutes(minutes),style:chosen,curriculum,listening,drill,prompt:chosen?stylePrompt(chosen):topic.title+' Give a main point, reason, real example and conclusion. '+drill.action};
+ return {version:2,number,date,level,minutes,band,scenario:scenarioForDay(number),articulation:articulationForDay(number),reading,allocation:trainingMinutes(minutes),style:chosen,curriculum,listening,drill,prompt:chosen?stylePrompt(chosen):topic.title+' Give a main point, reason, real example and conclusion. '+drill.action};
 }
 const validText=x=>typeof x==='string'&&x.trim().split(/\s+/).length>=3;
 export function checkStep(session,step,evidence){

@@ -17,6 +17,8 @@ export function auditCurriculum(){
  ['grammar keys',s.curriculum.grammar.quiz.length===5&&s.curriculum.grammar.quiz.every(q=>q.options.length===2&&q.options[q.correctIndex]&&valid(q.explanation))],
  ['reading/listening answer keys',[s.reading,s.listening].every(q=>q&&valid(q.passage)&&valid(q.question)&&Number.isInteger(q.correct)&&q.options[q.correct])],
  ['speaking prompt',valid(s.prompt)&&valid(s.drill?.action)],
+ ['daily transfer scenario',valid(s.scenario?.situation)&&valid(s.scenario?.theme)],
+ ['articulation contrasts',valid(s.articulation?.cue)&&s.articulation.pairs.length>=3&&valid(s.articulation.sentence)],
  ['time allocation',Object.values(s.allocation).reduce((a,b)=>a+b,0)===s.minutes]
  ];for(const [label,pass] of checks)if(!pass)failures.push(tag+': '+label);
  }
