@@ -46,3 +46,5 @@ export async function appendDraft(id,offset,blob){for(let i=0;i<blob.size;i+=262
 export async function listDrafts(){if(!isNative())return [];await ensure();return invoke('draft_list');}
 export async function discardDraft(id){await ensure();return invoke('draft_discard',{id});}
 export async function promoteDraft(value,recovered=false){await ensure();return invoke('draft_promote',{id:value.id,value,recovered});}
+
+export async function notifyPractice(kind,ask=false){if(!isNative())return false;return invoke('notify_practice',{kind,ask});}
