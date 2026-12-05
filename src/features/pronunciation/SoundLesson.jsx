@@ -72,6 +72,7 @@ export default function SoundLesson({ lesson, voice }) {
           <Volume2 size={15} /> Listen
         </button>
       </div>
+      <section className="pron-sentence"><span className="pron-kicker">4. Transfer into natural speech</span><p>Listen to the sentence once, repeat it with comfortable clarity, then say a new sentence using two of the example words. Record both versions and compare them for intelligibility, not accent similarity.</p><p><strong>Self-check:</strong> Can you hear the intended contrast? Are the words understandable in a whole sentence? If not, return to the contrasting words and try again slowly.</p></section>
       {voice.error && (
         <p role="alert" className="text-xs text-error">
           {voice.error}

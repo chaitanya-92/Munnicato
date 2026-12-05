@@ -1,3 +1,4 @@
+import {ADVANCED_DRILLS} from './advancedDrills.js';
 // Fail closed: never forward an offline request to a network or cloud AI endpoint.
 import { readState, writeState } from './storage.js';
 import { normalizeGoals } from '../../../src/config/dailyPractice.js';
@@ -31,7 +32,7 @@ export async function request(path,options={}){
  if(academy){
    const kind=academy[1],key='academy:'+kind+':'+new Date().toLocaleDateString('en-CA');
    return serialize(key,async()=>{
-     const items=kind==='listening'?LISTENING_LESSONS:COMMUNICATION_DRILLS.filter(x=>x.kind===kind);
+     const items=kind==='listening'?LISTENING_LESSONS:[...COMMUNICATION_DRILLS,...ADVANCED_DRILLS].filter(x=>x.kind===kind);
      const progress=(await readState(key))||{};
      if(method==='GET')return {items:kind==='listening'?items.map(publicQuestion):items,profile:(await readState('journey'))?.profile||null,progress};
      const item=items.find(x=>x.id===body.id);

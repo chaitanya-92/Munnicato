@@ -1025,6 +1025,19 @@ export const RHYTHM=[
 {id:'link',type:'Connected speech',text:'pick‿it‿up',sample:'Pick it up when you are ready.',cue:'Link the final consonant to the following vowel without removing necessary sounds.'},
 {id:'link2',type:'Connected speech',text:'an‿apple / turn‿off',sample:'Take an apple and turn off the light.',cue:'Let the words flow together comfortably.'},
 {id:'weak',type:'Connected speech',text:'a CUP of TEA',sample:'Would you like a cup of tea?',cue:'Unstressed function words can be shorter and softer; do not force reductions.'}
+,
+{"id":"advanced-weak-to","type":"Connected speech","text":"I need to SEND it.","sample":"I need to send it.","cue":"Keep the important verb clear. In unstressed positions, to may be shorter; never force a reduction."},
+{"id":"advanced-schwa","type":"Word stress","text":"aBOUT · supPORT · aRRIVE","sample":"About. Support. Arrive.","cue":"Notice the unstressed first syllable. It may contain schwa; compare with the stressed syllable, not just speed."},
+{"id":"advanced-noun-verb","type":"Word stress","text":"a REcord / to reCORD","sample":"This is a record. I will record the call.","cue":"Notice the changed stress in this noun–verb pair. Not every noun and verb follows this pattern."},
+{"id":"advanced-clusters","type":"Articulation","text":"next steps · last week · asked twice","sample":"We discussed the next steps last week and asked twice.","cue":"Keep enough consonant detail to distinguish the words; do not insert extra vowels or force every release."},
+{"id":"advanced-ed-endings","type":"Articulation","text":"worked / played / wanted","sample":"I worked, played and wanted to rest.","cue":"The regular past ending is /t/ after a voiceless sound except /t/, /d/ after a voiced sound except /d/, and /ɪd/ or /əd/ after /t/ or /d/."},
+{"id":"advanced-plural-endings","type":"Articulation","text":"books / bags / buses","sample":"The books, bags and buses are ready.","cue":"Compare /s/, /z/ and /ɪz/ or /əz/ in these endings. Listen before repeating."},
+{"id":"advanced-thought-group","type":"Thought groups","text":"If we agree / we can start tomorrow / after the review.","sample":"If we agree, we can start tomorrow after the review.","cue":"Mark phrases by meaning. Repeat with a comfortable pause, then try a natural connected delivery."},
+{"id":"advanced-contrast-focus","type":"Sentence stress","text":"I didn't say SHE took it. / I didn't say she TOOK it.","sample":"I didn't say she took it.","cue":"Change the focus word and explain the two implications. The system voice may not reproduce your intended contrast."},
+{"id":"advanced-polite-tone","type":"Intonation","text":"Could you explain that again?","sample":"Could you explain that again?","cue":"Try a neutral request and a warmer request. Do not force a rise; context matters."},
+{"id":"advanced-clarification","type":"Intonation","text":"You mean Friday, not Thursday?","sample":"You mean Friday, not Thursday?","cue":"Practise confirmation and contrast with comfortable pitch movement."},
+{"id":"advanced-backchain","type":"Connected speech","text":"the report / finish the report / help me finish the report","sample":"Could you help me finish the report?","cue":"Build backwards from the final phrase, then repeat the whole sentence naturally."},
+{"id":"advanced-transfer","type":"Thought groups","text":"Explain a problem / offer an option / ask for feedback.","sample":"The problem is timing. We could move the review. What do you think?","cue":"Listen, mark three meaning groups, imitate, then say a new version without reading."}
 ];
 export const TRAINING_STAGES=[
 {id:'warmup',label:'Mouth warm-up',seconds:60,module:'warmup'},

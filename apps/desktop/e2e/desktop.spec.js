@@ -247,3 +247,24 @@ test('assigned daily practice topic is preserved in recorder',async({page})=>{
  await expect(topic.getByText('Assigned speaking topic')).toBeVisible();
  await expect(topic.getByRole('button',{name:'Suggest topic'})).toHaveCount(0);
 });
+
+test('telephone lessons and delivery academies have usable independent scroll areas',async({page})=>{
+ await page.setViewportSize({width:1280,height:850});await page.goto('/');
+ const nav=page.getByRole('navigation',{name:'Offline modules'});
+ await nav.getByRole('button',{name:'Telephonic conversations',exact:true}).click();
+ const browser=page.locator('.telephone-page .lesson-browser'),body=browser.locator('.lesson-browser-body');
+ await expect(browser).toBeVisible();expect((await browser.boundingBox()).height).toBeGreaterThan(440);
+ expect((await body.boundingBox()).height).toBeGreaterThan(300);
+ await expect(body.getByText('What to say',{exact:true})).toBeVisible();
+ await body.evaluate(el=>el.scrollTop=el.scrollHeight);
+ await browser.getByRole('button',{name:'Next lesson'}).click();
+ expect(await body.evaluate(el=>el.scrollTop)).toBe(0);
+ await nav.getByRole('button',{name:'Pronunciation studio',exact:true}).click();
+ await expect(page.locator('.pron-clear-grid')).toBeVisible();
+ expect((await page.locator('.pron-clear-grid').boundingBox()).height).toBeGreaterThan(400);
+ await nav.getByRole('button',{name:'Presentation skills',exact:true}).click();
+ await expect(page.locator('.academy-list')).toBeVisible();
+ await page.getByRole('searchbox',{name:'Search practice'}).fill('Audience outcome before slides');
+ await page.locator('.academy-list').getByRole('button',{name:'Audience outcome before slides'}).click();
+ await expect(page.getByRole('heading',{name:'Worked example'})).toBeVisible();
+});

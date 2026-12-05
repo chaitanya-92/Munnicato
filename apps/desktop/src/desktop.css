@@ -304,3 +304,39 @@ html[data-munnicato-desktop] .offline-library-filter{width:150px;flex:0 0 150px}
 .studio-capture .offline-actions{flex-wrap:wrap}
 @keyframes studio-topic-reveal{from{opacity:.65;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.studio-topic .studio-topic-text{animation:none}}
+
+/* Desktop learning viewport: a definite height for every split-pane browser. */
+html[data-munnicato-desktop] .offline-page-frame{container-type:inline-size}
+html[data-munnicato-desktop] .offline-page-frame .telephone-page{display:flex;flex-direction:column;gap:12px;min-height:0}
+html[data-munnicato-desktop] .offline-page-frame .telephone-page>.muni-workspace-header{margin:0 0 4px;flex:none}
+html[data-munnicato-desktop] .offline-page-frame .telephone-toolbar{flex:none}
+html[data-munnicato-desktop] .offline-page-frame .telephone-page>.lesson-browser{height:clamp(360px,calc(100vh - 250px),1100px);flex:none;grid-template-rows:minmax(0,1fr)}
+html[data-munnicato-desktop] .offline-page-frame .lesson-browser-body>*{flex-shrink:0;min-width:0}
+html[data-munnicato-desktop] .offline-page-frame .telephone-lesson{gap:13px}
+html[data-munnicato-desktop] .offline-page-frame .telephone-lesson h2{font-size:23px}
+html[data-munnicato-desktop] .offline-page-frame .telephone-example{padding:12px}
+html[data-munnicato-desktop] .offline-page-frame .pron-clear-grid{grid-template-columns:minmax(205px,265px) minmax(0,1fr);height:clamp(350px,calc(100vh - 240px),1100px);align-items:stretch;grid-template-rows:minmax(0,1fr)}
+html[data-munnicato-desktop] .offline-page-frame .pron-clear-library{position:static;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+html[data-munnicato-desktop] .offline-page-frame .pron-library-toggle{flex:none}
+html[data-munnicato-desktop] .offline-page-frame .pron-index{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+html[data-munnicato-desktop] .offline-page-frame .pron-index>*:not(.pron-sound-list){flex:none}
+html[data-munnicato-desktop] .offline-page-frame .pron-sound-list{flex:1;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain}
+html[data-munnicato-desktop] .offline-page-frame .pron-sound-row{flex:none}
+html[data-munnicato-desktop] .offline-page-frame .pron-clear-main{display:flex;flex-direction:column;min-height:0;overflow:auto;overscroll-behavior:contain;gap:10px;padding-right:2px}
+html[data-munnicato-desktop] .offline-page-frame .pron-clear-main>*{flex:none}
+html[data-munnicato-desktop] .offline-page-frame .pron-clear-tabs{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;padding:4px}
+html[data-munnicato-desktop] .offline-page-frame .pron-clear-tabs button{width:100%;min-height:36px}
+html[data-munnicato-desktop] .offline-page-frame .communication-academy .academy-layout{height:clamp(360px,calc(100vh - 250px),1100px);grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(205px,265px) minmax(0,1fr);align-items:stretch}
+html[data-munnicato-desktop] .offline-page-frame .academy-layout>.journey-panel{min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start}
+html[data-munnicato-desktop] .offline-page-frame .academy-layout>.journey-panel:first-child{display:flex;flex-direction:column;overflow:hidden}
+html[data-munnicato-desktop] .offline-page-frame .academy-layout>.journey-panel:first-child>*:not(.academy-list){flex:none}
+html[data-munnicato-desktop] .offline-page-frame .academy-list{flex:1;min-height:0;max-height:none;overflow:auto;align-content:start}
+html[data-munnicato-desktop] .offline-page-frame :is(.pron-clear-main,.pron-sound-list,.academy-list,.academy-layout>.journey-panel){scrollbar-width:thin;scrollbar-color:#cbd9d0 transparent}
+@container (max-width:700px){
+ html[data-munnicato-desktop] .offline-page-frame .telephone-page>.lesson-browser,html[data-munnicato-desktop] .offline-page-frame .pron-clear-grid,html[data-munnicato-desktop] .offline-page-frame .communication-academy .academy-layout{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+ html[data-munnicato-desktop] .offline-page-frame .telephone-page .lesson-browser-body,html[data-munnicato-desktop] .offline-page-frame .pron-clear-main,html[data-munnicato-desktop] .offline-page-frame .academy-layout>.journey-panel{overflow:visible;flex:auto}
+ html[data-munnicato-desktop] .offline-page-frame :is(.telephone-page .lesson-browser-rows,.pron-sound-list,.academy-list){max-height:210px;flex:auto}
+ html[data-munnicato-desktop] .offline-page-frame .pron-clear-tabs{position:static}
+ html[data-munnicato-desktop] .offline-page-frame .telephone-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-munnicato-desktop] .offline-page-frame .telephone-toolbar .muni-search-field{grid-column:1/-1}
+}
