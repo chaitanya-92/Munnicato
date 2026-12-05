@@ -1,0 +1,11 @@
+import React from 'react';
+import {createRoot} from 'react-dom/client';
+import '../../../src/styles.css';
+import '../../../src/styles/design-tokens.css';
+import '../../../src/styles/shared-layout.css';
+import '../../../src/styles/shared-motion.css';
+import '../../../src/styles/performance.css';
+import './desktop.css';
+import Desktop from './Desktop.jsx';
+document.documentElement.setAttribute('data-theme','munnicato-light');
+createRoot(document.getElementById('root')).render(<Desktop/>);

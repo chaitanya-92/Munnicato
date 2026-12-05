@@ -1,0 +1,34 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Munnicato Offline",
+  "version": "0.1.0",
+  "identifier": "app.munnicato.offline",
+  "build": {
+    "beforeDevCommand": "pnpm --dir ../.. exec vite --config apps/desktop/vite.config.mjs",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "pnpm --dir ../.. run vocabulary:compile && pnpm --dir ../.. run catalog:compile && pnpm --dir ../.. exec vite build --config apps/desktop/vite.config.mjs",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Munnicato Offline",
+        "width": 1280,
+        "height": 850,
+        "minWidth": 780,
+        "minHeight": 570
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "app",
+      "dmg"
+    ]
+  }
+}
