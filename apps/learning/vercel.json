@@ -1,0 +1,28 @@
+{
+  "framework": "vite",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/learn",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/learn/assets/:path*",
+      "destination": "/assets/:path*"
+    },
+    {
+      "source": "/learn/favicon.svg",
+      "destination": "/favicon.svg"
+    },
+    {
+      "source": "/learn/domain-modules.json",
+      "destination": "/domain-modules.json"
+    },
+    {
+      "source": "/learn/:path*",
+      "destination": "/index.html"
+    }
+  ]
+}

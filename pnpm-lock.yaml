@@ -87,6 +87,12 @@ importers:
 
   apps/administration: {}
 
+  apps/assessments: {}
+
+  apps/learning: {}
+
+  apps/studio: {}
+
   apps/core-web:
     dependencies:
       '@munnicato/contracts':
