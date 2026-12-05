@@ -1,9 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist",
+  "buildCommand": "pnpm --filter @munnicato/core-web build",
+  "outputDirectory": "apps/core-web/dist",
   "rewrites": [
+    {
+      "source": "/games",
+      "destination": "https://munnicato-games-pilot.vercel.app/games"
+    },
+    {
+      "source": "/games/:path*",
+      "destination": "https://munnicato-games-pilot.vercel.app/games/:path*"
+    },
     {
       "source": "/api/:path*",
       "destination": "/api/index"
@@ -44,5 +52,6 @@
     "api/index.js": {
       "maxDuration": 180
     }
-  }
+  },
+  "installCommand": "pnpm install --frozen-lockfile"
 }
