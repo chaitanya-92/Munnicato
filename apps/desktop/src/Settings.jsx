@@ -2,6 +2,7 @@ import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ShieldCheck,Database,HardDrive,Download,Clock,Bell,Archive,CheckCircle2,RefreshCw,FolderOpen,AlertCircle,ChevronDown,LockKeyhole} from 'lucide-react';
 import {defaults,normalizePreferences,preferencesKey} from './maintenance.ts';
 import {readState,writeState,notifyPractice,createBackup,isNative,stateEntries,listRecordings,listBackups,restoreBackup} from './storage.js';
+import ReminderDateTimePicker from './ReminderDateTimePicker.tsx';
 import './settings.css';
 
 function Section({icon:Icon,title,description,children,action}){
@@ -31,7 +32,6 @@ export default function Settings(){
  async function enableReminder(){if(pending.current||!ready)return;setError('');setOperation('notifications');try{if(await notifyPractice('test',true))await update({reminders:true});else setError('Allow notifications in macOS System Settings.');}catch(e){setError(String(e));}finally{if(mounted.current)setOperation('');}}
  async function backup(){if(busy||!native)return;setOperation('backup');setError('');setNotice('');try{const target=await createBackup();if(mounted.current){setPath(target);setNotice('Backup created successfully.');}await refresh();}catch(e){if(mounted.current)setError(String(e));}finally{if(mounted.current)setOperation('');}}
  async function restore(){if(!chosen||busy||!confirm('Restore missing items from this backup? Existing entries will not be overwritten.'))return;setOperation('restore');setError('');setNotice('');try{const result=await restoreBackup(chosen);if(mounted.current)setNotice(result);await refresh();}catch(e){if(mounted.current)setError(String(e));}finally{if(mounted.current)setOperation('');}}
- const time=String(prefs.hour).padStart(2,'0')+':'+String(prefs.minute).padStart(2,'0');
  return <section className="preferences-page">
   <div className="preferences-heading"><div><span className="offline-eyebrow">WORKSPACE PREFERENCES</span><h1>Settings & data</h1><p>Manage storage, backups and your practice reminders.</p></div><span className="preferences-save-status" role="status">{saving?<><RefreshCw size={14} className="preferences-spin"/> Saving…</>:saved?<><CheckCircle2 size={15}/> Preferences saved</>:<><LockKeyhole size={14}/> Local only</>}</span></div>
   <div className="preferences-stats" aria-label="Storage overview">
@@ -50,8 +50,8 @@ export default function Settings(){
    </Section>
    <Section icon={Bell} title="Practice reminders" description="Stay consistent without distractions.">
     <Switch label="Native daily practice and delayed-review reminders" description="Daily practice and recordings ready for review." checked={prefs.reminders} disabled={!ready||saving||busy||!native} onChange={enabled=>enabled?enableReminder():update({reminders:false})}/>
-    <div className="preferences-row"><div className="preferences-row-copy"><strong><label htmlFor="preferences-reminder-time">Practice reminder time</label></strong><small>Uses your Mac’s local time.</small></div><input id="preferences-reminder-time" className="preferences-time" type="time" value={time} disabled={!ready||saving||busy} onChange={e=>{if(e.target.value){const [hour,minute]=e.target.value.split(':').map(Number);void update({hour,minute});}}}/></div>
-    <div className="preferences-note"><Clock size={16}/><span>Reminders run while the app is open. macOS manages notification permissions.</span></div>
+    <ReminderDateTimePicker value={prefs} disabled={!ready||saving||busy} onSave={update}/>
+    <div className="preferences-note"><Clock size={16}/><span>Daily practice reminders start on the selected date and run while the app is open. macOS manages notification permissions.</span></div>
     <div className="preferences-row"><div className="preferences-row-copy"><strong>Delayed self-review</strong><small>Remind me when a recording is 24 hours old.</small></div><span className="preferences-state">{prefs.reminders?'Enabled':'Off'}</span></div>
    </Section>
   </div>

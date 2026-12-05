@@ -143,3 +143,46 @@ test('settings preferences are compact and responsive without clipping',async({p
  await expect(page.getByRole('heading',{name:'Settings & data'})).toBeVisible();
  expect(await page.locator('.preferences-page').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });
+
+test('reminder calendar and time picker save a future daily start date',async({page})=>{
+ await page.goto('/');
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
+ const trigger=page.locator('.preferences-schedule-trigger');
+ await expect(trigger).toBeEnabled();
+ await trigger.click();
+ const panel=page.getByRole('region',{name:'Choose practice reminder date and time'});
+ await expect(panel).toBeVisible();
+ await panel.getByRole('button',{name:'Next month'}).click();
+ const day=panel.locator('.preferences-calendar-grid button:not(:disabled)').first();
+ const date=await day.getAttribute('aria-label');
+ await day.click();
+ await panel.getByLabel('Reminder hour',{exact:true}).selectOption('5');
+ await panel.getByLabel('Reminder minute',{exact:true}).selectOption('30');
+ await panel.getByLabel('AM or PM',{exact:true}).selectOption('AM');
+ await panel.getByRole('button',{name:'Apply',exact:true}).click();
+ await expect(page.getByText('Preferences saved',{exact:true})).toBeVisible();
+ await expect(trigger).toContainText('5:30 AM');
+ await page.reload();
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
+ await expect(trigger).toContainText('5:30 AM');
+ await trigger.click();
+ await expect(panel.getByRole('button',{name:date,exact:true})).toHaveAttribute('aria-pressed','true');
+ await panel.getByLabel('Reminder hour',{exact:true}).selectOption('6');
+ await panel.getByRole('button',{name:'Cancel',exact:true}).click();
+ await expect(trigger).toContainText('5:30 AM');
+});
+test('practice reminder respects the start date and local time',async({page})=>{
+ await page.goto('/');
+ const cases=await page.evaluate(async()=>{
+   const {practiceReminderDue}=await import('/src/reminderSchedule.ts');
+   const prefs={reminders:true,startDate:'2027-01-02',hour:5,minute:30};
+   return [
+    practiceReminderDue(prefs,new Date(2027,0,1,20),null),
+    practiceReminderDue(prefs,new Date(2027,0,2,5,29),null),
+    practiceReminderDue(prefs,new Date(2027,0,2,5,30),null),
+    practiceReminderDue(prefs,new Date(2027,0,2,6),'2027-01-02'),
+    practiceReminderDue({...prefs,startDate:''},new Date(2027,0,1,6),null)
+   ];
+ });
+ expect(cases).toEqual([false,false,true,false,true]);
+});

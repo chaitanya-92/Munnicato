@@ -62,3 +62,36 @@
 @media(max-width:1120px){.preferences-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){.preferences-stats{grid-template-columns:1fr}.preferences-stat{padding:10px 12px}.preferences-stat>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}.preferences-stat strong{font-size:17px}.preferences-heading{align-items:flex-start}.preferences-save-status{font-size:10px}.preferences-heading h1{font-size:23px}.preferences-local{display:none}}
 @media(prefers-reduced-motion:reduce){.preferences-page *,.preferences-page *:after{animation:none!important;transition:none!important}}
+
+.preferences-schedule{display:grid;gap:8px;padding:12px 0;border-bottom:1px solid #e6ece7;min-width:0}
+.preferences-schedule-title{display:grid;gap:3px}
+.preferences-schedule-title strong{font-size:12px;font-weight:600}
+.preferences-schedule-title small{font-size:11px;color:var(--offline-muted)}
+.preferences-schedule-trigger{width:100%;min-height:38px;display:flex;align-items:center;gap:8px;border:1px solid var(--offline-border);border-radius:8px;background:#fff;padding:8px 10px;color:var(--offline-ink);font-size:12px;text-align:left;transition:background-color 140ms,border-color 140ms}
+.preferences-schedule-trigger:hover,.preferences-schedule-trigger[aria-expanded=true]{background:#f2f6f2;border-color:#9bb9a9}
+.preferences-schedule-trigger:disabled{opacity:.55;cursor:not-allowed}
+.preferences-schedule-trigger>svg{flex:none;color:var(--offline-accent)}
+.preferences-schedule-trigger>span:not(.preferences-schedule-divider){white-space:nowrap}
+.preferences-schedule-divider{width:1px;height:16px;background:var(--offline-border)}
+.preferences-schedule-chevron{margin-left:auto;transition:transform 150ms}
+.preferences-schedule-trigger[aria-expanded=true] .preferences-schedule-chevron{transform:rotate(180deg)}
+.preferences-calendar-panel{background:#fff;border:1px solid var(--offline-border);border-radius:10px;padding:11px;display:grid;gap:10px;animation:offline-detail-in 160ms ease-out;min-width:0}
+.preferences-calendar-header{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px}
+.preferences-calendar-arrow{display:grid;place-items:center;width:30px;height:30px;border-radius:7px;background:#fff;border:1px solid var(--offline-border);color:var(--offline-accent)}
+.preferences-calendar-arrow:hover:not(:disabled){background:#e7f0e9}
+.preferences-calendar-arrow:disabled{opacity:.35}
+.preferences-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center;align-items:center}
+.preferences-calendar-weekday{font-size:10px;color:var(--offline-muted);padding:4px 0}
+.preferences-calendar-grid>button{height:31px;min-width:0;border:1px solid transparent;border-radius:7px;font-size:12px;background:transparent;color:var(--offline-ink);transition:background 120ms,color 120ms}
+.preferences-calendar-grid>button:hover:not(:disabled){background:#e7f0e9}
+.preferences-calendar-grid>button[data-today=true]{border-color:#a4c5b3}
+.preferences-calendar-grid>button[aria-pressed=true]{background:var(--offline-accent);border-color:var(--offline-accent);color:#fff;font-weight:600}
+.preferences-calendar-grid>button[aria-pressed=true]:hover{background:var(--offline-accent)}
+.preferences-calendar-grid>button:disabled{opacity:.35;cursor:not-allowed}
+.preferences-calendar-time{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--offline-border);padding-top:10px;font-size:12px}
+.preferences-time-controls{display:flex;align-items:center;gap:5px}
+.preferences-time-controls select,.preferences-restore-controls select{height:34px!important;min-height:34px!important;border:1px solid var(--offline-border);border-radius:7px;background:#fff;color:var(--offline-ink);font-size:12px;padding:5px 8px}
+.preferences-calendar-footer,.preferences-calendar-footer>div{display:flex;align-items:center;gap:6px}
+.preferences-calendar-footer{justify-content:space-between;border-top:1px solid var(--offline-border);padding-top:8px}
+.preferences-calendar-footer .btn{font-size:11px;min-height:30px;padding:5px 9px}
+@media(prefers-reduced-motion:reduce){.preferences-calendar-panel{animation:none!important}}

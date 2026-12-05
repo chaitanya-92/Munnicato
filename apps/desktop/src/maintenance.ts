@@ -1,11 +1,12 @@
 import {useEffect,useState} from 'react';
 import {createBackup,isNative,listBackups,listRecordings,notifyPractice,readState,writeState} from './storage.js';
-export type Preferences={backup:boolean;reminders:boolean;hour:number;minute:number};
-export const defaults:Preferences={backup:false,reminders:false,hour:19,minute:0};
+import {localDateKey,validDateKey,practiceReminderDue} from './reminderSchedule.ts';
+export type Preferences={backup:boolean;reminders:boolean;hour:number;minute:number;startDate:string};
+export const defaults:Preferences={backup:false,reminders:false,hour:19,minute:0,startDate:''};
 export const preferencesKey='maintenance-preferences';
 export function normalizePreferences(value:Partial<Preferences>|null|undefined):Preferences{
  const hour=value?.hour,minute=value?.minute;
- return {backup:value?.backup===true,reminders:value?.reminders===true,hour:typeof hour==='number'&&Number.isInteger(hour)&&hour>=0&&hour<=23?hour:19,minute:typeof minute==='number'&&Number.isInteger(minute)&&minute>=0&&minute<=59?minute:0};
+ return {backup:value?.backup===true,reminders:value?.reminders===true,hour:typeof hour==='number'&&Number.isInteger(hour)&&hour>=0&&hour<=23?hour:19,startDate:validDateKey(value?.startDate)?value.startDate:'',minute:typeof minute==='number'&&Number.isInteger(minute)&&minute>=0&&minute<=59?minute:0};
 }
 let running=false;
 export function useMaintenance(busy:boolean):string{
@@ -18,10 +19,10 @@ export function useMaintenance(busy:boolean):string{
  running=true;
  try{
  const prefs=normalizePreferences(await readState<Partial<Preferences>>(preferencesKey));
- const now=new Date(),day=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ const now=new Date(),day=localDateKey(now);
  if(prefs.backup){const backups:string[]=await listBackups();const latest=Number(backups[0]?.slice(7)||0);
  if(backups.length<7&&now.getTime()-latest>=86400000)await createBackup();}
- if(prefs.reminders&&now.getHours()*60+now.getMinutes()>=prefs.hour*60+prefs.minute&&await readState('reminder-day')!==day){
+ if(prefs.reminders&&practiceReminderDue(prefs,now,await readState('reminder-day'))){
  if(await notifyPractice('practice'))await writeState('reminder-day',day);}
  if(prefs.reminders&&await readState('review-reminder-day')!==day){
  const records:{kind:string;createdAt:string;review?:{full?:unknown};recovered?:boolean}[]=await listRecordings();
