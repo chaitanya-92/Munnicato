@@ -2,7 +2,7 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 
 import Bootstrap from './Bootstrap.jsx';
-import {gamesPath} from './config/pilotNavigation.js';
+import {coreExternalPath} from './config/experimentalDomainRouting.js';
 import AppErrorBoundary from './components/AppErrorBoundary.jsx';
 import './styles.css';
 import './styles/design-tokens.css';
@@ -27,7 +27,7 @@ if (!container) {
   throw new Error('Munnicato root element was not found');
 }
 
-const initialGamesPath=import.meta.env.VITE_MFE_GATEWAY==='1'?gamesPath(window.location.hash.slice(1)):null;
+const initialGamesPath=coreExternalPath(window.location.hash.slice(1));
 if(initialGamesPath)window.location.replace(initialGamesPath+window.location.search);
 else createRoot(container).render(
   <React.StrictMode>
