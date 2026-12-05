@@ -2,6 +2,10 @@ use rusqlite::{params, Connection, OptionalExtension};
 use serde_json::Value;
 use std::{fs, io::{Read, Seek, SeekFrom, Write}, path::PathBuf, time::{SystemTime, UNIX_EPOCH}};
 use tauri::{AppHandle, Manager};
+use tauri_plugin_dialog::DialogExt;
+use std::sync::{Mutex,MutexGuard};
+static MEDIA_GATE:Mutex<()>=Mutex::new(());
+fn media_gate()->Result<MutexGuard<'static,()>>{MEDIA_GATE.lock().map_err(|_|"Media operation interrupted; restart Munnicato".into())}
 type Result<T> = std::result::Result<T,String>;
 fn err(e:impl std::fmt::Display)->String{e.to_string()}
 fn root(app:&AppHandle)->Result<PathBuf>{
@@ -57,7 +61,7 @@ pub fn media_append(app:AppHandle,id:String,offset:u64,bytes:Vec<u8>)->Result<()
 }
 #[tauri::command]
 pub fn media_commit(app:AppHandle,id:String,mut value:Value,size:u64)->Result<()>{
- validate_record(&id,&value)?;if size==0||size>1_073_741_824{return Err("Invalid media length".into())}
+ let _guard=media_gate()?;validate_record(&id,&value)?;if size==0||size>1_073_741_824{return Err("Invalid media length".into())}
  let part=media_path(&app,&id,true)?;let final_path=media_path(&app,&id,false)?;
  let file=fs::File::open(&part).map_err(err)?;if file.metadata().map_err(err)?.len()!=size{return Err("Incomplete recording".into())}
  file.sync_all().map_err(err)?;drop(file);
@@ -80,13 +84,14 @@ pub fn media_read(app:AppHandle,id:String,offset:u64)->Result<Vec<u8>>{
 }
 #[tauri::command]
 pub fn media_delete(app:AppHandle,id:String)->Result<()>{
- let path=media_path(&app,&id,false)?;let tomb=path.with_extension("deleted");
+ let _guard=media_gate()?;let path=media_path(&app,&id,false)?;let tomb=path.with_extension("deleted");
  fs::rename(&path,&tomb).map_err(err)?;
  let result=db(&app).and_then(|c|c.execute("DELETE FROM recordings WHERE id=?1",[id]).map_err(err));
  if let Err(e)=result{let _=fs::rename(tomb,path);return Err(e)}
  let _=fs::remove_file(tomb);Ok(())
 }
 fn create_backup(app:AppHandle)->Result<String>{
+ let _guard=media_gate()?;
  let base=root(&app)?;let stamp=SystemTime::now().duration_since(UNIX_EPOCH).map_err(err)?.as_millis();
  let parent=base.join("backups");fs::create_dir_all(&parent).map_err(err)?;
  let temp=parent.join(format!("backup-{}.partial",stamp));let final_dir=parent.join(format!("backup-{}",stamp));fs::create_dir(&temp).map_err(err)?;fs::create_dir(temp.join("media")).map_err(err)?;
@@ -94,7 +99,7 @@ fn create_backup(app:AppHandle)->Result<String>{
  let c=db(&app)?;c.execute("VACUUM INTO ?1",[snapshot.to_string_lossy().as_ref()]).map_err(err)?;
  let snap=Connection::open(&snapshot).map_err(err)?;let mut stmt=snap.prepare("SELECT id FROM recordings").map_err(err)?;
  for row in stmt.query_map([],|r|r.get::<_,String>(0)).map_err(err)?{let id=row.map_err(err)?;let source=media_path(&app,&id,false)?;fs::copy(source,temp.join("media").join(format!("{}.media",id))).map_err(err)?;}
- fs::rename(&temp,&final_dir).map_err(err)?;Ok(final_dir.to_string_lossy().into_owned())
+ verify_snapshot(&temp)?;fs::rename(&temp,&final_dir).map_err(err)?;Ok(final_dir.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -110,6 +115,11 @@ fn backup_name(name:&str)->bool{let suffix=name.strip_prefix("backup-").unwrap_o
 fn restore_backup(app:AppHandle,name:String)->Result<String>{
  if !backup_name(&name){return Err("Invalid backup selection".into())}
  let base=root(&app)?.join("backups").join(name);
+ restore_from(&app,base)
+}
+fn restore_from(app:&AppHandle,base:PathBuf)->Result<String>{
+ let _guard=media_gate()?;
+ verify_snapshot(&base)?;
  let src=Connection::open_with_flags(base.join("practice.sqlite3"),rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;
  let check:String=src.query_row("PRAGMA integrity_check",[],|r|r.get(0)).map_err(err)?;if check!="ok"{return Err("Backup database is not intact".into())}
  let mut states=src.prepare("SELECT key,value FROM state").map_err(err)?;let mut records=src.prepare("SELECT id,value FROM recordings").map_err(err)?;
@@ -119,7 +129,7 @@ fn restore_backup(app:AppHandle,name:String)->Result<String>{
  let existing:Option<String>=tx.query_row("SELECT id FROM recordings WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;if existing.is_some(){continue}
  let from=base.join("media").join(format!("{}.media",id));let size=fs::metadata(&from).map_err(err)?.len();if value.get("size").and_then(Value::as_u64)!=Some(size){return Err("Backup recording size mismatch".into())}
  let to=media_path(&app,&id,false)?;if to.exists(){return Err("An unindexed local media file already exists; existing files were not overwritten".into())}
- let temp=media_path(&app,&id,true)?;fs::copy(from,&temp).map_err(err)?;fs::File::open(&temp).map_err(err)?.sync_all().map_err(err)?;fs::rename(&temp,&to).map_err(err)?;files.paths.push(to);
+ let temp=to.with_extension("restore-part");if temp.exists(){return Err("An interrupted restore file exists. Do not overwrite it.".into())}fs::copy(from,&temp).map_err(err)?;fs::File::open(&temp).map_err(err)?.sync_all().map_err(err)?;fs::rename(&temp,&to).map_err(err)?;files.paths.push(to);
  tx.execute("INSERT INTO recordings(id,value) VALUES(?1,?2)",params![id,raw]).map_err(err)?;media+=1;
  }
  tx.commit().map_err(err)?;files.committed=true;Ok(format!("Restored {} missing practice entries and {} recordings. Existing data was kept.",restored,media))
@@ -167,4 +177,57 @@ pub fn draft_promote(app:AppHandle,id:String,mut value:Value,recovered:bool)->Re
  if part.exists(){let size=fs::metadata(&part).map_err(err)?.len();media_commit(app.clone(),id.clone(),value,size)?;}
  else{let size=fs::metadata(media_path(&app,&id,false)?).map_err(err)?.len();if size==0{return Err("Empty recording".into())}value["size"]=Value::from(size);c.execute("INSERT INTO recordings(id,value) VALUES(?1,?2)",params![id,value.to_string()]).map_err(err)?;}
  c.execute("DELETE FROM drafts WHERE id=?1",[id]).map_err(err)?;Ok(())
+}
+
+fn verify_snapshot(base:&std::path::Path)->Result<()>{
+ let database=base.join("practice.sqlite3");
+ if !database.is_file(){return Err("Select a Munnicato backup folder containing practice.sqlite3".into())}
+ let c=Connection::open_with_flags(database,rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;
+ let check:String=c.query_row("PRAGMA quick_check",[],|r|r.get(0)).map_err(err)?;if check!="ok"{return Err("Backup database failed integrity check".into())}
+ let mut s=c.prepare("SELECT id,value FROM recordings").map_err(err)?;
+ for row in s.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?{
+  let(id,raw)=row.map_err(err)?;let v:Value=serde_json::from_str(&raw).map_err(err)?;validate_record(&id,&v)?;
+  let file=base.join("media").join(format!("{}.media",id));let meta=fs::symlink_metadata(file).map_err(err)?;
+  if !meta.is_file()||v.get("size").and_then(Value::as_u64)!=Some(meta.len()){return Err("Backup contains missing or incomplete media".into())}
+ }Ok(())
+}
+#[tauri::command]
+pub async fn backup_export(app:AppHandle,name:String)->Result<Option<String>>{
+ tauri::async_runtime::spawn_blocking(move||{
+  if !backup_name(&name){return Err("Invalid backup selection".into())}
+  let Some(picked)=app.dialog().file().set_title("Choose where to copy the backup").blocking_pick_folder() else{return Ok(None)};
+  let folder=picked.into_path().map_err(err)?;
+  let base=root(&app)?.join("backups").join(&name);verify_snapshot(&base)?;
+  let target=folder.join(format!("Munnicato-{}",name));
+  let temp=folder.join(format!("Munnicato-{}.partial",name));
+  if target.exists()||temp.exists(){return Err("A backup with this name already exists at the destination".into())}
+  fs::create_dir(&temp).map_err(err)?;fs::create_dir(temp.join("media")).map_err(err)?;
+  let result=(||->Result<()>{fs::copy(base.join("practice.sqlite3"),temp.join("practice.sqlite3")).map_err(err)?;
+  let c=Connection::open_with_flags(base.join("practice.sqlite3"),rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;
+  let mut s=c.prepare("SELECT id FROM recordings").map_err(err)?;
+  for row in s.query_map([],|r|r.get::<_,String>(0)).map_err(err)?{let id=row.map_err(err)?;id_ok(&id)?;let filename=format!("{}.media",id);fs::copy(base.join("media").join(&filename),temp.join("media").join(filename)).map_err(err)?;}
+  verify_snapshot(&temp)?;fs::rename(&temp,&target).map_err(err)?;Ok(())})();
+  result?;Ok(Some(target.to_string_lossy().into_owned()))
+ }).await.map_err(err)?
+}
+#[tauri::command]
+pub async fn backup_import(app:AppHandle)->Result<Option<String>>{
+ tauri::async_runtime::spawn_blocking(move||{
+  let Some(picked)=app.dialog().file().set_title("Select an external Munnicato backup folder").blocking_pick_folder() else{return Ok(None)};
+  let base=picked.into_path().map_err(err)?;
+  restore_from(&app,base).map(Some)
+ }).await.map_err(err)?
+}
+#[tauri::command]
+pub async fn storage_check(app:AppHandle)->Result<String>{
+ tauri::async_runtime::spawn_blocking(move||{
+ let _guard=media_gate()?;let c=db(&app)?;
+ let check:String=c.query_row("PRAGMA integrity_check",[],|r|r.get(0)).map_err(err)?;if check!="ok"{return Err("Database integrity check failed".into())}
+ let mut s=c.prepare("SELECT id,value FROM recordings").map_err(err)?;let mut count=0;
+ for row in s.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?{
+ let(id,raw)=row.map_err(err)?;let v:Value=serde_json::from_str(&raw).map_err(err)?;validate_record(&id,&v)?;let meta=fs::metadata(media_path(&app,&id,false)?).map_err(err)?;
+ if v.get("size").and_then(Value::as_u64)!=Some(meta.len()){return Err(format!("Recording size mismatch: {}",id))}
+ count+=1;
+ }Ok(format!("SQLite integrity passed; {} recording files verified by size.",count))
+ }).await.map_err(err)?
 }

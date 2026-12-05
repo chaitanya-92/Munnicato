@@ -50,3 +50,7 @@ export async function listDrafts():Promise<RecordingMetadata[]>{if(!isNative())r
 export async function discardDraft(id:string):Promise<void>{await ensure();return invoke<void>('draft_discard',{id});}
 export async function promoteDraft(value:RecordingMetadata,recovered=false):Promise<void>{await ensure();return invoke<void>('draft_promote',{id:value.id,value,recovered});}
 export async function notifyPractice(kind:'practice'|'review'|'test',ask=false):Promise<boolean>{if(!isNative())return false;return invoke<boolean>('notify_practice',{kind,ask});}
+
+export async function exportBackup(name:string):Promise<string|null>{await ensure();return invoke<string|null>('backup_export',{name});}
+export async function importBackup():Promise<string|null>{await ensure();return invoke<string|null>('backup_import');}
+export async function checkStorage():Promise<string>{await ensure();return invoke<string>('storage_check');}

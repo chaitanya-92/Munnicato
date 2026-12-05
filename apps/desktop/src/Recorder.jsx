@@ -5,7 +5,7 @@ import {saveRecording,isNative,beginDraft,appendDraft,promoteDraft,discardDraft}
 export default function Recorder({kind,prompt,onSaved,onBusy}){
  const [stream,setStream]=useState(null),[phase,setPhase]=useState('idle'),[blob,setBlob]=useState(null),[url,setUrl]=useState(''),[seconds,setSeconds]=useState(0),[error,setError]=useState(''),[title,setTitle]=useState(prompt||'Daily speaking practice');
  const [devices,setDevices]=useState([]),[camera,setCamera]=useState(''),[microphone,setMicrophone]=useState(''),[mirror,setMirror]=useState(true),[wave,setWave]=useState(Array(32).fill(3));
- const preview=useRef(null),capture=useRef(null),recorder=useRef(null),clock=useRef(0),alive=useRef(true);
+ const preview=useRef(null),capture=useRef(null),recorder=useRef(null),clock=useRef(0),stoppedAt=useRef(0),alive=useRef(true);
  const draft=useRef(null),writes=useRef(Promise.resolve()),offset=useRef(0),writeError=useRef(null);
  const active=phase==='recording';
  useEffect(()=>{onBusy?.(phase!=='idle');return()=>onBusy?.(false);},[phase,onBusy]);
@@ -30,7 +30,7 @@ export default function Recorder({kind,prompt,onSaved,onBusy}){
  if(isNative()){await beginDraft(meta);draft.current=meta;}
  r.ondataavailable=e=>{if(!e.data.size)return;parts.push(e.data);if(draft.current){writes.current=writes.current.then(async()=>{offset.current=await appendDraft(meta.id,offset.current,e.data);}).catch(err=>{writeError.current=err;if(alive.current)setError('Recording checkpoint failed: '+String(err));});}};
      r.onerror=()=>{release();setError('Recording failed. Please retry.');setPhase('idle');};
-     r.onstop=async()=>{release();await writes.current;if(!alive.current)return;const media=new Blob(parts,{type:r.mimeType||parts[0]?.type||''});if(!media.size){setError('No recording captured.');setPhase('idle');return;}setSeconds(Math.max(1,Math.round((Date.now()-clock.current)/1000)));setBlob(media);setPhase('review');};
+     r.onstop=async()=>{stoppedAt.current=Date.now();release();await writes.current;if(!alive.current)return;const media=new Blob(parts,{type:r.mimeType||parts[0]?.type||''});if(!media.size){setError('No recording captured.');setPhase('idle');return;}setSeconds(Math.max(1,Math.round((stoppedAt.current-clock.current)/1000)));setBlob(media);setPhase('review');};
      clock.current=Date.now();setSeconds(0);r.start(1000);setPhase('recording');
    }catch(e){setError(e.message);release();setPhase('idle');}
  }
@@ -38,7 +38,7 @@ export default function Recorder({kind,prompt,onSaved,onBusy}){
    if(!blob||phase!=='review')return;
    setPhase('saving');setError('');
    try{await writes.current;const value={...(draft.current||{id:crypto.randomUUID(),createdAt:new Date().toISOString()}),kind,title:title.trim()||'Speaking practice',duration:seconds,mime:blob.type};if(draft.current&&!writeError.current&&offset.current===blob.size){await promoteDraft(value);}else{await saveRecording({...value,id:crypto.randomUUID(),blob});if(draft.current)await discardDraft(draft.current.id).catch(()=>{});}draft.current=null;setBlob(null);setUrl('');setPhase('idle');onSaved();}
-   catch(e){setError('Local save failed: '+e.message);setPhase('review');}
+   catch(e){setError('Local save failed: '+String(e));setPhase('review');}
  }
  async function discard(){if(draft.current){if(!confirm('Discard this recording and recovery copy?'))return;try{await writes.current;await discardDraft(draft.current.id);draft.current=null;}catch(e){setError(String(e));return;}}release();setBlob(null);setUrl('');setPhase('idle');}
  return <section className="offline-panel offline-recording-studio"><h2>{kind==='video'?'Video studio':'Voice studio'}</h2><p>Five-minute private practice. No transcription or AI. Saved recordings stay on this device.</p>
