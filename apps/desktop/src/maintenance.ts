@@ -29,7 +29,7 @@ export function useMaintenance(busy:boolean):string{
  if(live)setError('');
  }catch(e){if(live)setError(String(e));}finally{running=false;}
  }
- const timer=window.setInterval(()=>void tick(),60000);const focus=()=>void tick();window.addEventListener('focus',focus);void tick();
- return()=>{live=false;window.clearInterval(timer);window.removeEventListener('focus',focus);};
+ const timer=window.setInterval(()=>void tick(),60000);const focus=()=>void tick();window.addEventListener('focus',focus);window.addEventListener('munnicato-maintenance-changed',focus);void tick();
+ return()=>{live=false;window.clearInterval(timer);window.removeEventListener('focus',focus);window.removeEventListener('munnicato-maintenance-changed',focus);};
  },[busy]);return error;
 }

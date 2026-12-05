@@ -120,9 +120,26 @@ test('maintenance preferences remain opt-in and persist',async({page})=>{
  await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
  await expect(page.getByRole('heading',{name:'Settings & data'})).toBeVisible();
  const backup=page.getByRole('checkbox',{name:'Daily automatic local backup'});
+ await expect(backup).toBeEnabled();
  await expect(backup).not.toBeChecked();
  await backup.check();
+ await expect(page.getByText('Preferences saved',{exact:true})).toBeVisible();
  await page.reload();
  await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
  await expect(backup).toBeChecked();
+});
+
+test('settings preferences are compact and responsive without clipping',async({page})=>{
+ await page.setViewportSize({width:1280,height:850});await page.goto('/');
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Settings & data'}).click();
+ await expect(page.getByRole('heading',{name:'Settings & data'})).toBeVisible();
+ const card=page.getByRole('region',{name:'Backup & restore'});
+ await expect(card).toBeVisible();
+ await expect(page.getByRole('region',{name:'Practice reminders'})).toBeVisible();
+ const a=await card.boundingBox(),b=await page.getByRole('region',{name:'Practice reminders'}).boundingBox();
+ expect(Math.abs(a.y-b.y)).toBeLessThan(5);
+ expect(await page.locator('.preferences-page').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
+ await page.setViewportSize({width:800,height:600});
+ await expect(page.getByRole('heading',{name:'Settings & data'})).toBeVisible();
+ expect(await page.locator('.preferences-page').evaluate(e=>e.scrollWidth<=e.clientWidth+1)).toBe(true);
 });

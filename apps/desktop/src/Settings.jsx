@@ -1,14 +1,60 @@
-import React,{useEffect,useState} from 'react';
-import {ShieldCheck,Database,HardDrive,Download,Clock} from 'lucide-react';
+import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {ShieldCheck,Database,HardDrive,Download,Clock,Bell,Archive,CheckCircle2,RefreshCw,FolderOpen,AlertCircle,ChevronDown,LockKeyhole} from 'lucide-react';
 import {defaults,normalizePreferences,preferencesKey} from './maintenance.ts';
-import {readState,writeState,notifyPractice} from './storage.js';
-import {createBackup,isNative,stateEntries,listRecordings,listBackups,restoreBackup} from './storage.js';
+import {readState,writeState,notifyPractice,createBackup,isNative,stateEntries,listRecordings,listBackups,restoreBackup} from './storage.js';
+import './settings.css';
+
+function Section({icon:Icon,title,description,children,action}){
+ return <section className="preferences-card" aria-label={title}>
+  <header className="preferences-card-header"><span className="preferences-icon"><Icon size={18} strokeWidth={1.8}/></span><div><h2>{title}</h2><p>{description}</p></div>{action&&<div className="preferences-header-action">{action}</div>}</header>
+  <div className="preferences-card-body">{children}</div>
+ </section>;
+}
+function Switch({label,description,checked,disabled,onChange}){
+ return <label className="preferences-row preferences-switch-row"><span className="preferences-row-copy"><strong>{label}</strong><small>{description}</small></span><span className="preferences-switch"><input type="checkbox" aria-label={label} checked={checked} disabled={disabled} onChange={e=>onChange(e.target.checked)}/><span className="preferences-switch-track" aria-hidden="true"/></span></label>;
+}
+function formatBytes(bytes){return bytes>=1073741824?(bytes/1073741824).toFixed(2)+' GB':(bytes/1048576).toFixed(1)+' MB';}
+function formatBackup(name){const date=new Date(Number(name.slice(7)));return Number.isNaN(date.getTime())?name:date.toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function Stat({icon:Icon,label,value,detail}){return <div className="preferences-stat"><Icon size={18} strokeWidth={1.8}/><div><span>{label}</span><strong>{value}</strong><small>{detail}</small></div></div>;}
 export default function Settings(){
- const [info,setInfo]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[path,setPath]=useState(''),[backups,setBackups]=useState([]),[chosen,setChosen]=useState(''),[notice,setNotice]=useState(''),[prefs,setPrefs]=useState(defaults);
- useEffect(()=>{readState(preferencesKey).then(x=>setPrefs(normalizePreferences(x))).catch(e=>setError(String(e)));listBackups().then(setBackups).catch(e=>setError(String(e)));Promise.all([stateEntries(),listRecordings()]).then(([s,r])=>setInfo({entries:s.length,recordings:r.length,bytes:r.reduce((n,x)=>n+(x.size||x.blob?.size||0),0)})).catch(e=>setError(String(e)));},[]);
- async function backup(){setBusy(true);setError('');try{setPath(await createBackup());setBackups(await listBackups());}catch(e){setError(String(e));}finally{setBusy(false);}}
- async function restore(){if(!chosen||busy||!confirm('Restore missing items from this backup? Existing entries will not be overwritten.'))return;setBusy(true);setError('');try{setNotice(await restoreBackup(chosen));}catch(e){setError(String(e));}finally{setBusy(false);}}
- async function update(next){try{await writeState(preferencesKey,next);setPrefs(next);}catch(e){setError(String(e));}}
- async function enableReminder(){try{if(await notifyPractice('test',true))await update({...prefs,reminders:true});else setError('Allow notifications in macOS System Settings.');}catch(e){setError(String(e));}}
- return <section className="offline-journey"><div className="offline-page-intro"><div><span className="offline-eyebrow">DEVICE SETTINGS</span><h1>Settings & data</h1><p>Manage your private learning data and backups.</p></div></div><div className="offline-grid"><div className="offline-panel"><Database size={22}/><h2>Local database</h2><p>{isNative()?'SQLite + original media files':'IndexedDB (browser preview)'}</p><p>{info?info.entries+' saved practice entries':'Loading storage…'}</p></div><div className="offline-panel"><HardDrive size={22}/><h2>Recordings</h2><p>{info?info.recordings+' sessions · '+(info.bytes/1048576).toFixed(1)+' MB':'Loading…'}</p></div></div><div className="offline-panel"><h2>Full local backup</h2><p>Creates a separate SQLite snapshot and copies your original recordings. Keep a copy outside this Mac for protection against drive failure.</p><button className="btn btn-primary" disabled={busy||!isNative()} onClick={backup}><Download size={16}/>{busy?'Creating backup…':'Create backup'}</button>{path&&<p role="status" style={{overflowWrap:'anywhere'}}>Backup saved to: {path}</p>}{backups.length>0&&<><label>Restore from a local backup<select value={chosen} onChange={e=>setChosen(e.target.value)}><option value="">Choose backup</option>{backups.map(x=><option key={x} value={x}>{new Date(Number(x.slice(7))).toLocaleString()}</option>)}</select></label><button className="btn btn-outline" disabled={busy||!chosen} onClick={restore}>Restore missing data</button>{notice&&<p role="status">{notice}</p>}</>}{error&&<p role="alert">{error}</p>}</div><div className="offline-panel"><h2>Automatic backups & reminders</h2><label><input type="checkbox" checked={prefs.backup} onChange={e=>update({...prefs,backup:e.target.checked})}/> Daily automatic local backup</label><p>Checks while the app is open and not recording, at most once per day. Stops at seven backups to avoid unlimited disk usage; no backups are deleted automatically.</p><label><input type="checkbox" checked={prefs.reminders} onChange={e=>e.target.checked?enableReminder():update({...prefs,reminders:false})}/> Native daily practice and delayed-review reminders</label><label>Practice reminder time<input type="time" value={String(prefs.hour).padStart(2,'0')+':'+String(prefs.minute).padStart(2,'0')} onChange={e=>{if(e.target.value){const [hour,minute]=e.target.value.split(':').map(Number);update({...prefs,hour,minute});}}}/></label><p>Reminders run while Munnicato is open; macOS controls notification permissions.</p></div><div className="offline-panel"><ShieldCheck size={20}/><h2>Privacy</h2><p>No accounts, AI, analytics uploads or cloud synchronisation. The original browser database is retained after native migration.</p></div></section>;
+ const [info,setInfo]=useState(null),[operation,setOperation]=useState(''),[error,setError]=useState(''),[path,setPath]=useState(''),[backups,setBackups]=useState([]),[chosen,setChosen]=useState(''),[notice,setNotice]=useState(''),[prefs,setPrefs]=useState(defaults),[ready,setReady]=useState(false),[saving,setSaving]=useState(false),[saved,setSaved]=useState(false),[details,setDetails]=useState(false);
+ const native=isNative(),busy=Boolean(operation),pending=useRef(false),mounted=useRef(true),current=useRef(defaults);
+ const refresh=useCallback(async()=>{const [s,r,b]=await Promise.all([stateEntries(),listRecordings(),listBackups()]);if(mounted.current){setInfo({entries:s.length,recordings:r.length,bytes:r.reduce((n,x)=>n+(x.size||x.blob?.size||0),0)});setBackups(b);}},[]);
+ useEffect(()=>{mounted.current=true;readState(preferencesKey).then(value=>{if(!mounted.current)return;const next=normalizePreferences(value);current.current=next;setPrefs(next);setReady(true);}).catch(e=>{if(mounted.current)setError(String(e));});refresh().catch(e=>{if(mounted.current)setError(String(e));});return()=>{mounted.current=false;};},[refresh]);
+ async function update(patch){
+  if(!ready||pending.current)return;
+  pending.current=true;const previous=current.current,next=normalizePreferences({...previous,...patch});current.current=next;setPrefs(next);setSaving(true);setSaved(false);setError('');
+  try{await writeState(preferencesKey,next);if(mounted.current)setSaved(true);window.dispatchEvent(new Event('munnicato-maintenance-changed'));}
+  catch(e){current.current=previous;if(mounted.current){setPrefs(previous);setError('Could not save preferences: '+String(e));}}
+  finally{pending.current=false;if(mounted.current)setSaving(false);}
+ }
+ async function enableReminder(){if(pending.current||!ready)return;setError('');setOperation('notifications');try{if(await notifyPractice('test',true))await update({reminders:true});else setError('Allow notifications in macOS System Settings.');}catch(e){setError(String(e));}finally{if(mounted.current)setOperation('');}}
+ async function backup(){if(busy||!native)return;setOperation('backup');setError('');setNotice('');try{const target=await createBackup();if(mounted.current){setPath(target);setNotice('Backup created successfully.');}await refresh();}catch(e){if(mounted.current)setError(String(e));}finally{if(mounted.current)setOperation('');}}
+ async function restore(){if(!chosen||busy||!confirm('Restore missing items from this backup? Existing entries will not be overwritten.'))return;setOperation('restore');setError('');setNotice('');try{const result=await restoreBackup(chosen);if(mounted.current)setNotice(result);await refresh();}catch(e){if(mounted.current)setError(String(e));}finally{if(mounted.current)setOperation('');}}
+ const time=String(prefs.hour).padStart(2,'0')+':'+String(prefs.minute).padStart(2,'0');
+ return <section className="preferences-page">
+  <div className="preferences-heading"><div><span className="offline-eyebrow">WORKSPACE PREFERENCES</span><h1>Settings & data</h1><p>Manage storage, backups and your practice reminders.</p></div><span className="preferences-save-status" role="status">{saving?<><RefreshCw size={14} className="preferences-spin"/> Saving…</>:saved?<><CheckCircle2 size={15}/> Preferences saved</>:<><LockKeyhole size={14}/> Local only</>}</span></div>
+  <div className="preferences-stats" aria-label="Storage overview">
+   <Stat icon={Database} label="Storage engine" value={native?'SQLite':'IndexedDB'} detail={info?info.entries+' saved entries':'Loading…'}/>
+   <Stat icon={HardDrive} label="Local recordings" value={info?formatBytes(info.bytes):'—'} detail={info?info.recordings+' '+(info.recordings===1?'session':'sessions'):'Loading…'}/>
+   <Stat icon={Archive} label="Backup snapshots" value={String(backups.length)} detail={backups.length?'Latest: '+formatBackup(backups[0]):'No backups yet'}/>
+  </div>
+  {error&&<div className="preferences-message is-error" role="alert"><AlertCircle size={17}/><span>{error}</span><button className="btn btn-ghost btn-sm" onClick={()=>setError('')}>Dismiss</button></div>}
+  {notice&&<div className="preferences-message" role="status"><CheckCircle2 size={17}/><span>{notice}</span><button className="btn btn-ghost btn-sm" onClick={()=>setNotice('')}>Dismiss</button></div>}
+  <div className="preferences-grid">
+   <Section icon={Archive} title="Backup & restore" description="Protect your learning history and recordings.">
+    <Switch label="Daily automatic local backup" description="Once a day while open. Pauses after seven snapshots." checked={prefs.backup} disabled={!ready||saving||busy} onChange={backup=>update({backup})}/>
+    <div className="preferences-row"><div className="preferences-row-copy"><strong>Manual backup</strong><small>Save a complete local snapshot.</small></div><button className="btn btn-primary btn-sm preferences-button" disabled={busy||!native} onClick={backup}><Download size={15}/>{operation==='backup'?'Creating…':'Create backup'}</button></div>
+    <div className="preferences-restore"><label htmlFor="preferences-backup-select">Restore missing data</label><div className="preferences-restore-controls"><select id="preferences-backup-select" value={chosen} disabled={!backups.length||busy} onChange={e=>setChosen(e.target.value)}><option value="">{backups.length?'Select a snapshot':'No snapshots available'}</option>{backups.map(x=><option value={x} key={x}>{formatBackup(x)}</option>)}</select><button className="btn btn-outline btn-sm preferences-button" disabled={!chosen||busy||!native} onClick={restore}>{operation==='restore'?'Restoring…':'Restore'}</button></div><small>Existing data will not be overwritten.</small></div>
+    {path&&<div className="preferences-path"><button className="preferences-disclosure" aria-expanded={details} onClick={()=>setDetails(x=>!x)}><FolderOpen size={15}/> Backup location <ChevronDown size={15}/></button>{details&&<code>{path}</code>}</div>}
+   </Section>
+   <Section icon={Bell} title="Practice reminders" description="Stay consistent without distractions.">
+    <Switch label="Native daily practice and delayed-review reminders" description="Daily practice and recordings ready for review." checked={prefs.reminders} disabled={!ready||saving||busy||!native} onChange={enabled=>enabled?enableReminder():update({reminders:false})}/>
+    <div className="preferences-row"><div className="preferences-row-copy"><strong><label htmlFor="preferences-reminder-time">Practice reminder time</label></strong><small>Uses your Mac’s local time.</small></div><input id="preferences-reminder-time" className="preferences-time" type="time" value={time} disabled={!ready||saving||busy} onChange={e=>{if(e.target.value){const [hour,minute]=e.target.value.split(':').map(Number);void update({hour,minute});}}}/></div>
+    <div className="preferences-note"><Clock size={16}/><span>Reminders run while the app is open. macOS manages notification permissions.</span></div>
+    <div className="preferences-row"><div className="preferences-row-copy"><strong>Delayed self-review</strong><small>Remind me when a recording is 24 hours old.</small></div><span className="preferences-state">{prefs.reminders?'Enabled':'Off'}</span></div>
+   </Section>
+  </div>
+  <section className="preferences-privacy"><span className="preferences-icon"><ShieldCheck size={20} strokeWidth={1.8}/></span><div><h2>Private by design</h2><p>All practice data stays on this device. No accounts, AI or cloud uploads. Legacy data is retained after migration.</p><small>Keep an external copy of important backups to protect against drive failure.</small></div><span className="preferences-local"><LockKeyhole size={13}/> Offline</span></section>
+ </section>;
 }
