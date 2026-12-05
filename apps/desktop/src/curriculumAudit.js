@@ -10,9 +10,9 @@ export function auditCurriculum(){
  checked++;const {words,expressions,questionTypes}=s.curriculum.lessonSet;
  const checks=[
  ['word count',words.length===10&&new Set(words.map(x=>x.word.toLowerCase())).size===10],
- ['word meaning, IPA and examples',words.every(x=>[x.word,x.meaning,x.ipa,x.example].every(valid))],
+ ['word meaning, IPA and examples',words.every(x=>[x.word,x.meaning,x.ipa,x.example,x.note].every(valid)&&x.spokenCore)],
  ['expression count and keys',expressions.length===10&&new Set(expressions.map(x=>x.id)).size===10&&new Set(expressions.map(x=>x.text.toLowerCase())).size===10],
- ['expression context and usage',expressions.every(x=>[x.text,x.meaning,x.example,x.context,x.register].every(valid))],
+ ['expression context and usage',expressions.every(x=>[x.text,x.meaning,x.example,x.context,x.register,x.note].every(valid)&&x.spokenCore)],
  ['question count and keys',questionTypes.length===10&&new Set(questionTypes.map(x=>x.id)).size===10],
  ['question examples',questionTypes.every(x=>[x.title,x.example,x.reply,x.pattern].every(valid))],
  ['grammar keys',s.curriculum.grammar.quiz.length===5&&s.curriculum.grammar.quiz.every(q=>q.options.length===2&&q.options[q.correctIndex]&&valid(q.explanation))],
