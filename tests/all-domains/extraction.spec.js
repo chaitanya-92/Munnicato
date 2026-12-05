@@ -53,3 +53,19 @@ test('Studio consumes a verified single-use practice exercise without exposing i
  expect(await page.evaluate(()=>sessionStorage.getItem('munnicato:practice-handoff:v1'))).toBeNull();
  expect(page.url()).not.toContain('habit');
 });
+
+test('a real Learning practice action transfers the selected grammar exercise into Studio',async({page})=>{
+ await mock(page);
+ await page.route('**/api/daily-practice/*',r=>r.fulfill({json:{date:r.request().url().split('/').at(-1),goals:{},progress:{}}}));
+ await page.goto('/learn/grammar-mistakes');
+ await expect(page.getByRole('heading',{name:'Grammar',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Speak it',exact:true}).first().click();
+ const dialog=page.getByRole('dialog',{name:'Choose recording format'});
+ await expect(dialog).toBeVisible();
+ const prompt=(await dialog.locator('p').filter({hasText:'Exercise:'}).innerText()).replace(/^Exercise:\s*/,'').trim();
+ expect(prompt.length).toBeGreaterThan(10);
+ await dialog.getByRole('button',{name:'Record video',exact:true}).click();
+ await expect(page).toHaveURL('http://localhost:4180/studio/studio');
+ await expect(page.locator('.muni-studio-topic-copy p')).toHaveText(prompt);
+ expect(await page.evaluate(()=>sessionStorage.getItem('munnicato:practice-handoff:v1'))).toBeNull();
+});

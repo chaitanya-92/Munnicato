@@ -211,7 +211,7 @@ export default function WorkspaceRuntime({
     JSON.stringify(learningDraft) !== JSON.stringify(learningSettings) ||
     tooltipDraft !== tooltipEnabled ||
     (view === 'settings' && browserPrefsDirty);
-  pendingRef.current = { view, phase, voiceBusy, saving, editing, unsavedLearningSettings: view === 'settings' && unsavedLearningSettings, settingsSaving: learningSettingsSaving };
+  pendingRef.current = { view, phase, voiceBusy, saving, editing, cameraBusy, deleting, unsavedLearningSettings: view === 'settings' && unsavedLearningSettings, settingsSaving: learningSettingsSaving };
   const dismissToast = useCallback(() => {
     setError('');
     setMessage('');
@@ -227,7 +227,7 @@ export default function WorkspaceRuntime({
   });
   useEffect(()=>{if(recheckPending&&!localWork){setRecheckPending(false);void load();}},[recheckPending,localWork]);
   useEffect(() => {
-    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing && !(view==='settings'&&(unsavedLearningSettings||learningSettingsSaving)))
+    if (!['recording', 'processing', 'review'].includes(phase) && !voiceBusy && !saving && !editing && !(standalone&&(cameraBusy||deleting)) && !(view==='settings'&&(unsavedLearningSettings||learningSettingsSaving)))
       return;
     const preventAccidentalClose = (event) => {
       event.preventDefault();
@@ -235,7 +235,7 @@ export default function WorkspaceRuntime({
     };
     window.addEventListener('beforeunload', preventAccidentalClose);
     return () => window.removeEventListener('beforeunload', preventAccidentalClose);
-  }, [phase, voiceBusy, saving, editing,view,unsavedLearningSettings,learningSettingsSaving]);
+  }, [phase, voiceBusy, saving, editing,view,unsavedLearningSettings,learningSettingsSaving,standalone,cameraBusy,deleting]);
   // Route changes reset content only, including sibling learning modules.
   // The sidebar retains its own scroll position and existing selection animation.
   useLayoutEffect(()=>{
@@ -294,6 +294,8 @@ export default function WorkspaceRuntime({
         voiceBusy: currentVoiceBusy,
         saving: currentSaving,
         editing: currentEditing,
+        cameraBusy: currentCameraBusy,
+        deleting: currentDeleting,
         unsavedLearningSettings: currentUnsavedSettings,
       } = pendingRef.current;
       if (next === currentView) {if(value==='topics')window.history.replaceState(null,'',localPath('studio'));return;}
@@ -304,6 +306,7 @@ export default function WorkspaceRuntime({
         ((currentUnsavedSettings || settingsSaving) && next !== 'settings') ||
         hasUnsavedVideo ||
         hasUnsavedVoice ||
+        (standalone&&(currentCameraBusy||currentDeleting)) ||
         currentSaving ||
         currentEditing
       ) {
@@ -354,7 +357,7 @@ export default function WorkspaceRuntime({
     load();
   }, []);
   const logout = async () => {
-    if (['recording', 'processing', 'review'].includes(phase) || voiceBusy || saving || editing) {
+    if (['recording', 'processing', 'review'].includes(phase) || voiceBusy || saving || editing || (standalone&&(cameraBusy||deleting))) {
       setError('Save or discard your recording before signing out.');
       return;
     }

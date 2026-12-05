@@ -16,3 +16,6 @@ public/vocabulary-licenses.txt
 src/data/learning-catalog.json
 
 public/word-dictionary/
+
+# Alternate, fully separated Core and Games builds.
+dist-all/
