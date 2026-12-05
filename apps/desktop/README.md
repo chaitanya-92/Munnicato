@@ -40,3 +40,6 @@ Open Settings & data, create a backup, export it to a folder outside the app, an
 
 ## One-command personal installer
 From the repository root after pulling the offline branch, run `bash apps/desktop/build-mac.sh`. It selects the current Mac architecture, checks types and offline unit tests, creates an ad-hoc signed app and DMG, verifies the bundle and opens the output folder. It is not a Developer ID notarized release. The first build requires internet. Export a backup before replacing the installed application. Test data persistence and recordings on the installed build before going offline. See CONTENT-SOURCES.md for the new research-informed practice materials.
+
+### Recover from Finder AppleEvent timeout (-1712)
+If the .app was already built and signed, run `bash apps/desktop/build-mac.sh --package-only` from the root. This creates a verified compressed DMG with an Applications shortcut using hdiutil, without Finder AppleScript or recompiling. It uses the existing app, not necessarily the latest source. To build the latest source, omit the flag. The installer uses the default Finder appearance rather than a customized layout. No notarization is performed for this personal-use path.
