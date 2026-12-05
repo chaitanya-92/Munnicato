@@ -1,11 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {Mic,Video,Square,Shuffle,ShieldCheck} from 'lucide-react';
 import {SPEAKING_TOPICS} from '../../../src/config/speakingTopics.js';
-import {saveRecording} from './storage.js';
+import {saveRecording,isNative,beginDraft,appendDraft,promoteDraft,discardDraft} from './storage.js';
 export default function Recorder({kind,prompt,onSaved,onBusy}){
  const [stream,setStream]=useState(null),[phase,setPhase]=useState('idle'),[blob,setBlob]=useState(null),[url,setUrl]=useState(''),[seconds,setSeconds]=useState(0),[error,setError]=useState(''),[title,setTitle]=useState(prompt||'Daily speaking practice');
  const [devices,setDevices]=useState([]),[camera,setCamera]=useState(''),[microphone,setMicrophone]=useState(''),[mirror,setMirror]=useState(true),[wave,setWave]=useState(Array(32).fill(3));
  const preview=useRef(null),capture=useRef(null),recorder=useRef(null),clock=useRef(0),alive=useRef(true);
+ const draft=useRef(null),writes=useRef(Promise.resolve()),offset=useRef(0),writeError=useRef(null);
  const active=phase==='recording';
  useEffect(()=>{onBusy?.(phase!=='idle');return()=>onBusy?.(false);},[phase,onBusy]);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;capture.current?.getTracks().forEach(t=>t.stop());};},[]);
@@ -21,22 +22,25 @@ export default function Recorder({kind,prompt,onSaved,onBusy}){
     if(!alive.current){next.getTracks().forEach(t=>t.stop());return;}capture.current=next;setStream(next);setPhase('ready');navigator.mediaDevices.enumerateDevices().then(setDevices).catch(()=>{});
    }catch(e){if(alive.current){setError('Camera or microphone unavailable: '+e.message);setPhase('idle');}}
  }
- function start(){
+ async function start(){
+ setPhase('opening');setError('');writeError.current=null;draft.current=null;offset.current=0;writes.current=Promise.resolve();
    try{
      const r=new MediaRecorder(capture.current);const parts=[];recorder.current=r;
-     r.ondataavailable=e=>{if(e.data.size)parts.push(e.data);};
+     const meta={id:crypto.randomUUID(),kind,title:title.trim()||'Speaking practice',duration:0,createdAt:new Date().toISOString(),mime:r.mimeType||(kind==='video'?'video/mp4':'audio/mp4')};
+ if(isNative()){await beginDraft(meta);draft.current=meta;}
+ r.ondataavailable=e=>{if(!e.data.size)return;parts.push(e.data);if(draft.current){writes.current=writes.current.then(async()=>{offset.current=await appendDraft(meta.id,offset.current,e.data);}).catch(err=>{writeError.current=err;if(alive.current)setError('Recording checkpoint failed: '+String(err));});}};
      r.onerror=()=>{release();setError('Recording failed. Please retry.');setPhase('idle');};
-     r.onstop=()=>{release();if(!alive.current)return;const media=new Blob(parts,{type:r.mimeType||parts[0]?.type||''});if(!media.size){setError('No recording captured.');setPhase('idle');return;}setSeconds(Math.max(1,Math.round((Date.now()-clock.current)/1000)));setBlob(media);setPhase('review');};
+     r.onstop=async()=>{release();await writes.current;if(!alive.current)return;const media=new Blob(parts,{type:r.mimeType||parts[0]?.type||''});if(!media.size){setError('No recording captured.');setPhase('idle');return;}setSeconds(Math.max(1,Math.round((Date.now()-clock.current)/1000)));setBlob(media);setPhase('review');};
      clock.current=Date.now();setSeconds(0);r.start(1000);setPhase('recording');
    }catch(e){setError(e.message);release();setPhase('idle');}
  }
  async function save(){
    if(!blob||phase!=='review')return;
    setPhase('saving');setError('');
-   try{await saveRecording({id:crypto.randomUUID(),kind,title:title.trim()||'Speaking practice',duration:seconds,createdAt:new Date().toISOString(),mime:blob.type,blob});setBlob(null);setUrl('');setPhase('idle');onSaved();}
+   try{await writes.current;const value={...(draft.current||{id:crypto.randomUUID(),createdAt:new Date().toISOString()}),kind,title:title.trim()||'Speaking practice',duration:seconds,mime:blob.type};if(draft.current&&!writeError.current&&offset.current===blob.size){await promoteDraft(value);}else{await saveRecording({...value,id:crypto.randomUUID(),blob});if(draft.current)await discardDraft(draft.current.id).catch(()=>{});}draft.current=null;setBlob(null);setUrl('');setPhase('idle');onSaved();}
    catch(e){setError('Local save failed: '+e.message);setPhase('review');}
  }
- function discard(){release();setBlob(null);setUrl('');setPhase('idle');}
+ async function discard(){if(draft.current){if(!confirm('Discard this recording and recovery copy?'))return;try{await writes.current;await discardDraft(draft.current.id);draft.current=null;}catch(e){setError(String(e));return;}}release();setBlob(null);setUrl('');setPhase('idle');}
  return <section className="offline-panel offline-recording-studio"><h2>{kind==='video'?'Video studio':'Voice studio'}</h2><p>Five-minute private practice. No transcription or AI. Saved recordings stay on this device.</p>
  <label>Topic <input value={title} onChange={e=>setTitle(e.target.value)} disabled={active||phase==='saving'}/></label><button className="btn btn-outline btn-sm" disabled={phase!=='idle'} onClick={()=>setTitle(SPEAKING_TOPICS[Math.floor(Math.random()*SPEAKING_TOPICS.length)].title)}><Shuffle size={15}/> Suggest topic</button>
  <div className="offline-device-grid"><label>Microphone<select disabled={phase!=='idle'} value={microphone} onChange={e=>setMicrophone(e.target.value)}><option value="">System default</option>{devices.filter(x=>x.kind==='audioinput'&&x.deviceId).map((x,i)=><option key={x.deviceId} value={x.deviceId}>{x.label||'Microphone '+(i+1)}</option>)}</select></label>{kind==='video'&&<label>Camera<select disabled={phase!=='idle'} value={camera} onChange={e=>setCamera(e.target.value)}><option value="">System default</option>{devices.filter(x=>x.kind==='videoinput'&&x.deviceId).map((x,i)=><option key={x.deviceId} value={x.deviceId}>{x.label||'Camera '+(i+1)}</option>)}</select></label>}</div>{kind==='video'&&<label><input type="checkbox" checked={mirror} onChange={e=>setMirror(e.target.checked)}/> Mirror camera preview</label>}<div className="offline-preview">{kind==='video'&&stream&&<video ref={preview} autoPlay muted playsInline style={{transform:mirror?'scaleX(-1)':'none'}}/>}{kind==='video'&&blob&&<video src={url} controls playsInline/>}{kind==='audio'&&blob&&<audio src={url} controls/>}{!blob&&(!stream||kind==='audio')&&<div style={{display:'grid',justifyItems:'center',gap:10}}>{kind==='video'?<Video size={42} strokeWidth={1.3}/>:<Mic size={42} strokeWidth={1.3}/>}<strong>{active?'Recording…':'Private '+kind+' practice'}</strong></div>}</div>

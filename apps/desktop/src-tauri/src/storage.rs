@@ -11,7 +11,7 @@ fn root(app:&AppHandle)->Result<PathBuf>{
 fn db(app:&AppHandle)->Result<Connection>{
  let conn=Connection::open(root(app)?.join("practice.sqlite3")).map_err(err)?;
  conn.busy_timeout(std::time::Duration::from_secs(5)).map_err(err)?;
- conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS recordings (id TEXT PRIMARY KEY,value TEXT NOT NULL);").map_err(err)?;Ok(conn)
+ conn.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; CREATE TABLE IF NOT EXISTS state (key TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS recordings (id TEXT PRIMARY KEY,value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS drafts (id TEXT PRIMARY KEY,value TEXT NOT NULL);").map_err(err)?;Ok(conn)
 }
 fn key_ok(key:&str)->Result<()>{if key.is_empty()||key.len()>250||key.chars().any(char::is_control){Err("Invalid storage key".into())}else{Ok(())}}
 fn id_ok(id:&str)->Result<()>{if id.len()!=36||!id.bytes().enumerate().all(|(i,b)|if [8,13,18,23].contains(&i){b==b'-'}else{b.is_ascii_hexdigit()}){Err("Invalid recording id".into())}else{Ok(())}}
@@ -53,7 +53,7 @@ pub fn media_append(app:AppHandle,id:String,offset:u64,bytes:Vec<u8>)->Result<()
  if bytes.is_empty()||bytes.len()>262144||offset>1_073_741_824||offset+bytes.len() as u64>1_073_741_824{return Err("Invalid recording chunk".into())}
  let mut file=fs::OpenOptions::new().append(true).open(media_path(&app,&id,true)?).map_err(err)?;
  if file.metadata().map_err(err)?.len()!=offset{return Err("Recording write offset mismatch".into())}
- file.write_all(&bytes).map_err(err)?;Ok(())
+ file.write_all(&bytes).map_err(err)?;file.sync_data().map_err(err)?;Ok(())
 }
 #[tauri::command]
 pub fn media_commit(app:AppHandle,id:String,mut value:Value,size:u64)->Result<()>{
@@ -131,3 +131,40 @@ pub async fn backup_restore(app:AppHandle,name:String)->Result<String>{
 
 struct RestoreFiles{paths:Vec<PathBuf>,committed:bool}
 impl Drop for RestoreFiles{fn drop(&mut self){if !self.committed{for p in &self.paths{let _=fs::remove_file(p);}}}}
+
+#[tauri::command]
+pub fn draft_begin(app:AppHandle,id:String,value:Value)->Result<()>{
+ validate_record(&id,&value)?;
+ if media_path(&app,&id,false)?.exists(){return Err("Recording already exists".into())}
+ fs::OpenOptions::new().create_new(true).write(true).open(media_path(&app,&id,true)?).map_err(err)?.sync_all().map_err(err)?;
+ db(&app)?.execute("INSERT INTO drafts(id,value) VALUES(?1,?2)",params![id,value.to_string()]).map_err(err)?;Ok(())
+}
+#[tauri::command]
+pub fn draft_list(app:AppHandle)->Result<Vec<Value>>{
+ let c=db(&app)?;let mut s=c.prepare("SELECT id,value FROM drafts WHERE id NOT IN (SELECT id FROM recordings)").map_err(err)?;
+ let rows=s.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?;
+ let mut out=Vec::new();for row in rows{let(id,raw)=row.map_err(err)?;let mut v:Value=serde_json::from_str(&raw).map_err(err)?;let part=media_path(&app,&id,true)?;let path=if part.exists(){part}else{media_path(&app,&id,false)?};if let Ok(m)=fs::metadata(path){v["size"]=Value::from(m.len());out.push(v);}}Ok(out)
+}
+#[tauri::command]
+pub fn draft_discard(app:AppHandle,id:String)->Result<()>{
+ id_ok(&id)?;let c=db(&app)?;
+ let exists:Option<String>=c.query_row("SELECT id FROM drafts WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;
+ if exists.is_none(){return Ok(())}
+ let part=media_path(&app,&id,true)?;if part.exists(){fs::remove_file(part).map_err(err)?;}
+ let committed:Option<String>=c.query_row("SELECT id FROM recordings WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;
+ let final_path=media_path(&app,&id,false)?;if committed.is_none()&&final_path.exists(){fs::remove_file(final_path).map_err(err)?;}
+ c.execute("DELETE FROM drafts WHERE id=?1",[id]).map_err(err)?;Ok(())
+}
+#[tauri::command]
+pub fn draft_promote(app:AppHandle,id:String,mut value:Value,recovered:bool)->Result<()>{
+ validate_record(&id,&value)?;let c=db(&app)?;
+ let draft:Option<String>=c.query_row("SELECT id FROM drafts WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;
+ if draft.is_none(){return Err("Draft not found".into())}
+ let existing:Option<String>=c.query_row("SELECT id FROM recordings WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;
+ if existing.is_some(){c.execute("DELETE FROM drafts WHERE id=?1",[id]).map_err(err)?;return Ok(())}
+ if recovered{value["recovered"]=Value::Bool(true);value["duration"]=Value::from(0);}
+ let part=media_path(&app,&id,true)?;
+ if part.exists(){let size=fs::metadata(&part).map_err(err)?.len();media_commit(app.clone(),id.clone(),value,size)?;}
+ else{let size=fs::metadata(media_path(&app,&id,false)?).map_err(err)?.len();if size==0{return Err("Empty recording".into())}value["size"]=Value::from(size);c.execute("INSERT INTO recordings(id,value) VALUES(?1,?2)",params![id,value.to_string()]).map_err(err)?;}
+ c.execute("DELETE FROM drafts WHERE id=?1",[id]).map_err(err)?;Ok(())
+}

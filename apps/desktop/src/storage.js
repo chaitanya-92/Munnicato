@@ -40,3 +40,9 @@ export async function createBackup(){if(!isNative())throw Error('Full backup req
 
 export async function listBackups(){if(!isNative())return [];await ensure();return invoke('backup_list');}
 export async function restoreBackup(name){if(!isNative())throw Error('Restore requires the desktop application.');await ensure();return invoke('backup_restore',{name});}
+
+export async function beginDraft(value){await ensure();return invoke('draft_begin',{id:value.id,value});}
+export async function appendDraft(id,offset,blob){for(let i=0;i<blob.size;i+=262144){const bytes=Array.from(new Uint8Array(await blob.slice(i,i+262144).arrayBuffer()));await invoke('media_append',{id,offset:offset+i,bytes});}return offset+blob.size;}
+export async function listDrafts(){if(!isNative())return [];await ensure();return invoke('draft_list');}
+export async function discardDraft(id){await ensure();return invoke('draft_discard',{id});}
+export async function promoteDraft(value,recovered=false){await ensure();return invoke('draft_promote',{id:value.id,value,recovered});}
