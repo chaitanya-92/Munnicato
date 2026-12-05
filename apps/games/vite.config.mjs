@@ -5,6 +5,7 @@ import {resolve} from 'node:path';
 const root=fileURLToPath(new URL('.',import.meta.url));
 const repository=resolve(root,'../..');
 const normalize=value=>value.replaceAll('\\','/');
+const all=process.env.MFE_ALL_DOMAINS==='1';
 const source=normalize(resolve(repository,'src'))+'/';
 
 // Fail the build if a route registry, unrelated screen or vocabulary catalog
@@ -35,8 +36,9 @@ function domainBoundary(){
 export default defineConfig({
  root,base:'/games/',publicDir:resolve(repository,'public'),
  plugins:[tailwindcss(),domainBoundary()],
+ define:{'import.meta.env.VITE_MFE_ALL_DOMAINS':JSON.stringify(all?'1':'0')},
  esbuild:{jsx:'automatic',jsxImportSource:'react'},
  server:{host:'127.0.0.1',port:5174,strictPort:true,fs:{allow:[repository]},proxy:{'/api':'http://localhost:3000','/auth':'http://localhost:3000'}},
- preview:{host:'127.0.0.1',port:4174,strictPort:true,proxy:{'/api':'http://localhost:3000','/auth':'http://localhost:3000'}},
- build:{outDir:resolve(root,'dist'),emptyOutDir:true,manifest:true,cssCodeSplit:true}
+ preview:{host:'127.0.0.1',port:all?4181:4174,strictPort:true,proxy:{'/api':'http://localhost:3000','/auth':'http://localhost:3000'}},
+ build:{outDir:resolve(root,all?'dist-all':'dist'),emptyOutDir:true,manifest:true,cssCodeSplit:true}
 });

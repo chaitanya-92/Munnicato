@@ -48,7 +48,7 @@ function AdministrationRuntime(){
   }catch{setError('Sign out failed. Please retry.');}
   finally{logoutLock.current=false;setSigningOut(false);}
  };
- const navigate=route=>{if(route==='studio'&&!logoutLock.current)location.assign('/#studio');};
+ const navigate=route=>{if(route==='studio'&&!logoutLock.current)location.assign('/studio/studio');};
  if(checking||sessionError||signingOut)return <SessionStartup theme={LIGHT_THEME} error={sessionError} retry={load}/>;
  if(!status?.connected)return <PrivateAccessGate status={status} destination="admin" error={error} retry={load}/>;
  return <AdministrationRoute status={status} theme={LIGHT_THEME} navigate={navigate} logout={logout} error={error} message="" dismissToast={()=>setError('')}/>;

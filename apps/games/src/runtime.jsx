@@ -1,6 +1,9 @@
 import React,{lazy,Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
-import {isGameRoute,gameRouteFromPath,pilotPath} from '@munnicato/contracts';
+import {isGameRoute,gameRouteFromPath,pilotPath as legacyPilotPath} from '@munnicato/contracts';
+import {domainPath} from '../../../packages/contracts/src/domainPaths.ts';
+const all=import.meta.env.VITE_MFE_ALL_DOMAINS==='1';
+const pilotPath=route=>all?domainPath(route)||legacyPilotPath(route):legacyPilotPath(route);
 import {readTourStep,tourPath,settingsPath,clearPilotHandoff} from '../../../src/config/pilotHandoff.js';
 import {isView} from '../../../src/config/navigation.js';
 import {parentView,selectionFor} from '../../../src/config/workspaceSubroutes.js';
@@ -91,7 +94,7 @@ function GamesRuntime(){
    const next=gameRouteFromPath(location.pathname);
    if(next===current.current&&!location.hash)return;
    if(blocked.current){history.replaceState(null,'',pilotPath(current.current));setError(blockedMessage);return;}
-   if(!next){location.replace('/#daily-plan');return;}
+   if(!next){location.replace(pilotPath('daily-plan'));return;}
    current.current=next;setView(next);setMobileNavOpen(false);
    if(location.hash)history.replaceState(null,'',pilotPath(next));
   };
@@ -109,7 +112,7 @@ function GamesRuntime(){
  if(!status?.connected)return <PrivateAccessGate status={status} error={error} destination={view} retry={load}/>;
  return <WorkspaceShell {...{theme,motionIntensity,navigationMode,sidebarCollapsed,tooltipEnabled,view,navigate,status,logout,mobileNavOpen,setMobileNavOpen,setSidebarCollapsed}}
    prefetchRoute={prefetchRoute} tourDisabled={navigationBlocked||capture||mobileNavOpen}
-   onOpenTour={()=>{if(!blocked.current)location.assign(tourPath('/#daily-plan',0));}} onOpenSettingsCategory={category=>{if(!blocked.current)location.assign(settingsPath(category));else setError(blockedMessage);}}
+   onOpenTour={()=>{if(!blocked.current)location.assign(tourPath(pilotPath('daily-plan'),0));}} onOpenSettingsCategory={category=>{if(!blocked.current)location.assign(settingsPath(category));else setError(blockedMessage);}}
    overlays={<>{tourStep!==null&&!navigationBlocked&&<Suspense fallback={null}><Tour view={view} initialStep={tourStep} loadRoute={prepareTourRoute} onStepChange={setTourStep} onClose={()=>setTourStep(null)} onFinish={()=>setTourStep(null)} onNavigate={navigate} onRetryRoute={()=>setRecoveryVersion(v=>v+1)}/></Suspense>}<AppToast error={error} message={message} onDismiss={()=>{setError('');setMessage('');}}/>{tooltipEnabled&&<TooltipLayer/>}</>}>
   <WorkspaceRouteBoundary route={view} recoveryVersion={recoveryVersion} onBack={()=>navigate('daily-plan')}>
    <Suspense fallback={<ProductLoader label="Preparing this workspace"/>}>
