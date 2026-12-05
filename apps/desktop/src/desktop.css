@@ -252,3 +252,12 @@ html[data-munnicato-desktop] .offline-page-frame .muni-workspace-count{display:i
 
 .offline-command-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:start center;padding:12vh 20px 20px;background:rgb(20 40 30 / 35%)}.offline-command{width:min(500px,100%);display:grid;gap:12px;background:#fff;border:1px solid var(--offline-border);border-radius:14px;padding:14px;box-shadow:0 20px 70px rgb(20 40 30 / 20%);animation:offline-content-in 180ms ease-out}.offline-command-results{display:grid;gap:3px;max-height:50vh;overflow:auto}.offline-command-results button{display:flex;align-items:center;gap:9px;width:100%}.offline-topbar-actions>.offline-guide-button{display:flex;align-items:center;gap:5px}.offline-device-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.offline-wave{height:40px;display:flex;align-items:center;gap:3px;justify-content:center;min-width:0;width:100%}.offline-wave span{width:3px;min-height:3px;flex:0 1 3px;background:#a4d5b7;border-radius:3px;transition:height 70ms linear}.offline-recording-studio .offline-preview{position:relative}.offline-recording-studio .offline-preview>div{width:100%}.offline-recording-studio .offline-device-grid label{min-width:0}.offline-recording-studio .offline-device-grid select{max-width:100%;text-overflow:ellipsis}.offline-recording-studio .offline-preview video{max-height:48vh}
 @media(max-width:850px){.offline-device-grid{grid-template-columns:1fr}}
+
+.offline-app.is-focus{grid-template-columns:0 minmax(0,1fr)}
+.offline-app.is-focus>.offline-sidebar{visibility:hidden;padding:0;border:0;pointer-events:none}
+.offline-app.is-focus .offline-content{padding-inline:clamp(14px,3vw,42px)}
+.offline-icon-button[aria-pressed=true]{background:#e1ece4;color:var(--offline-accent)}
+.offline-page-frame :where(button,input,select,textarea):focus-visible{outline:2px solid var(--offline-accent);outline-offset:2px}
+.offline-page-frame :where(select){min-height:34px}
+.offline-app .offline-content::-webkit-scrollbar,.offline-app .offline-sidebar nav::-webkit-scrollbar,.offline-app .training-body::-webkit-scrollbar{width:6px;height:6px}
+.offline-app .offline-content::-webkit-scrollbar-thumb,.offline-app .offline-sidebar nav::-webkit-scrollbar-thumb,.offline-app .training-body::-webkit-scrollbar-thumb{background:#cbd9d0;border-radius:6px}
