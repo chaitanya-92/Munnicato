@@ -37,3 +37,6 @@ export async function loadRecordingBlob(record){
  await ensure();const parts=[];for(let offset=0;offset<record.size;offset+=262144){parts.push(new Uint8Array(await invoke('media_read',{id:record.id,offset})));}return new Blob(parts,{type:record.mime});
 }
 export async function createBackup(){if(!isNative())throw Error('Full backup requires the installed desktop application.');await ensure();return invoke('backup_create');}
+
+export async function listBackups(){if(!isNative())return [];await ensure();return invoke('backup_list');}
+export async function restoreBackup(name){if(!isNative())throw Error('Restore requires the desktop application.');await ensure();return invoke('backup_restore',{name});}

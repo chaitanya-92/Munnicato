@@ -100,3 +100,17 @@ test('compact window and reduced motion preserve readable lessons',async({page})
  await expect(page.locator('.academy-lesson h2')).toBeVisible();
  await expect(page.locator('.lesson-browser-detail').getByRole('button',{name:'Next lesson'})).toBeEnabled();
 });
+
+test('daily curriculum provides actual lessons and requires evidence',async({page})=>{
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:"Today's practice"})).toBeVisible();
+ await expect(page.locator('.training-lesson-card h2')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Save & continue'})).toBeDisabled();
+ await expect(page.locator('.training-item-nav button')).toHaveCount(10);
+ await page.getByRole('textbox',{name:'Your own sentence'}).fill('I can explain the idea clearly.');
+ await page.getByRole('button',{name:'I recalled it'}).click();
+ await page.reload();
+ await expect(page.getByRole('textbox',{name:'Your own sentence'})).toHaveValue('I can explain the idea clearly.');
+ await page.keyboard.press('Control+k');
+ await expect(page.getByRole('dialog',{name:'Go to a module'})).toBeVisible();
+});

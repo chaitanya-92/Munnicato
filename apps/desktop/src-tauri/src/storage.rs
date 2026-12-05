@@ -86,8 +86,7 @@ pub fn media_delete(app:AppHandle,id:String)->Result<()>{
  if let Err(e)=result{let _=fs::rename(tomb,path);return Err(e)}
  let _=fs::remove_file(tomb);Ok(())
 }
-#[tauri::command]
-pub fn backup_create(app:AppHandle)->Result<String>{
+fn create_backup(app:AppHandle)->Result<String>{
  let base=root(&app)?;let stamp=SystemTime::now().duration_since(UNIX_EPOCH).map_err(err)?.as_millis();
  let parent=base.join("backups");fs::create_dir_all(&parent).map_err(err)?;
  let temp=parent.join(format!("backup-{}.partial",stamp));let final_dir=parent.join(format!("backup-{}",stamp));fs::create_dir(&temp).map_err(err)?;fs::create_dir(temp.join("media")).map_err(err)?;
@@ -96,4 +95,36 @@ pub fn backup_create(app:AppHandle)->Result<String>{
  let snap=Connection::open(&snapshot).map_err(err)?;let mut stmt=snap.prepare("SELECT id FROM recordings").map_err(err)?;
  for row in stmt.query_map([],|r|r.get::<_,String>(0)).map_err(err)?{let id=row.map_err(err)?;let source=media_path(&app,&id,false)?;fs::copy(source,temp.join("media").join(format!("{}.media",id))).map_err(err)?;}
  fs::rename(&temp,&final_dir).map_err(err)?;Ok(final_dir.to_string_lossy().into_owned())
+}
+
+#[tauri::command]
+pub async fn backup_create(app:AppHandle)->Result<String>{
+ tauri::async_runtime::spawn_blocking(move||create_backup(app)).await.map_err(err)?
+}
+#[tauri::command]
+pub fn backup_list(app:AppHandle)->Result<Vec<String>>{
+ let dir=root(&app)?.join("backups");if !dir.exists(){return Ok(vec![])}
+ let mut items=Vec::new();for entry in fs::read_dir(dir).map_err(err)?{let e=entry.map_err(err)?;let name=e.file_name().to_string_lossy().into_owned();if e.file_type().map_err(err)?.is_dir()&&backup_name(&name)&&e.path().join("practice.sqlite3").is_file(){items.push(name)}}items.sort();items.reverse();Ok(items)
+}
+fn backup_name(name:&str)->bool{let suffix=name.strip_prefix("backup-").unwrap_or("");!suffix.is_empty()&&suffix.len()<=20&&suffix.bytes().all(|b|b.is_ascii_digit())}
+fn restore_backup(app:AppHandle,name:String)->Result<String>{
+ if !backup_name(&name){return Err("Invalid backup selection".into())}
+ let base=root(&app)?.join("backups").join(name);
+ let src=Connection::open_with_flags(base.join("practice.sqlite3"),rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(err)?;
+ let check:String=src.query_row("PRAGMA integrity_check",[],|r|r.get(0)).map_err(err)?;if check!="ok"{return Err("Backup database is not intact".into())}
+ let mut states=src.prepare("SELECT key,value FROM state").map_err(err)?;let mut records=src.prepare("SELECT id,value FROM recordings").map_err(err)?;
+ let mut c=db(&app)?;let tx=c.transaction().map_err(err)?;let mut restored=0;let mut media=0;
+ for row in states.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?{let (k,v)=row.map_err(err)?;key_ok(&k)?;let _:Value=serde_json::from_str(&v).map_err(err)?;restored+=tx.execute("INSERT OR IGNORE INTO state(key,value) VALUES(?1,?2)",params![k,v]).map_err(err)?;}
+ for row in records.query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?))).map_err(err)?{let(id,raw)=row.map_err(err)?;let value:Value=serde_json::from_str(&raw).map_err(err)?;validate_record(&id,&value)?;
+ let existing:Option<String>=tx.query_row("SELECT id FROM recordings WHERE id=?1",[&id],|r|r.get(0)).optional().map_err(err)?;if existing.is_some(){continue}
+ let from=base.join("media").join(format!("{}.media",id));let size=fs::metadata(&from).map_err(err)?.len();if value.get("size").and_then(Value::as_u64)!=Some(size){return Err("Backup recording size mismatch".into())}
+ let to=media_path(&app,&id,false)?;if to.exists(){return Err("An unindexed local media file already exists; existing files were not overwritten".into())}
+ let temp=media_path(&app,&id,true)?;fs::copy(from,&temp).map_err(err)?;fs::File::open(&temp).map_err(err)?.sync_all().map_err(err)?;fs::rename(&temp,&to).map_err(err)?;
+ tx.execute("INSERT INTO recordings(id,value) VALUES(?1,?2)",params![id,raw]).map_err(err)?;media+=1;
+ }
+ tx.commit().map_err(err)?;Ok(format!("Restored {} missing practice entries and {} recordings. Existing data was kept.",restored,media))
+}
+#[tauri::command]
+pub async fn backup_restore(app:AppHandle,name:String)->Result<String>{
+ tauri::async_runtime::spawn_blocking(move||restore_backup(app,name)).await.map_err(err)?
 }

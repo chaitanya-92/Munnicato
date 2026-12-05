@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeSession,checkStep,doneSteps,nextReviewDate} from '../apps/desktop/src/trainingModel.js';
+for(const level of ['A1','B1','C1']){
+ test('all 84 training days have complete curated lessons: '+level,()=>{
+  for(let number=1;number<=84;number++){
+   const session=makeSession({number,profile:{level,minutes:60}},null,'2026-12-05');
+   const {words,expressions,questionTypes}=session.curriculum.lessonSet;
+   for(const list of [words,expressions,questionTypes])assert.equal(list.length,10);
+   assert.equal(new Set(words.map(x=>x.word)).size,10);
+   assert.ok(words.every(x=>x.meaning&&x.ipa&&x.example));
+   assert.ok(expressions.every(x=>x.text&&x.meaning&&x.example&&x.context));
+   assert.ok(questionTypes.every(x=>x.example&&x.reply&&x.pattern));
+   assert.equal(session.curriculum.grammar.quiz.length,5);
+   assert.ok(session.listening?.passage&&session.drill?.action&&session.prompt);
+   assert.equal(Object.values(session.allocation).reduce((a,b)=>a+b,0),60);
+   assert.equal(doneSteps(session,{}).length,0);
+  }
+ });
+}
+test('retention intervals and evidence gates',()=>{
+ const s=makeSession({number:1,profile:{level:'B1',minutes:60}},null,'2026-12-05');
+ assert.equal(checkStep(s,'record',{recordingId:'x',kind:'audio',duration:300}),false);
+ assert.equal(checkStep(s,'record',{recordingId:'x',kind:'video',duration:300}),true);
+ assert.equal(checkStep(s,'review',{recordingId:'x',listened:true,watched:false,reflection:'I noticed pauses'}),false);
+ assert.equal(nextReviewDate('2026-12-31','again',5),'2027-01-01');
+ assert.equal(nextReviewDate('2026-12-05','remembered',2),'2026-12-12');
+});
