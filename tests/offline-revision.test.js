@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {mistakeBank,learningSessions,validRubric,masteryLabel} from '../apps/desktop/src/revisionModel.js';
+const q={id:'q',category:'Agreement',options:['She go','She goes'],correctIndex:1,explanation:'Third-person singular'};
+const entry=(date,answer)=>['training:'+date,{session:{date,number:1,curriculum:{grammar:{quiz:[q]}}},evidence:{grammar:{answers:{q:answer}}}}];
+test('mistakes are grounded in incorrect first answers and deduplicated',()=>{const data=[entry('2026-12-01',0),entry('2026-12-02',1),entry('2026-12-03',0)];const bank=mistakeBank(data);assert.equal(bank.length,1);assert.equal(bank[0].count,2);assert.equal(bank[0].correct,1);assert.equal(bank[0].date,'2026-12-03');});
+test('rubric requires relevant scores and excludes listening from solo speech',()=>{const s={structure:2,clarity:3,delivery:4,language:3,presence:2};assert.equal(validRubric(s,'monologue'),true);assert.equal(validRubric(s,'dialogue'),false);assert.equal(validRubric({...s,listening:3},'dialogue'),true);assert.equal(validRubric({...s,clarity:5},'monologue'),false);assert.equal(masteryLabel(0),'Needs practice');});
