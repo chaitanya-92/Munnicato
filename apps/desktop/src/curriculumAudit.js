@@ -1,3 +1,4 @@
+import {validContextExamples} from '../../../src/config/contextExamples.js';
 import {auditStandalone} from './standaloneAudit.js';
 import {makeSession} from './trainingModel.js';
 import {VOCABULARY_LIBRARY} from '../../../src/config/vocabularyLibrary.js';
@@ -13,6 +14,7 @@ export function auditCurriculum(){
  ['word meaning, IPA and examples',words.every(x=>[x.word,x.meaning,x.ipa,x.example,x.note].every(valid)&&x.spokenCore)],
  ['expression count and keys',expressions.length===10&&new Set(expressions.map(x=>x.id)).size===10&&new Set(expressions.map(x=>x.text.toLowerCase())).size===10],
  ['expression context and usage',expressions.every(x=>[x.text,x.meaning,x.example,x.context,x.register,x.note].every(valid)&&x.spokenCore)],
+ ['five contextual examples per curated item',words.every(x=>validContextExamples(x,'word'))&&expressions.every(x=>validContextExamples(x,'expression'))],
  ['question count and keys',questionTypes.length===10&&new Set(questionTypes.map(x=>x.id)).size===10],
  ['question examples',questionTypes.every(x=>[x.title,x.example,x.reply,x.pattern].every(valid))],
  ['grammar keys',s.curriculum.grammar.quiz.length===5&&s.curriculum.grammar.quiz.every(q=>q.options.length===2&&q.options[q.correctIndex]&&valid(q.explanation))],
