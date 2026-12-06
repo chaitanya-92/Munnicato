@@ -268,3 +268,21 @@ test('telephone lessons and delivery academies have usable independent scroll ar
  await page.locator('.academy-list').getByRole('button',{name:'Audience outcome before slides'}).click();
  await expect(page.getByRole('heading',{name:'Worked example'})).toBeVisible();
 });
+
+test('daily vocabulary and expressions show five contextual examples and individual audio controls',async({page})=>{
+ await page.goto('/');
+ await expect(page.getByRole('heading',{name:"Today's practice"})).toBeVisible();
+ for(const label of ['Vocabulary','Expressions']){
+  await page.locator('.training-step').filter({hasText:label}).click();
+  const region=page.getByRole('region',{name:'Real-life sentence examples'});
+  await expect(region.locator('.muni-context-row')).toHaveCount(5);
+  await expect(region.getByRole('button')).toHaveCount(5);
+  for(const context of ['Everyday life','Professional','Telephone','Social conversation','Practical learning'])await expect(region.getByText(context,{exact:false})).toHaveCount(1);
+  await region.locator('.muni-context-row').last().scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button',{name:'Save & continue'})).toBeVisible();
+ }
+ await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Vocabulary & expressions',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Real-life sentence examples'}).locator('.muni-context-row')).toHaveCount(5);
+ await page.getByRole('button',{name:'Conversation Toolkit',exact:true}).click();
+ await expect(page.getByRole('region',{name:'Real-life sentence examples'}).locator('.muni-context-row')).toHaveCount(5);
+});

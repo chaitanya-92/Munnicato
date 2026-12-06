@@ -430,7 +430,7 @@ export const WORD_EXAMPLE_ROWS=[
     "We received genuine interest from several customers.",
     "How can I verify that this is a genuine support call?",
     "She gave me a genuine compliment.",
-    "Choose a topic you're genuinely interested in."
+    "Choose a topic that sparks genuine interest."
   ],
   [
     "specific",
@@ -518,7 +518,7 @@ export const WORD_EXAMPLE_ROWS=[
     "Please remind the team about Friday's deadline.",
     "Could you remind me of the appointment time?",
     "That song reminds me of our college days.",
-    "Set a reminder to review the recording."
+    "Please remind me to review the recording."
   ],
   [
     "mention",

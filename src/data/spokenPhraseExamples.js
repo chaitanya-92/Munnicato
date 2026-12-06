@@ -402,11 +402,11 @@ export const PHRASE_EXAMPLE_ROWS=[
   ],
   [
     "I appreciate your time.",
-    "I appreciate your time explaining how to repair this.",
-    "I appreciate your time reviewing my proposal.",
-    "I appreciate your time helping me resolve this over the phone.",
-    "I appreciate your time listening to what happened.",
-    "I appreciate your time giving feedback on my speech."
+    "I appreciate your time and your explanation of the repair.",
+    "I appreciate your time and feedback on my proposal.",
+    "I appreciate your time and help resolving this over the phone.",
+    "I appreciate your time and willingness to listen.",
+    "I appreciate your time and feedback on my speech."
   ],
   [
     "No worries.",
