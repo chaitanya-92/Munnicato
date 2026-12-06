@@ -1,3 +1,4 @@
+import ContextExamples from '../../components/ui/ContextExamples.jsx';
 import LessonBrowser from '../../components/workspace/LessonBrowser.jsx';
 import {AnimatedNavGroup} from '../../components/motion/PremiumMotion.jsx';
 import {toolkitRoute} from '../../config/workspaceSubroutes.js';
@@ -19,9 +20,9 @@ function ExpressionCard({item,plan,voice,onPractice,connected}){
  const done=plan.progress.phrases.includes(item.id),similar=similarExpressions(item);
  return <Panel as="article" className="toolkit-card">
   <div className="toolkit-card-heading"><div><small>{item.category} · {item.register}</small><h3>{item.text}</h3></div><button type="button" className="btn btn-outline btn-sm" disabled={!voice.supported} aria-label={'Listen to '+item.text} onClick={()=>voice.speak(item.text)}><Volume2 size={15}/> Listen</button></div>
-  <p>{item.meaning}</p><div className="toolkit-example"><small>{item.section==='Quick responses'&&item.id.startsWith('ct-')?'Other person says':'When to use it'}</small><p>{item.context}</p><small>{item.section==='Quick responses'?'You can respond':'Example sentence'}</small><p>{item.example}</p><button type="button" className="btn btn-ghost btn-sm" disabled={!voice.supported} onClick={()=>voice.speak(item.example)}><Volume2 size={14}/> Hear example</button></div>
+  <p>{item.meaning}</p><div className="toolkit-example"><small>{item.section==='Quick responses'&&item.id.startsWith('ct-')?'Other person says':'When to use it'}</small><p>{item.context}</p></div><ContextExamples item={item} kind="expression" onSpeak={voice.speak} disabled={!voice.supported}/>
   {similar.length>0&&<div className="toolkit-alternatives"><small>Related expressions (choose for context)</small><p>{similar.map(x=>x.text).join(' · ')}</p></div>}
-  <p className="toolkit-challenge">{item.challenge}</p>
+  {item.note&&<p><strong>Usage note:</strong> {item.note}</p>}<p className="toolkit-challenge">{item.challenge}</p>
   <div className="toolkit-actions"><button type="button" className="btn btn-outline btn-sm" onClick={()=>onPractice({mode:'free',label:'Conversation · '+item.text,prompt:item.context+' Use "'+item.text+'" in a natural response. '+item.challenge})}><Mic size={15}/> Practice speaking</button><AsyncButton className={'btn btn-sm '+(done?'btn-outline':'btn-primary')} disabled={!connected||!plan.ready||plan.saving} aria-pressed={done} onClick={()=>plan.mark('phrases',item.id,!done)}>{done?<><Check size={15}/> Practiced · Undo</>:'Mark practiced'}</AsyncButton></div>
  </Panel>;
 }
@@ -35,14 +36,14 @@ function ResponsePractice({voice,plan,connected,onPractice}){
   <div className="toolkit-actions"><button type="button" className="btn btn-outline btn-sm" disabled={!checked} onClick={()=>setAnswer(null)}>Try again</button><button type="button" className="btn btn-primary btn-sm" onClick={()=>{setIndex(i=>i+1);setAnswer(null);}}>Next situation <ArrowRight size={15}/></button><small>Situation {index%total+1} of {total} · different reference answers on later rounds</small></div>
  </Panel>;
 }
-export default function ConversationToolkit({plan,connected,voice,onPractice,routeSelection,onRouteChange}){
+export default function ConversationToolkit({plan,connected,voice,onPractice,routeSelection,onRouteChange,spokenPractice=false}){
  const [localMode,setMode]=useState('today'),[localSection,setSection]=useState('all'),[category,setCategory]=useState('all'),[register,setRegister]=useState('all'),[query,setQuery]=useState(''),[page,setPage]=useState(0);
  const mode=routeSelection?routeSelection.mode||'today':localMode,section=routeSelection?routeSelection.section||'all':localSection;
  useEffect(()=>{setCategory('all');setQuery('');setPage(0);},[section]);
  const categories=useMemo(()=>[...new Set(filterExpressions({section}).map(x=>x.category))],[section]);
  const matches=useMemo(()=>filterExpressions({section,category,register,query}),[section,category,register,query]);
  const pages=Math.max(1,Math.ceil(matches.length/10)),current=Math.min(page,pages-1);
- const today=dailyExpressions(plan.date,plan.goals.phrases),practiced=plan.progress.phrases.filter(validExpressionId).length;
+ const today=dailyExpressions(plan.date,plan.goals.phrases,spokenPractice),practiced=plan.progress.phrases.filter(validExpressionId).length;
  const chooseSection=value=>{if(onRouteChange)onRouteChange(toolkitRoute('library',value));else setSection(value);setCategory('all');setPage(0);};
  const chooseMode=value=>{if(onRouteChange)onRouteChange(toolkitRoute(value));else setMode(value);setPage(0);};
  const rows=mode==='today'?today:matches.slice(current*10,current*10+10);

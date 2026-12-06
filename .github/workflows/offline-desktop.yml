@@ -1,0 +1,63 @@
+name: Offline desktop acceptance
+on:
+  push:
+    branches: [feat/offline-desktop]
+    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
+  pull_request:
+    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: offline-desktop-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  curriculum-and-webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run vocabulary:compile && pnpm run catalog:compile
+      - run: pnpm exec tsc -p apps/desktop/tsconfig.json
+      - run: node --test tests/offline-progress.test.js tests/offline-curriculum.test.js tests/offline-revision.test.js tests/offline-session-writes.test.js
+      - run: pnpm exec vite build --config apps/desktop/vite.config.mjs
+      - run: pnpm exec playwright install --with-deps webkit
+      - run: pnpm exec playwright test --config apps/desktop/playwright.config.mjs --reporter=list,html
+      - run: pnpm exec playwright test --config apps/desktop/playwright.package.config.mjs --reporter=list
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-test-results
+          path: |
+            test-results/
+            apps/desktop/test-results/
+            playwright-report/
+            apps/desktop/playwright-report/
+          if-no-files-found: ignore
+  native-macos:
+    runs-on: macos-14
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: rustup target add aarch64-apple-darwin
+      - run: pnpm run vocabulary:compile && pnpm run catalog:compile
+      - run: pnpm exec vite build --config apps/desktop/vite.config.mjs
+      - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: bash apps/desktop/build-mac.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-macos-development-dmg
+          path: apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          if-no-files-found: error

@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {queueSessionWrite,waitForSessionWrite} from '../apps/desktop/src/sessionWrites.js';
+test('remount waits for in-flight session saves and preserves write ordering',async()=>{let release;const gate=new Promise(r=>release=r),seen=[];const a=queueSessionWrite('day',async()=>{await gate;seen.push(1);});const b=queueSessionWrite('day',async()=>{seen.push(2);});const wait=waitForSessionWrite('day');release();await Promise.all([a,b,wait]);assert.deepEqual(seen,[1,2]);});
+test('failed write does not permanently block new saves',async()=>{await assert.rejects(queueSessionWrite('day',async()=>{throw Error('disk');}));await queueSessionWrite('day',async()=>{});});
