@@ -1,3 +1,4 @@
+import FavouriteButton,{FavouriteHeading} from '../components/ui/FavouriteButton.jsx';
 import React,{useEffect,useMemo,useState} from 'react';
 import {Phone} from 'lucide-react';
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
@@ -22,6 +23,6 @@ export default function TelephoneConversationsView({connected,navigate,onPractic
   <div className="telephone-toolbar"><SelectControl label="Difficulty" size="small" value={level} options={TELEPHONE_LEVELS.map((label,value)=>({label,value}))} onChange={setLevel}/><SelectControl label="Telephone category" size="small" value={category} options={[{label:'All categories',value:'all'},...TELEPHONE_CATEGORIES.map(value=>({label:value,value}))]} onChange={setCategory}/><SearchField label="Search telephone lessons" value={query} onChange={setQuery} placeholder="Search situations…"/></div>
   <InlineError message={error} onRetry={()=>setRevision(n=>n+1)}/>
   {!connected&&<p className="journey-meta">Browse freely. Connect your account to save practice.</p>}
-  {items.length?<LessonBrowser items={items} label="Telephone situations" getLabel={x=>x.title} getMeta={x=>x.category} isDone={x=>progress[x.id]?.done} renderLesson={item=><TelephoneLesson key={item.id} item={item} reviewed={!!progress[item.id]?.done} onRecord={exercise=>onPracticeMedia(exercise,'audio')} saving={saving} disabled={loading} onReview={connected?reflection=>mark(item,reflection):undefined}/>}/>:<EmptyState icon={Phone} title="No matching situations" description="Try another category or search."/>}
+  {items.length?<LessonBrowser items={items} label="Telephone situations" getLabel={x=>x.title} getMeta={x=>x.category} isDone={x=>progress[x.id]?.done} renderLesson={item=><><div className="muni-favourite-heading"><FavouriteButton kind="telephone" item={item}/></div><TelephoneLesson key={item.id} item={item} reviewed={!!progress[item.id]?.done} onRecord={exercise=>onPracticeMedia(exercise,'audio')} saving={saving} disabled={loading} onReview={connected?reflection=>mark(item,reflection):undefined}/></>}/>:<EmptyState icon={Phone} title="No matching situations" description="Try another category or search."/>}
  </section>;
 }

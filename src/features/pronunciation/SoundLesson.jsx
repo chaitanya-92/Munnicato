@@ -1,3 +1,4 @@
+import FavouriteButton,{FavouriteHeading} from '../../components/ui/FavouriteButton.jsx';
 import React from 'react';
 import { Volume2, Square } from 'lucide-react';
 import MouthGuide from './MouthGuide.jsx';
@@ -13,6 +14,7 @@ export default function SoundLesson({ lesson, voice }) {
             <span className="pron-lesson-ipa">/{lesson.ipa}/</span> {lesson.name}
           </h2>
         </div>
+        <FavouriteButton kind="pronunciation" item={lesson} title={lesson.name} compact/>
         <button
           type="button"
           className="btn btn-primary btn-sm"

@@ -1,3 +1,4 @@
+import FavouriteButton,{FavouriteHeading} from '../../components/ui/FavouriteButton.jsx';
 import React,{useState} from 'react';
 import {ArrowRight,Mic,Video} from 'lucide-react';
 import {QUESTION_SCENARIOS,questionScenario} from '../../config/dailyTraining.js';
@@ -13,7 +14,7 @@ export default function AskFollowUpPractice({onPracticeMedia}){
  const exercise={mode:'free',label:'Ask & follow up · '+id,prompt:'Say this question naturally: '+q.model+' Scenario: '+q.statement+' Ask your own follow-up. Example reply: '+q.reply+' Acknowledge the reply and respond.'};
  return <Panel as="section" className="journey-panel"><h2>Ask & follow up</h2><p>Read the question, say it aloud, then build a new question from what the other person shares. Practise being interested rather than interviewing them.</p>
  <FieldSelect label="Choose a situation" value={id} options={QUESTION_SCENARIOS.map(x=>({value:x.id,label:x.role}))} onChange={change}/>
- <div className="journey-example"><strong>{q.model}</strong><p>{q.purpose}</p><ListenButton text={q.model}/></div>
+ <div className="journey-example"><FavouriteHeading kind="question" item={{...q,text:q.model}} title={q.model} as="h3"/><p>{q.purpose}</p><ListenButton text={q.model}/></div>
  <div className="journey-example"><strong>Partner says</strong><p>{q.statement}</p><ListenButton text={q.statement}/></div>
  <Notes label="What would you ask next?" value={draft} onChange={setDraft}/><button className="btn btn-outline btn-sm" disabled={!draft.trim()} onClick={()=>setRevealed(v=>!v)}>{revealed?'Hide reference':'Compare with reference question'}</button>
  {revealed&&<div className="journey-example"><p>{q.followup}</p><strong>Example reply</strong><p>{q.reply}</p><ListenButton text={q.reply}/><Notes label="Acknowledge the reply and respond naturally" value={response} onChange={setResponse}/></div>}

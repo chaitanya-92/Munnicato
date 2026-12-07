@@ -1,3 +1,5 @@
+import {useFavourites} from '../components/ui/FavouriteButton.jsx';
+import {favouriteItem} from '../config/favourites.js';
 import {WorkspacePageHeader,WorkspaceCount} from '../components/workspace/WorkspaceLayout.jsx';
 import { AnimatedNavGroup } from '../components/motion/PremiumMotion.jsx';
 import EverydayQuestionLibrary from '../features/question-academy/EverydayQuestionLibrary.jsx';
@@ -33,6 +35,7 @@ export default function QuestionsView({
   onPracticeMedia,
   onOpenLibrary,
 }) {
+  const favourites=useFavourites();
   const reduced = useStudioMotion().disabled;
   const {
     date,
@@ -43,7 +46,7 @@ export default function QuestionsView({
   } = useDailyLearning(connected);
   const {
     questions,
-    progress,
+    progress:rawProgress,
     loading,
     busy,
     error,
@@ -53,6 +56,7 @@ export default function QuestionsView({
     attemptsFor,
     importQuestions,
   } = useQuestionAcademy(connected);
+  const progress=useMemo(()=>favourites?{...rawProgress,...Object.fromEntries(questions.map(q=>[q.id,{...rawProgress[q.id],bookmarked:Boolean(favourites.entries[favouriteItem('question',q)?.id])}]))}:rawProgress,[questions,rawProgress,favourites]);
   const [tab, setTab] = useState('Everyday Questions');
   const [focus, setFocus] = useState(null);
   const returnRef = useRef(null);
@@ -97,8 +101,8 @@ export default function QuestionsView({
     requestAnimationFrame(() => returnRef.current?.focus());
   }, []);
   const toggleSaved = useCallback(
-    (id) => updatePreference(id, { bookmarked: !progress[id]?.bookmarked }),
-    [updatePreference, progress],
+    (id) => {if(favourites){const q=questions.find(x=>x.id===id);return favourites.toggle(favouriteItem('question',q));}return updatePreference(id, { bookmarked: !progress[id]?.bookmarked });},
+    [updatePreference, progress, favourites, questions],
   );
 
   // Local drafts persist without a parent setState on every typed character.
