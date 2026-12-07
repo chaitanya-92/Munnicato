@@ -31,7 +31,7 @@ function PairPractice({voice}){
  function listen(){const next=target??Math.floor(Math.random()*2);setTarget(next);setAnswer(null);voice.speak(item.words[next]);}
  return <Panel className="training-panel studio-fade"><SectionHeading title="Minimal pairs" description="Hear the contrast, identify the word and repeat both sounds."/>
  <FormField label="Sound contrast"><SelectControl label="Sound contrast" value={sound} options={options([...new Set(MINIMAL_PAIRS.map(x=>x.sound))])} onChange={value=>{reset();setSound(value);setIndex(0);}}/></FormField>
- <div className="training-pair">{item.words.map(word=><button key={word} className="btn btn-outline" disabled={!voice.supported||target!==null&&answer===null} onClick={()=>voice.speak(word)}><Volume2 size={16}/> {word}</button>)}</div>
+ <FavouriteButton kind="pronunciation" item={{...item,title:item.words.join(" / "),instruction:"Listen to the contrast and repeat both words."}}/><div className="training-pair">{item.words.map(word=><button key={word} className="btn btn-outline" disabled={!voice.supported||target!==null&&answer===null} onClick={()=>voice.speak(word)}><Volume2 size={16}/> {word}</button>)}</div>
  <p>First listen to both words. Then test which one you hear.</p>
  <button className="btn btn-primary btn-sm" disabled={!voice.supported||voice.playing} onClick={listen}>{target===null?'Play mystery word':'Replay mystery word'}</button>
  <div className="training-actions">{item.words.map((word,i)=><button key={word} className="btn btn-outline btn-sm" disabled={target===null||answer!==null||voice.playing} onClick={()=>setAnswer(i)}>{word}</button>)}</div>

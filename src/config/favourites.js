@@ -3,7 +3,7 @@ const norm=x=>String(x??'').normalize('NFKC').trim().toLowerCase().replaceAll('â
 export function favouriteItem(kind,item,title){
  if(!FAVOURITE_TYPES[kind]||!item)return null;
  const name=String(title||item.word||item.title||item.text||item.name||item.phrase||item.question||item.prompt||'').trim();
- const identity=kind==='word'?item.word||item.text||item.id:kind==='expression'?item.text||item.phrase||item.original:kind==='question'?item.text||item.model||item.example||item.question||item.id:kind==='grammar-question'?item.options?.join(' | ')||item.correct||item.id:item.id||item.title||item.name||name;
+ const identity=kind==='word'?item.word||item.text||item.id:kind==='expression'?item.text||item.phrase||item.original:kind==='question'?item.text||item.model||item.example||item.question||item.id:kind==='grammar-question'?item.options?.slice().sort().join(' | ')||item.correct||item.id:item.id||item.title||item.name||name;
  if(!name||!norm(identity))return null;
  return {id:kind+':'+norm(identity),kind,title:name,item:JSON.parse(JSON.stringify(item))};
 }
