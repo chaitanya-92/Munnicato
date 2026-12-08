@@ -1,3 +1,4 @@
+import MediaPermissions from './MediaPermissions.jsx';
 import SelectControl from '../../../src/components/ui/SelectControl.jsx';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {ShieldCheck,Database,HardDrive,Download,Clock,Bell,Archive,CheckCircle2,RefreshCw,FolderOpen,AlertCircle,ChevronDown,LockKeyhole} from 'lucide-react';
@@ -35,7 +36,7 @@ export default function Settings(){
  async function restore(){if(!chosen||busy||!confirm('Restore missing items from this backup? Existing entries will not be overwritten.'))return;setOperation('restore');setError('');setNotice('');try{const result=await restoreBackup(chosen);if(mounted.current)setNotice(result);await refresh();}catch(e){if(mounted.current)setError(String(e));}finally{if(mounted.current)setOperation('');}}
  async function nativeAction(kind){if(busy||!native)return;if(kind==='import'&&!confirm('Import missing items from an external backup? Existing entries will be preserved.'))return;setOperation(kind);setError('');setNotice('');try{const result=kind==='export'?await exportBackup(chosen):kind==='import'?await importBackup():await checkStorage();if(result&&mounted.current){setNotice(kind==='export'?'Backup copied to: '+result:result);await refresh();}}catch(e){if(mounted.current)setError(String(e));}finally{if(mounted.current)setOperation('');}}
  return <section className="preferences-page">
-  <div className="preferences-heading"><div><span className="offline-eyebrow">WORKSPACE PREFERENCES</span><h1>Settings & data</h1><p>Manage storage, backups and your practice reminders.</p></div><span className="preferences-save-status" role="status">{saving?<><RefreshCw size={14} className="preferences-spin"/> Saving…</>:saved?<><CheckCircle2 size={15}/> Preferences saved</>:<><LockKeyhole size={14}/> Local only</>}</span></div>
+  <div className="preferences-heading"><div><span className="offline-eyebrow">WORKSPACE PREFERENCES</span><h1>Settings & data</h1><p>Manage storage, backups, device access and your practice reminders.</p></div><span className="preferences-save-status" role="status">{saving?<><RefreshCw size={14} className="preferences-spin"/> Saving…</>:saved?<><CheckCircle2 size={15}/> Preferences saved</>:<><LockKeyhole size={14}/> Local only</>}</span></div>
   <div className="preferences-stats" aria-label="Storage overview">
    <Stat icon={Database} label="Storage engine" value={native?'SQLite':'IndexedDB'} detail={info?info.entries+' saved entries':'Loading…'}/>
    <Stat icon={HardDrive} label="Local recordings" value={info?formatBytes(info.bytes):'—'} detail={info?info.recordings+' '+(info.recordings===1?'session':'sessions'):'Loading…'}/>
@@ -56,6 +57,7 @@ export default function Settings(){
     <div className="preferences-note"><Clock size={16}/><span>Daily practice reminders start on the selected date and run while the app is open. macOS manages notification permissions.</span></div>
     <div className="preferences-row"><div className="preferences-row-copy"><strong>Delayed self-review</strong><small>Remind me when a recording is 24 hours old.</small></div><span className="preferences-state">{prefs.reminders?'Enabled':'Off'}</span></div>
    </Section>
+   <Section icon={ShieldCheck} title="Camera & microphone" description="Manage local recording permissions."><MediaPermissions diagnostics/></Section>
   </div>
   <section className="preferences-privacy"><span className="preferences-icon"><ShieldCheck size={20} strokeWidth={1.8}/></span><div><h2>Private by design</h2><p>All practice data stays on this device. No accounts, AI or cloud uploads. Legacy data is retained after migration.</p><small>Keep an external copy of important backups to protect against drive failure.</small></div><span className="preferences-local"><LockKeyhole size={13}/> Offline</span></section>
  </section>;

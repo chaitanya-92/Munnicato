@@ -1,0 +1,14 @@
+import './media-permissions.css';
+import React,{useEffect,useState,useCallback} from 'react';
+import {Camera,Mic,ExternalLink,RefreshCw} from 'lucide-react';
+import {hasNativeMediaPermissions,mediaPermissionStatus,openMediaPrivacySettings,requestMedia,mediaPermissionMessage} from '../../../src/lib/mediaPermissions.js';
+const labels={'granted':'Allowed','denied':'Denied','restricted':'Restricted','not-determined':'Not requested','unknown':'Unknown','unsupported':'Browser-managed'};
+export default function MediaPermissions({kinds=['microphone','camera'],diagnostics=false}){
+ const [status,setStatus]=useState({}),[busy,setBusy]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ const native=hasNativeMediaPermissions(),key=kinds.join(',');
+ const refresh=useCallback(async()=>{if(!native)return;try{const pairs=await Promise.all(key.split(',').map(async kind=>[kind,await mediaPermissionStatus(kind)]));setStatus(Object.fromEntries(pairs));}catch(e){setError('Could not read macOS media permissions: '+String(e));}},[native,key]);
+ useEffect(()=>{void refresh();const onFocus=()=>void refresh();window.addEventListener('focus',onFocus);return()=>window.removeEventListener('focus',onFocus);},[refresh]);
+ async function open(kind){setError('');try{await openMediaPrivacySettings(kind);}catch(e){setError(String(e));}}
+ async function test(kind){if(busy)return;setBusy(kind);setError('');setNotice('');let stream;try{stream=await requestMedia({audio:kind==='microphone',video:kind==='camera'});setNotice((kind==='camera'?'Camera':'Microphone')+' opened successfully. No recording saved.');}catch(e){setError(mediaPermissionMessage(e,[kind]));}finally{stream?.getTracks().forEach(t=>t.stop());setBusy('');void refresh();}}
+ return <div className="media-permissions" aria-label="Camera and microphone permissions">{diagnostics&&<p>Check access or test each device separately. Tests briefly open the device and do not save any media.</p>}{kinds.map(kind=><div className="media-permission-row" key={kind}><span>{kind==='camera'?<Camera size={15}/>:<Mic size={15}/>} {kind==='camera'?'Camera':'Microphone'}{native&&<small> · {labels[status[kind]]||'Checking…'}</small>}</span><div>{diagnostics&&<button type="button" className="btn btn-outline btn-sm" disabled={!!busy} onClick={()=>test(kind)}>{busy===kind?'Testing…':'Test '+kind}</button>}{native&&<button type="button" className="btn btn-ghost btn-sm" disabled={!!busy} onClick={()=>open(kind)} aria-label={'Open '+kind+' privacy settings'}><ExternalLink size={14}/> Settings</button>}</div></div>)}{native&&diagnostics&&<button type="button" className="btn btn-ghost btn-sm" disabled={!!busy} onClick={refresh}><RefreshCw size={14}/> Refresh permission status</button>}{notice&&<p role="status">{notice}</p>}{error&&<p role="alert">{error}</p>}</div>;
+}

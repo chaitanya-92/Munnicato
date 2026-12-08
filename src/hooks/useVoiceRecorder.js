@@ -1,3 +1,4 @@
+import {requestMedia,mediaPermissionMessage} from '../lib/mediaPermissions.js';
 import { stopTracks, preferredRecorderMime } from '../lib/mediaTracks.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useBlobUrl from './useBlobUrl.js';
@@ -54,10 +55,10 @@ export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS}={
     }
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await requestMedia({
         audio: { echoCancellation: true, noiseSuppression: true },
         video: false,
-      });
+      },{isCurrent:()=>mountedRef.current&&request===requestRef.current});
       if (!mountedRef.current || request !== requestRef.current) {
         stream.getTracks().forEach((track) => track.stop());
         return;
@@ -113,7 +114,7 @@ export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS}={
       stopTracks(streamRef.current);
       streamRef.current = null;
       setStream(null);
-      setError(cause?.message || 'Could not open the microphone.');
+      setError(mediaPermissionMessage(cause,['microphone']));
       setPhase('idle');
     } finally {
       if (request === requestRef.current) startingRef.current = false;
