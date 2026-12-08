@@ -1,3 +1,5 @@
+import {intensiveDay,recordingPrompt} from './intensivePlan.js';
+import {ADVANCED_DRILLS} from './advancedDrills.js';
 // Shared editorial curriculum; no generated or AI-rated learning content.
 import {spokenLessonSet} from '../../../src/config/spokenEnglishCore.js';
 import {scenarioForDay,articulationForDay} from './deliberatePractice.js';
@@ -14,6 +16,7 @@ export function sessionKey(journey,date=localDay()){return journey?'training:cyc
 export function makeSession(journey,style,date=localDay(),dictionary=[]){
  const number=journey?.number||Math.max(1,Math.floor((Date.parse(date+'T00:00:00Z')-Date.UTC(2026,0,1))/86400000)+1);
  const level=journey?.profile?.level||'B1',minutes=journey?.profile?.minutes||60,band=Math.max(0,Math.floor(['A1','A2','B1','B2','C1','C2'].indexOf(level)/2));
+ const intensive=journey&&number<=90?intensiveDay(number):null;
  const chosen=journey?journey.style||null:styleAssignment(style,number,band);
  const assignments={...trainingAssignment(band,number),...telephoneAssignment(band,number)};
  const curriculum=publicTraining({assignments,number,style:chosen});
@@ -22,12 +25,12 @@ export function makeSession(journey,style,date=localDay(),dictionary=[]){
  curriculum.lessonSet={...curriculum.lessonSet,...spoken};
  if(spoken.words.length!==10||spoken.expressions.length!==10||curriculum.lessonSet.questionTypes.length!==10)throw Error('Incomplete spoken-English lesson set.');
  const pool=LISTENING_LESSONS.filter(x=>x.band===band),listening=pool[(number-1)%pool.length];
- const kind=focusKinds[Math.floor(((number-1)%84)/7)],drills=COMMUNICATION_DRILLS.filter(x=>x.band===band&&x.kind===(kind==='listening'?'conversation':kind));
+ const kind=intensive&&number>=61?'presentation':focusKinds[Math.floor(((number-1)%84)/7)],drills=[...COMMUNICATION_DRILLS,...ADVANCED_DRILLS].filter(x=>x.band===band&&x.kind===(kind==='listening'?'conversation':kind));
  const drill=drills[(number-1)%drills.length];
  const topicPool=SPEAKING_TOPICS.filter(x=>x.difficulty===['Easy','Medium','Hard'][band]);
  const topic=topicPool[(number-1)%topicPool.length]||SPEAKING_TOPICS[(number-1)%SPEAKING_TOPICS.length];
  const readingUnit=trainingUnit(assignments.unit),reading={...readingUnit,strategy:RC_LESSONS[(number-1)%RC_LESSONS.length]};
- return {version:2,spokenCoreVersion:1,number,date,level,minutes,band,scenario:scenarioForDay(number),articulation:articulationForDay(number),reading,allocation:trainingMinutes(minutes),style:chosen,curriculum,listening,drill,prompt:chosen?stylePrompt(chosen):topic.title+' Give a main point, reason, real example and conclusion. '+drill.action};
+ return {version:2,spokenCoreVersion:1,intensive,number,date,level,minutes,band,scenario:scenarioForDay(number),articulation:articulationForDay(number),reading,allocation:trainingMinutes(minutes),style:chosen,curriculum,listening,drill,prompt:intensive?recordingPrompt(intensive,chosen?chosen.cue:drill.action):chosen?stylePrompt(chosen):topic.title+' Give a main point, reason, real example and conclusion. '+drill.action};
 }
 const validText=x=>typeof x==='string'&&x.trim().split(/\s+/).length>=3;
 export function checkStep(session,step,evidence){

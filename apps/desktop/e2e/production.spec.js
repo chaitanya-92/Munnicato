@@ -4,7 +4,7 @@ test('compiled curriculum audit includes real dictionary and inspiration profile
  const report=await page.evaluate(async()=>{const {auditCurriculum}=await import('/src/curriculumAudit.js');return auditCurriculum();});
  await info.attach('curriculum-audit.json',{body:JSON.stringify(report,null,2),contentType:'application/json'});
  console.log(JSON.stringify(report));
- expect(report.checked).toBeGreaterThanOrEqual(252);
+ expect(report.checked).toBeGreaterThanOrEqual(270);
  expect(report.standalone.counts.telephone).toBeGreaterThanOrEqual(180);
  expect(report.standalone.counts['new worked examples']).toBe(18);
  expect(report.failures).toEqual([]);

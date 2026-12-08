@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {makeSession,checkStep,doneSteps,nextReviewDate} from '../apps/desktop/src/trainingModel.js';
 for(const level of ['A1','B1','C1']){
- test('all 84 training days have complete curated lessons: '+level,()=>{
-  for(let number=1;number<=84;number++){
+ test('all 90 training days have complete curated lessons: '+level,()=>{
+  for(let number=1;number<=90;number++){
    const session=makeSession({number,profile:{level,minutes:60}},null,'2026-12-05');
    const {words,expressions,questionTypes}=session.curriculum.lessonSet;
    for(const list of [words,expressions,questionTypes])assert.equal(list.length,10);

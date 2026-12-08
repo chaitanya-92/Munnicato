@@ -1,0 +1,1 @@
+.intensive-roadmap{display:grid;gap:8px}.intensive-roadmap details{border:1px solid var(--offline-border);border-radius:8px;padding:10px;background:#f5f8f5}.intensive-roadmap summary{cursor:pointer;font-weight:600;font-size:13px}.intensive-roadmap p{margin:8px 0}.intensive-roadmap ol{padding-left:22px;list-style:none;display:grid;gap:7px;font-size:12px;line-height:1.5}

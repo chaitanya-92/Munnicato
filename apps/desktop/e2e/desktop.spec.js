@@ -63,7 +63,7 @@ test('each core route renders content and leaves the navigation usable',async({p
 test('learning journey uses selectable level and time cards',async({page})=>{
  await page.goto('/');
  await page.getByRole('navigation',{name:'Offline modules'}).getByRole('button',{name:'Learning journey'}).click();
- await expect(page.getByRole('heading',{name:'12-week communication journey'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'90-day communication journey'})).toBeVisible();
  const level=page.getByRole('group',{name:'Learning level'}).getByRole('button',{name:'B2 Upper intermediate'});
  await level.click();await expect(level).toHaveAttribute('aria-pressed','true');
  await page.getByRole('group',{name:'Daily minutes'}).getByRole('button',{name:'45 min Compact'}).click();

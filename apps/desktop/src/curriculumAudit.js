@@ -22,12 +22,13 @@ export function auditCurriculum(){
  ['speaking prompt',valid(s.prompt)&&valid(s.drill?.action)],
  ['daily transfer scenario',valid(s.scenario?.situation)&&valid(s.scenario?.theme)],
  ['articulation contrasts',valid(s.articulation?.cue)&&s.articulation.pairs.length>=3&&valid(s.articulation.sentence)],
+ ['90-day progression',s.intensive?.day===s.number&&valid(s.intensive.action)&&valid(s.intensive.goal)],
  ['time allocation',Object.values(s.allocation).reduce((a,b)=>a+b,0)===s.minutes]
  ];for(const [label,pass] of checks)if(!pass)failures.push(tag+': '+label);
  }
  for(const level of ['A1','B1','C1']){
   const words=new Set(),phrases=new Set(),questions=new Set(),topics=new Set();
-  for(let number=1;number<=84;number++){
+  for(let number=1;number<=90;number++){
    try{const s=makeSession({number,profile:{level,minutes:[45,60,90][(number-1)%3]}},null,'2026-12-05',VOCABULARY_LIBRARY);
    check(s,level+' day '+number);s.curriculum.lessonSet.words.forEach(x=>words.add(x.word.toLowerCase()));s.curriculum.lessonSet.expressions.forEach(x=>phrases.add(x.text.toLowerCase()));s.curriculum.lessonSet.questionTypes.forEach(x=>questions.add(x.id));topics.add(s.prompt);}catch(e){failures.push(level+' day '+number+': '+String(e));}
   }
