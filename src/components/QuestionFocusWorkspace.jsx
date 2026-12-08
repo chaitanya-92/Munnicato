@@ -1,3 +1,4 @@
+import FavouriteButton from './ui/FavouriteButton.jsx';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
@@ -228,7 +229,7 @@ export default function QuestionFocusWorkspace({
           <div className="academy-focus-main">
             <div className="academy-focus-question">
               <span className="academy-kicker">YOUR QUESTION</span>
-              <h2>{question.text}</h2>
+              <div className="muni-favourite-heading"><h2>{question.text}</h2><FavouriteButton kind="question" item={question}/></div>
               <div className="academy-focus-meta">
                 <span>{question.type.replace('-', ' ')}</span>
                 <span>{question.source}</span>

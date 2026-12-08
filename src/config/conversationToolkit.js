@@ -1,10 +1,12 @@
-import {CONVERSATION_EXPRESSIONS} from '../data/conversationToolkit.js';
+import {CONVERSATION_EXPRESSIONS as BASE_EXPRESSIONS} from '../data/conversationToolkit.js';
+import {SPOKEN_EXPRESSIONS,spokenExpressionsForDate} from './spokenEnglishCore.js';
+const CONVERSATION_EXPRESSIONS=[...SPOKEN_EXPRESSIONS,...BASE_EXPRESSIONS];
 import {dailySelection} from './dailyPractice.js';
 export {CONVERSATION_EXPRESSIONS};
 export const TOOLKIT_SECTIONS=["Sentence starters","Natural expressions","Connecting phrases","Quick responses","Thinking time","Storytelling phrases","Professional phrases","Idioms","Phrasal verbs"];
 const ids=new Set(CONVERSATION_EXPRESSIONS.map(x=>x.id));
 export const validExpressionId=id=>ids.has(id);
-export function dailyExpressions(date,count=5){const old=date<'2026-11-29';return dailySelection(old?CONVERSATION_EXPRESSIONS.filter(x=>x.id.startsWith('p-')):CONVERSATION_EXPRESSIONS,date,count,old?5:20);}
+export function dailyExpressions(date,count=5,spoken=false){if(spoken)return spokenExpressionsForDate(date,count);const old=date<'2026-11-29';return dailySelection(old?BASE_EXPRESSIONS.filter(x=>x.id.startsWith('p-')):BASE_EXPRESSIONS,date,count,old?5:20);}
 export function filterExpressions({section='all',category='all',register='all',query=''}={}){const q=query.trim().toLowerCase();return CONVERSATION_EXPRESSIONS.filter(x=>(section==='all'||x.section===section)&&(category==='all'||x.category===category)&&(register==='all'||x.register===register)&&[x.text,x.meaning,x.example,x.context,x.category].some(s=>s.toLowerCase().includes(q)));}
 export function similarExpressions(item){return CONVERSATION_EXPRESSIONS.filter(x=>x.id!==item.id&&x.section===item.section&&x.category===item.category).slice(0,3);}
 export const PHRASE_ALTERNATIVES=[

@@ -1,3 +1,4 @@
+import {SPOKEN_WORDS,spokenLibraryItem,spokenWordsForDate} from './spokenEnglishCore.js';
 import headwords from '../data/ngsl-headwords.json';
 import compiled from '../data/vocabulary-enriched.json';
 import { WORDS } from './dailyLearning.js';
@@ -9,6 +10,7 @@ const eligible=[...new Set([...headwords,...curated.keys()])].filter(word=>isPra
  const local=compiled.entries[word],editorial=curated.get(word);
  return {id:word,text:word,category:'Practical vocabulary',...local,...editorial,editorial:Boolean(editorial),dictionary:local};
 });
-export const VOCABULARY_LIBRARY=prioritizePracticeWords(eligible.filter(hasCompleteLesson));
+const core=SPOKEN_WORDS.map(spokenLibraryItem),coreIds=new Set(core.map(x=>x.id));
+export const VOCABULARY_LIBRARY=[...core,...prioritizePracticeWords(eligible.filter(hasCompleteLesson)).filter(x=>!coreIds.has(x.id))];
 export const DAILY_VOCABULARY=VOCABULARY_LIBRARY;
-export const vocabularyForDay=(date,count)=>dailyCommunicationWords(DAILY_VOCABULARY,date,count);
+export const vocabularyForDay=(date,count,spoken=false)=>spoken?spokenWordsForDate(date,count).map(spokenLibraryItem):dailyCommunicationWords(DAILY_VOCABULARY,date,count);

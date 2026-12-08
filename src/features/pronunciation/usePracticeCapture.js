@@ -1,3 +1,4 @@
+import {requestMedia,mediaPermissionMessage} from '../../lib/mediaPermissions.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { stopTracks } from '../../lib/mediaTracks.js';
@@ -32,7 +33,7 @@ export default function usePracticeCapture() {
     try {
       if (!navigator.mediaDevices?.getUserMedia)
         throw new Error('Camera or microphone access requires HTTPS or localhost.');
-      const next = await navigator.mediaDevices.getUserMedia({
+      const next = await requestMedia({
         video:
           kind === 'camera'
             ? { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }
@@ -41,7 +42,7 @@ export default function usePracticeCapture() {
           kind === 'microphone'
             ? { autoGainControl: false, noiseSuppression: false, echoCancellation: false }
             : false,
-      });
+      },{isCurrent:()=>id===request.current});
       if (id !== request.current) {
         stopTracks(next);
         return;
@@ -51,9 +52,7 @@ export default function usePracticeCapture() {
     } catch (cause) {
       if (id === request.current)
         setError(
-          cause.name === 'NotAllowedError'
-            ? 'Permission denied. Enable access in your browser and try again.'
-            : cause.message || 'Unable to open the device.',
+          mediaPermissionMessage(cause,[kind]),
         );
     } finally {
       if (id === request.current) setPending(false);

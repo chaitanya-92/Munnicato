@@ -10,7 +10,7 @@ export function normalizeStyle(raw){
  const influences={};for(const t of traits){const id=raw.influences?.[t];if(id!==undefined&&id!==''&&!byId(id))return null;if(id&&id!==raw.primary)influences[t]=id;}
  return {version:1,primary:raw.primary,intensity:raw.intensity,accent:raw.accent,traits,influences};
 }
-export const defaultStyle=id=>normalizeStyle({primary:id,intensity:'balanced',accent:'natural',traits:defaults[byId(id)?.skill]||defaults.Conversation});
+export const defaultStyle=id=>normalizeStyle({primary:id,intensity:'balanced',accent:'natural',traits:id==='andrew-tate'?['confidence','rhythm','conversation','vocabulary']:defaults[byId(id)?.skill]||defaults.Conversation});
 const cues={
  vocabulary:['Use two precise expressions that fit the meaning, rather than forcing impressive words.','Which expressions felt natural, and which sounded forced?'],
  pronunciation:['Notice one sound or stressed syllable in the reference. Repeat slowly, then use it in your own sentence.','Which sound or word stress became clearer? Listen to your own audio.'],
