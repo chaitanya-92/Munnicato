@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>NSCameraUsageDescription</key><string>Record private video communication practice.</string>
-<key>NSMicrophoneUsageDescription</key><string>Record private voice communication practice.</string>
+<key>NSCameraUsageDescription</key><string>Munnicato uses your camera only when you enable video practice or the pronunciation mirror. Recordings stay on this Mac.</string>
+<key>NSMicrophoneUsageDescription</key><string>Munnicato uses your microphone only when you enable speaking practice, video recording or the voice monitor. Recordings stay on this Mac.</string>
 </dict></plist>

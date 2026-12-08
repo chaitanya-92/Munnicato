@@ -2,9 +2,9 @@ name: Offline desktop acceptance
 on:
   push:
     branches: [feat/offline-desktop]
-    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
+    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/hooks/**', 'src/lib/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
   pull_request:
-    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
+    paths: ['apps/desktop/**', 'src/config/**', 'src/data/**', 'src/views/**', 'src/features/**', 'src/components/**', 'src/hooks/**', 'src/lib/**', 'src/styles/**', 'tests/offline-*.test.js', '.github/workflows/offline-desktop.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run vocabulary:compile && pnpm run catalog:compile
       - run: pnpm exec tsc -p apps/desktop/tsconfig.json
-      - run: node --test tests/offline-progress.test.js tests/offline-curriculum.test.js tests/offline-revision.test.js tests/offline-session-writes.test.js tests/offline-favourites.test.js
+      - run: node --test tests/offline-*.test.js
       - run: pnpm exec vite build --config apps/desktop/vite.config.mjs
       - run: pnpm exec playwright install --with-deps webkit
       - run: pnpm exec playwright test --config apps/desktop/playwright.config.mjs --reporter=list,html

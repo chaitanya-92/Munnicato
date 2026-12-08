@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "pnpm --dir ../.. exec vite --config apps/desktop/vite.config.mjs",
     "devUrl": "http://127.0.0.1:1420",
-    "beforeBuildCommand": "pnpm --dir ../.. run vocabulary:compile && pnpm --dir ../.. run catalog:compile && pnpm --dir ../.. exec vite build --config apps/desktop/vite.config.mjs",
+    "beforeBuildCommand": "pnpm dlx @tauri-apps/cli@2 icon app-icon.svg --output src-tauri/icons && pnpm --dir ../.. run vocabulary:compile && pnpm --dir ../.. run catalog:compile && pnpm --dir ../.. exec vite build --config apps/desktop/vite.config.mjs",
     "frontendDist": "../dist"
   },
   "app": {
@@ -35,6 +35,9 @@
     "icon": [
       "icons/icon.png",
       "icons/icon.icns"
-    ]
+    ],
+    "macOS": {
+      "entitlements": "Entitlements.plist"
+    }
   }
 }

@@ -29,6 +29,17 @@ if [[ "$mode" != "--package-only" ]]; then
 fi
 if [[ ! -d "$app" ]]; then echo "No built application at $app. Run without --package-only first." >&2; exit 1; fi
 codesign --verify --deep --strict "$app"
+# Refuse to distribute a bundle that cannot request capture permissions.
+plist="$app/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c 'Print :NSCameraUsageDescription' "$plist"
+/usr/libexec/PlistBuddy -c 'Print :NSMicrophoneUsageDescription' "$plist"
+entitlements="$(mktemp)"
+trap 'rm -f -- "$entitlements"' EXIT
+codesign -d --entitlements :- "$app" > "$entitlements"
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.camera' "$entitlements")" == true ]]
+[[ "$(/usr/libexec/PlistBuddy -c 'Print :com.apple.security.device.audio-input' "$entitlements")" == true ]]
+rm -f -- "$entitlements"
+trap - EXIT
 version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Contents/Info.plist")"
 [[ "$version" =~ ^[0-9A-Za-z][0-9A-Za-z.+_-]*$ ]] || { echo "Invalid bundle version" >&2; exit 1; }
 mkdir -p "$bundle/dmg"
