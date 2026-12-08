@@ -41,6 +41,7 @@ jobs:
             apps/desktop/playwright-report/
           if-no-files-found: ignore
   native-macos:
+    needs: curriculum-and-webkit
     runs-on: macos-14
     timeout-minutes: 40
     steps:
@@ -58,6 +59,35 @@ jobs:
       - run: bash apps/desktop/build-mac.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: offline-macos-development-dmg
-          path: apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+          name: munnicato-macos-arm64-0.2.0
+          path: |
+            apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.dmg
+            apps/desktop/src-tauri/target/aarch64-apple-darwin/release/bundle/dmg/*.sha256
+          if-no-files-found: error
+
+  native-windows:
+    needs: curriculum-and-webkit
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run vocabulary:compile
+      - run: pnpm run catalog:compile
+      - run: pnpm dlx @tauri-apps/cli@2 icon app-icon.svg --output src-tauri/icons
+        working-directory: apps/desktop
+      - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
+      - run: ./apps/desktop/build-windows.ps1 -SkipChecks
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: munnicato-windows-x64-0.2.0
+          path: |
+            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe
+            apps/desktop/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*.sha256
           if-no-files-found: error

@@ -35,7 +35,13 @@ pub fn open_media_privacy_settings(kind: String) -> Result<(),String> {
         let status=std::process::Command::new("/usr/bin/open").arg(url).status().map_err(|e|e.to_string())?;
         if !status.success(){return Err("Could not open macOS Privacy & Security settings".into());} Ok(())
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(target_os = "windows")]
+    {
+        let url=if kind=="camera" {"ms-settings:privacy-webcam"} else {"ms-settings:privacy-microphone"};
+        let status=std::process::Command::new("explorer.exe").arg(url).status().map_err(|e|e.to_string())?;
+        let _=status; Ok(())
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     { Err("Open your operating system privacy settings manually.".into()) }
 }
 #[cfg(test)]

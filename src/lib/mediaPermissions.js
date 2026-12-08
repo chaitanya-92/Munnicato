@@ -5,8 +5,9 @@ export async function mediaPermissionStatus(kind){const invoke=native();return i
 export async function openMediaPrivacySettings(kind){const invoke=native();if(!invoke)throw Error('Open your browser or operating system privacy settings.');await invoke('open_media_privacy_settings',{kind});}
 export function requiredMediaKinds(constraints){return ['microphone','camera'].filter(kind=>Boolean(kind==='camera'?constraints.video:constraints.audio));}
 export function mediaPermissionMessage(cause,kinds=['microphone'],desktop=hasNativeMediaPermissions()){
+ const windows=/Windows/i.test(globalThis.navigator?.userAgent||'');
  const device=cause?.device||kinds.join(' and '),name=cause?.name;
- if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError')return desktop?'Access to '+device+' was denied. Open System Settings → Privacy & Security, allow Munnicato Offline under Camera or Microphone as appropriate, then quit and reopen the app.':'Permission denied for '+device+'. Allow access in your browser and try again.';
+ if(name==='NotAllowedError'||name==='PermissionDeniedError'||name==='SecurityError')return desktop&&windows?'Access to '+device+' was denied. In Windows Settings → Privacy & security → Camera or Microphone, enable device access and allow desktop apps to access it. Then reopen Munnicato.':desktop?'Access to '+device+' was denied. Open System Settings → Privacy & Security, allow Munnicato Offline under Camera or Microphone as appropriate, then quit and reopen the app.':'Permission denied for '+device+'. Allow access in your browser and try again.';
  if(name==='NotFoundError'||name==='DevicesNotFoundError')return 'No requested '+device+' device was found. Connect a device or choose System default.';
  if(name==='NotReadableError'||name==='TrackStartError'||name==='AbortError')return 'Could not open '+device+'. Close other apps using the device, reconnect it if necessary, then retry.';
  if(name==='OverconstrainedError')return 'The selected device or capture settings are unavailable. Choose System default and try again.';
