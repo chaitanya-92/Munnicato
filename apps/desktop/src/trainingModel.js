@@ -25,7 +25,7 @@ export function makeSession(journey,style,date=localDay(),dictionary=[]){
  curriculum.lessonSet={...curriculum.lessonSet,...spoken};
  if(spoken.words.length!==10||spoken.expressions.length!==10||curriculum.lessonSet.questionTypes.length!==10)throw Error('Incomplete spoken-English lesson set.');
  const pool=LISTENING_LESSONS.filter(x=>x.band===band),listening=pool[(number-1)%pool.length];
- const kind=intensive&&number>=61?'presentation':focusKinds[Math.floor(((number-1)%84)/7)],drills=[...COMMUNICATION_DRILLS,...ADVANCED_DRILLS].filter(x=>x.band===band&&x.kind===(kind==='listening'?'conversation':kind));
+ const kind=intensive?(number<=15?['delivery','conversation','body'][(number-1)%3]:number<=30?'conversation':number<=45?['delivery','conversation'][(number-1)%2]:number<=60?['conversation','presentation'][(number-1)%2]:number<=75?['presentation','delivery','body'][(number-1)%3]:['presentation','conversation','delivery','body'][(number-1)%4]):focusKinds[Math.floor(((number-1)%84)/7)],drills=[...COMMUNICATION_DRILLS,...ADVANCED_DRILLS].filter(x=>x.band===band&&x.kind===(kind==='listening'?'conversation':kind));
  const drill=drills[(number-1)%drills.length];
  const topicPool=SPEAKING_TOPICS.filter(x=>x.difficulty===['Easy','Medium','Hard'][band]);
  const topic=topicPool[(number-1)%topicPool.length]||SPEAKING_TOPICS[(number-1)%SPEAKING_TOPICS.length];

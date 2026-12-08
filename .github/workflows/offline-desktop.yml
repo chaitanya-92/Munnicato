@@ -10,7 +10,7 @@ permissions:
   contents: read
 concurrency:
   group: offline-desktop-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   curriculum-and-webkit:
     runs-on: ubuntu-24.04
@@ -42,7 +42,7 @@ jobs:
           if-no-files-found: ignore
   native-macos:
     needs: curriculum-and-webkit
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -55,6 +55,8 @@ jobs:
       - run: rustup target add aarch64-apple-darwin
       - run: pnpm run vocabulary:compile && pnpm run catalog:compile
       - run: pnpm exec vite build --config apps/desktop/vite.config.mjs
+      - run: pnpm dlx @tauri-apps/cli@2 icon app-icon.svg --output src-tauri/icons
+        working-directory: apps/desktop
       - run: cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
       - run: bash apps/desktop/build-mac.sh
       - uses: actions/upload-artifact@v4
