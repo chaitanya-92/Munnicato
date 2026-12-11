@@ -1,14 +1,14 @@
 {
   "sourceRepository": "chaitanya-92/PrepAtlas",
   "sourceCommit": "1fe7bbd21ea49cec6dd724926f4026fd13283c9c",
-  "total": 342,
+  "total": 683,
   "counts": {
     "grammar": 67,
-    "sentence-correction": 48,
-    "vocabulary": 158,
-    "para-jumbles": 40,
-    "fill-in-the-blanks": 29
+    "sentence-correction": 96,
+    "vocabulary": 333,
+    "para-jumbles": 80,
+    "fill-in-the-blanks": 107
   },
-  "selection": "Author-reviewed original non-mock questions. Medium/hard only; grammar hard only. Excludes reading comprehension, passage-based critical reasoning and cloze. Difficulty not independently calibrated.",
+  "selection": "Author-reviewed original non-mock questions. Medium/hard only; grammar hard only. Excludes reading comprehension and cloze. Difficulty not independently calibrated.",
   "verifiedPYQ": 0
 }
