@@ -1,0 +1,70 @@
+{
+  "sourceRepository": "chaitanya-92/PrepAtlas",
+  "sourceCommit": "1fe7bbd21ea49cec6dd724926f4026fd13283c9c",
+  "selection": "Original author-reviewed non-mock practice; Medium/Hard only; grammar Hard only. Difficulty not independently calibrated.",
+  "total": 386,
+  "counts": {
+    "grammar": 28,
+    "sentence-correction": 48,
+    "vocabulary": 50,
+    "para-jumbles": 40,
+    "para-completion": 39,
+    "para-summary": 42,
+    "odd-sentence-out": 40,
+    "fill-in-the-blanks": 35,
+    "critical-reading": 45,
+    "reading": 19
+  },
+  "audit": [
+    {
+      "file": "src/content/varc/grammar-air1-batch4.json",
+      "selected": 28,
+      "total": 56
+    },
+    {
+      "file": "src/content/varc/sentence-correction-air1-batch3.json",
+      "selected": 48,
+      "total": 48
+    },
+    {
+      "file": "src/content/varc/vocabulary-air1-batch7.json",
+      "selected": 50,
+      "total": 50
+    },
+    {
+      "file": "src/content/varc/para-jumbles-air1-batch3.json",
+      "selected": 40,
+      "total": 40
+    },
+    {
+      "file": "src/content/varc/para-completion-air1-batch2.json",
+      "selected": 39,
+      "total": 39
+    },
+    {
+      "file": "src/content/varc/para-summary-air1-batch2.json",
+      "selected": 42,
+      "total": 42
+    },
+    {
+      "file": "src/content/varc/odd-sentence-out-air1-batch2.json",
+      "selected": 40,
+      "total": 40
+    },
+    {
+      "file": "src/content/varc/fill-in-the-blanks-air1-batch4.json",
+      "selected": 35,
+      "total": 35
+    },
+    {
+      "file": "src/content/varc/critical-reading-air1-batch2.json",
+      "selected": 45,
+      "total": 45
+    },
+    {
+      "file": "src/content/varc/reading-air1-batch7.json",
+      "selected": 19,
+      "total": 25
+    }
+  ]
+}
