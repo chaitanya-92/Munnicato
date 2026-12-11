@@ -1,3 +1,4 @@
+import {closeTrainingDay} from '../src/config/journeyFlow.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {rateDailyItem,privatePractice,validDailyMedia} from '../src/config/flexiblePractice.js';
@@ -28,3 +29,5 @@ test('fresh audio and video require real transcript and duration',()=>{
  assert.equal(validDailyMedia({...r,transcript:''},day,295),false);
  assert.equal(validDailyMedia({...r,createdAt:'2026-12-10T10:00:00Z'},day,295),false);
 });
+
+test('days with only partial item practice are not reported as missed',()=>{const day={progress:{vocabulary:{done:false,reviewedCount:2}}};assert.equal(closeTrainingDay(day,['vocabulary','record'],now).dayOutcome,'partial');});

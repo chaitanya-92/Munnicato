@@ -10,7 +10,7 @@ export function rateDailyItem(items,kind,old,input,now){
  const reviewed=keys.filter(k=>['again','good','easy'].includes(ratings[k])).length;
  const done=reviewed===keys.length&&keys.length>0;
  // Preserve an independently submitted written exercise.
- const previouslySubmitted=old?.done&&!old?.itemRatings||old?.writtenSubmission===true;
+ const previouslySubmitted=old?.done&&(!old?.itemRatings||Boolean(old.practiceMode))||old?.writtenSubmission===true;
  const entry={...old,itemRatings:ratings,reviewedCount:reviewed,assignedCount:keys.length,done:done||Boolean(previouslySubmitted),evidence:previouslySubmitted?old.evidence:'individual learner recall ratings',writtenSubmission:Boolean(previouslySubmitted)};
  if(entry.done)entry.completedAt=old?.completedAt||now;else delete entry.completedAt;
  return entry;

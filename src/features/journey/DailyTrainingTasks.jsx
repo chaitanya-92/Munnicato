@@ -31,7 +31,7 @@ function WordPractice({day,kind,save,saving,navigate}){
  const list=isWord?day.training.lessonSet?.words:day.training.lessonSet?.expressions;
  const fallback=(isWord?unit.words:unit.expressions).map(([text,meaning])=>isWord?{word:text,meaning}:{text,meaning});
  const revision=day.lessons?.revisionWords||[];
- return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>Learn ten items from real-life situations. Listen to the word or phrase, read how it is used, then say a sentence about your own life.</p>
+ return <><h3>{isWord?'Read, pronounce and recall today’s words':'Read and speak natural expressions'}</h3><p>Review each item with Again, Got it or Easy. Your choices save immediately. Skip any item or expand its examples; written practice is optional.</p>
  <button className="btn btn-outline btn-sm" onClick={()=>setHidden(v=>!v)}>{hidden?'Reveal meanings':'Hide meanings for recall'}</button>
  <DailyLessonCards items={list||fallback} kind={kind} hidden={hidden} voiceUri={styleVoice(day.style?.accent)} ratings={entry?.itemRatings} onRate={(itemKey,rating)=>save({itemKey,rating})} saving={saving}/>
  {isWord&&revision.length>0&&<><h3>Spaced review</h3>{revision.map(w=><div className="journey-example" key={w.id}><strong>{w.word}</strong><details><summary>Recall and check meaning</summary><p>{w.meaning}</p></details></div>)}</>}
