@@ -1,3 +1,4 @@
+import {spokenLessonSet,SPOKEN_WORDS,SPOKEN_EXPRESSIONS} from './spokenEnglishCore.js';
 import {styleLessonSet} from './speakingStyle.js';
 import {JOURNEY_WORDS} from '../data/communicationCurriculum.js';
 import {LIFE_EXPRESSIONS,LIFE_QUESTIONS,WORD_USAGE} from './realLifeLessons.js';
@@ -100,7 +101,14 @@ const wordBank=dedupe([...extra,...JOURNEY_WORDS.map(w=>({...w,ipa:ipa[w.word]})
 const lookupBank=new Map(wordBank.filter(w=>w.meaning&&w.ipa).map(w=>[w.word.toLowerCase(),w]));
 export function dailyWordLookup(word){return lookupBank.get(word)||null;}
 export function curatedDictionaryWords(){return [...lookupBank.values()];}
-export function dailyLessonSet(band,day,dictionaryWords=[],style=null){
+export function dailyLessonSet(band,day,dictionaryWords=[],style=null,spokenCoreVersion=0){
+ if(spokenCoreVersion===1){
+  const base={...spokenLessonSet(day,band),questionTypes:rotate(LIFE_QUESTIONS,day)};
+  const challenge=base.words[0]?.challenge;
+  // Keep speaker-inspired selection inside the fully curated five-example bank.
+  const themed=items=>items.map(item=>({...item,band,challenge}));
+  return styleLessonSet(base,style,themed(SPOKEN_WORDS),themed(SPOKEN_EXPRESSIONS),band);
+ }
  // The editorial bank comes first; use complete dictionary lessons afterwards.
  // Keep curated examples when a dictionary headword overlaps.
  const seen=new Set(wordBank.map(w=>normalize(w.word)));
