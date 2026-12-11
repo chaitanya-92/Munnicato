@@ -177,6 +177,7 @@ export default function App() {
     setCameraId,
     micId,
     setMicId,
+    audioProfile,setAudioProfile,
     cameraBusy,
     player,
     videoUrl,
@@ -535,7 +536,7 @@ export default function App() {
                 cameras,
                 micId,
                 setMicId,
-                mics,
+                mics,audioProfile,setAudioProfile,audioBlob,setDuration,
               }}
               preferences={{
                 learningDraft,

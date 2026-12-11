@@ -1,3 +1,4 @@
+import {audioConstraints,captureOptions,normalizeAudioProfile} from '../lib/vocalCapture.js';
 import { preferredRecorderMime } from '../lib/mediaTracks.js';
 import { useEffect, useRef, useState } from 'react';
 import { PRACTICE_MODES } from '../config/practice.js';
@@ -24,6 +25,7 @@ export default function useVideoStudio({
   onSaved,
   onNavigate,
 }) {
+  const [audioProfile,setAudioProfileState]=useState('speech');
   const [aiConsent, setAiConsent] = useState(false);
   const [uploadStatus,setUploadStatus] = useState(null);
   const [mode, setMode] = useState('free'),
@@ -83,6 +85,7 @@ export default function useVideoStudio({
     setCameraBusy(false);
     setPhase('idle');
   };
+  const setAudioProfile=id=>{if(recordingActive.current||cameraBusy||saving||['review','processing'].includes(phase))return;release();setAudioProfileState(normalizeAudioProfile(id));};
   const openCamera = async () => {
     if (cameraBusy || recordingActive.current || saving || ['review', 'processing'].includes(phase))
       return;
@@ -99,9 +102,7 @@ export default function useVideoStudio({
         video: cameraId
           ? { deviceId: { ideal: cameraId } }
           : { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
-        audio: micId
-          ? { deviceId: { ideal: micId } }
-          : { echoCancellation: true, noiseSuppression: true },
+        audio: audioConstraints(audioProfile,micId),
       });
       if (generation !== cameraGeneration.current) {
         nextStream.getTracks().forEach((track) => track.stop());
@@ -171,11 +172,11 @@ export default function useVideoStudio({
       mirroredCapture.current = createMirroredCapture(player.current, media.current);
       const vr = new MediaRecorder(
         mirroredCapture.current.stream,
-        vm ? { mimeType: vm, videoBitsPerSecond: VIDEO_BITS_PER_SECOND } : {},
+        captureOptions(audioProfile,vm,VIDEO_BITS_PER_SECOND),
       );
       const ar = new MediaRecorder(
         new MediaStream(media.current.getAudioTracks()),
-        { ...(am ? { mimeType: am } : {}), audioBitsPerSecond: 48000 },
+        captureOptions(audioProfile,am),
       );
       let completed = 0;
       let videoResult = null;
@@ -262,7 +263,7 @@ export default function useVideoStudio({
     setPhase('idle');
   };
   const save = async () => {
-    if (saveLock.current) return;
+    if (saveLock.current||audioProfile!=='speech') return;
     if (!status?.connected) return setError('Connect your Google account first');
     if(status.aiConfigured===false)return setError('Transcription service is unavailable. Download your local recording or retry when available.');
     if(!aiConsent)return setError('Confirm required transcription before saving.');
@@ -364,6 +365,7 @@ export default function useVideoStudio({
   };
 
   return {
+    audioProfile,setAudioProfile,
     aiConsent,
     setAiConsent,
     mode,

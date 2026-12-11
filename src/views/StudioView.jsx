@@ -1,3 +1,4 @@
+import {VocalProfile,VocalPeakMeter,VocalExport} from '../components/ui/VocalCaptureControls.jsx';
 import {StudioHeader,StudioColumn,StudioPreviewCard,StudioPreviewHeader,StudioProgress,studioPreviewMotion} from '../components/ui/RecordingStudioLayout.jsx';
 import {StudioTopicPrompt,StudioRecordControls} from '../components/ui/StudioPracticeControls.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
@@ -58,7 +59,7 @@ export default function StudioView({
   cameras,
   micId,
   setMicId,
-  mics,
+  mics,audioProfile='speech',setAudioProfile,audioBlob,setDuration,
 }) {
   const reduced = useReducedMotion();
   const previewRef = useRef(null);
@@ -89,7 +90,7 @@ export default function StudioView({
   }, [cameraError, cameraBusy, hasCamera]);
   const showDevices = ['idle', 'ready'].includes(phase);
   const showCameraAction = phase==='ready';
-  const saveDisabled = (!videoBlob && !audioUrl) || !status?.connected || status?.aiConfigured===false || !aiConsent || saving;
+  const saveDisabled = audioProfile!=='speech'||(!videoBlob && !audioUrl) || !status?.connected || status?.aiConfigured===false || !aiConsent || saving;
 
   useEffect(() => {
     setFullscreenSupported(
@@ -141,6 +142,7 @@ export default function StudioView({
       <StudioColumn className="studio-workspace-grid is-guide-closed" data-guide-open={false}>
         <div className="studio-capture-column">
           <StudioTopicPrompt topic={speakingTopic} assignedPrompt={topic} onTopicChange={onTopicChange} locked={busy||isLive||inReview}/>
+          <VocalProfile value={audioProfile} onChange={setAudioProfile} disabled={busy||isLive||inReview} stream={stream} duration={duration} onDurationChange={setDuration}/>
           <StudioPreviewCard className="studio-preview-shell">
             <StudioPreviewHeader icon={Video} label={inReview?'Recorded video':isLive?'Live recording':'Camera preview'} live={isLive} status={inReview?'Local recording · not yet saved':phase==='ready'?'Camera connected':isLive?'Recording in progress':phase==='processing'?'Finalizing session':'Private preview'}/>
             {!inReview&&<StudioRecordControls kind="video" phase={phase} canStart={phase==='ready'&&previewReady&&hasMic&&!busy} onStart={start} onStop={finish} hint={phase==='idle'?'Enable camera first':phase==='ready'&&!previewReady?'Preparing camera…':phase==='ready'&&!hasMic?'Connect a microphone':phase==='recording'?'Recording live':phase==='processing'?'Finalizing…':'Ready to record'}/> }
@@ -258,10 +260,11 @@ export default function StudioView({
               )}
             </div>
 
-            <StudioProgress value={seconds} max={duration}/>
+            <StudioProgress value={seconds} max={duration}/><VocalPeakMeter stream={stream} active={hasCamera&&audioProfile!=='speech'&&!inReview}/>
           </StudioPreviewCard>
 
-          {inReview && status?.connected && (
+          {inReview&&audioProfile!=='speech'&&!saving&&<VocalExport blob={audioBlob}/>}
+          {inReview && audioProfile==='speech' && status?.connected && (
             <div className="studio-transcript-option">
               <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="I agree to required transcription" description={status.aiConfigured === false ? 'Transcription is unavailable. You can download your local recording, but saving to the library requires transcription.' : 'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in your Google Drive.'} />
             </div>

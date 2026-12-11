@@ -1,3 +1,4 @@
+import {VocalProfile,VocalPeakMeter,VocalExport} from '../components/ui/VocalCaptureControls.jsx';
 import {StudioTopicPrompt,StudioRecordControls} from '../components/ui/StudioPracticeControls.jsx';
 import ConsentField from '../components/ui/ConsentField.jsx';
 import AsyncButton from '../components/ui/AsyncButton.jsx';
@@ -32,8 +33,10 @@ import {
 } from '../components/voice/VoiceCapsuleVisual.jsx';
 
 export default function VoiceRecorderView({ connected, aiConfigured, onSaved, onPendingChange, practice, onTopicChange }) {
+  const [audioProfile,setAudioProfile]=useState('speech'),[micId,setMicId]=useState(''),[devices,setDevices]=useState([]),[limit,setLimit]=useState(300);
   const { phase, elapsed, audioBlob, previewUrl, error, start, stop, reset, stream, maxSeconds } =
-    useVoiceRecorder();
+    useVoiceRecorder({audioProfile,micId,maxSeconds:limit});
+  useEffect(()=>{let live=true;const load=()=>navigator.mediaDevices?.enumerateDevices?.().then(xs=>{if(live)setDevices(xs.filter(x=>x.kind==='audioinput'));}).catch(()=>{});void load();navigator.mediaDevices?.addEventListener?.('devicechange',load);return()=>{live=false;navigator.mediaDevices?.removeEventListener?.('devicechange',load);};},[stream]);
   const reduced = useReducedMotion();
   const audioRef = useRef(null);
   const mounted = useRef(false);
@@ -139,7 +142,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
   };
 
   const save = async () => {
-    if (!audioBlob || saving || saveLock.current) return;
+    if (!audioBlob || saving || saveLock.current || audioProfile!=='speech') return;
     if (!connected) {
       setUploadIssue({
         message: 'Sign in with an approved Google account to save voice recordings.',
@@ -205,9 +208,10 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
 
   return (
     <section className="voice-capsule-page muni-recording-studio w-full" aria-labelledby="voice-studio-title">
-      <StudioHeader id="voice-studio-title" title="Voice Recorder" duration={maxSeconds} description={review?'Review your recording before saving.':recording?'Speak naturally. You can stop whenever you are ready.':busy?'Preparing your recording.':'A private five-minute speaking session.'}/>
+      <StudioHeader id="voice-studio-title" title="Voice Recorder" duration={maxSeconds} description={review?'Review your recording before saving.':recording?'Speak naturally. You can stop whenever you are ready.':busy?'Preparing your recording.':audioProfile==='speech'?'A private speaking session.':'Record singing vocals locally, then listen and download.'}/>
       <StudioColumn>
       <StudioTopicPrompt topic={practice?.speakingTopic} assignedPrompt={practice?.prompt||''} onTopicChange={onTopicChange} locked={phase!=='idle'||saving}/>
+      <VocalProfile value={audioProfile} onChange={setAudioProfile} disabled={phase!=='idle'||saving} stream={stream} deviceId={micId} devices={devices} onDeviceChange={setMicId} duration={limit} onDurationChange={setLimit}/>
       <StudioPreviewCard className="voice-capsule-shell">
         <StudioPreviewHeader icon={Mic2} label={review?'Recorded audio':recording?'Live recording':'Microphone preview'} live={recording} status={busy||uploadIssue||uploadSucceeded?<StatusMark status={workflowStatus} label={statusText}/>:statusText}/>
         {!review&&<StudioRecordControls kind="audio" phase={phase} canStart={phase==='idle'&&!busy} onStart={start} onStop={stop} hint={starting?'Waiting for microphone permission':processing?'Finalizing…':recording?'Recording live':'Ready to record'}/>}
@@ -355,7 +359,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                 <div className="voice-capsule-local-caption">
                   <ShieldCheck size={15} aria-hidden="true" /> {saving?'Saving your recording privately.':'Stored locally until you choose to upload.'}
                 </div>
-                <ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="I agree to required transcription" description={aiConfigured===false?'Transcription is unavailable. Download your local recording instead.':'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in Google Drive.'}/>
+                {audioProfile==='speech'&&<ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="I agree to required transcription" description={aiConfigured===false?'Transcription is unavailable. Download your local recording instead.':'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in Google Drive.'}/>}
                 {!saving && previewUrl && <a className="btn btn-ghost btn-sm" href={previewUrl} download={'munnicato-voice-recording.'+(audioBlob?.type.includes('mp4')?'m4a':audioBlob?.type.includes('ogg')?'ogg':'webm')}>Download local backup</a>}
                 {saving && <UploadProgress state={uploadStatus}/>}
                 <div className="voice-capsule-review-actions">
@@ -367,14 +371,14 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                   >
                     <RotateCcw size={16} aria-hidden="true" /> Retake
                   </button>
-                  <AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob||!aiConsent||aiConfigured===false} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>
+                  {audioProfile==='speech'&&<AsyncButton className="btn btn-primary voice-capsule-save" disabled={uploadSucceeded||!connected||!audioBlob||!aiConsent||aiConfigured===false} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={uploadSucceeded?CheckCircle2:CloudUpload} iconSize={17} onClick={save}>{uploadSucceeded?'Saved to Google Drive':'Save to Google Drive'}</AsyncButton>}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        <StudioProgress value={elapsed} max={maxSeconds}/>
+        <StudioProgress value={elapsed} max={maxSeconds}/><VocalPeakMeter stream={stream} active={recording&&audioProfile!=='speech'}/>{review&&audioProfile!=='speech'&&!saving&&<VocalExport blob={audioBlob}/>}
 
         {error && (
           <div role="alert" className="alert alert-error voice-capsule-alert">

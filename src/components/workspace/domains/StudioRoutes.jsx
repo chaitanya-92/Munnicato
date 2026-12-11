@@ -12,7 +12,7 @@ export default function StudioRoutes({navigation,session,studio,preferences,libr
   const {view:route,navigate}=navigation;
   const view=parentView(route),selection=selectionFor(route);
   const {status, voicePractice, setVoiceBusy, setSpeakingTopic, setStudioTopic, setVoicePractice, setPracticeChoice, launchPracticeMedia} = session;
-  const {cameraBusy, error, chosen, topic, speakingTopic, phase, videoBlob, videoUrl, audioUrl, exportKind, stream, player, seconds, timer, duration, openCamera, start, release, finish, retake, saving, uploadStatus, save, uploadFailure, setEditing, aiConsent, setAiConsent, cameraId, setCameraId, cameras, micId, setMicId, mics} = studio;
+  const {cameraBusy, error, chosen, topic, speakingTopic, phase, videoBlob, videoUrl, audioUrl, exportKind, stream, player, seconds, timer, duration, openCamera, start, release, finish, retake, saving, uploadStatus, save, uploadFailure, setEditing, aiConsent, setAiConsent, cameraId, setCameraId, cameras, micId, setMicId, mics,audioProfile,setAudioProfile,audioBlob,setDuration} = studio;
 
   const {records, setRecords, setMessage, setSelected, selected, pageRecords, filteredRecords, search, setSearch, visibleCount, setVisibleCount, refreshRecords, loadingRecords, editSavedRecording, confirmDelete} = library;
   return <>
@@ -59,7 +59,7 @@ export default function StudioRoutes({navigation,session,studio,preferences,libr
           cameras={cameras}
           micId={micId}
           setMicId={setMicId}
-          mics={mics}
+          mics={mics} audioProfile={audioProfile} setAudioProfile={setAudioProfile} audioBlob={audioBlob} setDuration={setDuration}
         />
       )}
       {view === 'voice' && (

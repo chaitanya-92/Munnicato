@@ -1,10 +1,11 @@
+import {audioConstraints,captureOptions} from '../lib/vocalCapture.js';
 import { stopTracks, preferredRecorderMime } from '../lib/mediaTracks.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useBlobUrl from './useBlobUrl.js';
 
 import { DEFAULT_PRACTICE_SECONDS, VOICE_CAPTURE_MIMES as AUDIO_TYPES } from '../config/mediaCapture.js';
 
-export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS}={}) {
+export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS,audioProfile='speech',micId=''}={}) {
   const MAX_SECONDS=Math.max(30,Math.min(900,Number(maxSeconds)||DEFAULT_PRACTICE_SECONDS));
   const [phase, setPhase] = useState('idle');
   const [elapsed, setElapsed] = useState(0);
@@ -55,7 +56,7 @@ export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS}={
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true },
+        audio: audioConstraints(audioProfile,micId),
         video: false,
       });
       if (!mountedRef.current || request !== requestRef.current) {
@@ -66,7 +67,7 @@ export default function useVoiceRecorder({maxSeconds=DEFAULT_PRACTICE_SECONDS}={
       setStream(stream);
 
       const mimeType = preferredRecorderMime(AUDIO_TYPES);
-      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+      const recorder = new MediaRecorder(stream,captureOptions(audioProfile,mimeType));
       chunksRef.current = [];
       recorderRef.current = recorder;
 
