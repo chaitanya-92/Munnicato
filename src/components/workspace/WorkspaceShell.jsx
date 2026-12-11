@@ -1,4 +1,5 @@
 import React from 'react';
+import '../../styles/workspace-scrolling.css';
 import Header from '../Header.jsx';
 import Sidebar from '../Sidebar.jsx';
 import {StudioMotionProvider} from '../motion/StudioMotionPolicy.jsx';
@@ -51,7 +52,7 @@ export default function WorkspaceShell({theme,motionIntensity,navigationMode,sid
           />
         </React.Suspense>
       )}
-      <main id="home" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
+      <main id="home" tabIndex={0} aria-label="Workspace content" className="min-w-0 flex-1 px-4 pb-6 sm:px-5 lg:px-6 xl:px-8">
         {children}
       </main>
       {overlays}

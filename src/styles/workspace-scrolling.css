@@ -1,0 +1,51 @@
+/* Shared authenticated scrolling contract.
+   The document remains fixed; #home is the outer vertical scroll owner.
+   Do not force content-height pages into a 100% height / clipped viewport.
+   Split-pane features may keep their own native scrolling where intentional. */
+.workspace-shell[data-theme] #home{
+  min-width:0;min-height:0!important;min-block-size:0;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  scrollbar-gutter:stable;
+  touch-action:auto;
+}
+.workspace-shell[data-theme] #home:focus-visible{
+  outline:2px solid var(--muni-accent);outline-offset:-3px;
+}
+.workspace-shell[data-theme] #home>.workspace-page-frame:has(>.pg-page){
+  display:flex;flex-direction:column;align-items:stretch;
+  flex:1 0 auto!important;
+  height:auto!important;max-height:none!important;min-height:0!important;
+  overflow:visible!important;
+}
+.workspace-shell[data-theme] #home>.workspace-page-frame>.pg-page{
+  display:flex;flex-direction:column;align-content:start;
+  height:auto!important;max-height:none!important;min-height:0!important;
+  flex:1 0 auto!important;overflow:visible!important;
+}
+.workspace-shell[data-theme] #home .pg-page>:is(.pg-catalog,.pg-workspace,.cet-scroll,.rc-scroll){
+  height:auto!important;max-height:none!important;min-height:0;
+  flex:0 0 auto!important;overflow:visible!important;
+  align-content:start;grid-auto-rows:max-content;
+  overscroll-behavior:auto;touch-action:auto;
+}
+/* Let nested learning panes hand wheel scrolling back to the main viewport
+   at their edges. Keep horizontal carousels and modal scroll locks intact. */
+.workspace-shell[data-theme] #home :is(.journey-layout>.journey-panel,.journey-plan-grid>.journey-panel,.journey-history-entries,.vocab-word-rows,.vocab-word-list,.vocab-detail-content,.lesson-browser-rows,.lesson-browser-body,.toolkit-quiz-scroll,.academy-list,.academy-scroll,.coaching-scroll,.atlas-index-scroll){
+  overscroll-behavior-y:auto;
+}
+.workspace-shell[data-theme] :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation{
+  flex:1 1 0%;min-height:0;overflow-y:auto;overflow-x:hidden;
+  touch-action:pan-y;overscroll-behavior-y:contain;
+}
+/* Short/narrow workspaces must grow with content, not truncate lower rows. */
+@media(max-width:999px),(max-height:579px){
+ .workspace-shell[data-theme] #home>.workspace-page-frame:has(>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page,.journey-page--daily,.journey-page--plan,.grammar-browser-page,.english-academy-page)){
+  flex:1 0 auto!important;height:auto!important;max-height:none!important;overflow:visible;
+ }
+ .workspace-shell[data-theme] #home>.workspace-page-frame>:is(.vocab-clear,.pron-clear,.communication-academy,.inspiration-page,.feedback-page,.journey-page--daily,.journey-page--plan,.grammar-browser-page,.english-academy-page){
+  flex:0 0 auto!important;height:auto!important;max-height:none!important;min-height:0;overflow:visible;
+ }
+ .workspace-shell[data-theme] #home .journey-page--daily .journey-layout{flex:0 0 auto;min-height:0}
+ .workspace-shell[data-theme] #home .journey-page--daily .journey-layout>.journey-panel{max-height:none;overflow:visible}
+}
