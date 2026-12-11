@@ -8,7 +8,7 @@ export const SKILLS=[
  {id:'reference',title:'References & connectors',match:/reference|pronouns|cohesion|connectors/i,rule:'Resolve a pronoun or connector by following its logical and grammatical link.',method:['Locate the exact phrase.','Read backwards for possible antecedents.','Substitute the candidate and check coherence.'],hint:'Test the nearest plausible reference, but do not assume it is always correct.'},
  {id:'traps',title:'EXCEPT & option elimination',match:/except|false-statement|option elimination/i,rule:'Check the question polarity first. Reject options for a specific evidence-based reason.',method:['Notice NOT, EXCEPT or FALSE.','Verify each option individually.','Reject outside facts, scope shifts and reversed relationships.'],hint:'Mark the question polarity before comparing options.'}
 ];
-export const skillFor=q=>SKILLS.find(s=>s.match.test(q.label||''))||SKILLS[2];
+export const skillFor=q=>SKILLS.find(s=>s.id==='reference'&&/reference|pronouns|cohesion/i.test(q.label||''))||SKILLS.find(s=>s.match.test(q.label||''))||SKILLS[2];
 export const teachingOnly=q=>/timed passage strategy and evidence audit/i.test(q.label||'');
 export function validSet(p){return Boolean(p?.id&&p.passage?.trim()&&Array.isArray(p.questions)&&p.questions.length&&p.questions.every(q=>q.id&&q.prompt&&q.explanation&&q.choices?.length===5&&new Set(q.choices).size===5&&Number.isInteger(q.correct)&&q.correct>=0&&q.correct<5));}
 export const examSet=p=>validSet(p)&&p.questions.length>=3&&p.questions.every(q=>!teachingOnly(q));
