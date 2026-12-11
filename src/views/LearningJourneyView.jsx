@@ -162,7 +162,7 @@ export default function LearningJourneyView({connected,records=[],recordsLoading
  const complete=!!day&&count===TASKS.length,settled=!!day&&counts.pending===0;
  const newDayAvailable=Boolean(data?.canAdvance||data?.date&&calendarDate>data.date);
  const next=()=>setActive(nextJourneyTask(day)||'recap');
- const skipActivity=async(skip)=>{if(inlineBusy||saving||!day||active==='recap')return;await mutate('/task-status','PATCH',{day:day.number,kind:active,skip});};
+ const skipActivity=async(skip)=>{if(inlineBusy||saving||!day||active==='recap')return;if(skip&&!window.confirm('Skip this activity for today? Saved evidence stays; unsaved text will not be retained. You can resume it today.'))return;await mutate('/task-status','PATCH',{day:day.number,kind:active,skip});};
  const save=input=>mutate('/task','PATCH',{day:day.number,kind:active,...input});
  return <section className={profile&&day&&!edit&&!loading?(daily?"journey-page journey-page--daily":"journey-page journey-page--plan"):"journey-page"}>
  <WorkspacePageHeader title={daily?"Daily Practice":"My Learning Journey"} description={daily?"Complete your personalized activities for today.":"Manage your level, goals and long-term training plan."} className="journey-header" actions={daily&&profile?<><button className="btn btn-outline btn-sm" onClick={()=>navigate('journey')}>Manage plan</button><button className="btn btn-outline btn-sm" onClick={()=>navigate('daily-extras')}>Extra practice</button></>:!daily&&profile&&!edit?<button className="btn btn-outline btn-sm" disabled={saving} onClick={()=>setEdit(true)}>Edit learning plan</button>:null}/>

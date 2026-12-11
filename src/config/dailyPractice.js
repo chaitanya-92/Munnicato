@@ -18,3 +18,6 @@ export function videoProgress(records,date) {
   return {complete:video.filter(r=>Number(r.duration)>=300).length,seconds:video.reduce((sum,r)=>sum+Math.max(0,Number(r.duration)||0),0),total:video.length};
 }
 export function localDay(date=new Date()) {return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
+
+export function normalizeSkippedGoals(input){return Array.isArray(input)?[...new Set(input.filter(k=>Object.hasOwn(DEFAULT_GOALS,k)))]:[];}
+export function toggleSkippedGoal(input,id,skip){const set=new Set(normalizeSkippedGoals(input));if(Object.hasOwn(DEFAULT_GOALS,id)){if(skip)set.add(id);else set.delete(id);}return [...set];}

@@ -1,7 +1,7 @@
 import { useEffect,useRef,useState } from 'react';
 import { request } from '../lib/api.js';
 import { DEFAULT_GOALS, normalizeGoals, localDay } from '../config/dailyPractice.js';
-const empty=()=>({questions:[],words:[],phrases:[],mouthMinutes:0,grammarAnswers:{},trainingStages:[]});
+const empty=()=>({questions:[],words:[],phrases:[],mouthMinutes:0,grammarAnswers:{},trainingStages:[],skippedGoals:[]});
 export default function useDailyPractice(connected){
   const [date,setDate]=useState(localDay);
   const [goals,setGoals]=useState({...DEFAULT_GOALS});
@@ -34,5 +34,5 @@ export default function useDailyPractice(connected){
     }catch(cause){if(id===generation.current)setError(cause.message||'Could not save your progress.');return false;}
     finally{lock.current=false;setSaving(false);}
   }
-  return {date,goals,progress,loading,saving,error,ready:connected&&ready&&!loading,retry:load,saveGoals:goals=>mutate('/goals','PUT',goals),mark:(kind,id,done)=>mutate('','PATCH',{kind,id,done}),answerGrammar:(id,answer)=>mutate('','PATCH',{kind:'grammar',id,answer}),completeTrainingStage:id=>mutate('','PATCH',{kind:'pronunciation-stage',id}),setMouth:minutes=>mutate('','PATCH',{kind:'mouth',minutes})};
+  return {date,goals,progress,loading,saving,error,ready:connected&&ready&&!loading,retry:load,saveGoals:goals=>mutate('/goals','PUT',goals),mark:(kind,id,done)=>mutate('','PATCH',{kind,id,done}),answerGrammar:(id,answer)=>mutate('','PATCH',{kind:'grammar',id,answer}),completeTrainingStage:id=>mutate('','PATCH',{kind:'pronunciation-stage',id}),setGoalSkipped:(id,skip)=>mutate('','PATCH',{kind:'goal-status',id,skip}),setMouth:minutes=>mutate('','PATCH',{kind:'mouth',minutes})};
 }

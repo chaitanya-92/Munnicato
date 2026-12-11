@@ -45,3 +45,17 @@ for(const size of [{width:1440,height:720},{width:1280,height:800},{width:390,he
   await expect(page).toHaveURL(/#daily-plan$/);
  });
 }
+
+
+test('fresh daily plan opens on return, skipping persists and can be resumed',async({page})=>{
+ await setup(page);const profile={level:'B1',communication:'developing',goal:'general',goals:['general'],focus:'language',focuses:['language'],minutes:60,timezone:'Asia/Kolkata'};
+ const makeDay=number=>({number,week:1,cycle:1,theme:'Fresh communication '+number,level:'B1',bandLabel:'Intermediate',curriculumVersion:2,assignments:{},minutes:{vocabulary:8,expressions:7,grammar:7,questions:6,articulation:7,listening:6,guided:8,record:6,review:5},progress:{},training:{unit:{words:[],expressions:[]},lessonSet:{words:[{word:'perhaps',meaning:'Maybe',example:'Perhaps we can meet tomorrow.',ipa:'pərˈhæps'}],expressions:[{id:'e1',text:'I see what you mean.',meaning:'Show understanding',example:'I see what you mean.',context:'Conversation'}],questionTypes:[]}}});
+ let day=makeDay(1),canAdvance=true,rollovers=0;const state=()=>({profile,day,canAdvance,date:'2026-12-11'});
+ await page.route('**/api/journey',r=>r.fulfill({json:state()}));await page.route('**/api/journey/advance',r=>{rollovers++;day=makeDay(2);canAdvance=false;return r.fulfill({json:state()});});
+ await page.route('**/api/journey/task-status',r=>{const {kind,skip}=r.request().postDataJSON();if(skip)day.progress[kind]={done:false,skipped:true};else delete day.progress[kind];return r.fulfill({json:state()});});
+ await page.goto('/#daily-plan');await expect(page.getByRole('heading',{name:'Fresh communication 2'})).toBeVisible();expect(rollovers).toBe(1);
+ page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Skip for today',exact:true}).click();await expect(page.locator('.daily-task-content').getByRole('heading',{name:'Expressions & phrases',exact:true})).toBeVisible();
+ await page.reload();await expect(page.locator('.daily-task-content').getByRole('heading',{name:'Expressions & phrases',exact:true})).toBeVisible();expect(rollovers).toBe(1);
+ await page.getByText('Vocabulary',{exact:true}).first().click();await expect(page.getByRole('button',{name:'Resume activity'})).toBeVisible();await page.getByRole('button',{name:'Resume activity'}).click();await expect(page.getByRole('button',{name:'Skip for today',exact:true})).toBeVisible();
+ await page.getByText('Daily recap',{exact:true}).click();await expect(page.getByRole('heading',{name:"Today's learning recap"})).toBeVisible();await expect(page.getByText('perhaps',{exact:true})).toBeVisible();
+});

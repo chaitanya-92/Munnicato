@@ -1,4 +1,4 @@
-import {videoProgress} from './dailyPractice.js';
+import {videoProgress,normalizeSkippedGoals} from './dailyPractice.js';
 import {grammarSummary} from './grammar.js';
 export function dailyRoutine({date,goals,progress,records=[],recordingsAvailable=true}){
  const video=videoProgress(records,date),grammar=grammarSummary(date,goals.grammar,progress.grammarAnswers);
@@ -10,5 +10,6 @@ export function dailyRoutine({date,goals,progress,records=[],recordingsAvailable
  {id:'questions',label:'Ask better questions',route:'questions',count:progress.questions.length,target:goals.questions},
  {id:'videos',label:'Record a video',route:'studio',count:recordingsAvailable?video.complete:null,target:goals.videos}
  ].map(task=>({...task,done:task.count!==null&&task.count>=task.target}));
- return {tasks,video,grammar,completed:tasks.filter(task=>task.done).length,next:tasks.find(task=>!task.done&&task.count!==null)};
+ const skipped=normalizeSkippedGoals(progress.skippedGoals);for(const task of tasks)task.skipped=!task.done&&skipped.includes(task.id);
+ return {tasks,video,grammar,completed:tasks.filter(task=>task.done).length,skipped:tasks.filter(task=>task.skipped).length,next:tasks.find(task=>!task.done&&!task.skipped&&task.count!==null)};
 }

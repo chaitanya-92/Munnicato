@@ -14,3 +14,5 @@ test('unavailable recordings never count as completed goals',()=>{
  const routine=dailyRoutine({...base,recordingsAvailable:false});
  assert.equal(routine.tasks.at(-1).count,null);assert.equal(routine.tasks.at(-1).done,false);
 });
+
+test('skipped extra goals do not count as complete and are excluded from the next suggestion',()=>{const routine=dailyRoutine({...base,progress:{...base.progress,skippedGoals:['mouthMinutes','words']}});assert.equal(routine.completed,0);assert.equal(routine.skipped,2);assert.equal(routine.next.id,'grammar');assert.equal(dailyRoutine(base).next.id,'mouthMinutes');});
