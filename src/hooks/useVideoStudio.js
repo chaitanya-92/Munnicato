@@ -85,7 +85,7 @@ export default function useVideoStudio({
     setCameraBusy(false);
     setPhase('idle');
   };
-  const setAudioProfile=id=>{if(recordingActive.current||cameraBusy||saving||['review','processing'].includes(phase))return;release();setAudioProfileState(normalizeAudioProfile(id));};
+  const setAudioProfile=id=>{if(id===audioProfile)return;if(recordingActive.current||cameraBusy||saving||['review','processing'].includes(phase))return;release();setAudioProfileState(normalizeAudioProfile(id));};
   const openCamera = async () => {
     if (cameraBusy || recordingActive.current || saving || ['review', 'processing'].includes(phase))
       return;

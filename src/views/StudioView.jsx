@@ -127,7 +127,7 @@ export default function StudioView({
       className="studio-workspace studio-premium studio-clear-flow muni-recording-studio w-full" data-phase={phase}
       aria-labelledby="studio-page-title"
     >
-      <StudioHeader id="studio-page-title" title="Video Recorder" duration={duration} description={inReview?'Review your recording before saving.':isLive?'Speak naturally. You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':'A private five-minute speaking session.'}/>
+      <StudioHeader id="studio-page-title" title="Video Recorder" duration={duration} description={inReview?'Review your recording before saving.':isLive?'You can stop whenever you are ready.':phase==='processing'?'Preparing your recording.':audioProfile==='speech'?'A private speaking session.':'Record singing with video and export the vocal track.'}/>
 
       {status && !status.oauthConfigured && (
         <div className="alert alert-warning studio-inline-alert" role="alert">
@@ -343,7 +343,7 @@ export default function StudioView({
               disabled={saving || !aiConsent || status?.aiConfigured===false}
             />
           )}
-          {inReview && !status?.connected && (
+          {inReview && audioProfile==='speech' && !status?.connected && (
             <div className="alert alert-info studio-inline-alert" role="status">
               <ShieldCheck size={17} />
               <span>
@@ -352,7 +352,7 @@ export default function StudioView({
               </span>
             </div>
           )}
-          {inReview && !saving && !uploadFailure && status?.connected && (
+          {inReview && audioProfile==='speech' && !saving && !uploadFailure && status?.connected && (
             <div className="studio-local-note">
               <ShieldCheck size={14} /> Your session is still stored locally. Review it, then choose
               Save to Google Drive.

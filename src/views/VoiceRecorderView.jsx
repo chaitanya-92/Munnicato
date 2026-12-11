@@ -357,7 +357,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
                   </div>
                 )}
                 <div className="voice-capsule-local-caption">
-                  <ShieldCheck size={15} aria-hidden="true" /> {saving?'Saving your recording privately.':'Stored locally until you choose to upload.'}
+                  <ShieldCheck size={15} aria-hidden="true" /> {saving?'Saving your recording privately.':audioProfile==='speech'?'Stored locally until you choose to upload.':'Local take · download before leaving.'}
                 </div>
                 {audioProfile==='speech'&&<ConsentField className="voice-capsule-consent" checked={aiConsent} onChange={setAiConsent} disabled={saving||uploadSucceeded||aiConfigured===false} title="I agree to required transcription" description={aiConfigured===false?'Transcription is unavailable. Download your local recording instead.':'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in Google Drive.'}/>}
                 {!saving && previewUrl && <a className="btn btn-ghost btn-sm" href={previewUrl} download={'munnicato-voice-recording.'+(audioBlob?.type.includes('mp4')?'m4a':audioBlob?.type.includes('ogg')?'ogg':'webm')}>Download local backup</a>}
@@ -400,7 +400,7 @@ export default function VoiceRecorderView({ connected, aiConfigured, onSaved, on
             disabled={saving || !connected || !aiConsent || aiConfigured===false}
           />
         )}
-        {!connected && (
+        {audioProfile==='speech'&&!connected && (
           <div className="alert voice-capsule-alert voice-capsule-signin">
             <ShieldCheck size={17} aria-hidden="true" />
             <span>

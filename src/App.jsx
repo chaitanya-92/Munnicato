@@ -177,7 +177,7 @@ export default function App() {
     setCameraId,
     micId,
     setMicId,
-    audioProfile,setAudioProfile,
+    audioProfile,setAudioProfile,audioBlob,setDuration,
     cameraBusy,
     player,
     videoUrl,
