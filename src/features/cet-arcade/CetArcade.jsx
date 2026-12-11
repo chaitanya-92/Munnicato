@@ -9,9 +9,9 @@ const defaults={topic:'all',concept:'',difficulty:'all',source:'all',mode:'mixed
 const read=key=>{try{const x=JSON.parse(localStorage.getItem(key));return x&&x.history&&Array.isArray(x.imported)?{...initial,...x}:initial;}catch{return initial;}};
 const modes={mixed:'Mixed challenge',unseen:'Unseen questions',mistakes:'Mistake battle',saved:'Saved questions',speed:'Timed sprint'};
 const format=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-export default function CetArcade({accountId,onExit}){
+export default function CetArcade({accountId,onExit,initialTopic='all'}){
  const storageKey='munnicato.cetArcade.v1.'+accountId;
- const [data,setData]=useState(()=>read(storageKey)),[settings,setSettings]=useState(defaults),[now,setNow]=useState(Date.now()),[error,setError]=useState(''),[importOpen,setImportOpen]=useState(false),[consent,setConsent]=useState(false),[notice,setNotice]=useState('');
+ const [data,setData]=useState(()=>read(storageKey)),[settings,setSettings]=useState(()=>({...defaults,topic:TOPICS[initialTopic]?initialTopic:'all'})),[now,setNow]=useState(Date.now()),[error,setError]=useState(''),[importOpen,setImportOpen]=useState(false),[consent,setConsent]=useState(false),[notice,setNotice]=useState('');
  const bank=useMemo(()=>[...builtIn,...data.imported], [data.imported]),byId=useMemo(()=>new Map(bank.map(q=>[q.id,q])),[bank]);
  const session=data.session,q=session&&byId.get(session.ids[session.index]),answer=session?.answers[session.index],finished=!!session&&session.index>=session.ids.length;
  useEffect(()=>{if(session&&!finished&&session.ids.some(id=>!byId.has(id))){setData(d=>({...d,session:null}));setNotice('An old round contained a question removed by the quality screen. Your previous answer history is preserved. Start a new round.');}},[session,byId,finished]);
@@ -22,6 +22,7 @@ export default function CetArcade({accountId,onExit}){
  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(data));setError('');}catch{setError('Your browser could not save arcade progress. Free storage or keep this tab open.');}},[data,storageKey]);
  useEffect(()=>{if(session&&!finished)return;const tick=()=>setNow(Date.now());const id=setInterval(tick,30000);window.addEventListener('focus',tick);return()=>{clearInterval(id);window.removeEventListener('focus',tick);};},[session,finished]);
  useEffect(()=>{if(!session||finished||answer&&session.mode!=='assessment')return;const id=setInterval(()=>setNow(Date.now()),250);return()=>clearInterval(id);},[session?.index,session?.started,session?.mode,finished,answer]);
+ useEffect(()=>{setSettings(s=>({...s,topic:TOPICS[initialTopic]?initialTopic:'all',concept:''}));},[initialTopic]);
  const set=(key,value)=>setSettings(s=>({...s,[key]:value,...(key==='topic'?{concept:''}:{})}));
  function launch(ids,mode){if(!ids.length)return;const stamp=Date.now(),date=localDay(new Date(stamp));setNow(stamp);setData(d=>({...d,session:{ids,index:0,answers:[],mode,started:stamp,day:date,week:weekStart(date),...(mode==='assessment'?{deadline:stamp+15*60*1000}:{})}}));}
  function start(){launch(selectRound(practice,data.history,settings),settings.mode);}

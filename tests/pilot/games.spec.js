@@ -91,3 +91,13 @@ test('CET games open independently and RC worked lesson and passage survive navi
  await page.getByRole('button',{name:'Practise with guidance'}).click();await expect(page.getByRole('button',{name:'Submit passage'})).toBeVisible();await page.getByRole('button',{name:'Show solving hint'}).click();await expect(page.getByRole('button',{name:'Hide hint'})).toBeVisible();
  await page.getByRole('button',{name:'Playground',exact:true}).click();await page.getByRole('button',{name:'Open RC Master'}).click();await expect(page.getByRole('button',{name:'Submit passage'})).toBeVisible();
 });
+
+test('CET section has direct category links and RC remains separate',async({page})=>{
+ await mockAccount(page);await page.goto('/games/cet-grammar');
+ await expect(page.getByRole('heading',{name:'CET English Arcade',exact:true})).toBeVisible();
+ await expect(page.locator('.cet-topic-grid').getByRole('button',{name:'Grammar & tenses',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.reload();await expect(page.locator('.cet-topic-grid').getByRole('button',{name:'Grammar & tenses',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.locator('.sidebar-desktop').getByRole('button',{name:'Para Jumbles',exact:true}).click();
+ await expect(page).toHaveURL(/\/games\/cet-para-jumbles$/);await expect(page.locator('.cet-topic-grid').getByRole('button',{name:'Para jumbles',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.locator('.sidebar-desktop').getByRole('button',{name:'RC Master',exact:true}).click();await expect(page).toHaveURL(/\/games\/rc-master$/);await expect(page.getByRole('heading',{name:'RC Master',exact:true})).toBeVisible();
+});

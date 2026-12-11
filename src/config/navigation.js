@@ -100,6 +100,7 @@ const root=(id,children=[])=>({id,children});
 export const SIDEBAR_GROUPS=[
  {label:'My training',items:[root('daily-plan'),root('journey'),root('overview')]},
  {label:'Games & practice',items:[root('playground',[root('playground-conversation'),root('playground-speaking'),root('playground-words'),root('playground-reasoning'),root('playground-listening'),root('playground-social')]),root('leaderboards')]},
+ {label:'CET preparation',items:[root('cet-arcade',[root('cet-grammar'),root('cet-sentence-correction'),root('cet-vocabulary'),root('cet-para-jumbles'),root('cet-fill-in-the-blanks')]),root('rc-master')]},
  {label:'Recording studio',items:[root('studio'),root('voice')]},
  {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes'),root('grammar-lessons')]),root('telephonic-conversations'),root('reading-academy'),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
@@ -117,7 +118,7 @@ export function navigationItem(id){
  const main=NAV_ITEMS.find(x=>x.id===id);if(main)return main;
  const sub=subrouteFor(id);if(!sub)return null;
  const parent=NAV_ITEMS.find(x=>x.id===parentView(id));
- return {...sub,description:sub.keywords,icon:id==='conversation-toolkit'?MessagesSquare:id==='speech-training'?AudioLines:id==='word-combinations'?BookOpenCheck:id==='conversation-alternatives'?Repeat:parent.icon};
+ return {...sub,description:sub.keywords,icon:id==='rc-master'?BookOpenCheck:id.startsWith('cet-')?GraduationCap:id==='conversation-toolkit'?MessagesSquare:id==='speech-training'?AudioLines:id==='word-combinations'?BookOpenCheck:id==='conversation-alternatives'?Repeat:parent.icon};
 }
 export function containsRoute(node,view){return node.id===sidebarRoute(view)||node.children.some(child=>containsRoute(child,view));}
 export function filterSidebar(query){

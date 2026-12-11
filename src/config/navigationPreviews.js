@@ -1,5 +1,12 @@
 // Illustrative content only; no account data or live media.
 export const NAVIGATION_PREVIEWS={
+"cet-arcade":{"kind":"grammar","kicker":"CET preparation","headline":"CET English Arcade","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Exam verbal practice mixed challenge MBA MCA."},
+"cet-grammar":{"kind":"grammar","kicker":"CET preparation","headline":"Grammar & Tenses","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Tenses error spotting grammar rules."},
+"cet-sentence-correction":{"kind":"grammar","kicker":"CET preparation","headline":"Sentence Correction","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Sentence improvement grammatical errors."},
+"cet-vocabulary":{"kind":"grammar","kicker":"CET preparation","headline":"Vocabulary & Word Games","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Synonyms antonyms idioms spelling word usage."},
+"cet-para-jumbles":{"kind":"grammar","kicker":"CET preparation","headline":"Para Jumbles","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Sentence rearrangement jumbled sentences."},
+"cet-fill-in-the-blanks":{"kind":"grammar","kicker":"CET preparation","headline":"Fill in the Blanks","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Contextual vocabulary and grammar fillers."},
+"rc-master":{"kind":"text","kicker":"CET preparation","headline":"RC Master","detail":"Locate evidence and infer meaning","example":"Timed passage practice","description":"Reading comprehension passage evidence inference."},
   "daily-plan": {
     "kind": "plan",
     "kicker": "Daily goals",

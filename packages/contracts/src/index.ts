@@ -1,6 +1,6 @@
 import {domainForRoute} from '../../../src/config/domainOwnership.js';
 export type Domain = 'core' | 'learning' | 'studio' | 'games' | 'assessments' | 'administration';
-export const gameRoutes = ['playground','playground-conversation','playground-speaking','playground-words','playground-reasoning','playground-listening','playground-social','leaderboards','activity-insights'] as const;
+export const gameRoutes = ['playground','playground-conversation','playground-speaking','playground-words','playground-reasoning','playground-listening','playground-social','cet-arcade','cet-grammar','cet-sentence-correction','cet-vocabulary','cet-para-jumbles','cet-fill-in-the-blanks','rc-master','leaderboards','activity-insights'] as const;
 export type GameRoute = typeof gameRoutes[number];
 export function isGameRoute(value: string): value is GameRoute {
  return gameRoutes.some(route => route === value);
