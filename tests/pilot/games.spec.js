@@ -101,3 +101,19 @@ test('CET section has direct category links and RC remains separate',async({page
  await expect(page).toHaveURL(/\/games\/cet-para-jumbles$/);await expect(page.locator('.cet-topic-grid').getByRole('button',{name:'Para jumbles',exact:true})).toHaveAttribute('aria-pressed','true');
  await page.locator('.sidebar-desktop').getByRole('button',{name:'RC Master',exact:true}).click();await expect(page).toHaveURL(/\/games\/rc-master$/);await expect(page.getByRole('heading',{name:'RC Master',exact:true})).toBeVisible();
 });
+
+test('CET and RC desktop practice panels scroll to lower controls by wheel and keyboard',async({page})=>{
+ await mockAccount(page);await page.setViewportSize({width:1440,height:800});await page.emulateMedia({reducedMotion:'reduce'});
+ for(const [route,selector] of [['cet-vocabulary','.cet-scroll'],['rc-master','.rc-scroll']]){
+  await page.goto('/games/'+route);
+  const region=page.locator(selector);await expect(region).toBeVisible();
+  await expect.poll(()=>region.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeGreaterThan(100);
+  await region.hover();await page.mouse.wheel(0,600);
+  await expect.poll(()=>region.evaluate(el=>el.scrollTop)).toBeGreaterThan(0);
+  await region.focus();await page.keyboard.press('End');
+  await expect.poll(()=>region.evaluate(el=>Math.abs(el.scrollHeight-el.clientHeight-el.scrollTop))).toBeLessThan(3);
+  await expect(page.locator('.pg-page h1')).toBeInViewport();
+  await expect(page.locator('.workspace-topbar')).toBeInViewport();
+  expect(await page.evaluate(()=>window.scrollY)).toBe(0);
+ }
+});
