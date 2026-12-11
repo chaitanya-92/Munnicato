@@ -36,8 +36,8 @@ export function grade(history,q,choice,seconds,day=localDay()){
 }
 export function toggleSaved(history,id){return {...history,[id]:{...history[id],saved:!history[id]?.saved}};}
 export function stats(bank,history){
- const total=bank.reduce((a,q)=>{const h=history[q.id]||{};a.attempts+=h.attempts||0;a.correct+=h.correct||0;a.wrong+=h.wrong||0;a.skipped+=h.skipped||0;a.seconds+=h.seconds||0;if(h.last==='wrong')a.mistakes++;if(h.attempts)a.seen++;return a;},{attempts:0,correct:0,wrong:0,skipped:0,seconds:0,mistakes:0,seen:0});
- return {...total,accuracy:total.correct+total.wrong?Math.round(total.correct/(total.correct+total.wrong)*100):null};
+ const total=bank.reduce((a,q)=>{const h=history[q.id]||{};a.attempts+=h.attempts||0;a.correct+=h.correct||0;a.wrong+=h.wrong||0;a.skipped+=h.skipped||0;a.seconds+=h.seconds||0;if(h.last==='wrong')a.mistakes++;if(h.attempts){a.seen++;if(h.first==='correct')a.firstCorrect++;}return a;},{attempts:0,correct:0,wrong:0,skipped:0,seconds:0,mistakes:0,seen:0,firstCorrect:0});
+ return {...total,freshAccuracy:total.seen?Math.round(total.firstCorrect/total.seen*100):null,accuracy:total.correct+total.wrong?Math.round(total.correct/(total.correct+total.wrong)*100):null};
 }
 
 export function localDay(now=new Date()){return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');}
@@ -45,16 +45,16 @@ export function addDays(day,n){const d=new Date(day+'T12:00:00Z');d.setUTCDate(d
 export function weekStart(day){const d=new Date(day+'T12:00:00Z');return addDays(day,-((d.getUTCDay()+6)%7));}
 // A stable holdout is never shown during ordinary practice. Existing exposures are excluded from tests.
 export function isReserved(q){if(q.origin!=='original')return false;let h=2166136261;for(const c of q.id){h=Math.imul(h^c.charCodeAt(0),16777619);}return (h>>>0)%5===0;}
-export const practiceBank=bank=>bank.filter(q=>!isReserved(q));
+export const practiceBank=(bank,history={})=>bank.filter(q=>!isReserved(q)||history[q.id]?.released===true);
 export const reservedBank=bank=>bank.filter(isReserved);
-export const dueCount=(bank,history,day)=>practiceBank(bank).filter(q=>history[q.id]?.attempts&&(history[q.id].due?history[q.id].due<=day:history[q.id].last==='wrong')).length;
+export const dueCount=(bank,history,day)=>practiceBank(bank,history).filter(q=>history[q.id]?.attempts&&(history[q.id].due?history[q.id].due<=day:history[q.id].last==='wrong')).length;
 export function conceptStats(bank,history){
  const out=new Map();for(const q of bank){const h=history[q.id];if(!h?.attempts)continue;const key=q.concept||q.label||q.topic;const c=out.get(key)||{key,label:q.label||q.topic,attempts:0,wrong:0,correct:0};c.attempts+=h.attempts;c.wrong+=h.wrong||0;c.correct+=h.correct||0;out.set(key,c);}
  return [...out.values()].sort((a,b)=>b.wrong/(b.correct+b.wrong||1)-a.wrong/(a.correct+a.wrong||1)||b.wrong-a.wrong);
 }
 const shuffled=(items,random)=>items.map(q=>({q,r:random()})).sort((a,b)=>a.r-b.r).map(x=>x.q);
 export function dailyMission(bank,history,day,count=45,random=Math.random){
- const pool=practiceBank(bank),picked=new Set(),out=[],weak=new Set(conceptStats(pool,history).filter(x=>x.wrong>0&&x.correct/(x.correct+x.wrong||1)<.85).map(x=>x.key));
+ const pool=practiceBank(bank,history),picked=new Set(),out=[],weak=new Set(conceptStats(pool,history).filter(x=>x.wrong>0&&x.correct/(x.correct+x.wrong||1)<.85).map(x=>x.key));
  const fresh=q=>!history[q.id]?.attempts, due=q=>history[q.id]?.attempts&&(history[q.id].due?history[q.id].due<=day:history[q.id].last==='wrong');
  const take=(items,n)=>{let added=0;for(const q of shuffled(items,random)){if(added>=n||out.length>=count)break;if(picked.has(q.id))continue;picked.add(q.id);out.push(q);added++;}};
  const quota=[Math.round(count*.4),Math.round(count*.3),Math.round(count*.2)];

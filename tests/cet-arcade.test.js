@@ -39,3 +39,5 @@ test('weekly assessment uses only unused holdout and refuses undersized pools',(
  assert.deepEqual(weeklyAssessment(reserved.slice(0,5),{},20),[]);
  assert.equal(weekStart('2026-12-11'),'2026-12-07');assert.equal(assessmentResult([{correct:true,choice:1,seconds:10}],20,'2026-12-11').score,5);
 });
+
+test('submitted assessment mistakes can be reviewed but never retested as unseen',()=>{const q=reservedBank(bank)[0],h=grade({},q,(q.correct+1)%q.choices.length,10,'2026-12-11');h[q.id].released=true;assert.ok(practiceBank(bank,h).some(x=>x.id===q.id));assert.ok(!weeklyAssessment(bank,h,20,()=>.5).includes(q.id));assert.equal(dueCount(bank,h,'2026-12-12'),1);assert.equal(stats(bank,h).freshAccuracy,0);});
