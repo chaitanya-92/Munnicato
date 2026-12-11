@@ -7,7 +7,7 @@
 .workspace-shell .sidebar-search-wrap .daisy-select-trigger {min-width:0;width:100%}
 .workspace-shell .sidebar-search-wrap .daisy-select-value {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .workspace-shell :is(.sidebar-desktop,.sidebar-mobile-panel) .sidebar-tree-navigation {
-  display:flex; flex-direction:column; gap:11px; min-height:0;
+  display:flex; flex:1 1 0%; flex-direction:column; gap:11px; min-height:0;
   padding:10px 10px 16px; overflow-x:hidden; overflow-y:auto;
   overscroll-behavior:contain; scrollbar-width:thin;
   scrollbar-color:color-mix(in srgb,var(--color-primary) 28%,transparent) transparent;
@@ -309,7 +309,7 @@ html:has(.workspace-shell),body:has(.workspace-shell),#root:has(.workspace-shell
    min-width: 0;
    max-height: none;
    overflow-y: auto;
-   overscroll-behavior-y: contain;
+   overscroll-behavior-y: auto;
    align-content: start;
  }
  .workspace-shell[data-theme] #home>.workspace-page-frame>.pron-clear {
