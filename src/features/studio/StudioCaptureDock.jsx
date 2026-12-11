@@ -47,7 +47,7 @@ export default function StudioCaptureDock({
   fullscreenSupported,
   toggleFullscreen,
   hasCamera,
-  fullscreen,
+  fullscreen,localOnly=false,
 }) {
   return (
     <div className="studio-capture-dock studio-clear-dock" data-phase={phase} aria-label="Recording controls">
@@ -106,7 +106,7 @@ export default function StudioCaptureDock({
             >
               <Pencil size={15} /> Edit video
             </button>
-            <AsyncButton className="btn btn-primary" disabled={saveDisabled} onClick={save} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={CloudUpload} iconSize={16}>{exportKind==='audio'?'Save audio to Drive':'Save to Google Drive'}</AsyncButton>
+            {!localOnly&&<AsyncButton className="btn btn-primary" disabled={saveDisabled} onClick={save} pending={saving} pendingLabel={uploadLabel(uploadStatus)} icon={CloudUpload} iconSize={16}>{exportKind==='audio'?'Save audio to Drive':'Save to Google Drive'}</AsyncButton>}
           </div>
         )}
       </div>
@@ -128,7 +128,7 @@ export default function StudioCaptureDock({
             <Settings2 size={17} /> <span>Devices</span>
           </button>
         )}
-        {!inReview && !isLive && phase!=='processing' && <button
+        {!localOnly && !inReview && !isLive && phase!=='processing' && <button
           type="button"
           ref={consentButtonRef}
           className={

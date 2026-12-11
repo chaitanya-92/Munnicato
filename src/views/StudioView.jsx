@@ -263,7 +263,7 @@ export default function StudioView({
             <StudioProgress value={seconds} max={duration}/><VocalPeakMeter stream={stream} active={hasCamera&&audioProfile!=='speech'&&!inReview}/>
           </StudioPreviewCard>
 
-          {inReview&&audioProfile!=='speech'&&!saving&&<VocalExport blob={audioBlob}/>}
+          {inReview&&audioProfile!=='speech'&&!saving&&<><p className="studio-local-note">Singing take · local download only. Download your video and/or vocal track before leaving.</p><VocalExport blob={audioBlob}/></>}
           {inReview && audioProfile==='speech' && status?.connected && (
             <div className="studio-transcript-option">
               <ConsentField className="studio-transcript-consent" checked={aiConsent && status.aiConfigured !== false} onChange={setAiConsent} disabled={saving || status.aiConfigured === false} title="I agree to required transcription" description={status.aiConfigured === false ? 'Transcription is unavailable. You can download your local recording, but saving to the library requires transcription.' : 'Saving sends audio to the configured speech provider (Groq or OpenAI) for transcription and text-based coaching. The transcript is stored in your private practice history; the original stays in your Google Drive.'} />
@@ -273,6 +273,7 @@ export default function StudioView({
           {inReview && saving && <UploadProgress state={uploadStatus}/>}
           <StudioCaptureDock
             {...{
+              localOnly:audioProfile!=='speech',
               showCameraAction,
               phase,
               previewReady,
