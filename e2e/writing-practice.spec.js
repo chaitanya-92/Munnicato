@@ -16,6 +16,7 @@ test('a completed written response can be edited, analysed and saved again witho
  await page.route('**/api/journey/writing-analysis',async r=>{const body=r.request().postDataJSON();expect(body.consent).toBe(true);expect(body.fields.reflection).toBe('I went to the shops yesterday');await r.fulfill({json:{feedback:{summary:'Add a full stop.',corrections:[{field:'reflection',category:'punctuation',original:'yesterday',better:'yesterday.',why:'End a complete sentence with a full stop.'}],revised:{reflection:'I went to the shops yesterday.'},usage:[]}}});});
  await page.goto('/#daily-plan');
  await page.getByRole('group',{name:"Today's training activities"}).getByRole('button',{name:/Vocabulary/}).click();
+ await page.getByText('Optional written practice and AI feedback',{exact:true}).click();
  const field=page.getByRole('textbox',{name:/Recall at least two meanings/});
  await expect(field).toHaveValue('I go yesterday.');
  await expect(page.getByRole('button',{name:'Saved',exact:true})).toBeDisabled();
