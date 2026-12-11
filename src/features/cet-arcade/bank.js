@@ -4,4 +4,8 @@ import vocabulary from '../../data/cet-arcade/vocabulary.json';
 import jumbles from '../../data/cet-arcade/para-jumbles.json';
 import blanks from '../../data/cet-arcade/fill-in-the-blanks.json';
 import {validQuestion} from './model.js';
-export const bank=[...grammar,...correction,...vocabulary,...jumbles,...blanks].filter(validQuestion);
+import {examEligible} from './quality.js';
+export const rawBank=[...grammar,...correction,...vocabulary,...jumbles,...blanks].filter(validQuestion);
+
+export const bank=rawBank.filter(examEligible);
+export const quarantined=rawBank.filter(q=>!examEligible(q));

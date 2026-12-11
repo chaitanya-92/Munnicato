@@ -80,3 +80,14 @@ test('unsaved leaderboard privacy changes block departure until canceled',async(
  await page.getByRole('button',{name:'Performance Lab',exact:true}).click();
  await expect(page).toHaveURL(/\/games\/playground$/);
 });
+
+test('CET games open independently and RC worked lesson and passage survive navigation',async({page})=>{
+ await mockAccount(page);await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/games/playground');
+ await page.getByRole('button',{name:'Open CET Arcade'}).click();await expect(page.getByRole('heading',{name:'CET English Arcade',exact:true})).toBeVisible();
+ await expect(page.getByText(/51 low-priority/)).toBeVisible();await page.getByRole('button',{name:'Start daily mission'}).click();await expect(page.getByRole('button',{name:'Skip question'})).toBeVisible();
+ await page.getByRole('button',{name:'Playground',exact:true}).click();await page.getByRole('button',{name:'Open RC Master'}).click();await expect(page.getByRole('heading',{name:'RC Master',exact:true})).toBeVisible();
+ for(let i=1;i<=3;i++)await page.getByRole('button',{name:'Decode paragraph '+i,exact:true}).click();
+ await page.getByRole('button',{name:'Find the evidence'}).click();await expect(page.getByRole('heading',{name:/Which paragraph most directly/})).toBeVisible();
+ await page.getByRole('button',{name:'Practise with guidance'}).click();await expect(page.getByRole('button',{name:'Submit passage'})).toBeVisible();await page.getByRole('button',{name:'Show solving hint'}).click();await expect(page.getByRole('button',{name:'Hide hint'})).toBeVisible();
+ await page.getByRole('button',{name:'Playground',exact:true}).click();await page.getByRole('button',{name:'Open RC Master'}).click();await expect(page.getByRole('button',{name:'Submit passage'})).toBeVisible();
+});
