@@ -1,3 +1,4 @@
+import {taskResolved,taskResolutionTime} from '../../config/journeyFlow.js';
 import {styleVoice} from '../../config/speakingStyle.js';
 import InlineSpeakingRecorder from './InlineSpeakingRecorder.jsx';
 import {RC_LESSONS} from '../../config/englishAcademy.js';
@@ -65,15 +66,15 @@ function Guided({day,records,recordsLoading,refreshRecords,onReview,onPractice,n
  const [visible,setVisible]=useState(true),[picked,setPicked]=useState(entry?.recordingId||''),[reflection,setReflection]=useState(entry?.reflection||'');
  const phonePrompt=day.training.telephoneRecordingPrompt;
  const required=phonePrompt?[...preparation,'questions']:preparation;
- const ready=required.every(k=>day.progress[k]?.done);
- const threshold=Math.max(...required.map(k=>Date.parse(day.progress[k]?.completedAt)));
+ const ready=required.every(k=>taskResolved(day.progress[k]));
+ const threshold=Math.max(...required.map(k=>taskResolutionTime(day.progress[k])));
  const candidates=records.filter(r=>ready&&r.transcript?.trim()&&Number(r.duration)>=55&&recordTime(r)>=threshold&&r.id!==day.progress.record?.recordingId&&(!phonePrompt||r.kind==='audio'||r.mime?.startsWith('audio/'))).sort((a,b)=>recordTime(b)-recordTime(a));
  const selected=candidates.find(r=>r.id===picked)||candidates[0];
  const prompt=(phonePrompt||u.passage+' Explain this passage in your own words: main idea, reason, example, conclusion. '+(skill?.action||'Speak clearly with purposeful pauses.'))+(day.style?' Focus: '+day.style.cue:'');
  return <><h3>{phonePrompt?'Rehearse a telephone exchange':'Read aloud, then explain independently'}</h3><p>{phonePrompt?'Use your own voice to practise both branches of a fictional phone conversation. Listen back for clarity and tone.':'Read the passage aloud with comfortable projection. Hide the passage and explain it in your own words. Practise today’s assigned delivery technique, then review a short excerpt.'}</p><button className="btn btn-outline btn-sm" onClick={()=>setVisible(v=>!v)}>{visible?'Hide passage':'Show passage'}</button>{visible&&<div className="journey-example"><p>{phonePrompt||u.passage}</p></div>}
  {day.style&&<div className="journey-example"><strong>Inspired practice · {day.style.name}</strong><p>{day.style.cue}</p><p>{day.style.exercise}</p><ListenButton compact text={day.style.topic+' '+day.style.cue} voiceUri={styleVoice(day.style.accent)}/><p>{day.style.review}</p></div>}
  <div className="journey-example"><strong>Today’s technique · {skill?.title||'Clear delivery'}</strong><p>{skill?.action||'Speak clearly, pause between ideas and use comfortable posture.'}</p><p>{skill?.review}</p><p>Use video to observe gestures and facial expression; audio is suitable for voice practice.</p></div>
- {!ready&&<p className="journey-notice">Complete the preparation activities first.</p>}
+ {!ready&&<p className="journey-notice">Complete or skip the preparation activities first.</p>}
  {!entry?.done&&<><p className="journey-meta">Record directly here. Before submitting, add a short reflection below. A saved transcript and at least one minute of speaking are required.</p><InlineSpeakingRecorder audioOnly={!!phonePrompt} disabled={!ready} limit={300} min={55} title={'Guided Day '+day.number} prompt={prompt} canLink={valid(reflection)} saving={saving} onPendingChange={onPendingChange} onSaved={async record=>{const ok=await save({recordingId:record.id,reflection});refreshRecords?.();return ok;}}/>{!inlineBusy&&<details className="daily-grammar-details"><summary>Use an existing qualifying recording instead</summary><button className="btn btn-outline btn-sm" disabled={recordsLoading} onClick={refreshRecords}>Refresh recordings</button><FieldSelect label="Link guided recording" value={selected?.id||''} options={candidates.map(r=>({value:r.id,label:(r.title||'Recording')+' · '+Math.round(r.duration)+'s'}))} onChange={setPicked} disabled={!ready||recordsLoading}/>{selected&&<button className="btn btn-outline btn-sm" onClick={()=>onReview(selected)}>Review selected recording</button>}<Submit saving={saving} disabled={!ready||!selected||!valid(reflection)} onClick={()=>save({recordingId:selected.id,reflection})}>Link existing recording</Submit></details>}</>}
  <Notes label={phonePrompt?"What did you notice about clarity, listening cues and tone?":"What did you notice about clarity, projection or body language?"} value={reflection} onChange={setReflection}/>{entry?.done&&<><p className="journey-evidence">Guided practice saved.</p>{records.find(r=>r.id===entry.recordingId)&&<button className="btn btn-outline btn-sm" onClick={()=>onReview(records.find(r=>r.id===entry.recordingId))}>Review saved recording and analysis</button>}</>}</>;
 }

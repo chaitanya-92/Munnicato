@@ -1,3 +1,4 @@
+import {taskResolved} from './journeyFlow.js';
 import {styleAssignment,stylePrompt,styleScenario} from './speakingStyle.js';
 import {growthSchedule,growthBudget} from './growthJournal.js';
 import {telephoneAssignment} from './telephoneConversations.js';
@@ -11,8 +12,8 @@ export const TIME_OPTIONS=[45,60,90];
 export const TASKS=['language','listening','articulation','skill','record','review','retry'];
 export const PREPARATION_TASKS=TASKS.slice(0,4);
 export const tasksForDay=day=>day?.curriculumVersion===TRAINING_VERSION?TRAINING_TASKS:TASKS;
-export const nextJourneyTask=day=>tasksForDay(day).find(key=>!day?.progress?.[key]?.done)||null;
-export const preparationComplete=day=>(day?.curriculumVersion===TRAINING_VERSION?TRAINING_TASKS.slice(0,7):PREPARATION_TASKS).every(key=>day?.progress?.[key]?.done);
+export const nextJourneyTask=day=>tasksForDay(day).find(key=>!taskResolved(day?.progress?.[key]))||null;
+export const preparationComplete=day=>(day?.curriculumVersion===TRAINING_VERSION?TRAINING_TASKS.slice(0,7):PREPARATION_TASKS).every(key=>taskResolved(day?.progress?.[key]));
 export const bandFor=level=>Math.floor(LEVELS.indexOf(level)/2);
 export const publicQuestion=({correct,explanation,...item})=>item;
 export const PLACEMENT_LISTENING=LISTENING_LESSONS.filter((x,i)=>i%4<2).map(x=>({...x,id:'placement-'+x.id,skill:'listening'}));
