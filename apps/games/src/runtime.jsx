@@ -114,7 +114,7 @@ function GamesRuntime(){
   <WorkspaceRouteBoundary route={view} recoveryVersion={recoveryVersion} onBack={()=>navigate('daily-plan')}>
    <Suspense fallback={<ProductLoader label="Preparing this workspace"/>}>
     <WorkspaceEntrance key={parentView(view)} className="workspace-page-frame" data-workspace-route={view} data-layout-family="dashboard" intensity={motionIntensity} disabled={navigationBlocked||tourStep!==null}>
-     {parentView(view)==='playground'?<Game key={status.user.id} view={view} category={selectionFor(view).category||'all'} connected navigate={navigate} onPendingChange={setCapture} onNavigationBlockChange={setBlocked}/>:<Activity key={view+':'+status.user.id} leaderboard={view==='leaderboards'} connected navigate={navigate} onNavigationBlockChange={setBlocked}/>}
+     {parentView(view)==='playground'?<Game accountId={status.user.id} key={status.user.id} view={view} category={selectionFor(view).category||'all'} connected navigate={navigate} onPendingChange={setCapture} onNavigationBlockChange={setBlocked}/>:<Activity key={view+':'+status.user.id} leaderboard={view==='leaderboards'} connected navigate={navigate} onNavigationBlockChange={setBlocked}/>}
     </WorkspaceEntrance>
    </Suspense>
   </WorkspaceRouteBoundary>
