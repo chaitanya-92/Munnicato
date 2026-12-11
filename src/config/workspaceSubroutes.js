@@ -1,5 +1,12 @@
 // Shared route manifest, safe to import in the browser and the OAuth server.
 export const WORKSPACE_SUBROUTES=[
+{"id":"cet-arcade","parent":"playground","label":"CET English Arcade","keywords":"exam verbal practice mixed challenge MBA MCA","selection":{"category":"cet-all","cetTopic":"all"}},
+{"id":"cet-grammar","parent":"playground","label":"Grammar & Tenses","keywords":"tenses error spotting grammar rules","selection":{"category":"cet-grammar","cetTopic":"grammar"}},
+{"id":"cet-sentence-correction","parent":"playground","label":"Sentence Correction","keywords":"sentence improvement grammatical errors","selection":{"category":"cet-sentence-correction","cetTopic":"sentence-correction"}},
+{"id":"cet-vocabulary","parent":"playground","label":"Vocabulary & Word Games","keywords":"synonyms antonyms idioms spelling word usage","selection":{"category":"cet-vocabulary","cetTopic":"vocabulary"}},
+{"id":"cet-para-jumbles","parent":"playground","label":"Para Jumbles","keywords":"sentence rearrangement jumbled sentences","selection":{"category":"cet-para-jumbles","cetTopic":"para-jumbles"}},
+{"id":"cet-fill-in-the-blanks","parent":"playground","label":"Fill in the Blanks","keywords":"contextual vocabulary and grammar fillers","selection":{"category":"cet-fill-in-the-blanks","cetTopic":"fill-in-the-blanks"}},
+{"id":"rc-master","parent":"playground","label":"RC Master","keywords":"reading comprehension passage evidence inference","selection":{"category":"rc-master","cetTopic":null}},
  ...[['conversation','Conversation games','random conversation role reversal questions'],['speaking','Speaking games','topic roulette forbidden words story rapid fire'],['words','Word games','wordle crossword connections vocabulary'],['reasoning','Grammar & reasoning games','para jumble sentence surgeon reading sprint CAT VARC'],['listening','Listening games','shadowing recall minimal pairs'],['social','Social skills games','debate negotiation interview assertiveness']].map(([id,label,keywords])=>({id:'playground-'+id,parent:'playground',label,keywords,selection:{category:id}})),
   {
     "id": "vocabulary-library",

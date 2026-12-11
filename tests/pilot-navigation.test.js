@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {safeDestination} from '../server/auth-policy.js';
 import {gamesPath,workspaceReturnPath,isGamesRoute} from '../src/config/pilotNavigation.js';
 test('gateway OAuth returns to the requested Games route without accepting external URLs',()=>{
- for(const route of ['playground','leaderboards','activity-insights','playground-listening']){
+ for(const route of ['playground','leaderboards','activity-insights','playground-listening','cet-arcade','cet-grammar','cet-sentence-correction','cet-vocabulary','cet-para-jumbles','cet-fill-in-the-blanks','rc-master']){
   assert.equal(safeDestination(route),route);
   assert.equal(workspaceReturnPath(route,true),'/games/'+route);
   assert.equal(workspaceReturnPath(route,false),'/#'+route);
