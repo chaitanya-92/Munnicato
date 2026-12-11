@@ -1,3 +1,4 @@
+import {rateDailyItem,privatePractice,validDailyMedia} from '../../src/config/flexiblePractice.js';
 import {taskResolved,taskResolutionTime,canOpenNewDay,activityCounts,setTaskSkipped,closeTrainingDay} from '../../src/config/journeyFlow.js';
 import {normalizeStyle} from '../../src/config/speakingStyle.js';
 import {validArticulationRecording} from '../../src/config/articulationPractice.js';
@@ -137,6 +138,25 @@ export function registerJourneyRoutes(app,guard,origin){
    const modern=day.curriculumVersion===TRAINING_VERSION;
    const p=day.progress||{},old=p[kind];
    if(old?.skipped&&!old.done)throw bad('Resume this skipped activity before submitting evidence.',409);
+   // A single rating is persisted transactionally against the assigned lesson.
+   if(modern&&['vocabulary','expressions','questions'].includes(kind)&&Object.hasOwn(input,'rating')){
+    const training=publicTraining(day,compiledDailyWords());
+    const items=kind==='vocabulary'?training.lessonSet.words:kind==='expressions'?training.lessonSet.expressions:training.telephone?.length?training.telephone:training.lessonSet.questionTypes;
+    const now=new Date().toISOString(),entry=rateDailyItem(items,kind,old,input,now);
+    if(!entry)throw bad('Choose a valid assigned lesson and recall rating.');
+    day.progress={...p,[kind]:entry};
+    if(readyToAdvance(day))day.completedAt=day.completedAt||now;else if(day.completedAt)delete day.completedAt;
+    tx.set(ref,day);return response(profile,day);
+   }
+   if(modern&&input.practiceMode!==undefined){
+    if(old?.done&&old.recordingId)return response(profile,day);
+    const now=new Date().toISOString(),entry=privatePractice(kind,input,now);
+    if(!entry)throw bad('Choose an appropriate practice mode and provide the required response.');
+    if(kind==='review'){if(!FOCUS.includes(input.focus))throw bad('Choose a practice focus.');day.nextFocus=input.focus;}
+    day.progress={...p,[kind]:{...old,...entry}};
+    if(readyToAdvance(day)&&!day.completedAt)day.completedAt=now;
+    tx.set(ref,day);return response(profile,day);
+   }
    if(modern&&kind==='grammar'&&input.quizAnswers!==undefined){
     if(old?.quiz)return response(profile,day);
     const rule=grammarLesson(day.assignments.spokenGrammar),now=new Date().toISOString();
@@ -155,7 +175,7 @@ export function registerJourneyRoutes(app,guard,origin){
     if(readyToAdvance(day)&&!day.completedAt)day.completedAt=now;
     tx.set(ref,day);return response(profile,day);
    }
-   if(old?.done){
+   if(old?.done&&!(modern&&['guided','record'].includes(kind)&&old.practiceMode&&input.recordingId)){
     if(input.editWriting!==true)return response(profile,day);
     if(!modern||!Object.hasOwn(WRITING_FIELDS,kind)||!writingValues(kind,input))throw bad('Complete all written responses before saving changes.');
     if(input.expectedRevision!==writingRevision(old))throw bad('This response changed in another session. Refresh before editing.',409);
@@ -168,10 +188,10 @@ export function registerJourneyRoutes(app,guard,origin){
    if(kind==='record'||kind==='retry'){
     const record=await readRecord(tx,r,input.recordingId);
     const min=kind==='retry'&&day.number>1?55:295;
-    if(modern&&kind==='record'&&(!preparationComplete(day)||record.id===p.guided?.recordingId||Date.parse(record.createdAt)<Math.max(...tasksForDay(day).slice(0,7).map(k=>taskResolutionTime(p[k])))))throw bad('Complete or skip the preparation, then save a fresh five-minute final video.');
-    if(!validRecording(record,day,min))throw bad('Choose a video saved after this assignment began, with a transcript and the required duration.');
+    if(modern&&kind==='record'&&record.id===p.guided?.recordingId)throw bad('Choose a separate recording for this challenge.');
+    if(!(modern&&kind==='record'?validDailyMedia(record,day,min):validRecording(record,day,min)))throw bad('Choose a qualifying recording saved after this assignment began, with a transcript and the required duration.');
     if(kind==='retry'&&(!TASKS.filter(k=>k!=='retry').every(k=>p[k]?.done)||p.record.recordingId===record.id||Date.parse(record.createdAt)<Math.max(...TASKS.filter(k=>k!=='retry').map(k=>Date.parse(p[k].completedAt)))||Date.parse(record.createdAt)<=Date.parse(p.record.recordedAt)||!validNote(input.reflection)))throw bad('Complete the other activities, record a fresh corrective take and describe what changed.');
-    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:'saved video with transcript',...(kind==='retry'?{reflection:note(input.reflection)}:{})};
+    entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),evidence:record.kind==='audio'?'saved audio with transcript':'saved video with transcript',...(kind==='retry'?{reflection:note(input.reflection)}:{})};
    }else if(kind==='review'){
     const prior=modern?null:day.reviewRecordingId;
     // Prefer the previous day's recording. If it was deleted, permit review of today's own recording.
@@ -204,9 +224,9 @@ export function registerJourneyRoutes(app,guard,origin){
     entry=grade({options,correct:options.indexOf(g.correct),explanation:g.explanation},input.answer,old,{sentence:note(input.sentence),evidence:'graded common mistake; learner sentence'});
    }else if(modern&&kind==='guided'){
     const record=await readRecord(tx,r,input.recordingId);
-    if(!['vocabulary','expressions','grammar','articulation','listening'].every(k=>taskResolved(p[k])))throw bad('Complete or skip the reading, language and mouth practice first.');
-    if(!['audio','video'].includes(record.kind)&&!/^audio\/|^video\//.test(record.mime||'')||typeof record.transcript!=='string'||!record.transcript.trim()||!Number.isFinite(Number(record.duration))||Number(record.duration)<55||!Number.isFinite(Date.parse(record.createdAt))||Date.parse(record.createdAt)<Math.max(...['vocabulary','expressions','grammar','articulation','listening'].map(k=>taskResolutionTime(p[k])))||!validNote(input.reflection))throw bad('Save a fresh audio or video of at least one minute with a transcript, then reflect on delivery.');
-    if(day.assignments.telephoneAudio&&(!taskResolved(p.questions)||!(record.kind==='audio'||record.mime?.startsWith('audio/'))||Date.parse(record.createdAt)<taskResolutionTime(p.questions)))throw bad('Complete or skip the telephone exchanges, then save a fresh audio rehearsal.');
+    if(record.id===p.record?.recordingId)throw bad('Choose a separate recording for guided practice.');
+    if(!validDailyMedia(record,day,55)||!validNote(input.reflection))throw bad('Save a fresh audio or video of at least one minute with a transcript, then reflect on delivery.');
+    if(day.assignments.telephoneAudio&&record.kind!=='audio')throw bad('Use audio for the telephone rehearsal.');
     entry={done:true,recordingId:record.id,recordedAt:record.createdAt,duration:Number(record.duration),reflection:note(input.reflection),evidence:day.assignments.telephoneAudio?'saved telephone audio rehearsal and learner reflection':'saved guided recording and learner reflection'};
    }else if(kind==='language'){
     const g=findContent('grammar',day.assignments.grammar);
@@ -221,11 +241,24 @@ export function registerJourneyRoutes(app,guard,origin){
     if(!validNote(input.reflection))throw bad('Describe what you practiced and what changed.');
     entry={done:true,reflection:note(input.reflection),lessonId:day.assignments.skill,evidence:'learner self-reflection'};
    }
-   entry.completedAt=new Date().toISOString();day.progress={...p,[kind]:entry};
+   entry.completedAt=new Date().toISOString();if(modern&&['vocabulary','expressions','questions'].includes(kind)&&old?.itemRatings)entry={...entry,itemRatings:old.itemRatings,reviewedCount:old.reviewedCount,assignedCount:old.assignedCount,writtenSubmission:true};day.progress={...p,[kind]:entry};
    if(readyToAdvance(day)&&!day.completedAt)day.completedAt=entry.completedAt;
    tx.set(ref,day);return response(profile,day);
   });
   res.json(data);
+ }));
+ app.post('/api/journey/finish',guard,write,wrap(async(req,res)=>{
+  const number=req.body?.day;if(!Number.isSafeInteger(number)||number<1)throw bad('Invalid day.');
+  const r=refs(req);
+  const result=await database().runTransaction(async tx=>{
+   const profile=snapshotValue(await tx.get(r.profile));
+   if(!profile||profile.currentDay!==number)throw bad('Your current day changed. Refresh the journey.',409);
+   const ref=dayRef(r,number),day=snapshotValue(await tx.get(ref));
+   if(!day)throw bad('Assignment not found.',404);
+   const counts=activityCounts(day,tasksForDay(day));
+   day.submittedAt=new Date().toISOString();day.submittedCounts=counts;
+   tx.set(ref,day);return response(profile,day);
+  });res.json(result);
  }));
  app.post('/api/journey/writing-analysis',guard,write,wrap(async(req,res)=>{
   const {day:number,kind,fields,consent,field}=req.body||{};

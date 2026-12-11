@@ -21,4 +21,4 @@ export function setTaskSkipped(entry,skip,now){
  if(!entry?.skipped)return entry;
  const {skipped,skippedAt,...rest}=entry;return Object.keys(rest).some(k=>k!=='done')?rest:undefined;
 }
-export function closeTrainingDay(day,keys,now){const counts=activityCounts(day,keys);return {...day,closedAt:now,dayOutcome:counts.completed===keys.length?'completed':counts.completed||counts.skipped?'partial':'missed',closedCounts:counts};}
+export function closeTrainingDay(day,keys,now){const counts=activityCounts(day,keys);return {...day,closedAt:now,dayOutcome:counts.completed===keys.length?'completed':counts.completed||counts.skipped||keys.some(k=>day.progress?.[k]?.reviewedCount>0)?'partial':'missed',closedCounts:counts};}

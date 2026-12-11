@@ -56,6 +56,34 @@ test('fresh daily plan opens on return, skipping persists and can be resumed',as
  await page.goto('/#daily-plan');await expect(page.getByRole('heading',{name:'Fresh communication 2'})).toBeVisible();expect(rollovers).toBe(1);
  page.once('dialog',dialog=>dialog.accept());await page.getByRole('button',{name:'Skip for today',exact:true}).click();await expect(page.locator('.daily-task-content').getByRole('heading',{name:'Expressions & phrases',exact:true})).toBeVisible();
  await page.reload();await expect(page.locator('.daily-task-content').getByRole('heading',{name:'Expressions & phrases',exact:true})).toBeVisible();expect(rollovers).toBe(1);
- await page.getByText('Vocabulary',{exact:true}).first().click();await expect(page.getByRole('button',{name:'Resume activity'})).toBeVisible();await page.getByRole('button',{name:'Resume activity'}).click();await expect(page.getByRole('button',{name:'Skip for today',exact:true})).toBeVisible();
- await page.getByText('Daily recap',{exact:true}).click();await expect(page.getByRole('heading',{name:"Today's learning recap"})).toBeVisible();await expect(page.getByText('perhaps',{exact:true})).toBeVisible();
+ await page.getByRole('group',{name:"Today's training activities"}).getByRole('button',{name:/Vocabulary/}).click();await expect(page.getByRole('button',{name:'Resume activity'})).toBeVisible();await page.getByRole('button',{name:'Resume activity'}).click();await expect(page.getByRole('button',{name:'Skip for today',exact:true})).toBeVisible();
+ await page.getByRole('group',{name:"Today's training activities"}).getByRole('button',{name:/Daily recap/}).click();await expect(page.getByRole('heading',{name:"Today's learning recap"})).toBeVisible();await expect(page.getByText('perhaps',{exact:true})).toBeVisible();
+});
+
+test('private speaking and individual recall ratings survive reload and a partial session can finish',async({page})=>{
+ await setup(page);
+ const profile={level:'B1',communication:'developing',goal:'general',goals:['general'],focus:'language',focuses:['language'],minutes:60,timezone:'Asia/Kolkata'};
+ const day={number:3,week:1,cycle:1,theme:'Everyday communication',level:'B1',bandLabel:'Intermediate',curriculumVersion:2,createdAt:'2026-12-11T00:00:00Z',assignments:{},prompt:'Tell a story about your day.',minutes:{vocabulary:8,expressions:7,grammar:7,questions:6,articulation:7,listening:6,guided:8,record:6,review:5},progress:{},training:{unit:{words:[],expressions:[]},lessonSet:{words:[{word:'perhaps',meaning:'Maybe',example:'Perhaps we can meet tomorrow.',ipa:'pərˈhæps'},{word:'clarify',meaning:'Explain',example:'Please clarify.',ipa:'ˈklærəfaɪ'}],expressions:[],questionTypes:[]}}};
+ const state=()=>({profile,day,canAdvance:false,date:'2026-12-11'});
+ await page.route('**/api/journey',r=>r.fulfill({json:state()}));
+ await page.route('**/api/journey/task',r=>{const input=r.request().postDataJSON(),kind=input.kind;
+  if(input.rating)day.progress[kind]={done:false,itemRatings:{...day.progress[kind]?.itemRatings,[input.itemKey]:input.rating},reviewedCount:1,assignedCount:2,evidence:'individual learner recall ratings'};
+  if(input.practiceMode==='speaking')day.progress[kind]={done:true,practiceMode:'speaking',evidence:'self-reported speaking practice (no recording)'};
+  return r.fulfill({json:state()});});
+ await page.route('**/api/journey/finish',r=>{day.submittedAt='2026-12-11T12:00:00Z';return r.fulfill({json:state()});});
+ await page.goto('/#daily-plan');
+ const nav=page.getByRole('group',{name:"Today's training activities"});
+ await page.getByRole('group',{name:'Recall rating for perhaps'}).getByRole('button',{name:'Again',exact:true}).click();
+ await expect(page.getByRole('group',{name:'Recall rating for perhaps'}).getByRole('button',{name:'Again',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.reload();
+ await expect(page.getByRole('group',{name:'Recall rating for perhaps'}).getByRole('button',{name:'Again',exact:true})).toHaveAttribute('aria-pressed','true');
+ await nav.getByRole('button',{name:/Five-minute speaking practice/}).click();
+ await page.getByRole('button',{name:'Speak privately'}).click();
+ await page.getByRole('button',{name:'I practised · Save'}).click();
+ await expect(page.getByText('self-reported speaking practice (no recording)',{exact:true}).first()).toBeVisible();
+ await nav.getByRole('button',{name:/Daily recap/}).click();
+ await page.getByRole('button',{name:'Finish today · Save session'}).click();
+ await expect(page.getByText('Session submitted. You can still revisit activities today.')).toBeVisible();
+ expect(day.progress.record.recordingId).toBeUndefined();
+ expect(day.progress.vocabulary.done).toBe(false);
 });
