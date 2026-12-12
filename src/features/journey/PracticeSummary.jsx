@@ -7,7 +7,7 @@ import {
 } from '../../config/speakingRound.js';
 import { clock } from '../../lib/format.js';
 
-export default function PracticeSummary({ day }) {
+export default function PracticeSummary({ day, localOnly = false }) {
   const rounds = day.speakingRounds || [];
   const cards =
     day.reviewedCards ?? day.reviewDeck?.filter((c) => c.reviewedOn === day.number).length;
@@ -16,7 +16,7 @@ export default function PracticeSummary({ day }) {
   return (
     <section className="round-summary">
       <div className="round-row">
-        <strong>Extra practice</strong>
+        <strong>{localOnly ? 'Session summary' : 'Extra practice'}</strong>
         <small>
           {rounds.length > 0 && clock(seconds) + ' timed'}
           {rounds.length > 0 && cards > 0 ? ' · ' : ''}

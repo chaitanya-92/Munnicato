@@ -13,6 +13,7 @@ export default function SessionStartup({theme,error,retry}){
    <SectionHeading level="h1" title="Unable to connect" description="Your session could not be verified. Retry the connection to continue securely."/>
    <p role="alert" className="text-xs text-base-content/70">{error}</p>
    <AsyncButton className="btn btn-primary w-full" icon={RefreshCw} onClick={retry}>Retry connection</AsyncButton>
+   <a className="btn btn-outline w-full" href="/speak">Practise speaking without signing in</a>
    <a className="link text-xs" href="/#welcome">Back to home</a>
   </Panel></main>:<ProductLoader variant="screen" label="Preparing your workspace"/>}
  </div>;

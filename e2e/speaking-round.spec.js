@@ -272,3 +272,32 @@ test('checking one word leaves the rest of the recall exercise hidden', async ({
   await button(page, 'Reveal meanings').click();
   await expect(bank.locator('.daily-lesson-row-body')).toHaveCount(10);
 });
+
+test('standalone speaking needs no account, session request, media upload or stored history', async ({
+  page,
+}) => {
+  const requests = [];
+  await page.route('**/api/**', (route) => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await page.setViewportSize({ width: 375, height: 700 });
+  await page.goto('/speak');
+  const dialog = page.getByRole('dialog', { name: /Speaking practice/ });
+  await button(dialog, 'Interview').click();
+  await timedAnswer(dialog, 'Next question');
+  await timedAnswer(dialog, 'Try the first question again');
+  await timedAnswer(dialog, 'Compare answers');
+  await button(dialog, 'Clearer').click();
+  await button(dialog, 'Finish practice').click();
+  await expect(dialog.getByRole('heading', { name: 'Practice complete' })).toBeVisible();
+  await button(dialog, 'See session summary').click();
+  await expect(page.getByText('Session summary', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(
+    true,
+  );
+  await page.reload();
+  await button(dialog, 'Close practice').click();
+  await expect(page.getByText('Session summary', { exact: true })).toHaveCount(0);
+  expect(requests).toEqual([]);
+});

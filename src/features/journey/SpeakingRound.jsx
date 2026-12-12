@@ -41,7 +41,7 @@ function ChoiceBar({ label, options, value, onSelect }) {
   );
 }
 
-function CompareAnswers({ turns, focus, outcome, setOutcome, saving, error, submit }) {
+function CompareAnswers({ turns, focus, outcome, setOutcome, saving, error, submit, localOnly }) {
   return (
     <>
       <h2>What changed on the retry?</h2>
@@ -79,17 +79,26 @@ function CompareAnswers({ turns, focus, outcome, setOutcome, saving, error, subm
         pendingLabel="Saving…"
         onClick={submit}
       >
-        Save conversation
+        {localOnly ? 'Finish practice' : 'Save conversation'}
       </AsyncButton>
       <small>
-        Only the scenario, timing, practice modes and self-review are saved to your history. Closing
-        removes the audio.
+        {localOnly
+          ? 'Only this page keeps your summary. Reloading clears it. Closing this exercise removes the audio.'
+          : 'Only the scenario, timing, practice modes and self-review are saved to your history. Closing removes the audio.'}
       </small>
     </>
   );
 }
 
-export default function SpeakingRound({ day, save, saving, error, onPendingChange, onClose }) {
+export default function SpeakingRound({
+  day,
+  save,
+  saving,
+  error,
+  onPendingChange,
+  onClose,
+  localOnly = false,
+}) {
   const [track, setTrack] = useState(() => suggestedTrack(day));
   const [offset, setOffset] = useState(() => suggestedOffset(day, track));
   const [turns, setTurns] = useState([]);
@@ -119,12 +128,15 @@ export default function SpeakingRound({ day, save, saving, error, onPendingChang
       setSaved(true);
   };
   return (
-    <PracticeDialog title="Speaking practice" {...{ dirty, saving, onPendingChange, onClose }}>
+    <PracticeDialog
+      title={localOnly ? 'Speaking practice · No account' : 'Speaking practice'}
+      {...{ dirty, saving, onPendingChange, onClose }}
+    >
       <div className="round-body" ref={body} tabIndex={-1}>
         {saved ? (
           <div className="round-finish" role="status">
             <CheckCircle2 size={36} />
-            <h2>Conversation saved</h2>
+            <h2>{localOnly ? 'Practice complete' : 'Conversation saved'}</h2>
             <p>
               {scene.title} · {clock(roundSeconds({ turns }))} timed · {outcomes[outcome]} on retry
             </p>
@@ -133,7 +145,7 @@ export default function SpeakingRound({ day, save, saving, error, onPendingChang
               <p>{cue.action}</p>
             </div>
             <button type="button" className="btn btn-primary" onClick={onClose}>
-              Back to daily practice
+              {localOnly ? 'See session summary' : 'Back to daily practice'}
             </button>
           </div>
         ) : (
@@ -230,7 +242,9 @@ export default function SpeakingRound({ day, save, saving, error, onPendingChang
                 )}
               </React.Fragment>
             ) : (
-              <CompareAnswers {...{ turns, focus, outcome, setOutcome, saving, error, submit }} />
+              <CompareAnswers
+                {...{ turns, focus, outcome, setOutcome, saving, error, submit, localOnly }}
+              />
             )}
           </>
         )}
