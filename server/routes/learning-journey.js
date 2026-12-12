@@ -1,3 +1,5 @@
+import {completedRound} from '../../src/config/speakingRound.js';
+import {nextDeck,reviewCard} from '../../src/config/dailyRecall.js';
 import {rateDailyItem,privatePractice,validDailyMedia} from '../../src/config/flexiblePractice.js';
 import {taskResolved,taskResolutionTime,canOpenNewDay,activityCounts,setTaskSkipped,closeTrainingDay} from '../../src/config/journeyFlow.js';
 import {normalizeStyle} from '../../src/config/speakingStyle.js';
@@ -48,7 +50,15 @@ function publicDay(day){
 function canAdvance(profile,day){return Boolean(profile&&canOpenNewDay(day,profile.timezone));}
 function response(profile,day){return {profile:profileOutput(profile),day:publicDay(day),canAdvance:canAdvance(profile,day),date:profile?localDate(profile.timezone):null};}
 function newDay(profile,number,previous=null,now=new Date(),history=[]){
- return {...buildTrainingDay(profile,number,LEARNING_CATALOG,previous,history),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
+ const day={...buildTrainingDay(profile,number,LEARNING_CATALOG,previous,history),createdAt:now.toISOString(),openedDay:localDate(profile.timezone,now)};
+ if(previous?.curriculumVersion===TRAINING_VERSION){
+  const needsReview=['vocabulary','expressions'].some(k=>Object.values(previous.progress?.[k]?.itemRatings||{}).includes('again'));
+  const lessons=needsReview?publicTraining(previous,compiledDailyWords()).lessonSet:null;
+  day.reviewDeck=nextDeck(previous,lessons);
+  const last=previous.speakingRounds?.at(-1);
+  if(last)day.previousRound={focus:last.focus,outcome:last.outcome};
+ }
+ return day;
 }
 function grade(item,answer,old,extra={}){
  if(!item||!Number.isInteger(answer)||answer<0||answer>=item.options.length)throw bad('Choose a valid answer.');
@@ -107,6 +117,33 @@ export function registerJourneyRoutes(app,guard,origin){
    const day=newDay(profile,profile.currentDay,previous);
    tx.set(ref,day);return response(profile,day);
   });res.json(value);
+ }));
+ // Optional speaking and recall practice is independent of the nine assigned activities.
+ app.post('/api/journey/practice',guard,write,wrap(async(req,res)=>{
+  const input=req.body||{},number=input.day;
+  if(!Number.isSafeInteger(number)||number<1)throw bad('Invalid day.');
+  const r=refs(req);
+  const result=await database().runTransaction(async tx=>{
+   const profile=snapshotValue(await tx.get(r.profile));
+   if(!profile||profile.currentDay!==number)throw bad('Your current day changed. Refresh the journey.',409);
+   const ref=dayRef(r,number),day=snapshotValue(await tx.get(ref));
+   if(day?.curriculumVersion!==TRAINING_VERSION)throw bad('No current training assignment.',409);
+   if(input.type==='round'){
+    const round=completedRound(day,input,new Date().toISOString());
+    if(!round)throw bad('Complete all three turns and choose how the retry felt.');
+    const rounds=day.speakingRounds||[];
+    if(rounds.some(x=>x.id===round.id))return response(profile,day);
+    if(rounds.length>=32)throw bad('You have saved 32 conversations today. A fresh set opens tomorrow.');
+    day.speakingRounds=[...rounds,round];
+   }else if(input.type==='recall'){
+    const deck=reviewCard(day,input.id,input.rating);
+    if(!deck)throw bad('This card is no longer due. Refresh your practice.',409);
+    day.reviewDeck=deck;
+   }else throw bad('Invalid practice type.');
+   tx.set(ref,day);
+   return response(profile,day);
+  });
+  res.json(result);
  }));
  app.patch('/api/journey/task-status',guard,write,wrap(async(req,res)=>{
   const {day:number,kind,skip}=req.body||{};
@@ -282,7 +319,7 @@ export function registerJourneyRoutes(app,guard,origin){
  }));
  app.get('/api/journey/history',guard,wrap(async(req,res)=>{
   const r=refs(req),snap=await r.days.orderBy('number','desc').limit(84).get();
-  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,closedAt:x.closedAt||null,outcome:x.dayOutcome||null,counts:activityCounts(x,tasksForDay(x)),recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,telephoneExchanges:x.progress?.questions?.telephoneIds?.length||0,priority:x.progress?.review?.priority||null,style:x.style?{name:x.style.name,speakerId:x.style.speakerId,trait:x.style.trait}:null,styleReview:x.progress?.review?.styleReview||null,reflection:x.progress?.retry?.reflection||null};})});
+  res.json({days:snap.docs.map(d=>{const x=d.data();return {number:x.number,theme:x.theme,speakingRounds:x.speakingRounds||[],reviewedCards:x.reviewDeck?.filter(c=>c.reviewedOn===x.number).length||0,level:x.level,openedDay:x.openedDay,completedAt:x.completedAt||null,closedAt:x.closedAt||null,outcome:x.dayOutcome||null,counts:activityCounts(x,tasksForDay(x)),recordingId:x.progress?.record?.recordingId||null,retryId:x.progress?.retry?.recordingId||null,grammarFirstCorrect:x.progress?.grammar?.firstCorrect??x.progress?.language?.firstCorrect??null,listeningFirstCorrect:x.progress?.listening?.firstCorrect??null,listeningMode:x.progress?.listening?.mode||null,telephoneExchanges:x.progress?.questions?.telephoneIds?.length||0,priority:x.progress?.review?.priority||x.progress?.review?.reflection||null,style:x.style?{name:x.style.name,speakerId:x.style.speakerId,trait:x.style.trait}:null,styleReview:x.progress?.review?.styleReview||null,reflection:x.progress?.retry?.reflection||null};})});
  }));
  app.post('/api/journey/advance',guard,write,wrap(async(req,res)=>{
   const r=refs(req);
