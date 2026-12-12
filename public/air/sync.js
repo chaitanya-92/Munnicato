@@ -60,7 +60,7 @@ function disconnectAccount(){
  if(token)callService('/auth/v1/logout?scope=local','POST',null,token).catch(()=>{})
 }
 function snapshot(){
- return {hist:state.hist,days:state.days,bookmarks:state.bookmarks,reports:state.air.reports.map(({id,title,day,paper,hits,ids,elapsed})=>({id,title,day,paper,hits,n:ids.length,elapsed})),taken:[...new Set(state.air.reports.flatMap(r=>r.ids))]}
+ return {academy:state.academy,hist:state.hist,days:state.days,bookmarks:state.bookmarks,reports:state.air.reports.map(({id,title,day,paper,hits,ids,elapsed})=>({id,title,day,paper,hits,n:ids.length,elapsed})),taken:[...new Set(state.air.reports.flatMap(r=>r.ids))]}
 }
 function queueSync(){
  if(!syncUser)return
@@ -69,7 +69,7 @@ function queueSync(){
 function toRow(x){
  const d=x.data||{},hist={}
  for(const [id,h] of Object.entries(d.hist||{}))if((Object.hasOwn(questions,id)||Object.hasOwn(puzzles,id))&&Number.isInteger(h?.n)&&h.n>0&&Number.isInteger(h.hits)&&h.hits>=0&&h.hits<=h.n&&Number.isFinite(h.last))hist[id]=h
- return {source:String(x.source),data:{hist,bookmarks:Array.isArray(d.bookmarks)?d.bookmarks:[],reports:Array.isArray(d.reports)?d.reports.filter(r=>r&&typeof r.title==='string'&&Number.isFinite(r.n)&&Number.isFinite(r.hits)):[],taken:Array.isArray(d.taken)?d.taken:[]}}
+ return {source:String(x.source),data:{academy:Academy.validate(d.academy),hist,bookmarks:Array.isArray(d.bookmarks)?d.bookmarks:[],reports:Array.isArray(d.reports)?d.reports.filter(r=>r&&typeof r.title==='string'&&Number.isFinite(r.n)&&Number.isFinite(r.hits)):[],taken:Array.isArray(d.taken)?d.taken:[]}}
 }
 async function syncNow(manual=false){
  if(!syncUser)return
@@ -114,7 +114,7 @@ function syncHome(){
  const saved=[...new Set(remoteRows.flatMap(x=>x.data.bookmarks))].filter(id=>Object.hasOwn(questions,id)||Object.hasOwn(puzzles,id)).slice(0,12)
  return `<h2 class="sub">Shared training progress</h2>
  <section class="panel"><h3>${syncUser?'PrepAtlas account connected':'Connect a PrepAtlas account'}</h3>
- <p class="note">Use the same account in the AIR 1 module on Catos Web, Android, PrepAtlas and Munnicato. Connecting syncs this browser’s training history, bookmarks and test scores. First mock scores enter a comparison with other participating accounts. Only your own rank and group size are shown.</p>
+ <p class="note">Use the same account in the AIR 1 module on Catos Web, Android, PrepAtlas and Munnicato. Connecting syncs this browser’s training history, bookmarks, skill review schedule, revision time and test scores. First mock scores enter a comparison with other participating accounts. Only your own rank and group size are shown.</p>
  <p class="note">Your password is used to sign in and is never saved by the app. Detailed test reviews and unfinished sessions stay on this device. Older activities outside this module stay separate.</p>
  ${syncUser?`<div class="syncActions">${btn('pull','Sync now','btn primary')}${btn('disconnect','Disconnect')}</div>`:`<div class="syncFields"><label>Email<input type="email" id="airEmail" autocomplete="email"></label><label>Password<input type="password" id="airPass" autocomplete="current-password"></label></div><div class="syncActions">${btn('connect','Sign in and sync','btn primary',syncBusy?'disabled':'')}${btn('signup','Create account','btn',syncBusy?'disabled':'')}</div>`}
  <p role="status" class="note">${esc(syncInfo)}</p></section>
