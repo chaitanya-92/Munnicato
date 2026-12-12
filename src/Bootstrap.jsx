@@ -25,7 +25,18 @@ function StartupFallback() {
   );
 }
 
+const QuickPractice = lazy(() => import('./views/QuickPractice.jsx'));
+
 export default function Bootstrap() {
+  // The standalone exercise uses scripted prompts and local media only.
+  // Keep it separate from the signed-in workspace and its session probe.
+  if (/^\/speak\/?$/.test(window.location.pathname)) {
+    return <Suspense fallback={<StartupFallback />}><QuickPractice /></Suspense>;
+  }
+  return <SessionBootstrap />;
+}
+
+function SessionBootstrap() {
   const [mode, setMode] = useState(initialMode);
   const [status, setStatus] = useState(null);
   const [sessionError,setSessionError]=useState('');

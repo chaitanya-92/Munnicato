@@ -1,0 +1,54 @@
+.quick-speaking {
+  box-sizing: border-box;
+  height: 100dvh;
+  overflow-y: auto;
+  background: var(--muni-page);
+  color: var(--muni-text);
+  padding: clamp(14px, 5vw, 54px) 16px;
+  align-items: start;
+  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+}
+.quick-speaking-inner {
+  display: grid;
+  gap: 18px;
+  width: min(100%, 570px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.quick-speaking-card {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  padding: clamp(20px, 5vw, 38px);
+  border-radius: 20px;
+  background: var(--muni-surface);
+  border: 1px solid var(--muni-border);
+}
+.quick-speaking-card .journey-kicker {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.quick-speaking-card h1 {
+  font-size: clamp(28px, 5vw, 36px);
+  line-height: 1.15;
+  max-width: 18ch;
+}
+.quick-speaking-card p {
+  font-size: 15px;
+}
+.quick-speaking-card .btn {
+  min-height: 44px;
+}
+.quick-speaking-inner .round-summary {
+  background: var(--muni-surface);
+  padding: 20px;
+}
+.quick-speaking-privacy {
+  color: var(--muni-muted);
+}
+.quick-speaking-privacy a {
+  color: var(--muni-accent);
+  text-decoration: underline;
+}
