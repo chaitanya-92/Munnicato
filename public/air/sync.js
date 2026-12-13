@@ -60,7 +60,7 @@ function disconnectAccount(){
  if(token)callService('/auth/v1/logout?scope=local','POST',null,token).catch(()=>{})
 }
 function snapshot(){
- return {academy:state.academy,hist:state.hist,days:state.days,bookmarks:state.bookmarks,reports:state.air.reports.map(({id,title,day,paper,hits,ids,elapsed})=>({id,title,day,paper,hits,n:ids.length,elapsed})),taken:[...new Set(state.air.reports.flatMap(r=>r.ids))]}
+ return {wordRoots:state.wordRoots,academy:state.academy,hist:state.hist,days:state.days,bookmarks:state.bookmarks,reports:state.air.reports.map(({id,title,day,paper,hits,ids,elapsed})=>({id,title,day,paper,hits,n:ids.length,elapsed})),taken:[...new Set(state.air.reports.flatMap(r=>r.ids))]}
 }
 function queueSync(){
  if(!syncUser)return
@@ -69,7 +69,7 @@ function queueSync(){
 function toRow(x){
  const d=x.data||{},hist={}
  for(const [id,h] of Object.entries(d.hist||{}))if((Object.hasOwn(questions,id)||Object.hasOwn(puzzles,id))&&Number.isInteger(h?.n)&&h.n>0&&Number.isInteger(h.hits)&&h.hits>=0&&h.hits<=h.n&&Number.isFinite(h.last))hist[id]=h
- return {source:String(x.source),data:{academy:Academy.validate(d.academy),hist,bookmarks:Array.isArray(d.bookmarks)?d.bookmarks:[],reports:Array.isArray(d.reports)?d.reports.filter(r=>r&&typeof r.title==='string'&&Number.isFinite(r.n)&&Number.isFinite(r.hits)):[],taken:Array.isArray(d.taken)?d.taken:[]}}
+ return {source:String(x.source),data:{wordRoots:typeof RootQuest!=='undefined'?RootQuest.validate(d.wordRoots):{},academy:Academy.validate(d.academy),hist,bookmarks:Array.isArray(d.bookmarks)?d.bookmarks:[],reports:Array.isArray(d.reports)?d.reports.filter(r=>r&&typeof r.title==='string'&&Number.isFinite(r.n)&&Number.isFinite(r.hits)):[],taken:Array.isArray(d.taken)?d.taken:[]}}
 }
 async function syncNow(manual=false){
  if(!syncUser)return

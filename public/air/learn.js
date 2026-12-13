@@ -81,6 +81,7 @@ const Academy=(()=>{
    <p class="lm-help">Tap a section for quick recall. Only active recall time counts. Lessons and mocks are separate.</p>
    <div class="lm-title"><h2>${mode==='due'?'Review queue':'Skill library'}</h2>${B(mode==='due'?'all':'due',mode==='due'?'All skills':'Review ('+dueNow.length+')','btn small')}</div>
    ${mode==='all'?'<div class="lm-controls">'+all.map(g=>B('group/'+g,g,'lm-choice','aria-pressed="'+(group===g)+'"')).join('')+'</div>':''}
+   ${mode==='all'&&group==='VARC'&&typeof RootQuest!=='undefined'?RootQuest.banner():''}
    <div class="lm-modules">${shown.map(u=>B('start/'+u.id,`<div class="lm-row"><small>${esc(u.group)}</small>${steps(record(u.id).stage)}</div><h3>${esc(u.name)}</h3><div class="lm-row"><span>${status(u)}</span>${ico('play',15)}</div>`,'lm-module','style="--tint:'+tint(u)+'"')).join('')||'<p>All caught up. Learn a new method or take a short recall round.</p>'}</div></main>`
  }
  function how(){

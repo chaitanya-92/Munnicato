@@ -83,6 +83,7 @@ function home(){
  <h1>Daily Sprint</h1><p>${best!=null?'Today’s best score · '+best+'/10':'10 questions <i></i> 5 VARC + 5 LR'}</p>
  ${btn(started?'resume':'daily',ico('play',18)+(started?'Resume sprint':best!=null?'Replay sprint':'Start sprint'),'btn primary large')}${btn('airTab:Train','AIR 1 training','btn trainLink')}</div></section>
  ${typeof Academy!=="undefined"?Academy.banner():""}
+ ${typeof RootQuest!=='undefined'&&filter!=='LR'?RootQuest.banner():''}
  <div class="gamehead"><h2><span class="widehead">Game library</span><span class="slimhead">Games</span></h2>${tabs(['All games','VARC','LR'],filter,'filter')}</div>
  <section class="cards">${games.filter(g=>filter==='All games'||g.group===filter).map(card).join('')}</section>${challengeList()}`
 }
@@ -151,10 +152,11 @@ function stats(){
  <p class="note">Local progress stays on this device. Optional syncing is under AIR 1. Clearing site data removes the local copy. ${edition==='Catos Android'?'':btn('backup','Export progress','link')+' · '+btn('restore','Import progress','link')}<input type="file" id="upload" accept="application/json" hidden></p>`
 }
 function render(top=false){
+ if(page==='roots')return RootQuest.draw(top)
  if(page==="learn")return Academy.draw(top)
  if(page==='test')return testScreen(top)
  if(page==='play')return showRun(top)
- root.innerHTML=header()+`<main class="wrap">${storageIssue?'<p role="alert">Saving is unavailable in this browser.</p>':''}${resumable()}${typeof Academy!=="undefined"&&(page==="book"||page==="stats"||page==="air"&&airTab==="Train")?Academy.banner():""}${({arcade:home,air:airHome,book:practice,review,stats})[page]()}</main>`
+ root.innerHTML=header()+`<main class="wrap">${storageIssue?'<p role="alert">Saving is unavailable in this browser.</p>':''}${resumable()}${typeof Academy!=="undefined"&&(page==="book"||page==="stats"||page==="air"&&airTab==="Train")?Academy.banner():""}${typeof RootQuest!=='undefined'&&(page==='book'&&subject==='VARC'||page==='air'&&airTab==='Train')?RootQuest.banner():''}${({arcade:home,air:airHome,book:practice,review,stats})[page]()}</main>`
  root.querySelectorAll('canvas').forEach(c=>paint(c,c.dataset.art))
  if(top)window.scrollTo(0,0)
 }
@@ -370,7 +372,7 @@ function actInGame(key,v){
  persist();showRun()
 }
 function backup(){
- const blob=new Blob([JSON.stringify({format:2,academy:state.academy,air:state.air,hist:state.hist,days:state.days,bookmarks:state.bookmarks,sprints:state.sprints})],{type:'application/json'})
+ const blob=new Blob([JSON.stringify({format:2,wordRoots:state.wordRoots,academy:state.academy,air:state.air,hist:state.hist,days:state.days,bookmarks:state.bookmarks,sprints:state.sprints})],{type:'application/json'})
  const a=document.createElement('a');a.download='Catos-'+today()+'.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 async function importProgress(file){
@@ -386,13 +388,14 @@ async function importProgress(file){
   for(const obj of [v.days,v.sprints])for(const [k,n] of Object.entries(obj))if(!date(k)||!count(n))throw Error()
   const safeAir=restoreAir(v.air)
   confirmAction('Import progress?','This replaces your current progress and any paused session.','Import',()=>{
-    state={sound:state.sound,run:null,hist:v.hist,days:v.days,bookmarks:[...new Set(v.bookmarks)],sprints:v.sprints,air:safeAir,academy:Academy.validate(v.academy)}
+    state={sound:state.sound,run:null,hist:v.hist,days:v.days,bookmarks:[...new Set(v.bookmarks)],sprints:v.sprints,air:safeAir,wordRoots:typeof RootQuest!=='undefined'?RootQuest.validate(v.wordRoots):{},academy:Academy.validate(v.academy)}
     persist();render();notify('Progress imported')
   })
  }catch{notify('Select a valid Catos Arcade progress file.')}
 }
 function handle(action){
  const [key,...rest]=action.split(':'),v=rest.join(':')
+ if(key==='root')return RootQuest.action(v)
  if(key==='learn')return Academy.action(v)
  if(key==='confirm'||key==='cancel'){
   const fn=waitToStart;waitToStart=null;modal.close()
@@ -469,10 +472,12 @@ document.addEventListener('keydown',e=>{
  if(e.key==='Escape')testAction('palette')
 })
 if(typeof Academy!=="undefined")Academy.init()
+if(typeof RootQuest!=="undefined")RootQuest.init()
 render()
 
 resumeSync()
 window.airBack=()=>{
+ if(page==='roots')return RootQuest.back()
  if(page==="learn")return Academy.back()
  if(modal.open){modal.close();return true}
  if(page==='test'){if(examJump){examJump=false;render(true)}else{notify('Test saved. The timer keeps running.');examTime();persist();return false}return true}
