@@ -41,6 +41,7 @@ export async function uploadRecordingDirect({
   topic = '',
   duration,
   aiConsent = false,
+  manualReview = false,
   transcriptionAudio = null,
   audioAnalysis = null,
   onProgress = () => {},
@@ -49,8 +50,8 @@ export async function uploadRecordingDirect({
   if (!(blob instanceof Blob) || !blob.size) {
     throw new Error('Record audio or video before saving.');
   }
-  if(aiConsent!==true)throw new Error('Confirm required transcription before saving.');
-  if(kind==='video'&&(!(transcriptionAudio instanceof Blob)||!transcriptionAudio.size||transcriptionAudio.size>MAX_TRANSCRIPTION_AUDIO))throw new Error('The microphone audio is missing or exceeds the transcription upload limit. Download a backup or shorten the recording.');
+  if(!manualReview&&aiConsent!==true)throw new Error('Confirm required transcription before saving.');
+  if(!manualReview&&kind==='video'&&(!(transcriptionAudio instanceof Blob)||!transcriptionAudio.size||transcriptionAudio.size>MAX_TRANSCRIPTION_AUDIO))throw new Error('The microphone audio is missing or exceeds the transcription upload limit. Download a backup or shorten the recording.');
   const finish = async receipt => {
     onStatus({stage:'feedback', loaded:blob.size,total:blob.size,percent:100});
     const result = await finalizeUpload(blob, receipt, aiConsent ? transcriptionAudio : null);
@@ -79,6 +80,7 @@ export async function uploadRecordingDirect({
       topic,
       duration,
       aiConsent: Boolean(aiConsent),
+      manualReview: manualReview===true,
       audioAnalysis,
     }),
   });
