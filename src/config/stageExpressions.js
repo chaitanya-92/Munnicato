@@ -132,4 +132,71 @@ export const STAGE_EXPRESSIONS = Object.freeze([
     ]
   }
 ]);
-export const stageExpressionsFor=id=>STAGE_EXPRESSIONS.find(g=>g.scenario===id)?.phrases||[];
+export const EXTRA_STAGE_EXPRESSIONS=Object.freeze([
+  {
+    "scenario": "stage-host",
+    "title": "Applause & audience energy",
+    "phrases": [
+      "Make some noise for our next performer!",
+      "Let's hear it for our amazing guests!",
+      "Please give them a warm round of applause.",
+      "Put your hands together for our next speaker.",
+      "Let's give them another big round of applause.",
+      "Are you ready for the next performance?",
+      "How's everyone doing tonight?",
+      "Let's keep that energy going."
+    ]
+  },
+  {
+    "scenario": "stage-welcome",
+    "title": "Being welcomed onto the stage",
+    "phrases": [
+      "Thank you for that lovely introduction.",
+      "Thank you for having me here today.",
+      "It's an honor to be invited.",
+      "I'm delighted to be here with all of you.",
+      "What a warm welcome!",
+      "Thank you for making me feel so welcome.",
+      "It's a pleasure to share the stage with you.",
+      "I really appreciate this opportunity."
+    ]
+  },
+  {
+    "scenario": "stage-award",
+    "title": "Awards, congratulations & appreciation",
+    "phrases": [
+      "I'm truly honored to receive this award.",
+      "I'd like to dedicate this to everyone who supported me.",
+      "I couldn't have done this without my team.",
+      "Congratulations to all the nominees.",
+      "This recognition means a great deal to me.",
+      "Please join me in congratulating the winners."
+    ]
+  },
+  {
+    "scenario": "stage-recovery",
+    "title": "Unexpected situations",
+    "phrases": [
+      "Could we have the next slide, please?",
+      "Let's carry on without the slides for now.",
+      "I appreciate your patience.",
+      "Could someone help us with the microphone?",
+      "I seem to have lost my train of thought.",
+      "Let me pick up where I left off."
+    ]
+  },
+  {
+    "scenario": "stage-engage",
+    "title": "Participation & room management",
+    "phrases": [
+      "Could we have a little more energy in the room?",
+      "Let's give everyone a chance to speak.",
+      "Could I have your attention for a moment?",
+      "Please take your seats so we can begin.",
+      "Who's ready to get started?",
+      "Would anyone like to volunteer?"
+    ]
+  }
+]);
+export const stageExpressionsFor=id=>[...STAGE_EXPRESSIONS,...EXTRA_STAGE_EXPRESSIONS].filter(g=>g.scenario===id).flatMap(g=>g.phrases);
+export const dailyStageGroup=day=>{const all=[...STAGE_EXPRESSIONS,...EXTRA_STAGE_EXPRESSIONS];const group=all[(Math.max(1,day)-1)%all.length];return {...group,phrases:group.phrases.slice(0,5)};};
