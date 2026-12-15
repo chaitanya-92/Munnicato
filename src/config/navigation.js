@@ -99,13 +99,13 @@ export const isView = (name) => name === 'topics' || name === 'welcome' || name 
 
 const root=(id,children=[])=>({id,children});
 export const SIDEBAR_GROUPS=[
- {label:'My training',items:[root('daily-plan'),root('journey'),root('overview')]},
+ {label:'My training',items:[root('live-coach'),root('daily-plan'),root('journey'),root('overview')]},
  {label:'Games & practice',items:[root('playground',[root('playground-conversation'),root('playground-speaking'),root('playground-words'),root('playground-reasoning'),root('playground-listening'),root('playground-social')]),root('leaderboards')]},
  {label:'CET preparation',items:[root('cet-arcade',[root('cet-grammar'),root('cet-sentence-correction'),root('cet-vocabulary'),root('cet-para-jumbles'),root('cet-fill-in-the-blanks')]),root('rc-master')]},
  {label:'Recording studio',items:[root('studio'),root('voice')]},
  {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes'),root('grammar-lessons')]),root('telephonic-conversations'),root('reading-academy'),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
- {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('live-coach'),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
+ {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
  {label:'Personal development',items:[root('growth-journal'),root('coach'),root('inspirations')]},
  {label:'Your activity',items:[root('activity-insights'),root('insights'),root('recordings'),root('audio-recordings')]},
  {label:'Account',items:[root('settings'),root('references')]}
