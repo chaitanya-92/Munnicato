@@ -5,6 +5,7 @@ export const DOMAIN_ROOTS=Object.freeze({
     "welcome",
     "overview",
     "growth-journal",
+    "live-coach",
     "insights",
     "settings",
     "feedback"
