@@ -26,6 +26,7 @@ test('Gemini Live opens a constrained native audio session and plays a streamed 
   await page.goto('/#live-coach');
   await expect(page.getByRole('combobox',{name:'AI engine'})).toContainText('Gemini Live · native voice');
   await page.getByRole('button',{name:'Start practice'}).click();
+  await page.getByRole('button',{name:'Record audio call'}).click();
   await expect(page.getByText('Hello coach.',{exact:true})).toBeVisible({timeout:15000});
   await expect(page.getByText('Welcome to your practice.',{exact:true})).toBeVisible();
   expect(setupSeen).toBe(true);expect(receivedAudio).toBe(true);
@@ -33,4 +34,6 @@ test('Gemini Live opens a constrained native audio session and plays a streamed 
   await expect(page.getByRole('button',{name:'Unmute microphone'})).toBeVisible();
   await page.getByRole('button',{name:'End',exact:true}).click();
   await expect(page.getByRole('heading',{name:'Session review'})).toBeVisible();
+  await expect(page.getByRole('button',{name:'Save call to Google Drive'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Download copy'})).toBeVisible();
 });

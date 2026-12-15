@@ -21,13 +21,28 @@ export function joinTranscript(previous,chunk){
 }
 
 // Direct native speech streaming; only the ephemeral token passes through our backend.
-export function createGeminiSession({coach,mode,level,memory=false,muted=false,onPhase,onLevel,onMic,onText,onPartial,onError,onEnd,onVoiceLevel=()=>{}}){
+export function createGeminiSession({coach,mode,level,memory=false,muted=false,onPhase,onLevel,onMic,onText,onPartial,onError,onEnd,onVoiceLevel=()=>{},recordKind=null,cameraStream=null,onRecording=()=>{},onRecordingError=()=>{}}){
   if(!geminiSupported())throw Error('Gemini Live requires a browser with microphone and AudioWorklet support.');
   const AudioContext=window.AudioContext||window.webkitAudioContext;
   const context=new AudioContext();
   const abort=new AbortController();
   const sources=new Set();
-  const output=context.createAnalyser();output.fftSize=256;output.connect(context.destination);
+  let recorder=null,recordStarted=0,recordParts=[],mix=null;
+  if(recordKind){
+    try{
+      mix=context.createMediaStreamDestination();
+      const tracks=[...mix.stream.getAudioTracks(),...(recordKind==='video'?cameraStream?.getVideoTracks()||[]:[])];
+      if(recordKind==='video'&&!tracks.some(t=>t.kind==='video'))throw Error('Camera is required for video recording.');
+      const types=recordKind==='video'?['video/webm;codecs=vp8,opus','video/mp4','video/webm']:['audio/webm;codecs=opus','audio/mp4','audio/webm'];
+      const mimeType=types.find(t=>MediaRecorder.isTypeSupported(t));
+      if(!mimeType)throw Error('Recording format is unavailable in this browser.');
+      recorder=new MediaRecorder(new MediaStream(tracks),{mimeType,audioBitsPerSecond:64000,...(recordKind==='video'?{videoBitsPerSecond:400000}:{})});
+      recorder.ondataavailable=e=>{if(e.data.size)recordParts.push(e.data);};
+      recorder.onstop=()=>{const blob=new Blob(recordParts,{type:recorder.mimeType});recordParts=[];mix.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());if(blob.size)onRecording({blob,kind:recordKind,duration:Math.max(1,Math.round((Date.now()-recordStarted)/1000))});else onRecordingError('No recording data was captured.');};
+      recorder.onerror=()=>onRecordingError('Call recording failed.');
+    }catch(e){mix?.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());void context.close();throw e;}
+  }
+  const output=context.createAnalyser();output.fftSize=256;output.connect(context.destination);if(mix)output.connect(mix);
   const voiceSamples=new Float32Array(output.fftSize);
   const voiceMeter=setInterval(()=>{if(!sources.size){onVoiceLevel(0);return;}output.getFloatTimeDomainData(voiceSamples);let sum=0;for(const v of voiceSamples)sum+=v*v;onVoiceLevel(Math.min(1,Math.sqrt(sum/voiceSamples.length)*4));},40);
   let socket,stream,input,worklet,silent,closed=false,connected=false,muting=muted,setupTimer,tokenTimer,playhead=0,userText='',coachText='',receiving=false,ended=false,messageQueue=Promise.resolve(),micPromise=null;
@@ -37,7 +52,7 @@ export function createGeminiSession({coach,mode,level,memory=false,muted=false,o
   function flushUser(){if(userText.trim())onText('user',userText.trim());userText='';}
   function flushCoach(){if(coachText.trim())onText('assistant',coachText.trim());coachText='';}
   function close(){
-    if(closed)return;closed=true;connected=false;clearTimeout(setupTimer);clearTimeout(tokenTimer);abort.abort();clearInterval(voiceMeter);onVoiceLevel(0);output.disconnect();
+    if(closed)return;closed=true;connected=false;if(recorder?.state==='recording')recorder.stop();else{mix?.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());if(recorder&&!recordStarted)onRecordingError('Call ended before recording started.');}clearTimeout(setupTimer);clearTimeout(tokenTimer);abort.abort();clearInterval(voiceMeter);onVoiceLevel(0);output.disconnect();
     if(socket){socket.onopen=socket.onmessage=socket.onerror=socket.onclose=null;try{socket.close(1000,'Session ended');}catch{}}
     if(worklet){worklet.port.onmessage=null;worklet.disconnect();}input?.disconnect();silent?.disconnect();
     stream?.getTracks().forEach(t=>t.stop());stopPlayback();void context.close().catch(()=>{});
@@ -68,7 +83,7 @@ export function createGeminiSession({coach,mode,level,memory=false,muted=false,o
         if(closed){device.getTracks().forEach(t=>t.stop());return;}
         await context.audioWorklet.addModule(WORKLET_URL);
         if(closed){device.getTracks().forEach(t=>t.stop());return;}
-        stream=device;input=context.createMediaStreamSource(stream);
+        stream=device;input=context.createMediaStreamSource(stream);if(mix)input.connect(mix);
         worklet=new AudioWorkletNode(context,'gemini-pcm',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});
         silent=context.createGain();silent.gain.value=0;input.connect(worklet);worklet.connect(silent);silent.connect(context.destination);
         stream.getAudioTracks().forEach(t=>{t.enabled=!muting;t.onended=()=>{if(!closed)finish('Microphone disconnected. Start a new session or choose Groq.');};});
@@ -100,7 +115,7 @@ export function createGeminiSession({coach,mode,level,memory=false,muted=false,o
     const raw=typeof event.data==='string'?event.data:await event.data.text();
     if(closed)return;const msg=JSON.parse(raw);
     if(Object.hasOwn(msg,'setupComplete')){
-      clearTimeout(setupTimer);connected=true;
+      clearTimeout(setupTimer);connected=true;if(recorder&&recorder.state==='inactive'){recordStarted=Date.now();recorder.start(1000);}
       send({realtimeInput:{text:'Begin the practice session now. Briefly introduce yourself and ask the first spoken practice question.'}});
       onPhase('thinking');return;
     }

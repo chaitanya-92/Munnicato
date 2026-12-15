@@ -12,6 +12,10 @@ import SectionHeading from '../../components/ui/SectionHeading.jsx';
 import {WorkspaceEntrance,WorkspaceProgress} from '../../components/motion/PremiumMotion.jsx';
 import {request} from '../../lib/api.js';
 import CoachAvatar from './CoachAvatar.jsx';
+import AppModal from '../../components/AppModal.jsx';
+import {uploadRecordingDirect} from '../../lib/directUpload.js';
+import useBlobUrl from '../../hooks/useBlobUrl.js';
+import UploadProgress from '../../components/ui/UploadProgress.jsx';
 import {openCoachMic,captureCoachTurn} from './microphone.js';
 import {createGeminiSession,geminiSupported} from './gemini-session.js';
 import './live-coach.css';
@@ -20,10 +24,12 @@ import {PERSONAS,PACKS,SCENARIOS} from '../../config/coachPersonas.js';
 const coaches=Object.fromEntries(Object.entries(PERSONAS).map(([id,p])=>[id,p.label]));
 const modes=Object.fromEntries(Object.entries(SCENARIOS).map(([id,s])=>[id,s.label]));
 const greetings={daily:'Let’s put today’s learning into practice. What is one idea or expression you remember from your lessons?',casual:'What is something interesting that happened to you recently?',interview:'Tell me a little about yourself and the role you are preparing for.',professional:'Imagine we are meeting a new client. How would you introduce yourself?',storytelling:'Tell me about a memorable experience. What happened?',debate:'Should technology make our lives easier or more challenging? What do you think?',presentation:'What topic would you like to present today?'};
-export default function LiveCoach({navigate}){
+export default function LiveCoach({navigate,refreshRecords}){
   const [coach,setCoach]=useState('Emma'),[mode,setMode]=useState('casual'),[level,setLevel]=useState('intermediate'),[active,setActive]=useState(false),[state,setState]=useState('idle'),[messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[partial,setPartial]=useState(''),[error,setError]=useState(''),[camera,setCamera]=useState(false),[auto,setAuto]=useState(true),[micLevel,setMicLevel]=useState(0),[micReady,setMicReady]=useState(false),[seconds,setSeconds]=useState(0),[review,setReview]=useState(false);
   const [engine,setEngine]=useState('groq'),[providers,setProviders]=useState(null),[geminiMuted,setGeminiMuted]=useState(false);
   const [learning,setLearning]=useState(null),[learningError,setLearningError]=useState(''),[memoryBusy,setMemoryBusy]=useState(false),[saveBusy,setSaveBusy]=useState(false),[savedSession,setSavedSession]=useState(null),[saveError,setSaveError]=useState(''),[voiceLevel,setVoiceLevel]=useState(0);
+  const [recordDialog,setRecordDialog]=useState(false),[recordBusy,setRecordBusy]=useState(false),[recordKind,setRecordKind]=useState(null),[recorded,setRecorded]=useState(null),[recordError,setRecordError]=useState(''),[recordSaved,setRecordSaved]=useState(false),[uploadStatus,setUploadStatus]=useState(null);
+  const recordLock=useRef(false),recordUrl=useBlobUrl(recorded?.blob||null);
   const savePayload=useRef(null),sessionMeta=useRef(null),modeChosen=useRef(false),mounted=useRef(true);
   const gemini=useRef(null),providerChosen=useRef(false),session=useRef(false),status=useRef('idle'),history=useRef([]),capture=useRef(null),mic=useRef(null),micPending=useRef(null),voiceTimer=useRef(null),stream=useRef(null),video=useRef(null),abort=useRef(null),generation=useRef(0),turn=useRef(0),autoRef=useRef(true),scroll=useRef(null),speech=useRef(null),draftRef=useRef('');
   const setPhase=s=>{status.current=s;setState(s);};
@@ -89,17 +95,30 @@ export default function LiveCoach({navigate}){
     voiceTimer.current=setTimeout(()=>{if(token!==turn.current||finished)return;window.speechSynthesis.cancel();finish();},4000);
     try{window.speechSynthesis.speak(u);}catch{finish();}
   }
-  function start(){
+  async function chooseRecording(kind){
+    if(recordLock.current)return;recordLock.current=true;setRecordBusy(true);setRecordError('');let media=null;
+    try{if(kind&&(!native||!window.MediaRecorder))throw Error('Both-voice recording requires Gemini Live and a supported browser.');if(kind==='video')media=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:640},height:{ideal:480},facingMode:'user'},audio:false});if(!mounted.current){media?.getTracks().forEach(t=>t.stop());return;}setRecordDialog(false);start(kind,media);}
+    catch(e){media?.getTracks().forEach(t=>t.stop());if(mounted.current)setRecordError(e.message||'Recording permission denied.');}finally{recordLock.current=false;if(mounted.current)setRecordBusy(false);}
+  }
+  async function saveRecording(item){
+    if(!item||recordLock.current)return;recordLock.current=true;setRecordBusy(true);setRecordError('');
+    try{await uploadRecordingDirect({...item,mode:'free',title:('AI call · '+item.coach+' · '+item.scenario).slice(0,80),topic:'AI Conversations',prompt:item.scenario,manualReview:true,aiConsent:false,onStatus:setUploadStatus});if(mounted.current){setRecordSaved(true);refreshRecords?.();}}
+    catch(e){if(mounted.current)setRecordError(e.message||'Could not save recording. Retry or download a copy.');}finally{recordLock.current=false;if(mounted.current)setRecordBusy(false);}
+  }
+  useEffect(()=>{if(!active&&!recordBusy&&(!recorded||recordSaved))return;const warn=e=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[active,recordBusy,recorded,recordSaved]);
+  function start(kind=null,media=null){
     if(saveBusy||savePayload.current)return;
-    clearSession();session.current=true;history.current=[];setSavedSession(null);setSaveError('');
-    sessionMeta.current={sessionId:crypto.randomUUID(),startedAt:Date.now(),day:mode==='daily'?learning?.brief?.day:null,mode,engine,consent:learning?.memoryEnabled===true};setMessages([]);setDraft('');draftRef.current='';setError('');setReview(false);setSeconds(0);setActive(true);setPhase('ready');
+    clearSession();setRecorded(null);setRecordSaved(false);setUploadStatus(null);setRecordError('');setRecordKind(kind);if(media){stream.current=media;setCamera(true);if(video.current)video.current.srcObject=media;}session.current=true;history.current=[];setSavedSession(null);setSaveError('');
+    sessionMeta.current={sessionId:crypto.randomUUID(),startedAt:Date.now(),day:mode==='daily'?learning?.brief?.day:null,mode,engine,consent:!kind&&learning?.memoryEnabled===true};setMessages([]);setDraft('');draftRef.current='';setError('');setReview(false);setSeconds(0);setActive(true);setPhase('ready');
     const id=generation.current;
     if(native){
       if(!providers?.gemini){end();setError('Gemini Live is not configured. Add a Gemini API key in the server environment or select Groq.');return;}
-      setGeminiMuted(!autoRef.current);setPhase('connecting');
+      setGeminiMuted(kind?false:!autoRef.current);setPhase('connecting');
       const valid=()=>session.current&&generation.current===id;
       try{
-        gemini.current=createGeminiSession({coach,mode,level,memory:sessionMeta.current.consent,muted:!autoRef.current,
+        gemini.current=createGeminiSession({coach,mode,level,memory:kind?false:sessionMeta.current.consent,muted:kind?false:!autoRef.current,recordKind:kind,cameraStream:media,
+          onRecording:item=>{if(mounted.current){const value={...item,coach,scenario:modes[mode]};setRecorded(value);setRecordKind(null);}},
+          onRecordingError:message=>{if(mounted.current){setRecordError(message);setRecordKind(null);}},
           onPhase:phase=>{if(valid())setPhase(phase);},
           onLevel:value=>{if(valid())setMicLevel(value);},
           onVoiceLevel:value=>{if(valid())setVoiceLevel(value);},
@@ -109,7 +128,7 @@ export default function LiveCoach({navigate}){
           onError:message=>{if(valid())setError(message);},
           onEnd:message=>{if(valid()){end();setError(message);}}
         });
-      }catch(e){end();setError(e.message||'Gemini Live is unavailable.');}
+      }catch(e){setRecordKind(null);end();setError(e.message||'Gemini Live is unavailable.');}
       return;
     }
     if(autoRef.current&&supported)void ensureMic().then(ok=>{if(ok&&id===generation.current&&session.current&&autoRef.current&&status.current==='ready')listen();});
@@ -205,9 +224,9 @@ export default function LiveCoach({navigate}){
           <div className={'lc-self '+(camera?'':'off')}><video ref={video} autoPlay muted playsInline aria-label="Your local camera preview"/>{!camera&&<span><VideoOff size={17} aria-hidden="true"/>Camera off</span>}</div>
         </div>
         <div className="muni-action-group lc-controls" role="group" aria-label="Call controls">
-          {!active?<AsyncButton className="btn btn-primary btn-sm lc-primary" onClick={start} disabled={saveBusy||Boolean(savePayload.current)||(native&&!providers?.gemini)||(mode==='daily'&&!learning?.brief)} icon={Mic}>Start practice</AsyncButton>:<>
+          {!active?<AsyncButton className="btn btn-primary btn-sm lc-primary" onClick={()=>native?setRecordDialog(true):start()} disabled={recordBusy||Boolean(recordKind&&!active)||Boolean(recorded&&!recordSaved)||saveBusy||Boolean(savePayload.current)||(native&&!providers?.gemini)||(mode==='daily'&&!learning?.brief)} icon={Mic}>Start practice</AsyncButton>:<>
             <AsyncButton className={'btn btn-sm '+((native?!geminiMuted:state==='listening')?'btn-primary':'btn-outline')} onClick={toggleMic} disabled={!supported||pending} aria-label={native?(geminiMuted?'Unmute microphone':'Mute microphone'):(state==='listening'?'Finish speaking':'Speak')} icon={(native?!geminiMuted:state==='listening')?MicOff:Mic}>{native?(geminiMuted?'Unmute':'Mute'):(state==='listening'?'Done speaking':'Speak')}</AsyncButton>
-            <AsyncButton className="btn btn-outline btn-sm" onClick={toggleCamera} icon={camera?VideoOff:Video} aria-pressed={camera}>Camera</AsyncButton>
+            <AsyncButton className="btn btn-outline btn-sm" onClick={toggleCamera} disabled={recordKind==='video'} icon={camera?VideoOff:Video} aria-pressed={camera}>Camera</AsyncButton>
             {!native&&<AsyncButton className="btn btn-outline btn-sm" onClick={()=>{if(state==='speaking'){stopVoice();setPhase('ready');if(autoRef.current)listen();}else if(last?.role==='assistant')speak(last.content);}} disabled={pending||state==='listening'||(state!=='speaking'&&last?.role!=='assistant')} icon={Volume2}>{state==='speaking'?'Interrupt':'Replay'}</AsyncButton>}
             <AsyncButton className="btn btn-error btn-sm lc-end" onClick={end} icon={PhoneOff}>End</AsyncButton>
           </>}
@@ -228,8 +247,12 @@ export default function LiveCoach({navigate}){
         <form className="lc-compose" onSubmit={e=>{e.preventDefault();void submit(draftRef.current);}}><input className="input input-bordered input-sm" aria-label="Type your response" placeholder="Type your response…" maxLength={1500} value={draft} disabled={!active||pending} onChange={e=>{draftRef.current=e.target.value;setDraft(e.target.value);}}/><AsyncButton type="submit" className="btn btn-primary btn-sm btn-square" aria-label="Send response" disabled={!active||!draft.trim()||pending} icon={Send}/></form>
       </Panel>
     </WorkspaceGrid>
-    <details className="lc-privacy"><summary><ShieldCheck size={14} aria-hidden="true"/> Microphone &amp; camera privacy</summary><p>Gemini Live streams microphone audio and text to Google for native audio responses and transcripts. Groq mode sends short speech clips and conversation text to Groq. Camera preview stays on your device. Munnicato does not save audio or video recordings from these sessions. Daily assignments may be shared with the selected AI provider. Session statistics are saved to your account; optional mistake memory sends learner transcript excerpts to Groq and retains selected corrections. Provider limits and data-use terms apply.</p></details>
+    <details className="lc-privacy"><summary><ShieldCheck size={14} aria-hidden="true"/> Microphone &amp; camera privacy</summary><p>Gemini Live streams microphone audio and text to Google for native audio responses and transcripts. Groq mode sends short speech clips and conversation text to Groq. Camera stays local unless you choose to save a call recording to your Google Drive. Saved calls are for manual review only, with no additional transcription or AI evaluation. Daily assignments may be shared with the selected AI provider. Session statistics are saved to your account; optional mistake memory sends learner transcript excerpts to Groq and retains selected corrections. Provider limits and data-use terms apply.</p></details>
+    {recordDialog&&<AppModal label="Record your call" locked={recordBusy} onClose={()=>setRecordDialog(false)}><h2>Record your call?</h2><p>Both voices are captured directly. Save to your private Google Drive after the call. No extra AI analysis.</p><div className="lc-call-actions"><AsyncButton className="btn btn-primary" pending={recordBusy} onClick={()=>void chooseRecording('video')} icon={Video}>Record video call</AsyncButton><AsyncButton className="btn btn-outline" disabled={recordBusy} onClick={()=>void chooseRecording('audio')} icon={Mic}>Record audio call</AsyncButton><AsyncButton className="btn btn-ghost" disabled={recordBusy} onClick={()=>void chooseRecording(null)}>Continue without recording</AsyncButton></div><InlineError message={recordError}/></AppModal>}
+    {active&&recordKind&&<p role="status" className="lc-note">● Recording enabled · both voices · {recordKind==='video'?'camera video':'audio only'}</p>}
+    {!recordDialog&&recordError&&!recorded&&<InlineError message={recordError}/>}
+    {recorded&&<Panel className="lc-summary"><SectionHeading title="Call recording" description="Review both sides of the conversation. No AI analysis requested."/>{recorded.kind==='video'?<video src={recordUrl} controls playsInline style={{width:'100%',maxHeight:350}}/>:<audio src={recordUrl} controls/>}<div className="lc-call-actions"><AsyncButton className="btn btn-primary btn-sm" disabled={recordSaved} pending={recordBusy} onClick={()=>void saveRecording(recorded)}>{recordSaved?'Saved to recording library':'Save call to Google Drive'}</AsyncButton><a className="btn btn-outline btn-sm" href={recordUrl} download={'ai-call.'+(recorded.blob.type.includes('mp4')?(recorded.kind==='audio'?'m4a':'mp4'):'webm')}>Download copy</a><AsyncButton className="btn btn-ghost btn-sm" disabled={recordBusy} onClick={()=>{if(recordSaved||window.confirm('Discard this local recording?')){setRecorded(null);setRecordError('');}}}>Close recording</AsyncButton></div><UploadProgress state={uploadStatus}/><InlineError message={recordError}/></Panel>}
     {native&&!providers?.gemini&&<p className="lc-note">Gemini needs a server-side API key. Choose Groq for now, or configure Gemini in the hosting dashboard.</p>}
-    {review&&<WorkspaceEntrance mode="feedback"><Panel as="section" className="lc-summary"><SectionHeading title="Session review" description={native?'Review the transcript and the spoken guidance from your coach.':'Reflect on your practice and apply one improvement next time.'}/><div className="lc-summary-counts"><WorkspaceCount value={responses.length} label="responses"/><WorkspaceCount value={words} label="words"/>{!native&&<WorkspaceCount value={corrections.length} label="improvements"/>}</div>{corrections.map((m,i)=><div className="lc-review-item" key={i}><CheckCircle2 size={15} aria-hidden="true"/><p>{m.correction}</p></div>)}<p className="lc-note">These are transcript-based suggestions, not validated pronunciation or confidence scores.</p>{saveBusy&&<p role="status" className="lc-note">Saving practice and reviewing language…</p>}{savedSession&&<p role="status" className="lc-note">Session saved · {savedSession.analyzed?'Mistake book reviewed and updated':'Practice statistics saved'}</p>}{savedSession?.corrections?.map((m,i)=><div key={i} className="lc-review-item"><div><strong>{m.pattern}</strong><p>{m.original} → {m.better}</p><p className="lc-note">{m.why}</p></div></div>)}<InlineError message={saveError} onRetry={()=>void persistSession(savePayload.current)}/>{saveError&&<AsyncButton className="btn btn-ghost btn-sm" onClick={()=>{savePayload.current=null;setSaveError('');}}>Discard unsaved session</AsyncButton>}{navigate&&<AsyncButton className="btn btn-primary btn-sm" disabled={saveBusy||Boolean(savePayload.current)} onClick={()=>navigate('daily-plan')}>Return to Daily Practice</AsyncButton></Panel></WorkspaceEntrance>}
+    {review&&<WorkspaceEntrance mode="feedback"><Panel as="section" className="lc-summary"><SectionHeading title="Session review" description={native?'Review the transcript and the spoken guidance from your coach.':'Reflect on your practice and apply one improvement next time.'}/><div className="lc-summary-counts"><WorkspaceCount value={responses.length} label="responses"/><WorkspaceCount value={words} label="words"/>{!native&&<WorkspaceCount value={corrections.length} label="improvements"/>}</div>{corrections.map((m,i)=><div className="lc-review-item" key={i}><CheckCircle2 size={15} aria-hidden="true"/><p>{m.correction}</p></div>)}<p className="lc-note">These are transcript-based suggestions, not validated pronunciation or confidence scores.</p>{saveBusy&&<p role="status" className="lc-note">Saving practice and reviewing language…</p>}{savedSession&&<p role="status" className="lc-note">Session saved · {savedSession.analyzed?'Mistake book reviewed and updated':'Practice statistics saved'}</p>}{savedSession?.corrections?.map((m,i)=><div key={i} className="lc-review-item"><div><strong>{m.pattern}</strong><p>{m.original} → {m.better}</p><p className="lc-note">{m.why}</p></div></div>)}<InlineError message={saveError} onRetry={()=>void persistSession(savePayload.current)}/>{saveError&&<AsyncButton className="btn btn-ghost btn-sm" onClick={()=>{savePayload.current=null;setSaveError('');}}>Discard unsaved session</AsyncButton>}{navigate&&<AsyncButton className="btn btn-primary btn-sm" disabled={recordBusy||Boolean(recorded&&!recordSaved)||saveBusy||Boolean(savePayload.current)} onClick={()=>navigate('daily-plan')}>Return to Daily Practice</AsyncButton></Panel></WorkspaceEntrance>}
   </WorkspacePage>;
 }

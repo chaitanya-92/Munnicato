@@ -52,6 +52,7 @@ export function validateDirectUpload(data) {
     prompt: max(data.prompt, 1000),
     topic: max(data.topic, 180),
     aiConsent: data.aiConsent === true,
+    manualReview: data.manualReview === true && data.mode === 'free' && data.aiConsent !== true,
     audioAnalysis: normalizeAudioAnalysis(
       typeof data.audioAnalysis === 'string'
         ? data.audioAnalysis
@@ -67,6 +68,7 @@ function pendingUploads(uid) {
 function responseRecord(record) {
   return {
     id: record.id,
+    manualReview:record.manualReview===true,
     kind: record.kind,
     mime: record.mime,
     mode: record.mode,
@@ -99,8 +101,8 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
     let options;
     try {
       options = validateDirectUpload(req.body || {});
-      requireTranscription(options.aiConsent);
-      if(options.kind==='audio'&&options.size>MAX_SPEECH_BYTES)throw transcriptionError('TRANSCRIPTION_AUDIO_TOO_LARGE','Audio is too large for transcription. Shorten the recording and try again.');
+      if(!options.manualReview)requireTranscription(options.aiConsent);
+      if(!options.manualReview&&options.kind==='audio'&&options.size>MAX_SPEECH_BYTES)throw transcriptionError('TRANSCRIPTION_AUDIO_TOO_LARGE','Audio is too large for transcription. Shorten the recording and try again.');
     } catch (error) {
       if(error.publicTranscriptionError)return sendTranscriptionError(res,error);
       return res.status(400).json({ error: error.message });
@@ -199,7 +201,7 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         return res.status(404).json({ error: 'Upload session expired; please retry the upload.' });
       }
       const pending = snapshot.data();
-      requireTranscription(pending.aiConsent);
+      if(!pending.manualReview)requireTranscription(pending.aiConsent);
       if (new Date(pending.expiresAt?.toDate?.() || pending.expiresAt).getTime() < Date.now()) {
         return res.status(410).json({ error: 'Upload session expired; please retry.' });
       }
@@ -243,6 +245,12 @@ export function registerDirectUploadRoutes(app, guard, oauthClient, frontend) {
         metrics: null,
         analysisError: null,
       };
+      if(pending.manualReview===true){
+        Object.assign(record,{manualReview:true,transcriptionStatus:'not_requested',analysisStatus:'not_requested'});
+        try{await firestoreLibrary.add(uid,record);}catch(error){if(error.code!==6&&error.code!=='already-exists')throw error;const existing=await firestoreLibrary.recording(uid,uploadId);if(!existing||existing.driveFileId!==fileId)throw error;}
+        await pendingUploads(uid).doc(uploadId).delete().catch(()=>{});
+        return res.status(201).json(responseRecord(record));
+      }
       // Only a valid, non-empty transcript can enter the recording library.
       const speech=pending.kind==='video'?req.file:{buffer:Buffer.from((await drive.files.get({fileId,alt:'media'},{responseType:'arraybuffer',timeout:60000,maxContentLength:MAX_SPEECH_BYTES+1024})).data),mimetype:pending.mime};
       validateSpeechAudio(speech);
