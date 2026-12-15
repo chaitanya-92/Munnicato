@@ -1,4 +1,4 @@
-import {subrouteFor,parentView} from './workspaceSubroutes.js';
+import {WORKSPACE_SUBROUTES,subrouteFor,parentView} from './workspaceSubroutes.js';
 import {
   Video,
   Mic,
@@ -98,8 +98,9 @@ export const NAV_ITEMS = [
 export const isView = (name) => name === 'topics' || name === 'welcome' || name === 'admin' || NAV_ITEMS.some(({ id }) => id === name) || Boolean(subrouteFor(name));
 
 const root=(id,children=[])=>({id,children});
+const coachLinks=WORKSPACE_SUBROUTES.filter(item=>item.parent==='live-coach').map(item=>root(item.id));
 export const SIDEBAR_GROUPS=[
- {label:'My training',items:[root('live-coach'),root('daily-plan'),root('journey'),root('overview')]},
+ {label:'My training',items:[root('live-coach',coachLinks),root('daily-plan'),root('journey'),root('overview')]},
  {label:'Games & practice',items:[root('playground',[root('playground-conversation'),root('playground-speaking'),root('playground-words'),root('playground-reasoning'),root('playground-listening'),root('playground-social')]),root('leaderboards')]},
  {label:'CET preparation',items:[root('cet-arcade',[root('cet-grammar'),root('cet-sentence-correction'),root('cet-vocabulary'),root('cet-para-jumbles'),root('cet-fill-in-the-blanks')]),root('rc-master')]},
  {label:'Recording studio',items:[root('studio'),root('voice')]},

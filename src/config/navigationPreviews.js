@@ -1,3 +1,5 @@
+import {WORKSPACE_SUBROUTES} from './workspaceSubroutes.js';
+
 // Illustrative content only; no account data or live media.
 export const NAVIGATION_PREVIEWS={
   'live-coach': {kind:'chat',kicker:'Live AI practice',headline:'Talk with your virtual coach',detail:'Voice or text conversation',example:'Receive personalized corrections',description:'Practise everyday communication, interviews and presentations.'},
@@ -346,6 +348,22 @@ Object.assign(NAVIGATION_PREVIEWS,{
  'conversation-practice':{kind:'chat',kicker:'Conversation practice',headline:'I’m not sure what you mean.',detail:'Could you clarify that?',example:'Listen before responding',description:'Practice thoughtful real-world responses.'},
  'vocal-delivery':{kind:'sound',kicker:'Vocal delivery',headline:'Pause · Emphasize',detail:'Comfortable vocal variety',example:'Match delivery to meaning',description:'Practice pauses, stress and expression.'}
 });
+const coachExamples={
+  'live-daily':'What expression did you learn today?',
+  'live-stage':'Can everyone hear me at the back?',
+  'live-responses':'Thanks, that means a lot to me.',
+  'live-corporate':'Tell me about a project you worked on.',
+  'live-social':'What do you enjoy doing on weekends?',
+  'live-telephone':'Is now a good time to talk?',
+  'live-networking':'What brings you to this event?',
+  'live-real-life':'Could you point me towards the station?',
+  'live-communication':'How do you know the host?'
+};
+for(const {id,parent,label} of WORKSPACE_SUBROUTES){
+  if(parent!=='live-coach')continue;
+  NAVIGATION_PREVIEWS[id]={...NAVIGATION_PREVIEWS[parent],headline:label,example:coachExamples[id]};
+  RICH_PREVIEWS.add(id);
+}
 export const hasNavigationPreview=id=>RICH_PREVIEWS.has(id)&&Boolean(NAVIGATION_PREVIEWS[id]);
 
 // Coverage metadata for newly introduced routes; utility hover policy is unchanged.

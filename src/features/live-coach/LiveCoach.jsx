@@ -26,7 +26,7 @@ import {stageExpressionsFor} from '../../config/stageExpressions.js';
 const coaches=Object.fromEntries(Object.entries(PERSONAS).map(([id,p])=>[id,p.label]));
 const modes=Object.fromEntries(Object.entries(SCENARIOS).map(([id,s])=>[id,s.label]));
 const greetings={daily:'Let’s put today’s learning into practice. What is one idea or expression you remember from your lessons?',casual:'What is something interesting that happened to you recently?',interview:'Tell me a little about yourself and the role you are preparing for.',professional:'Imagine we are meeting a new client. How would you introduce yourself?',storytelling:'Tell me about a memorable experience. What happened?',debate:'Should technology make our lives easier or more challenging? What do you think?',presentation:'What topic would you like to present today?'};
-export default function LiveCoach({navigate,refreshRecords}){
+export default function LiveCoach({navigate,refreshRecords,routeMode}){
   const [coach,setCoach]=useState('Emma'),[mode,setMode]=useState('casual'),[level,setLevel]=useState('intermediate'),[active,setActive]=useState(false),[state,setState]=useState('idle'),[messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[partial,setPartial]=useState(''),[error,setError]=useState(''),[camera,setCamera]=useState(false),[auto,setAuto]=useState(true),[micLevel,setMicLevel]=useState(0),[micReady,setMicReady]=useState(false),[seconds,setSeconds]=useState(0),[review,setReview]=useState(false);
   const [engine,setEngine]=useState('groq'),[providers,setProviders]=useState(null),[geminiMuted,setGeminiMuted]=useState(false);
   const [learning,setLearning]=useState(null),[learningError,setLearningError]=useState(''),[memoryBusy,setMemoryBusy]=useState(false),[saveBusy,setSaveBusy]=useState(false),[savedSession,setSavedSession]=useState(null),[saveError,setSaveError]=useState(''),[voiceLevel,setVoiceLevel]=useState(0);
@@ -40,6 +40,15 @@ export default function LiveCoach({navigate,refreshRecords}){
   const supported=native?geminiSupported():typeof window!=='undefined'&&Boolean(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
   useEffect(()=>{let alive=true;const controller=new AbortController();request('/api/live-coach/providers',{signal:controller.signal}).then(data=>{if(!alive)return;setProviders(data);if(data.gemini&&geminiSupported()&&!providerChosen.current&&!session.current)setEngine('gemini');}).catch(()=>{if(alive)setProviders({gemini:false,groq:true});});return()=>{alive=false;controller.abort();};},[]);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+  // Switching sidebar scenarios must never reset a call or discard its recording.
+  const appliedRoute=useRef(null);
+  useEffect(()=>{
+    if(active||recordBusy||saveBusy||recordDialog||appliedRoute.current===routeMode)return;
+    appliedRoute.current=routeMode;
+    if(!Object.hasOwn(SCENARIOS,routeMode))return;
+    modeChosen.current=routeMode!=='daily';
+    setMode(routeMode==='daily'&&!learning?.brief?'casual':routeMode);
+  },[routeMode,active,recordBusy,saveBusy,recordDialog,learning?.brief]);
   async function loadLearning(signal){
     try{const data=await request('/api/live-coach/learning',{signal});if(!mounted.current||signal?.aborted)return;setLearning(data);setLearningError('');if(!session.current&&!modeChosen.current&&data.brief){setMode('daily');setLevel(['A1','A2'].includes(data.brief.level)?'beginner':['C1','C2'].includes(data.brief.level)?'advanced':'intermediate');}}
     catch(e){if(mounted.current&&!signal?.aborted)setLearningError('Daily learning could not be loaded. You can still use free conversation.');}
@@ -217,7 +226,7 @@ export default function LiveCoach({navigate,refreshRecords}){
       <InlineError message={learningError} onRetry={()=>void loadLearning()}/>
       {learning?.mistakes?.length>0&&<details><summary>My mistake book · {learning.mistakes.length} {learning.mistakes.length===1?'pattern':'patterns'}</summary><div className="lc-mistakes">{learning.mistakes.map(m=><div key={m.id} className="lc-review-item"><div><strong>{m.pattern} · {m.count} session{m.count===1?'':'s'}</strong><p>{m.original} → {m.better}</p><p className="lc-note">{m.why}</p></div></div>)}</div><AsyncButton className="btn btn-outline btn-sm" disabled={active||memoryBusy||saveBusy} onClick={()=>{if(window.confirm('Clear your saved recurring mistake patterns?'))void changeMemory(learning.memoryEnabled,true);}}>Clear mistake book</AsyncButton></details>}
     </Panel>
-    {(pack==='stage'||pack==='responses')&&<Panel className="lc-learning-context"><details open={!active}><summary>{pack==='stage'?'Stage speaking phrase practice':'Everyday responses & reactions'}</summary><p className="lc-note">Read aloud, recall without looking, then apply these phrases with your AI audience. Adapt them to your own situation.</p><div className="lc-targets">{(pack==='stage'?stageExpressionsFor(mode):SOCIAL_RESPONSES.find(g=>'response-'+g.id===mode)?.phrases||[]).map(phrase=><div key={phrase}><p>{phrase}</p><AsyncButton className="btn btn-ghost btn-sm" disabled={active} icon={Volume2} onClick={()=>{if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='en-US';window.speechSynthesis.speak(u);}}}>Listen</AsyncButton></div>)}</div></details></Panel>}
+    {(pack==='stage'||pack==='responses'||pack==='communication')&&<Panel className="lc-learning-context"><details open={!active}><summary>{pack==='stage'?'Stage speaking phrase practice':pack==='communication'?modes[mode]:'Everyday responses & reactions'}</summary><p className="lc-note">Read aloud, recall without looking, then apply these phrases with your AI audience. Adapt them to your own situation.</p><div className="lc-targets">{(pack==='communication'?SCENARIOS[mode].phrases:pack==='stage'?stageExpressionsFor(mode):SOCIAL_RESPONSES.find(g=>'response-'+g.id===mode)?.phrases||[]).map(phrase=><div key={phrase}><p>{phrase}</p><AsyncButton className="btn btn-ghost btn-sm" disabled={active} icon={Volume2} onClick={()=>{if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='en-US';window.speechSynthesis.speak(u);}}}>Listen</AsyncButton></div>)}</div></details></Panel>}
     <WorkspaceGrid className="lc-grid">
       <Panel as="section" className="lc-call" aria-label="Practice room">
         <PanelRow part="header" inset={false} className="lc-panel-heading"><h2><PanelLabel icon={Video}>Practice room</PanelLabel></h2><span className="lc-clock" aria-label="Session duration">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></PanelRow>
@@ -256,6 +265,50 @@ export default function LiveCoach({navigate,refreshRecords}){
     {!recordDialog&&recordError&&!recorded&&<InlineError message={recordError}/>}
     {recorded&&<Panel className="lc-summary"><SectionHeading title="Call recording" description="Review both sides of the conversation. No AI analysis requested."/>{recorded.kind==='video'?<video src={recordUrl} controls playsInline style={{width:'100%',maxHeight:350}}/>:<audio src={recordUrl} controls/>}<div className="lc-call-actions"><AsyncButton className="btn btn-primary btn-sm" disabled={recordSaved} pending={recordBusy} onClick={()=>void saveRecording(recorded)}>{recordSaved?'Saved to recording library':'Save call to Google Drive'}</AsyncButton><a className="btn btn-outline btn-sm" href={recordUrl} download={'ai-call.'+(recorded.blob.type.includes('mp4')?(recorded.kind==='audio'?'m4a':'mp4'):'webm')}>Download copy</a><AsyncButton className="btn btn-ghost btn-sm" disabled={recordBusy} onClick={()=>{if(recordSaved||window.confirm('Discard this local recording?')){setRecorded(null);setRecordError('');}}}>Close recording</AsyncButton></div><UploadProgress state={uploadStatus}/><InlineError message={recordError}/></Panel>}
     {native&&!providers?.gemini&&<p className="lc-note">Gemini needs a server-side API key. Choose Groq for now, or configure Gemini in the hosting dashboard.</p>}
-    {review&&<WorkspaceEntrance mode="feedback"><Panel as="section" className="lc-summary"><SectionHeading title="Session review" description={native?'Review the transcript and the spoken guidance from your coach.':'Reflect on your practice and apply one improvement next time.'}/><div className="lc-summary-counts"><WorkspaceCount value={responses.length} label="responses"/><WorkspaceCount value={words} label="words"/>{!native&&<WorkspaceCount value={corrections.length} label="improvements"/>}</div>{corrections.map((m,i)=><div className="lc-review-item" key={i}><CheckCircle2 size={15} aria-hidden="true"/><p>{m.correction}</p></div>)}<p className="lc-note">These are transcript-based suggestions, not validated pronunciation or confidence scores.</p>{saveBusy&&<p role="status" className="lc-note">Saving practice and reviewing language…</p>}{savedSession&&<p role="status" className="lc-note">Session saved · {savedSession.analyzed?'Mistake book reviewed and updated':'Practice statistics saved'}</p>}{savedSession?.corrections?.map((m,i)=><div key={i} className="lc-review-item"><div><strong>{m.pattern}</strong><p>{m.original} → {m.better}</p><p className="lc-note">{m.why}</p></div></div>)}<InlineError message={saveError} onRetry={()=>void persistSession(savePayload.current)}/>{saveError&&<AsyncButton className="btn btn-ghost btn-sm" onClick={()=>{savePayload.current=null;setSaveError('');}}>Discard unsaved session</AsyncButton>}{navigate&&<AsyncButton className="btn btn-primary btn-sm" disabled={recordBusy||Boolean(recorded&&!recordSaved)||saveBusy||Boolean(savePayload.current)} onClick={()=>navigate('daily-plan')}>Return to Daily Practice</AsyncButton></Panel></WorkspaceEntrance>}
+    {review&&(
+      <WorkspaceEntrance mode="feedback">
+        <Panel as="section" className="lc-summary">
+          <SectionHeading title="Session review" description={native?'Review the transcript and the spoken guidance from your coach.':'Reflect on your practice and apply one improvement next time.'}/>
+          <div className="lc-summary-counts">
+            <WorkspaceCount value={responses.length} label="responses"/>
+            <WorkspaceCount value={words} label="words"/>
+            {!native&&<WorkspaceCount value={corrections.length} label="improvements"/>}
+          </div>
+          {corrections.map((m,i)=>(
+            <div className="lc-review-item" key={i}>
+              <CheckCircle2 size={15} aria-hidden="true"/>
+              <p>{m.correction}</p>
+            </div>
+          ))}
+          <p className="lc-note">These are transcript-based suggestions, not validated pronunciation or confidence scores.</p>
+          {saveBusy&&<p role="status" className="lc-note">Saving practice and reviewing language…</p>}
+          {savedSession&&<p role="status" className="lc-note">Session saved · {savedSession.analyzed?'Mistake book reviewed and updated':'Practice statistics saved'}</p>}
+          {savedSession?.corrections?.map((m,i)=>(
+            <div key={i} className="lc-review-item">
+              <div>
+                <strong>{m.pattern}</strong>
+                <p>{m.original} → {m.better}</p>
+                <p className="lc-note">{m.why}</p>
+              </div>
+            </div>
+          ))}
+          <InlineError message={saveError} onRetry={()=>void persistSession(savePayload.current)}/>
+          {saveError&&(
+            <AsyncButton className="btn btn-ghost btn-sm" onClick={()=>{savePayload.current=null;setSaveError('');}}>
+              Discard unsaved session
+            </AsyncButton>
+          )}
+          {navigate&&(
+            <AsyncButton
+              className="btn btn-primary btn-sm"
+              disabled={recordBusy||Boolean(recorded&&!recordSaved)||saveBusy||Boolean(savePayload.current)}
+              onClick={()=>navigate('daily-plan')}
+            >
+              Return to Daily Practice
+            </AsyncButton>
+          )}
+        </Panel>
+      </WorkspaceEntrance>
+    )}
   </WorkspacePage>;
 }

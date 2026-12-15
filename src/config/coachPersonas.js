@@ -1,3 +1,5 @@
+import {COMMUNICATION_ACADEMIES} from './communicationAcademies.js';
+
 export const PERSONAS = Object.freeze({
   "Emma": {
     "label": "Fluency mentor",
@@ -357,6 +359,16 @@ export const PACKS = Object.freeze([
       "instruction": "Role-play an everyday situation requiring polite refusals & boundaries. Give one realistic cue and wait for a natural reply."
     }
   ]
+},
+{
+  id:'communication',
+  label:'Communication skills library',
+  scenarios:COMMUNICATION_ACADEMIES.map(({id,title,cue,phrases})=>({
+    id:'skill-'+id,
+    label:title,
+    phrases,
+    instruction:cue+' Invite the learner to respond in their own words, then practise a suitable expression from '+JSON.stringify(phrases)+'.'
+  }))
 }
 ]);
 export const SCENARIOS=Object.freeze(Object.fromEntries(PACKS.flatMap(p=>p.scenarios.map(s=>[s.id,{...s,pack:p.id}]))));
