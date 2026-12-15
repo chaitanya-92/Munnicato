@@ -9,7 +9,7 @@ const document = {archetype:'document',viewport:'natural'} as const;
 const management = {archetype:'management',viewport:'natural'} as const;
 export const routeLayouts: Readonly<Record<string,RouteLayout>> = Object.freeze({
  playground:collection, leaderboards:analytics,'activity-insights':analytics,
- studio:split,voice:split,pronunciation:focused,'growth-journal':document,
+ 'live-coach':document, studio:split,voice:split,pronunciation:focused,'growth-journal':document,
  overview:analytics,journey:analytics,'daily-plan':focused,'daily-extras':collection,insights:analytics,
  references:document,inspirations:collection,vocabulary:collection,recordings:collection,'audio-recordings':collection,
  grammar:focused,'telephonic-conversations':collection,questions:focused,topics:focused,coach:collection,
