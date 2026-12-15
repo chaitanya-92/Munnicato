@@ -26,10 +26,9 @@ for (const viewport of [{width:1525,height:760},{width:1280,height:720},{width:3
     await coach.click();
     await page.getByRole('option',{name:/Priya/}).click();
     await expect(coach).toContainText('Priya');
-    await practice.focus();
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('ArrowDown');
-    await page.keyboard.press('Enter');
+    const pack=page.getByRole('combobox',{name:'Scenario pack',exact:true});
+    await pack.click();
+    await page.getByRole('option',{name:'Corporate & career',exact:true}).click();
     await expect(practice).toContainText('Job interview');
     await level.click();
     await page.getByRole('option',{name:'Advanced',exact:true}).click();
@@ -38,6 +37,7 @@ for (const viewport of [{width:1525,height:760},{width:1280,height:720},{width:3
     await start.click();
     await expect(coach).toBeDisabled();
     await expect(practice).toBeDisabled();
+    await expect(pack).toBeDisabled();
     await expect(level).toBeDisabled();
     await input.fill('I enjoyed my day.');
     await page.getByRole('button',{name:'Send response'}).click();
