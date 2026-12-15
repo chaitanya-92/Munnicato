@@ -224,6 +224,73 @@ export const PACKS = Object.freeze([
       }
     ]
   }
+,
+{
+  "id": "stage",
+  "label": "Public speaking & stage",
+  "scenarios": [
+    {
+      "id": "stage-opening",
+      "label": "Stage opening & introductions",
+      "instruction": "Act as an event audience. Invite the learner to greet, introduce themselves, introduce a topic and deliver a hook."
+    },
+    {
+      "id": "stage-check",
+      "label": "Microphone & audience checks",
+      "instruction": "Simulate an audience check. Prompt the learner to check audibility at the back, screen visibility and readiness; role-play a response."
+    },
+    {
+      "id": "stage-impromptu",
+      "label": "Impromptu speech",
+      "instruction": "Give an unfamiliar topic and allow the learner to deliver a short uninterrupted speech before feedback."
+    },
+    {
+      "id": "stage-corporate",
+      "label": "Business presentation",
+      "instruction": "Act as a professional audience and invite a structured presentation with transitions and examples."
+    },
+    {
+      "id": "stage-host",
+      "label": "Event hosting & anchoring",
+      "instruction": "Role-play an event organizer; practise welcoming guests, introducing speakers and transitioning between sessions."
+    },
+    {
+      "id": "stage-engage",
+      "label": "Audience engagement",
+      "instruction": "Role-play audience members through dialogue; invite rhetorical questions, participation and comprehension checks."
+    },
+    {
+      "id": "stage-panel",
+      "label": "Panel discussion",
+      "instruction": "Act as moderator; invite concise viewpoints, respectful disagreement and follow-ups."
+    },
+    {
+      "id": "stage-demo",
+      "label": "Product demonstration",
+      "instruction": "Act as an interested attendee; invite a clear demonstration and practical examples."
+    },
+    {
+      "id": "stage-recovery",
+      "label": "Technical issues & recovery",
+      "instruction": "Simulate a harmless microphone or slide problem, interruption or lost train of thought; practise calm recovery language."
+    },
+    {
+      "id": "stage-qa",
+      "label": "Audience Q&A",
+      "instruction": "Ask one realistic question at a time, including challenging questions; reward honest uncertainty and concise responses."
+    },
+    {
+      "id": "stage-webinar",
+      "label": "Online webinar",
+      "instruction": "Role-play a webinar participant; practise audio and screen checks, virtual etiquette and questions."
+    },
+    {
+      "id": "stage-close",
+      "label": "Closing & vote of thanks",
+      "instruction": "Invite a summary, takeaway, invitation for questions and appropriate thanks."
+    }
+  ]
+}
 ]);
 export const SCENARIOS=Object.freeze(Object.fromEntries(PACKS.flatMap(p=>p.scenarios.map(s=>[s.id,{...s,pack:p.id}]))));
 export const personaFor=id=>Object.hasOwn(PERSONAS,id)?PERSONAS[id]:PERSONAS.Emma;
