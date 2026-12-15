@@ -13,6 +13,7 @@ export function registerRecordingLibraryRoutes(app, guard, client) {
       const uid=req.session.user.id;
       const record=await firestoreLibrary.recording(uid,req.params.id);
       if(!record)return res.status(404).json({error:'Recording not found.'});
+      if(record.manualReview)return res.status(409).json({error:'This call is saved for manual review only.'});
       if(record.transcript?.trim())return res.json(out(record));
       requireTranscription(req.body?.consent===true||req.body?.consent==='true');
       console.info('Transcript recovery started:',record.kind||'legacy');
@@ -37,6 +38,7 @@ export function registerRecordingLibraryRoutes(app, guard, client) {
       const uid=req.session.user.id;
       const record=await firestoreLibrary.recording(uid,req.params.id);
       if(!record)return res.status(404).json({error:'Recording not found.'});
+      if(record.manualReview)return res.status(409).json({error:'This call is saved for manual review only.'});
       if(record.analysis&&record.transcript?.trim())return res.json(out(record));
       requireTranscription(req.body?.consent===true);
       if(!record.transcript?.trim())throw transcriptionError('TRANSCRIPTION_REQUIRED','Generate the transcript first.');
