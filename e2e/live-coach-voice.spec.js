@@ -21,6 +21,7 @@ test('hands-free coach captures a turn, transcribes it and listens again',async(
   let clips=0;
   await page.route('**/api/live-coach/transcribe',route=>{clips++;return route.fulfill({json:{text:'I practised English today.'}});});
   await page.route('**/api/live-coach/turn',route=>route.fulfill({json:{reply:'What did you practise?',correction:'',expression:''}}));
+  await page.route('**/api/live-coach/providers',route=>route.fulfill({json:{gemini:false,groq:true}}));
   await page.goto('/#live-coach');
   await expect(page.getByRole('checkbox',{name:/Hands-free conversation/})).toBeChecked();
   await page.getByRole('button',{name:'Start practice'}).click();
