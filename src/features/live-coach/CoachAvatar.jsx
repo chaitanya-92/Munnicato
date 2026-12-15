@@ -1,10 +1,12 @@
 import React,{useEffect,useRef,useState} from 'react';
+import {useStudioMotion} from '../../components/motion/StudioMotionPolicy.jsx';
 
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 // Original procedural character, no external model or paid avatar service.
 export default function CoachAvatar({state,coach}) {
-  const host=useRef(null),current=useRef({state,coach}),[ready,setReady]=useState(false);
-  useEffect(()=>{current.current={state,coach};},[state,coach]);
+  const {disabled:reduceMotion}=useStudioMotion();
+  const host=useRef(null),current=useRef({state,coach,reduceMotion}),[ready,setReady]=useState(false);
+  useEffect(()=>{current.current={state,coach,reduceMotion};},[state,coach,reduceMotion]);
   useEffect(()=>{
     let cancelled=false,cleanup=()=>{};
     async function init(){
@@ -39,9 +41,10 @@ export default function CoachAvatar({state,coach}) {
       function resize(){const w=element.clientWidth||320,h=element.clientHeight||300;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();}
       observer=new ResizeObserver(resize);observer.observe(element);resize();
       function animate(ms){if(cancelled)return;const t=ms/1000,s=current.current.state,talking=s==='speaking',listening=s==='listening';
-        head.rotation.y=Math.sin(t*.65)*.045;head.rotation.x=Math.sin(t*(listening?2:.75))*(listening?.045:.018);
-        const blink=(t%4.7)>4.53;eyes.forEach(e=>e.scale.y=blink?.08:1);
-        const opening=talking?(.035+Math.abs(Math.sin(t*13)*Math.sin(t*7))*.078):.018;
+        const reduced=current.current.reduceMotion;
+        head.rotation.y=reduced?0:Math.sin(t*.65)*.045;head.rotation.x=reduced?0:Math.sin(t*(listening?2:.75))*(listening?.045:.018);
+        const blink=!reduced&&(t%4.7)>4.53;eyes.forEach(e=>e.scale.y=blink?.08:1);
+        const opening=talking&&!reduced?(.035+Math.abs(Math.sin(t*13)*Math.sin(t*7))*.078):.018;
         mouth.scale.y=opening;lowerLip.position.y=-.28-opening*.8;
         brows.forEach((b,i)=>b.rotation.z=(i?1:-1)*(s==='thinking'?.12:.045));
         jacket.color.set(current.current.coach==='Priya'?0x685069:current.current.coach==='Alex'?0x3c685c:0x344962);
