@@ -16,8 +16,9 @@ import {openCoachMic,captureCoachTurn} from './microphone.js';
 import {createGeminiSession,geminiSupported} from './gemini-session.js';
 import './live-coach.css';
 
-const coaches={Emma:'Fluency coach',Priya:'Interview and workplace coach',Alex:'Public speaking coach'};
-const modes={daily:'Today’s learning & revision',casual:'Everyday conversation',interview:'Job interview',professional:'Workplace communication',storytelling:'Storytelling',debate:'Debate',presentation:'Presentation Q&A'};
+import {PERSONAS,PACKS,SCENARIOS} from '../../config/coachPersonas.js';
+const coaches=Object.fromEntries(Object.entries(PERSONAS).map(([id,p])=>[id,p.label]));
+const modes=Object.fromEntries(Object.entries(SCENARIOS).map(([id,s])=>[id,s.label]));
 const greetings={daily:'Let’s put today’s learning into practice. What is one idea or expression you remember from your lessons?',casual:'What is something interesting that happened to you recently?',interview:'Tell me a little about yourself and the role you are preparing for.',professional:'Imagine we are meeting a new client. How would you introduce yourself?',storytelling:'Tell me about a memorable experience. What happened?',debate:'Should technology make our lives easier or more challenging? What do you think?',presentation:'What topic would you like to present today?'};
 export default function LiveCoach({navigate}){
   const [coach,setCoach]=useState('Emma'),[mode,setMode]=useState('casual'),[level,setLevel]=useState('intermediate'),[active,setActive]=useState(false),[state,setState]=useState('idle'),[messages,setMessages]=useState([]),[draft,setDraft]=useState(''),[partial,setPartial]=useState(''),[error,setError]=useState(''),[camera,setCamera]=useState(false),[auto,setAuto]=useState(true),[micLevel,setMicLevel]=useState(0),[micReady,setMicReady]=useState(false),[seconds,setSeconds]=useState(0),[review,setReview]=useState(false);
@@ -27,6 +28,7 @@ export default function LiveCoach({navigate}){
   const gemini=useRef(null),providerChosen=useRef(false),session=useRef(false),status=useRef('idle'),history=useRef([]),capture=useRef(null),mic=useRef(null),micPending=useRef(null),voiceTimer=useRef(null),stream=useRef(null),video=useRef(null),abort=useRef(null),generation=useRef(0),turn=useRef(0),autoRef=useRef(true),scroll=useRef(null),speech=useRef(null),draftRef=useRef('');
   const setPhase=s=>{status.current=s;setState(s);};
   const native=engine==='gemini';
+  const pack=SCENARIOS[mode]?.pack||'daily';
   const supported=native?geminiSupported():typeof window!=='undefined'&&Boolean(window.MediaRecorder&&navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
   useEffect(()=>{let alive=true;const controller=new AbortController();request('/api/live-coach/providers',{signal:controller.signal}).then(data=>{if(!alive)return;setProviders(data);if(data.gemini&&geminiSupported()&&!providerChosen.current&&!session.current)setEngine('gemini');}).catch(()=>{if(alive)setProviders({gemini:false,groq:true});});return()=>{alive=false;controller.abort();};},[]);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
@@ -111,7 +113,7 @@ export default function LiveCoach({navigate}){
       return;
     }
     if(autoRef.current&&supported)void ensureMic().then(ok=>{if(ok&&id===generation.current&&session.current&&autoRef.current&&status.current==='ready')listen();});
-    const text='Hi, I’m '+coach+', your AI communication coach. '+greetings[mode];add({role:'assistant',content:text});speak(text);
+    const text='Hi, I’m '+coach+', your AI communication coach. '+ (greetings[mode]||'Let’s practise '+modes[mode]+'. How would you begin this conversation?');add({role:'assistant',content:text});speak(text);
   }
   function end(){
     if(!session.current)return;gemini.current?.flush();const meta=sessionMeta.current;const turns=history.current.filter(m=>m.role==='user').map(m=>m.content);sessionMeta.current=null;clearSession();setActive(false);setPhase('idle');setReview(true);
@@ -133,7 +135,7 @@ export default function LiveCoach({navigate}){
     stopRecognition();abort.current?.abort();const controller=new AbortController();abort.current=controller;const id=generation.current;setPhase('thinking');
     const timeout=setTimeout(()=>controller.abort(),30000);
     try{
-      const data=await request('/api/live-coach/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,level,memory:sessionMeta.current?.consent===true,history:history.current.slice(-12).map(({role,content})=>({role,content}))}),signal:controller.signal});
+      const data=await request('/api/live-coach/turn',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({coach,mode,level,memory:sessionMeta.current?.consent===true,history:history.current.slice(-12).map(({role,content})=>({role,content}))}),signal:controller.signal});
       if(id!==generation.current||!session.current)return;
       if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('No reply received.');
       add({role:'assistant',content:data.reply,correction:data.correction,expression:data.expression});speak(data.reply);
@@ -183,7 +185,8 @@ export default function LiveCoach({navigate}){
     <Panel className="lc-settings lc-provider-settings" aria-label="Session settings">
       <FormField label="AI engine"><SelectControl label="AI engine" size="small" value={engine} disabled={active} onChange={value=>{providerChosen.current=true;setEngine(value);setError('');}} options={[{value:'gemini',label:providers?.gemini?'Gemini Live · native voice':'Gemini Live · setup required'},{value:'groq',label:'Groq · turn-based voice'}]}/></FormField>
       <FormField label="Coach"><SelectControl label="Coach" size="small" value={coach} disabled={active} onChange={setCoach} options={Object.entries(coaches).map(([value,label])=>({value,label:value+' · '+label}))}/></FormField>
-      <FormField label="Practice"><SelectControl label="Practice" size="small" value={mode} disabled={active} onChange={value=>{modeChosen.current=true;setMode(value);}} options={Object.entries(modes).map(([value,label])=>({value,label,disabled:value==='daily'&&!learning?.brief}))}/></FormField>
+      <FormField label="Scenario pack"><SelectControl label="Scenario pack" size="small" value={pack} disabled={active} onChange={value=>{modeChosen.current=true;const p=PACKS.find(x=>x.id===value);setMode(p.scenarios.find(x=>x.id!=='daily'||learning?.brief).id);}} options={PACKS.map(p=>({value:p.id,label:p.label}))}/></FormField>
+      <FormField label="Practice"><SelectControl label="Practice" size="small" value={mode} disabled={active} onChange={value=>{modeChosen.current=true;setMode(value);}} options={Object.entries(modes).filter(([value])=>SCENARIOS[value].pack===pack).map(([value,label])=>({value,label,disabled:value==='daily'&&!learning?.brief}))}/></FormField>
       <FormField label="Level"><SelectControl label="Level" size="small" value={level} disabled={active} onChange={setLevel} options={['beginner','intermediate','advanced'].map(value=>({value,label:value[0].toUpperCase()+value.slice(1)}))}/></FormField>
     </Panel>
     <Panel as="section" className="lc-learning-context" aria-label="Daily learning context">
