@@ -1,5 +1,6 @@
 export const serializeRecording = (r) => ({
   id: r.id,
+  manualReview:r.manualReview===true,
   title: r.title,
   kind: r.kind || (r.mime?.startsWith('audio/') ? 'audio' : 'video'),
   mode: r.mode,
