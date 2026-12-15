@@ -21,6 +21,8 @@ test('Gemini Live opens a constrained native audio session and plays a streamed 
       }
     });
   });
+  await page.route('**/api/live-coach/learning',route=>route.fulfill({json:{brief:null,memoryEnabled:false,mistakes:[]}}));
+  await page.route('**/api/live-coach/session',route=>route.fulfill({json:{analyzed:false,corrections:[]}}));
   await page.goto('/#live-coach');
   await expect(page.getByRole('combobox',{name:'AI engine'})).toContainText('Gemini Live · native voice');
   await page.getByRole('button',{name:'Start practice'}).click();
