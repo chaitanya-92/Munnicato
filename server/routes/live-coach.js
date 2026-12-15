@@ -7,7 +7,8 @@ import {coachLearning,learningPrompt,saveCoachPreference,saveCoachSession} from 
 
 import {PERSONAS,SCENARIOS,personaFor} from '../../src/config/coachPersonas.js';
 import {stageExpressionsFor} from '../../src/config/stageExpressions.js';
-const stagePrompt=mode=>{const phrases=stageExpressionsFor(mode);return phrases.length?' Rehearse these situation-specific phrases naturally: '+JSON.stringify(phrases)+'. Give the learner a realistic cue, let them speak first, and suggest alternatives only after their response. Do not claim to see or hear a real audience; this is a simulated audience. ':'';};
+import {SOCIAL_RESPONSES} from '../../src/config/socialResponses.js';
+const stagePrompt=mode=>{const phrases=mode.startsWith('response-')?SOCIAL_RESPONSES.find(g=>'response-'+g.id===mode)?.phrases||[]:stageExpressionsFor(mode);return phrases.length?' Rehearse these situation-specific phrases naturally: '+JSON.stringify(phrases)+'. Give the learner a realistic cue, let them speak first, and suggest alternatives only after their response. Do not claim to see or hear a real audience; this is a simulated audience. ':'';};
 export const MODES = Object.freeze({...Object.fromEntries(Object.entries(SCENARIOS).map(([id,v])=>[id,v.instruction])),
   daily:'Apply the learner’s assigned daily material and previous mistakes in natural conversation.',
   casual:'Everyday conversation: ask natural questions about hobbies, life and experiences.',
