@@ -38,7 +38,7 @@ export function createGeminiSession({coach,mode,level,memory=false,muted=false,o
       if(!mimeType)throw Error('Recording format is unavailable in this browser.');
       recorder=new MediaRecorder(new MediaStream(tracks),{mimeType,audioBitsPerSecond:64000,...(recordKind==='video'?{videoBitsPerSecond:400000}:{})});
       recorder.ondataavailable=e=>{if(e.data.size)recordParts.push(e.data);};
-      recorder.onstop=()=>{const blob=new Blob(recordParts,{type:recorder.mimeType});recordParts=[];mix.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());if(blob.size)onRecording({blob,kind:recordKind,duration:Math.max(1,Math.round((Date.now()-recordStarted)/1000))});};
+      recorder.onstop=()=>{const blob=new Blob(recordParts,{type:recorder.mimeType});recordParts=[];mix.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());if(blob.size)onRecording({blob,kind:recordKind,duration:Math.max(1,Math.round((Date.now()-recordStarted)/1000))});else onRecordingError('No recording data was captured.');};
       recorder.onerror=()=>onRecordingError('Call recording failed.');
     }catch(e){mix?.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());void context.close();throw e;}
   }
@@ -52,7 +52,7 @@ export function createGeminiSession({coach,mode,level,memory=false,muted=false,o
   function flushUser(){if(userText.trim())onText('user',userText.trim());userText='';}
   function flushCoach(){if(coachText.trim())onText('assistant',coachText.trim());coachText='';}
   function close(){
-    if(closed)return;closed=true;connected=false;if(recorder?.state==='recording')recorder.stop();else{mix?.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());}clearTimeout(setupTimer);clearTimeout(tokenTimer);abort.abort();clearInterval(voiceMeter);onVoiceLevel(0);output.disconnect();
+    if(closed)return;closed=true;connected=false;if(recorder?.state==='recording')recorder.stop();else{mix?.stream.getTracks().forEach(t=>t.stop());cameraStream?.getTracks().forEach(t=>t.stop());if(recorder&&!recordStarted)onRecordingError('Call ended before recording started.');}clearTimeout(setupTimer);clearTimeout(tokenTimer);abort.abort();clearInterval(voiceMeter);onVoiceLevel(0);output.disconnect();
     if(socket){socket.onopen=socket.onmessage=socket.onerror=socket.onclose=null;try{socket.close(1000,'Session ended');}catch{}}
     if(worklet){worklet.port.onmessage=null;worklet.disconnect();}input?.disconnect();silent?.disconnect();
     stream?.getTracks().forEach(t=>t.stop());stopPlayback();void context.close().catch(()=>{});
