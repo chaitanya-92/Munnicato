@@ -1,0 +1,32 @@
+import {test,expect} from '@playwright/test';
+
+test('daily coach loads assigned content, remembers consent and saves a reviewed session',async({page})=>{
+ const brief={day:12,date:'2026-12-15',theme:'Handling disagreements',level:'B2',words:[{term:'clarify',rating:'again'}],expressions:[{term:'I see your point'}],questions:[{term:'What makes you think that?'}],grammar:{title:'Past tense',rule:'Use did plus base verb'},preparation:[{key:'vocabulary',done:true},{key:'grammar',done:false}]};
+ let enabled=false,saved=false;
+ const mistake={id:'m1',category:'grammar',pattern:'Did + base verb',original:'I did not knew',better:'I did not know',why:'Use the base verb.',count:1};
+ await page.route('**/api/status',r=>r.fulfill({json:{connected:true,oauthConfigured:true,user:{id:'daily-coach-qa',name:'Coach QA',email:'qa@example.invalid'}}}));
+ await page.route('**/api/settings',r=>r.fulfill({json:{enabled:false}}));
+ await page.route('**/api/recordings',r=>r.fulfill({json:[]}));
+ await page.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+ await page.route('**/api/live-coach/providers',r=>r.fulfill({json:{gemini:false,groq:true}}));
+ await page.route('**/api/live-coach/learning',r=>r.fulfill({json:{brief,memoryEnabled:enabled,mistakes:saved?[mistake]:[]}}));
+ await page.route('**/api/live-coach/memory',r=>{enabled=r.request().postDataJSON().enabled;return r.fulfill({json:{brief,memoryEnabled:enabled,mistakes:[]}});});
+ await page.route('**/api/live-coach/turn',r=>{const data=r.request().postDataJSON();expect(data.mode).toBe('daily');expect(data.memory).toBe(true);return r.fulfill({json:{reply:'Try that again using the base verb.',correction:'Use the base verb after did.'}});});
+ await page.route('**/api/live-coach/session',r=>{const data=r.request().postDataJSON();expect(data.day).toBe(12);expect(data.consent).toBe(true);expect(data.turns).toEqual(['I did not knew the answer.']);saved=true;return r.fulfill({json:{analyzed:true,corrections:[mistake]}});});
+ await page.goto('/#live-coach');
+ await expect(page.getByRole('combobox',{name:'Practice'})).toContainText('Today’s learning');
+ await page.getByText('Today’s conversation targets',{exact:true}).click();
+ await expect(page.getByText('clarify',{exact:true})).toBeVisible();
+ await page.getByText('Today’s conversation targets',{exact:true}).click();
+ await page.getByRole('checkbox',{name:/Remember my mistakes/}).check();
+ await expect(page.getByRole('checkbox',{name:/Remember my mistakes/})).toBeChecked();
+ await page.getByRole('checkbox',{name:/Hands-free conversation/}).uncheck();
+ await page.getByRole('button',{name:'Start practice'}).click();
+ await page.getByRole('textbox',{name:'Type your response'}).fill('I did not knew the answer.');
+ await page.getByRole('button',{name:'Send response'}).click();
+ await expect(page.getByText('Try that again using the base verb.',{exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'End',exact:true}).click();
+ await expect(page.getByText('Session saved · Mistake book reviewed and updated')).toBeVisible();
+ await expect(page.getByText('My mistake book · 1 patterns')).toBeVisible();
+ expect(saved).toBe(true);
+});
