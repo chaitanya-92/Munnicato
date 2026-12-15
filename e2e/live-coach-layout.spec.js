@@ -17,6 +17,7 @@ for (const viewport of [{width:1525,height:760},{width:1280,height:720},{width:3
       await expect(start).toBeInViewport({ratio:1});
       await expect(input).toBeInViewport({ratio:1});
     }
+    await page.getByRole('checkbox',{name:/Hands-free conversation/}).uncheck();
     await start.click();
     await input.fill('I enjoyed my day.');
     await page.getByRole('button',{name:'Send response'}).click();
