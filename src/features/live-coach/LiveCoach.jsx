@@ -126,10 +126,10 @@ export default function LiveCoach(){
         <button onClick={()=>{if(state==='speaking'){stopVoice();setPhase('ready');if(autoRef.current)listen();}else if(last?.role==='assistant')speak(last.content);}} disabled={['thinking','transcribing'].includes(state)||state==='listening'}><Volume2 size={18}/> {state==='speaking'?'Interrupt':'Replay'}</button>
         <button className="lc-end" onClick={end}><PhoneOff size={18}/> End</button>
       </>}</div>
-      <label className="lc-auto"><input type="checkbox" checked={auto} disabled={!supported} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);if(!e.target.checked&&status.current==='listening'){stopRecognition();setPhase('ready');}else if(e.target.checked&&session.current&&status.current==='ready'){void toggleMic();}}}/> Hands-free conversation (automatically listen after each reply)</label>
+      <label className="lc-auto"><input type="checkbox" checked={auto} disabled={!supported} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);if(!e.target.checked&&status.current==='listening'){stopRecognition();setPhase('ready');}else if(e.target.checked&&session.current&&status.current==='ready'){void toggleMic();}}}/> Hands-free conversation · speech clips sent to Groq for transcription</label>
       
-      {active&&supported&&<div className="lc-mic-meter"><span>{state==='listening'?'Microphone listening':micReady?'Microphone connected':'Microphone not connected'}</span><meter min={0} max={100} value={micLevel} aria-label="Microphone input level"/></div>}
-      {!supported&&<p className="lc-note">Voice input is unavailable in this browser. Use typed replies; Try Chrome or Edge.</p>}
+      {active&&supported&&<div className="lc-mic-meter"><span>{state==='listening'?'Microphone listening':micReady?'Microphone connected':'Microphone not connected — press Speak'}</span><meter min={0} max={100} value={micLevel} aria-label="Microphone input level"/></div>}
+      {!supported&&<p className="lc-note">Voice input is unavailable in this browser. Use typed replies or try Chrome or Edge.</p>}
     </div><div className="lc-dialog">
       <div className="lc-panel-heading"><h2>Conversation & feedback</h2><span className="lc-panel-meta">{messages.filter(m=>m.role==='user').length} responses</span></div><div className="lc-transcript" ref={scroll} role="log" aria-live="polite">
         {!messages.length&&<div className="lc-empty"><div className="lc-empty-icon"><Volume2 size={24}/></div><strong>Your conversation starts here</strong><p>Start a session to speak with your coach. Replies, useful expressions and corrections will appear here.</p></div>}
