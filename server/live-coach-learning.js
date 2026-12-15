@@ -76,7 +76,8 @@ export async function saveCoachSession(id,input){
  const user=root(id),ref=user.collection('liveCoachSessions').doc(sessionId),memoryRef=user.collection('preferences').doc('liveCoachMemory');
  const old=snapshot(await ref.get());
  if(old)return old;
- const turns=cap(input?.turns,100).filter(v=>typeof v==='string').map(v=>text(v,1200)).filter(Boolean);
+ const turnCount=Math.max(0,Math.min(100,Math.floor(Number(input?.turnCount)||0)));
+ const turns=cap(input?.consent===true?input?.turns:[],100).filter(v=>typeof v==='string').map(v=>text(v,1200)).filter(Boolean);
  let budget=12000;const bounded=turns.filter(v=>{budget-=v.length;return budget>=0;});
  const mem=snapshot(await memoryRef.get());
  let corrections=[],analyzed=false;
@@ -98,13 +99,13 @@ export async function saveCoachSession(id,input){
   const dayRef=Number.isSafeInteger(day)&&day>0?user.collection('journeyDays').doc(String(day)):null;
   const daySnap=dayRef?await tx.get(dayRef):null;
   const stored=latest.data(),allowed=stored?.enabled===true&&input?.consent===true;
-  const result={sessionId,day:daySnap?.exists?day:null,seconds,turns:bounded.length,corrections:allowed?corrections:[],analyzed:allowed&&analyzed,savedAt:now,engine:input?.engine==='gemini'?'gemini':'groq'};
+  const result={sessionId,day:daySnap?.exists?day:null,seconds,turns:Math.max(turnCount,bounded.length),analyzed:allowed&&analyzed,savedAt:now,engine:input?.engine==='gemini'?'gemini':'groq'};
   if(allowed&&analyzed)tx.set(memoryRef,{enabled:true,mistakes:mergeMistakes(stored.mistakes,corrections,now),updatedAt:now});
-  if(daySnap?.exists&&bounded.length&&input?.mode==='daily'){
+  if(daySnap?.exists&&result.turns&&input?.mode==='daily'){
    const old=daySnap.data().liveCoach||{};
-   tx.update(dayRef,{liveCoach:{sessions:(Number(old.sessions)||0)+1,seconds:(Number(old.seconds)||0)+seconds,turns:(Number(old.turns)||0)+bounded.length,lastSessionAt:now}});
+   tx.update(dayRef,{liveCoach:{sessions:(Number(old.sessions)||0)+1,seconds:(Number(old.seconds)||0)+seconds,turns:(Number(old.turns)||0)+result.turns,lastSessionAt:now}});
   }
   tx.create(ref,result);
-  return result;
+  return {...result,corrections:allowed?corrections:[]};
  });
 }
