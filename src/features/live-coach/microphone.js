@@ -45,8 +45,8 @@ export function captureCoachTurn(mic,{onLevel,onDone,onError}){
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   recorder.onerror=()=>{cancelled=true;finish('discard');onError(new Error('Microphone recording failed. Please try again.'));};
   recorder.onstop=()=>{
-    track.enabled=false;
     if(cancelled||action==='discard')return;
+    track.enabled=false;
     if(action==='restart'||voicedMs<160){onDone(null);return;}
     const blob=new Blob(chunks,{type:recorder.mimeType||mime||'audio/webm'});
     onDone(blob.size?blob:null);
