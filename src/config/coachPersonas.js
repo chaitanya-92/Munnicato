@@ -285,9 +285,76 @@ export const PACKS = Object.freeze([
       "instruction": "Role-play a webinar participant; practise audio and screen checks, virtual etiquette and questions."
     },
     {
-      "id": "stage-close",
+      "id": "stage-welcome", "label": "Receiving a stage welcome", "instruction": "Act as an event host introducing the learner. Invite a gracious response and opening." }, {"id":"stage-award","label":"Awards & recognition","instruction":"Simulate an award ceremony and invite an acceptance speech."},{"id": "stage-close",
       "label": "Closing & vote of thanks",
       "instruction": "Invite a summary, takeaway, invitation for questions and appropriate thanks."
+    }
+  ]
+}
+,
+{
+  "id": "responses",
+  "label": "Everyday responses & reactions",
+  "scenarios": [
+    {
+      "id": "response-appreciation",
+      "label": "Appreciation & gratitude",
+      "instruction": "Role-play an everyday situation requiring appreciation & gratitude. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-good-news",
+      "label": "Reacting to good news",
+      "instruction": "Role-play an everyday situation requiring reacting to good news. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-empathy",
+      "label": "Empathy & support",
+      "instruction": "Role-play an everyday situation requiring empathy & support. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-acknowledge",
+      "label": "Acknowledging & listening",
+      "instruction": "Role-play an everyday situation requiring acknowledging & listening. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-surprise",
+      "label": "Surprise & interest",
+      "instruction": "Role-play an everyday situation requiring surprise & interest. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-apology",
+      "label": "Apologies & reassurance",
+      "instruction": "Role-play an everyday situation requiring apologies & reassurance. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-agree",
+      "label": "Agreement & disagreement",
+      "instruction": "Role-play an everyday situation requiring agreement & disagreement. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-compliments",
+      "label": "Compliments & receiving praise",
+      "instruction": "Role-play an everyday situation requiring compliments & receiving praise. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-requests",
+      "label": "Requests & offers",
+      "instruction": "Role-play an everyday situation requiring requests & offers. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-closing",
+      "label": "Goodbyes & follow-ups",
+      "instruction": "Role-play an everyday situation requiring goodbyes & follow-ups. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-clarify",
+      "label": "Clarification & repair",
+      "instruction": "Role-play an everyday situation requiring clarification & repair. Give one realistic cue and wait for a natural reply."
+    },
+    {
+      "id": "response-polite",
+      "label": "Polite refusals & boundaries",
+      "instruction": "Role-play an everyday situation requiring polite refusals & boundaries. Give one realistic cue and wait for a natural reply."
     }
   ]
 }
