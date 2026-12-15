@@ -1,6 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {useStudioMotion} from '../../components/motion/StudioMotionPolicy.jsx';
 
+import {personaFor} from '../../config/coachPersonas.js';
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js';
 // Original procedural character, no external model or paid avatar service.
 export default function CoachAvatar({state,coach,voiceLevel=null}) {
@@ -52,12 +53,12 @@ export default function CoachAvatar({state,coach,voiceLevel=null}) {
         mouth.scale.y=opening;upperLip.position.y=-.276+opening*.62;lowerLip.position.y=-.276-opening*.78;
         brows.forEach((b,i)=>b.rotation.z=(i?1:-1)*(s==='thinking'?.12:.045));
         const person=current.current.coach;
-        skin.color.set(person==='Priya'?0xb97e53:person==='Alex'?0xc58d6d:0xe0af8a);
-        hair.color.set(person==='Emma'?0x50362a:0x241c1a);
-        jacket.color.set(person==='Priya'?0x685069:person==='Alex'?0x3c685c:0x344962);
+        const profile=personaFor(person);skin.color.set(profile.skin);
+        hair.color.set(profile.hair);
+        jacket.color.set(profile.jacket);
         lapel.color.copy(jacket.color).multiplyScalar(.72);
         hairTop.rotation.z=person==='Alex'?.13:-.08;fringe.rotation.z=person==='Alex'?-.18:.35;
-        sideHair.forEach(o=>{o.scale.y=person==='Alex'?.20:person==='Priya'?.41:.33;});
+        sideHair.forEach(o=>{o.scale.y=person==='Alex'?.20:person==='Maya'?.52:person==='Priya'?.41:.33;});
         renderer.render(scene,camera);frame=requestAnimationFrame(animate);
       }
       frame=requestAnimationFrame(animate);setReady(true);
