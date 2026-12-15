@@ -9,7 +9,7 @@ export default function CoreRoutes({navigation,session,studio,preferences,librar
   const {learningDraft, learningSettings, learningSettingsLoading, learningSettingsSaving, learningSettingsError, sidebarCollapsed, setSidebarCollapsed, navigationMode, setNavigationMode, motionIntensity, setMotionIntensity, theme, setTheme, tooltipDraft, tooltipEnabled, browserPrefsDirty, setTooltipDraft, quickGuideEnabled, updateQuickGuide, settingsShortcut, setSettingsShortcut, focusTooltipSettings, setFocusTooltipSettings, setLearningDraft, saveLearningSettings, discardBrowserPrefs, setLearningSettingsError, setLearningPreviewSettings, setPreviewNudgeVersion} = preferences;
   const {records, todays, avg, refreshRecords, loadingRecords, libraryError} = library;
   return <>
-      {view==='live-coach'&&<LiveCoachView key={status?.user?.id||'guest'}/>}
+      {view==='live-coach'&&<LiveCoachView key={status?.user?.id||'guest'} navigate={navigate}/>}
       {view==='growth-journal'&&<GrowthJournalView key={status?.user?.id||'guest'} connected={status?.connected} navigate={navigate}/>}
       {view==='overview'&&<OverviewView key={status?.user?.id||'guest'} userId={status?.user?.id||'guest'} connected={status?.connected} records={records} loadingRecords={loadingRecords} libraryError={libraryError} refreshRecords={refreshRecords} navigate={navigate}/>}
       {view === 'settings' && (
