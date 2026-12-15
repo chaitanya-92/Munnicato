@@ -66,34 +66,35 @@ export default function LiveCoach(){
   async function toggleCamera(){if(camera){stopCamera();return;}const id=generation.current;try{const media=await navigator.mediaDevices.getUserMedia({video:true,audio:false});if(!session.current||id!==generation.current){media.getTracks().forEach(t=>t.stop());return;}stream.current?.getTracks().forEach(t=>t.stop());stream.current=media;if(video.current)video.current.srcObject=media;setCamera(true);}catch{if(id===generation.current)setError('Camera unavailable or permission denied. You can still practise by voice or text.');}}
   const last=messages.at(-1),corrections=messages.filter(m=>m.correction),words=messages.filter(m=>m.role==='user').reduce((n,m)=>n+m.content.split(/\s+/).filter(Boolean).length,0);
   return <section className="lc-page">
-    <header className="lc-header"><div><small>COMMUNICATION STUDIO</small><h1>Live AI Coach</h1><p>Practise real conversations with an animated virtual coach.</p></div><span className="lc-tag">No paid avatar API</span></header>
+    <header className="lc-header"><div><small>COMMUNICATION STUDIO</small><h1>Live AI Coach</h1><p>Practise real conversations with an animated virtual coach.</p></div><span className="lc-tag"><span className={active?"lc-dot is-live":"lc-dot"}/>{active?"Session active":"Ready to practise"} <span aria-hidden="true">·</span> AI coach</span></header>
     <div className="lc-settings">
       <label>Coach<select value={coach} disabled={active} onChange={e=>setCoach(e.target.value)}>{Object.entries(coaches).map(([name,desc])=><option key={name} value={name}>{name} · {desc}</option>)}</select></label>
       <label>Practice<select value={mode} disabled={active} onChange={e=>setMode(e.target.value)}>{Object.entries(modes).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
       <label>Level<select value={level} disabled={active} onChange={e=>setLevel(e.target.value)}>{['beginner','intermediate','advanced'].map(x=><option key={x}>{x}</option>)}</select></label>
     </div>
-    <div className="lc-grid"><div className="lc-call">
+    <div className="lc-grid"><div className="lc-call"><div className="lc-panel-heading"><h2>Practice room</h2><span className="lc-clock" aria-label="Session duration">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div>
       <div className="lc-stage"><CoachAvatar state={state} coach={coach}/><div className="lc-status"><strong>{coach} · AI coach</strong><span role="status">{state==='ready'?'Your turn':state==='idle'?'Ready to practise':state}</span></div>
         <div className={'lc-self '+(camera?'':'off')}><video ref={video} autoPlay muted playsInline aria-label="Your local camera preview"/>{!camera&&<span>Camera off</span>}</div>
       </div>
-      <div className="lc-controls">{!active?<button className="lc-primary" onClick={start}>Start practice</button>:<>
+      <div className="lc-controls">{!active?<button className="lc-primary" onClick={start}><Mic size={17}/> Start practice</button>:<>
         <button onClick={toggleMic} disabled={!supported||state==='thinking'} aria-label={state==='listening'?'Stop listening':'Speak'}>{state==='listening'?<MicOff size={18}/>:<Mic size={18}/>} {state==='listening'?'Stop':'Speak'}</button>
         <button onClick={toggleCamera}>{camera?<VideoOff size={18}/>:<Video size={18}/>} Camera</button>
         <button onClick={()=>{if(state==='speaking'){stopVoice();setPhase('ready');}else if(last?.role==='assistant')speak(last.content);}} disabled={state==='thinking'||state==='listening'}><Volume2 size={18}/> {state==='speaking'?'Interrupt':'Replay'}</button>
         <button className="lc-end" onClick={end}><PhoneOff size={18}/> End</button>
-      </>}<span className="lc-clock">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div>
+      </>}</div>
       <label className="lc-auto"><input type="checkbox" checked={auto} disabled={!supported} onChange={e=>{autoRef.current=e.target.checked;setAuto(e.target.checked);if(!e.target.checked&&status.current==='listening'){stopRecognition();setPhase('ready');}}}/> Automatically listen after the coach replies</label>
-      <p className="lc-note">Microphone speech recognition may send audio to your browser provider. Only conversation text is sent to Munnicato's Groq endpoint; camera preview stays on your device. No recordings are saved by this feature.</p>
+      
       {!supported&&<p className="lc-note">Voice input is unavailable in this browser. Use typed replies; Chrome or Edge may support speech recognition.</p>}
     </div><div className="lc-dialog">
-      <h2>Conversation & feedback</h2><div className="lc-transcript" ref={scroll} role="log" aria-live="polite">
-        {!messages.length&&<p className="lc-note">Choose a coach and begin your session. Your conversation and corrections appear here.</p>}
+      <div className="lc-panel-heading"><h2>Conversation & feedback</h2><span className="lc-panel-meta">{messages.filter(m=>m.role==='user').length} responses</span></div><div className="lc-transcript" ref={scroll} role="log" aria-live="polite">
+        {!messages.length&&<div className="lc-empty"><div className="lc-empty-icon"><Volume2 size={24}/></div><strong>Your conversation starts here</strong><p>Start a session to speak with your coach. Replies, useful expressions and corrections will appear here.</p></div>}
         {messages.map((m,i)=><article className={'lc-message '+m.role} key={i}><small>{m.role==='user'?'You':coach}</small><p>{m.content}</p>{m.correction&&<aside><strong>Improve</strong> {m.correction}</aside>}{m.expression&&<aside><strong>Try saying</strong> {m.expression}</aside>}</article>)}
         {partial&&<p className="lc-note">Listening: {partial}</p>}{state==='thinking'&&<p className="lc-note">Coach is thinking…</p>}
       </div>
       {error&&<div role="alert" className="lc-error">{error} {active&&last?.role==='user'&&state!=='thinking'&&<button onClick={reply}>Retry</button>}</div>}
       <form className="lc-compose" onSubmit={e=>{e.preventDefault();void submit(draftRef.current);}}><input aria-label="Type your response" placeholder="Type your response…" maxLength={1500} value={draft} disabled={!active||state==='thinking'} onChange={e=>{draftRef.current=e.target.value;setDraft(e.target.value);}}/><button aria-label="Send response" disabled={!active||!draft.trim()||state==='thinking'}><Send size={18}/></button></form>
     </div></div>
+    <details className="lc-privacy"><summary>Microphone & camera privacy</summary><p>Microphone speech recognition may send audio to your browser provider. Only conversation text is sent to Munnicato’s Groq endpoint; camera preview stays on your device. No recordings are saved by this feature.</p></details>
     {review&&<section className="lc-summary"><h2>Session review</h2><p>{messages.filter(m=>m.role==='user').length} responses · {words} transcribed words · {corrections.length} suggested improvements</p>{corrections.map((m,i)=><p key={i}>{m.correction}</p>)}<p className="lc-note">These are transcript-based suggestions, not validated pronunciation or confidence scores.</p></section>}
   </section>;
 }
