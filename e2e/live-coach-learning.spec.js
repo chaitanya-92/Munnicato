@@ -27,6 +27,6 @@ test('daily coach loads assigned content, remembers consent and saves a reviewed
  await expect(page.getByText('Try that again using the base verb.',{exact:true})).toBeVisible();
  await page.getByRole('button',{name:'End',exact:true}).click();
  await expect(page.getByText('Session saved · Mistake book reviewed and updated')).toBeVisible();
- await expect(page.getByText('My mistake book · 1 patterns')).toBeVisible();
+ await expect(page.getByText('My mistake book · 1 pattern')).toBeVisible();
  expect(saved).toBe(true);
 });
