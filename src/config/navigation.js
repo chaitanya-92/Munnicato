@@ -44,6 +44,7 @@ export const NAV_ITEMS = [
   {id:'reading-academy',label:'Reading & VARC Academy',icon:BookOpenCheck,description:'Reading comprehension CAT XAT MBA central idea inference author tone paragraph summary lectures'},
   {id:'grammar-lessons',label:'Grammar Academy',icon:GraduationCap,description:'Grammar lectures from basics parts of speech tenses clauses and advanced sentence structure'},
   {id:'listening',label:'Listening Academy',icon:Headphones,description:'Listening comprehension and reference speech'},
+  {id:'live-coach',label:'Live AI Coach',icon:MessagesSquare,description:'Live voice conversation with an animated AI human coach and feedback'},
   {id:'conversation-practice',label:'Conversation Practice',icon:MessageCircle,description:'Active listening, interaction and responses'},
   {id:'vocal-delivery',label:'Vocal Delivery',icon:AudioLines,description:'Pauses, emphasis and vocal variety'},
   { id: 'daily-plan', label: 'Daily Practice', icon: CalendarCheck, description: 'Your personalized daily training session' },
@@ -104,7 +105,7 @@ export const SIDEBAR_GROUPS=[
  {label:'Recording studio',items:[root('studio'),root('voice')]},
  {label:'Language skills',items:[root('vocabulary',[root('vocabulary-library'),root('word-combinations')]),root('grammar',[root('grammar-mistakes'),root('grammar-lessons')]),root('telephonic-conversations'),root('reading-academy'),root('listening')]},
  {label:'Voice & delivery',items:[root('pronunciation',[root('pronunciation-gym'),root('pronunciation-mirror')]),root('speech-training',[root('speech-pairs'),root('speech-twisters'),root('speech-shadowing'),root('speech-rhythm'),root('speech-free'),root('speech-monitor')]),root('vocal-delivery')]},
- {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
+ {label:'Communication skills',items:[root('conversation-toolkit',[root('conversation-library'),root('conversation-alternatives'),root('conversation-quiz')]),root('live-coach'),root('questions'),root('conversation-practice'),root('body-language'),root('presentations')]},
  {label:'Personal development',items:[root('growth-journal'),root('coach'),root('inspirations')]},
  {label:'Your activity',items:[root('activity-insights'),root('insights'),root('recordings'),root('audio-recordings')]},
  {label:'Account',items:[root('settings'),root('references')]}

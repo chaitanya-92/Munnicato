@@ -1,5 +1,6 @@
 // Illustrative content only; no account data or live media.
 export const NAVIGATION_PREVIEWS={
+  'live-coach': {kind:'chat',kicker:'Live AI practice',headline:'Talk with your virtual coach',detail:'Voice or text conversation',example:'Receive personalized corrections',description:'Practise everyday communication, interviews and presentations.'},
 "cet-arcade":{"kind":"grammar","kicker":"CET preparation","headline":"CET English Arcade","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Exam verbal practice mixed challenge MBA MCA."},
 "cet-grammar":{"kind":"grammar","kicker":"CET preparation","headline":"Grammar & Tenses","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Tenses error spotting grammar rules."},
 "cet-sentence-correction":{"kind":"grammar","kicker":"CET preparation","headline":"Sentence Correction","detail":"CET-standard and hard questions","example":"Challenge, review and revise","description":"Sentence improvement grammatical errors."},
