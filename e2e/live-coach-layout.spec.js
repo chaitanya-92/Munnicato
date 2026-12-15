@@ -9,6 +9,8 @@ for (const viewport of [{width:1525,height:760},{width:1280,height:720},{width:3
     await page.route('https://cdn.jsdelivr.net/**',route=>route.abort());
     await page.route('**/api/live-coach/turn',route=>route.fulfill({json:{reply:'What made it interesting?',correction:'Try using a complete sentence.',expression:'What stood out was...'}}));
     await page.route('**/api/live-coach/providers',route=>route.fulfill({json:{gemini:false,groq:true}}));
+  await page.route('**/api/live-coach/learning',route=>route.fulfill({json:{brief:null,memoryEnabled:false,mistakes:[]}}));
+  await page.route('**/api/live-coach/session',route=>route.fulfill({json:{analyzed:false,corrections:[]}}));
   await page.goto('/#live-coach');
     await expect(page.getByRole('heading',{name:'Live AI Coach',exact:true})).toBeVisible();
     const start=page.getByRole('button',{name:'Start practice'});

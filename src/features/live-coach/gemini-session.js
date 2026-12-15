@@ -21,12 +21,15 @@ export function joinTranscript(previous,chunk){
 }
 
 // Direct native speech streaming; only the ephemeral token passes through our backend.
-export function createGeminiSession({coach,mode,level,muted=false,onPhase,onLevel,onMic,onText,onPartial,onError,onEnd}){
+export function createGeminiSession({coach,mode,level,memory=false,muted=false,onPhase,onLevel,onMic,onText,onPartial,onError,onEnd,onVoiceLevel=()=>{}}){
   if(!geminiSupported())throw Error('Gemini Live requires a browser with microphone and AudioWorklet support.');
   const AudioContext=window.AudioContext||window.webkitAudioContext;
   const context=new AudioContext();
   const abort=new AbortController();
   const sources=new Set();
+  const output=context.createAnalyser();output.fftSize=256;output.connect(context.destination);
+  const voiceSamples=new Float32Array(output.fftSize);
+  const voiceMeter=setInterval(()=>{if(!sources.size){onVoiceLevel(0);return;}output.getFloatTimeDomainData(voiceSamples);let sum=0;for(const v of voiceSamples)sum+=v*v;onVoiceLevel(Math.min(1,Math.sqrt(sum/voiceSamples.length)*4));},40);
   let socket,stream,input,worklet,silent,closed=false,connected=false,muting=muted,setupTimer,tokenTimer,playhead=0,userText='',coachText='',receiving=false,ended=false,messageQueue=Promise.resolve(),micPromise=null;
   const phase=()=>onPhase(sources.size||receiving?'speaking':muting?'ready':'listening');
   const send=payload=>{if(socket?.readyState!==WebSocket.OPEN)return false;socket.send(JSON.stringify(payload));return true;};
@@ -34,7 +37,7 @@ export function createGeminiSession({coach,mode,level,muted=false,onPhase,onLeve
   function flushUser(){if(userText.trim())onText('user',userText.trim());userText='';}
   function flushCoach(){if(coachText.trim())onText('assistant',coachText.trim());coachText='';}
   function close(){
-    if(closed)return;closed=true;connected=false;clearTimeout(setupTimer);clearTimeout(tokenTimer);abort.abort();
+    if(closed)return;closed=true;connected=false;clearTimeout(setupTimer);clearTimeout(tokenTimer);abort.abort();clearInterval(voiceMeter);onVoiceLevel(0);output.disconnect();
     if(socket){socket.onopen=socket.onmessage=socket.onerror=socket.onclose=null;try{socket.close(1000,'Session ended');}catch{}}
     if(worklet){worklet.port.onmessage=null;worklet.disconnect();}input?.disconnect();silent?.disconnect();
     stream?.getTracks().forEach(t=>t.stop());stopPlayback();void context.close().catch(()=>{});
@@ -49,7 +52,7 @@ export function createGeminiSession({coach,mode,level,muted=false,onPhase,onLeve
     const rate=Number(/rate=(\d+)/.exec(mime||'')?.[1])||24000;
     if(rate<8000||rate>48000)return;
     const buffer=context.createBuffer(1,samples.length,rate);buffer.copyToChannel(samples,0);
-    const node=context.createBufferSource();node.buffer=buffer;node.connect(context.destination);
+    const node=context.createBufferSource();node.buffer=buffer;node.connect(output);
     const start=Math.max(context.currentTime+.035,playhead);playhead=start+buffer.duration;sources.add(node);
     node.onended=()=>{sources.delete(node);node.disconnect();if(!closed)phase();};
     node.start(start);onPhase('speaking');
@@ -120,7 +123,7 @@ export function createGeminiSession({coach,mode,level,muted=false,onPhase,onLeve
   void (async()=>{
     try{
       await resume;
-      const data=await request('/api/live-coach/gemini-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({coach,mode,level}),signal:abort.signal});
+      const data=await request('/api/live-coach/gemini-token',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({coach,mode,level,memory}),signal:abort.signal});
       if(closed)return;
       if(!data.token||!data.setup)throw Error('Gemini session token is unavailable.');
       clearTimeout(tokenTimer);
@@ -132,5 +135,5 @@ export function createGeminiSession({coach,mode,level,muted=false,onPhase,onLeve
       socket.onclose=event=>{if(!closed)finish(event.code===1008?'Gemini Live session ended or reached a provider limit. Start a new session.':'Gemini Live disconnected. Start a new session or choose Groq.');};
     }catch(e){if(!closed)finish(e.message||'Unable to start Gemini Live.');}
   })();
-  return {close,setMuted,sendText,interrupt(){stopPlayback();if(connected)phase();}};
+  return {close,flush(){flushUser();flushCoach();},setMuted,sendText,interrupt(){stopPlayback();if(connected)phase();}};
 }
