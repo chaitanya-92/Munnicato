@@ -53,3 +53,6 @@
 @media(max-width:500px){.workspace-shell #home .lc-page{--lc-stage-height:225px;gap:10px}.lc-settings{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lc-settings>.muni-field:first-child{grid-column:1/-1}.lc-call,.lc-dialog{padding:9px}.lc-panel-heading .muni-panel-label>svg{display:none}}
 @media(prefers-reduced-motion:reduce){.lc-eyes,.lc-mouth.speaking{animation:none}}
 [data-studio-motion=off] .lc-eyes,[data-studio-motion=off] .lc-mouth.speaking{animation:none}
+
+.lc-provider-settings.lc-settings{grid-template-columns:minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.75fr)}
+@media(max-width:750px){.lc-provider-settings.lc-settings{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-provider-settings.lc-settings>.muni-field:first-child{grid-column:auto}}
