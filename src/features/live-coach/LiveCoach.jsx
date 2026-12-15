@@ -21,6 +21,7 @@ import {createGeminiSession,geminiSupported} from './gemini-session.js';
 import './live-coach.css';
 
 import {PERSONAS,PACKS,SCENARIOS} from '../../config/coachPersonas.js';
+import {stageExpressionsFor} from '../../config/stageExpressions.js';
 const coaches=Object.fromEntries(Object.entries(PERSONAS).map(([id,p])=>[id,p.label]));
 const modes=Object.fromEntries(Object.entries(SCENARIOS).map(([id,s])=>[id,s.label]));
 const greetings={daily:'Let’s put today’s learning into practice. What is one idea or expression you remember from your lessons?',casual:'What is something interesting that happened to you recently?',interview:'Tell me a little about yourself and the role you are preparing for.',professional:'Imagine we are meeting a new client. How would you introduce yourself?',storytelling:'Tell me about a memorable experience. What happened?',debate:'Should technology make our lives easier or more challenging? What do you think?',presentation:'What topic would you like to present today?'};
@@ -215,6 +216,7 @@ export default function LiveCoach({navigate,refreshRecords}){
       <InlineError message={learningError} onRetry={()=>void loadLearning()}/>
       {learning?.mistakes?.length>0&&<details><summary>My mistake book · {learning.mistakes.length} {learning.mistakes.length===1?'pattern':'patterns'}</summary><div className="lc-mistakes">{learning.mistakes.map(m=><div key={m.id} className="lc-review-item"><div><strong>{m.pattern} · {m.count} session{m.count===1?'':'s'}</strong><p>{m.original} → {m.better}</p><p className="lc-note">{m.why}</p></div></div>)}</div><AsyncButton className="btn btn-outline btn-sm" disabled={active||memoryBusy||saveBusy} onClick={()=>{if(window.confirm('Clear your saved recurring mistake patterns?'))void changeMemory(learning.memoryEnabled,true);}}>Clear mistake book</AsyncButton></details>}
     </Panel>
+    {pack==='stage'&&<Panel className="lc-learning-context"><details open={!active}><summary>Stage speaking phrase practice</summary><p className="lc-note">Read aloud, recall without looking, then apply these phrases with your AI audience. Adapt them to your own topic.</p><div className="lc-targets">{stageExpressionsFor(mode).map(phrase=><div key={phrase}><p>{phrase}</p><AsyncButton className="btn btn-ghost btn-sm" disabled={active} icon={Volume2} onClick={()=>{if(window.speechSynthesis&&window.SpeechSynthesisUtterance){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.lang='en-US';window.speechSynthesis.speak(u);}}}>Listen</AsyncButton></div>)}</div></details></Panel>}
     <WorkspaceGrid className="lc-grid">
       <Panel as="section" className="lc-call" aria-label="Practice room">
         <PanelRow part="header" inset={false} className="lc-panel-heading"><h2><PanelLabel icon={Video}>Practice room</PanelLabel></h2><span className="lc-clock" aria-label="Session duration">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></PanelRow>
