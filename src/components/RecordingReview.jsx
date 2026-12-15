@@ -102,7 +102,7 @@ function Transcript({ record, onSeek }) {
 }
 
 export default function RecordingReview({ record }) {
-  const [mode, setMode] = useState(()=>['listen','muted','transcript','original'].includes(record.reviewMode)?record.reviewMode:'transcript');
+  const [mode, setMode] = useState(()=>['listen','muted','transcript','original'].includes(record.reviewMode)?record.reviewMode:record.manualReview?'original':'transcript');
   const [seekTo, setSeekTo] = useState(null);
   const [seekRequest, setSeekRequest] = useState(0);
   const mediaRef = useRef(null);
@@ -121,7 +121,7 @@ export default function RecordingReview({ record }) {
         namespace="review-mode"
         ariaLabel="Recording review modes"
         className="review-mode-segments"
-        items={MODES.filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({
+        items={MODES.filter(item=>!record.manualReview||item.id!=='transcript').filter((item) => !audioOnly || item.id !== 'muted').map((item) => ({
           ...item,
           value: item.id,
         }))}
