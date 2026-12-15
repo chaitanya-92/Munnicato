@@ -41,7 +41,7 @@ export function captureCoachTurn(mic,{onLevel,onDone,onError}){
     if(recorder.state!=='inactive')recorder.stop();
     else track.enabled=false;
   }
-  function disconnected(){cancelled=true;finish('discard');onError(new Error('Microphone disconnected. Press Speak to reconnect.'));}
+  function disconnected(){cancelled=true;finish('discard');track.enabled=false;onError(new Error('Microphone disconnected. Press Speak to reconnect.'));}
   recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
   recorder.onerror=()=>{cancelled=true;finish('discard');onError(new Error('Microphone recording failed. Please try again.'));};
   recorder.onstop=()=>{
