@@ -33,6 +33,7 @@ import { registerQuestionAcademyRoutes } from './routes/question-academy.js';
 import { registerStoryRoutes } from './routes/stories.js';
 import { registerFeedbackRoutes } from './routes/feedback.js';
 import { registerAdminRoutes } from './routes/admin.js';
+import { registerLiveCoachRoutes } from './routes/live-coach.js';
 import { registerPlaygroundRoutes } from './routes/playground.js';
 import { registerDictionaryRoutes } from './dictionary.js';
 import { isAdmin, accountAccess, adminEmails } from './admin-policy.js';
@@ -124,6 +125,7 @@ const guard = async (req,res,next) => {
     next();
   }catch(error){next(error);}
 };
+registerLiveCoachRoutes(app,guard);
 app.post('/api/activity',guard,async(req,res,next)=>{
   try{
     const result=await observeAccount(req.session.user,{authenticatedAt:req.session.authenticatedAt});
