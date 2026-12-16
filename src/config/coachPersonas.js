@@ -36,6 +36,62 @@ export const PERSONAS = Object.freeze({
 });
 export const PACKS = Object.freeze([
   {
+  "id": "question-asking-coach",
+  "label": "Question Asking Coach",
+  "scenarios": [
+    {
+      "id": "question-coach-social",
+      "label": "New acquaintance",
+      "instruction": "Share a small personal detail. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-client",
+      "label": "Business client",
+      "instruction": "Describe an ambiguous requirement. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-interview",
+      "label": "Interviewer",
+      "instruction": "Describe the role and company. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-podcast",
+      "label": "Podcast guest",
+      "instruction": "Share an interesting experience. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-artist",
+      "label": "Music artist",
+      "instruction": "Describe a creative project. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-teacher",
+      "label": "Professor",
+      "instruction": "Introduce an unfamiliar concept. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-stage",
+      "label": "Event speaker",
+      "instruction": "Share a viewpoint from a presentation. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-friend",
+      "label": "Close friend",
+      "instruction": "Describe an everyday dilemma. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-network",
+      "label": "Networking contact",
+      "instruction": "Describe your professional interests. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    },
+    {
+      "id": "question-coach-debate",
+      "label": "Debate partner",
+      "instruction": "State a reasoned opinion. Act as the interviewee, not the interviewer. Open with a brief statement and wait for the learner to ask questions. Answer naturally in one to three sentences. Encourage open-ended, closed, follow-up, probing, clarifying, hypothetical, reflective, opinion, indirect, confirmation, comparative and respectful challenging questions. Use today's assigned question curriculum when available. Offer a short hint only when requested or the learner is stuck; do not dominate or turn the exercise into an interview of the learner."
+    }
+  ]
+},
+  {
     "id": "daily",
     "label": "Daily learning",
     "scenarios": [
